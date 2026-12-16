@@ -101,3 +101,29 @@ enum AudioDevices {
         return ids.first { string($0, kAudioDevicePropertyDeviceUID) == uid }
     }
 }
+
+final class AudioDeviceObserver {
+    private let queue = DispatchQueue.main
+    private var listeners: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
+
+    init(onChange: @escaping () -> Void) {
+        for selector in [kAudioHardwarePropertyDevices,
+                         kAudioHardwarePropertyDefaultInputDevice,
+                         kAudioHardwarePropertyDefaultOutputDevice,
+                         kAudioHardwarePropertyDefaultSystemOutputDevice] {
+            var property = AudioObjectPropertyAddress(mSelector: selector,
+                mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+            let block: AudioObjectPropertyListenerBlock = { _, _ in onChange() }
+            if AudioObjectAddPropertyListenerBlock(AudioDevices.system, &property, queue, block) == noErr {
+                listeners.append((property, block))
+            }
+        }
+    }
+
+    deinit {
+        for (saved, block) in listeners {
+            var property = saved
+            _ = AudioObjectRemovePropertyListenerBlock(AudioDevices.system, &property, queue, block)
+        }
+    }
+}

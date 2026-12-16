@@ -1,0 +1,222 @@
+import AppKit
+import CoreText
+import Foundation
+
+private let prefix = "com.theandreyzakharov.fifine.audio."
+private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "status"]
+
+struct AudioKey {
+    var action: String
+    var settings: [String: Any]
+    var message = ""
+}
+
+final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
+    private let uuid: String
+    private let registerEvent: String
+    private var session: URLSession!
+    private var socket: URLSessionWebSocketTask!
+    private var contexts: [String: AudioKey] = [:]
+    private var inspectorContexts: Set<String> = []
+    private var devices: [AudioDeviceInfo] = []
+    private var observer: AudioDeviceObserver?
+
+    init(port: String, uuid: String, registerEvent: String) {
+        self.uuid = uuid
+        self.registerEvent = registerEvent
+        super.init()
+        refresh()
+        observer = AudioDeviceObserver { [weak self] in self?.refresh() }
+        session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+        socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
+        socket.resume()
+        receive()
+        Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.refresh() }
+    }
+
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                    didOpenWithProtocol protocol: String?) {
+        send(["event": registerEvent, "uuid": uuid])
+    }
+
+    private func send(_ object: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: object),
+              let value = String(data: data, encoding: .utf8) else { return }
+        socket.send(.string(value)) { error in
+            if let error { fputs("Audio send: \(error)\n", stderr) }
+        }
+    }
+
+    private func receive() {
+        socket.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let message):
+                if case .string(let text) = message, let data = text.data(using: .utf8),
+                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    DispatchQueue.main.async { self.handle(object) }
+                }
+                self.receive()
+            case .failure(let error): fputs("Audio receive: \(error)\n", stderr)
+            }
+        }
+    }
+
+    private func refresh() {
+        devices = AudioDevices.list()
+        for context in contexts.keys { draw(context) }
+        for context in inspectorContexts { sendStatus(context) }
+    }
+
+    private func handle(_ message: [String: Any]) {
+        guard let event = message["event"] as? String,
+              let context = message["context"] as? String else { return }
+        let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
+        let payload = message["payload"] as? [String: Any] ?? [:]
+        switch event {
+        case "willAppear":
+            guard actions.contains(action) else { return }
+            contexts[context] = AudioKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
+            draw(context)
+        case "willDisappear": contexts.removeValue(forKey: context); inspectorContexts.remove(context)
+        case "didReceiveSettings":
+            guard var key = contexts[context] else { return }
+            key.settings = payload["settings"] as? [String: Any] ?? [:]
+            contexts[context] = key
+            draw(context)
+            sendStatus(context)
+        case "keyUp": activate(context)
+        case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context)
+        case "propertyInspectorDidDisappear": inspectorContexts.remove(context)
+        case "sendToPlugin":
+            guard var key = contexts[context] else { return }
+            inspectorContexts.insert(context)
+            if let settings = payload["settings"] as? [String: Any] {
+                key.settings.merge(settings) { _, new in new }
+                key.message = ""
+                contexts[context] = key
+                send(["event": "setSettings", "context": context, "payload": key.settings])
+                draw(context)
+            }
+            if payload["refresh"] as? Bool == true { refresh() }
+            sendStatus(context)
+        default: break
+        }
+    }
+
+    private func activate(_ context: String) {
+        guard var key = contexts[context] else { return }
+        let target: String?
+        let kind: String
+        switch key.action {
+        case "selectInput": target = key.settings["uid"] as? String; kind = "input"
+        case "selectOutput": target = key.settings["uid"] as? String; kind = "output"
+        case "cycleOutput":
+            let selected = (key.settings["uids"] as? [String] ?? []).filter { uid in
+                devices.contains { $0.uid == uid && $0.output }
+            }
+            let current = devices.first(where: { $0.isDefaultOutput })?.uid
+            if let index = selected.firstIndex(of: current ?? "") {
+                target = selected.isEmpty ? nil : selected[(index + 1) % selected.count]
+            } else { target = selected.first }
+            kind = "output"
+        default: refresh(); return
+        }
+        guard let uid = target, !uid.isEmpty else {
+            key.message = "Select a device in Inspector"
+            contexts[context] = key; draw(context); sendStatus(context); return
+        }
+        let accepted = AudioDevices.select(uid: uid, kind: kind)
+        key.message = accepted ? "Switching…" : "Device unavailable"
+        contexts[context] = key
+        draw(context)
+        sendStatus(context)
+        if accepted {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                guard let self else { return }
+                self.refresh()
+                guard var latest = self.contexts[context] else { return }
+                let active = self.devices.contains { $0.uid == uid &&
+                    (kind == "input" ? $0.isDefaultInput : $0.isDefaultOutput) }
+                latest.message = active ? "Active" : "Switch not confirmed"
+                self.contexts[context] = latest
+                self.draw(context)
+                self.sendStatus(context)
+            }
+        }
+    }
+
+    private func sendStatus(_ context: String) {
+        guard let key = contexts[context] else { return }
+        let values: [[String: Any]] = devices.map { device in
+            ["uid": device.uid, "name": device.name, "input": device.input,
+             "output": device.output, "isDefaultInput": device.isDefaultInput,
+             "isDefaultOutput": device.isDefaultOutput]
+        }
+        send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+              "payload": ["action": key.action, "devices": values, "message": key.message]])
+    }
+
+    private func draw(_ context: String) {
+        guard let key = contexts[context], let data = render(key) else { return }
+        send(["event": "setImage", "context": context,
+              "payload": ["target": 0, "image": "data:image/png;base64,\(data.base64EncodedString())"]])
+    }
+
+    private func render(_ key: AudioKey) -> Data? {
+        guard let canvas = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
+                                     bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        canvas.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+        let tint = NSColor(calibratedRed: 0.23, green: 0.82, blue: 0.95, alpha: 1)
+        let heading: String
+        let main: String
+        let footer: String
+        switch key.action {
+        case "selectInput", "selectOutput":
+            let input = key.action == "selectInput"
+            let uid = key.settings["uid"] as? String ?? ""
+            let device = devices.first { $0.uid == uid }
+            heading = input ? "MIC INPUT" : "OUTPUT"
+            main = device?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
+            footer = device == nil ? (uid.isEmpty ? "SELECT DEVICE" : "DEVICE OFFLINE") :
+                ((input ? device!.isDefaultInput : device!.isDefaultOutput) ? "ACTIVE" : "TAP TO SET")
+        case "cycleOutput":
+            heading = "OUTPUT CYCLE"
+            main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
+            footer = "TAP TO SWITCH"
+        default:
+            heading = "AUDIO STATUS"
+            main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
+            footer = "IN: " + (devices.first(where: { $0.isDefaultInput })?.name ?? "NONE")
+        }
+        label(canvas, heading, y: 106, size: 11, color: tint)
+        canvas.setStrokeColor(tint.cgColor); canvas.setLineWidth(2.5)
+        canvas.strokeEllipse(in: CGRect(x: 45, y: 64, width: 36, height: 36))
+        label(canvas, key.action == "selectInput" ? "M" : "♪", y: 70, size: 19, color: tint)
+        label(canvas, String(main.prefix(18)), y: 42, size: main.count > 12 ? 11 : 14, color: .white)
+        label(canvas, String((key.message.isEmpty ? footer : key.message).prefix(20)).uppercased(),
+              y: 17, size: 9, color: key.message.contains("unavailable") ? .systemOrange : tint)
+        guard let image = canvas.makeImage() else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+    }
+
+    private func label(_ canvas: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value,
+            attributes: [.font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color]))
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        canvas.textPosition = CGPoint(x: max(2, (126 - width) / 2), y: y)
+        CTLineDraw(line, canvas)
+    }
+}
+
+let arguments = ProcessInfo.processInfo.arguments
+func argument(_ name: String) -> String? {
+    guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
+    return arguments[index + 1]
+}
+guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+      let event = argument("-registerEvent") else { exit(1) }
+let plugin = AudioPlugin(port: port, uuid: uuid, registerEvent: event)
+withExtendedLifetime(plugin) { RunLoop.main.run() }
