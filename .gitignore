@@ -7,3 +7,5 @@ plugins/activity/*.sdPlugin/bin/activity
 research/calendar-helper/*.app/
 plugins/calendar/*.sdPlugin/bin/calendar
 plugins/calendar/*.sdPlugin/helper/*.app/
+plugins/github/*.sdPlugin/bin/github
+plugins/github/*.sdPlugin/helper/*.app/

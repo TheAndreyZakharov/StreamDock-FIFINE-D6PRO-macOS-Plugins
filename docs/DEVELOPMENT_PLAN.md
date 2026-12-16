@@ -5956,15 +5956,16 @@ Mock Providers предназначены только для разработк
 
 ## Phase 5 — GitHub Contributions
 
-- [ ] Авторизация.
-- [ ] Keychain.
-- [ ] GraphQL.
-- [ ] Contribution Count.
-- [ ] Contribution Graph.
-- [ ] Lifetime Statistics.
-- [ ] Streak.
-- [ ] Property Inspector.
-- [ ] Тестирование.
+- [x] Локальный защищённый ввод токена; реальная авторизация ещё не проверена.
+- [x] Хранение токена в macOS Keychain, отдельно от настроек SDK.
+- [x] GraphQL-клиент и годовые диапазоны; реальный ответ ещё не проверен.
+- [x] Contribution Count для шести периодов.
+- [x] Contribution Graph за восемь недель.
+- [x] Lifetime только при полной загрузке истории.
+- [x] Current / Longest Streak.
+- [x] Property Inspector для подключения и периода.
+- [x] Локальные тесты протокола и GraphQL на mock-ответах.
+- [ ] Проверка реальной учётной записи и физической кнопки.
 
 ## Phase 6 — Weather
 
