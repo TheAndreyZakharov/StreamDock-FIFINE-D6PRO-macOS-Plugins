@@ -5948,11 +5948,12 @@ Mock Providers предназначены только для разработк
 - [x] Codex Provider через один локальный App Server.
 - [x] Использование существующей авторизации Codex CLI.
 - [x] Получение реальных окон лимитов.
-- [ ] Dual Rings.
-- [ ] Reset Countdown.
-- [ ] Property Inspector.
-- [ ] Кеширование.
-- [ ] Тестирование.
+- [x] Dual Rings с реальными процентами.
+- [x] Reset Countdown без дополнительных запросов.
+- [x] Property Inspector для окна, обновления и пути Codex.
+- [x] Один App Server и общий кеш на все кнопки.
+- [x] Модель, живой App Server и WebSocket mock-хост.
+- [ ] Проверка на физических кнопках D6 Pro.
 
 ## Phase 5 — GitHub Contributions
 
