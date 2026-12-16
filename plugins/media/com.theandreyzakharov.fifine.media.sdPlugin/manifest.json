@@ -1,14 +1,14 @@
 {
   "Actions": [
-    {"Icon":"images/tile.png","Name":"Canvas Tile","States":[{"Image":"images/tile.png"}],"Controllers":["Keypad"],"Tooltip":"One tile of a shared 5 by 3 image or GIF canvas","UUID":"com.theandreyzakharov.fifine.media.tile","PropertyInspectorPath":"inspector/index.html"}
+    {"Icon":"images/tile.png","Name":"Canvas Tile","States":[{"Image":"images/tile.png"}],"Controllers":["Keypad"],"Tooltip":"One tile of a shared 5 by 3 image, GIF, or video canvas","UUID":"com.theandreyzakharov.fifine.media.tile","PropertyInspectorPath":"inspector/index.html"}
   ],
   "SDKVersion": 1,
   "Author": "TheAndreyZakharov",
   "Name": "Media Canvas",
-  "Description": "One synchronized image or GIF across FIFINE D6 Pro keys.",
+  "Description": "One synchronized image, GIF, or video across FIFINE D6 Pro keys.",
   "Icon": "images/tile.png",
   "CodePathMac": "bin/media",
-  "Version": "0.1.0",
+  "Version": "0.2.0",
   "OS": [{"Platform":"mac","MinimumVersion":"11.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }

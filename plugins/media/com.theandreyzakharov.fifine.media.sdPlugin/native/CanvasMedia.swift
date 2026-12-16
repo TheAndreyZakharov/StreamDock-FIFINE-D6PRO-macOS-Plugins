@@ -80,6 +80,7 @@ final class CanvasGroup {
     let directory: URL
     var config: CanvasConfig
     var asset: CanvasAsset?
+    var video: CanvasVideo?
     var contexts: [String: (column: Int, row: Int)] = [:]
     var started = Date()
     var frozenElapsed = 0.0
@@ -95,7 +96,10 @@ final class CanvasGroup {
            let saved = try? JSONDecoder().decode(CanvasConfig.self, from: data) { config = saved }
         else { config = CanvasConfig() }
         if !config.mediaName.isEmpty {
-            asset = CanvasAsset(url: directory.appendingPathComponent(config.mediaName))
+            let mediaURL = directory.appendingPathComponent(config.mediaName)
+            if ["mp4", "mov", "m4v"].contains(mediaURL.pathExtension.lowercased()) {
+                video = CanvasVideo(url: mediaURL)
+            } else { asset = CanvasAsset(url: mediaURL) }
         }
     }
 
@@ -108,15 +112,18 @@ final class CanvasGroup {
     func importFile(_ source: URL) throws {
         let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
         let bytes = (attributes[.size] as? NSNumber)?.int64Value ?? 0
-        guard bytes > 0, bytes <= 50_000_000 else { throw NSError(domain: "Canvas", code: 1) }
         let ext = source.pathExtension.lowercased()
-        guard ["png", "jpg", "jpeg", "gif", "tif", "tiff", "heic", "heif"].contains(ext) else {
+        let isVideo = ["mp4", "mov", "m4v"].contains(ext)
+        guard bytes > 0, bytes <= (isVideo ? 500_000_000 : 50_000_000) else {
+            throw NSError(domain: "Canvas", code: 1)
+        }
+        guard isVideo || ["png", "jpg", "jpeg", "gif", "tif", "tiff", "heic", "heif"].contains(ext) else {
             throw NSError(domain: "Canvas", code: 2)
         }
         let temp = directory.appendingPathComponent("incoming.\(ext)")
         try? FileManager.default.removeItem(at: temp)
         try FileManager.default.copyItem(at: source, to: temp)
-        guard CanvasAsset(url: temp) != nil else {
+        guard isVideo ? CanvasVideo(url: temp) != nil : CanvasAsset(url: temp) != nil else {
             try? FileManager.default.removeItem(at: temp)
             throw NSError(domain: "Canvas", code: 3)
         }
@@ -128,7 +135,8 @@ final class CanvasGroup {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(config.mediaName))
         }
         config.mediaName = targetName
-        asset = CanvasAsset(url: target)
+        if isVideo { video = CanvasVideo(url: target); asset = nil }
+        else { asset = CanvasAsset(url: target); video = nil }
         started = Date()
         frozenElapsed = 0
         save()
@@ -146,6 +154,7 @@ final class CanvasGroup {
         started = Date()
         frozenElapsed = 0
         asset?.reset()
+        video?.reset()
     }
 
     func frame() -> CGImage? {
@@ -158,9 +167,10 @@ final class CanvasGroup {
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         context.setFillColor(NSColor.black.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        if let asset {
-            let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
-            if let image = asset.image(elapsed: elapsed, speed: config.speed, playing: config.playing) {
+        let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
+        let mediaImage = asset?.image(elapsed: elapsed, speed: config.speed, playing: config.playing)
+            ?? video?.cachedImage
+        if let image = mediaImage {
                 let sx = Double(width) / Double(image.width)
                 let sy = Double(height) / Double(image.height)
                 let base = config.fit == "fit" ? min(sx, sy) : max(sx, sy)
@@ -170,7 +180,6 @@ final class CanvasGroup {
                 let y = (Double(height) - drawHeight) * (0.5 + max(-1, min(1, config.offsetY)) * 0.5)
                 context.interpolationQuality = .high
                 context.draw(image, in: CGRect(x: x, y: y, width: drawWidth, height: drawHeight))
-            }
         } else {
             context.setStrokeColor(NSColor(calibratedRed: 0.20, green: 0.46, blue: 0.57, alpha: 1).cgColor)
             context.setLineWidth(2)
@@ -195,9 +204,19 @@ final class CanvasGroup {
     }
 
     func currentIndex() -> Int {
-        guard let asset else { return 0 }
         let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
-        return asset.index(elapsed: elapsed, speed: config.speed)
+        if let asset { return asset.index(elapsed: elapsed, speed: config.speed) }
+        if let video { return video.index(elapsed: elapsed, speed: config.speed) }
+        return 0
+    }
+
+    func requestVideoFrame(completed: @escaping () -> Void) {
+        guard let video, config.playing else { return }
+        let index = currentIndex()
+        video.request(index: index) { [weak self] in
+            guard let self, self.video === video, self.currentIndex() == index else { return }
+            completed()
+        }
     }
 
     func tile(_ full: CGImage, column: Int, row: Int) -> Data? {

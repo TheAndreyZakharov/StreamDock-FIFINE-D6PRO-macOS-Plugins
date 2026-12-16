@@ -22,5 +22,14 @@ frames[0].save(folder / 'moving.gif', save_all=True, append_images=frames[1:], d
 PY
 swiftc -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
   "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/native/CanvasMedia.swift" \
+  "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/native/CanvasVideo.swift" \
   "$root/plugins/media/tests/render_test.swift" -o "$test_dir/render-test"
 "$test_dir/render-test" "$test_dir/stripes.png" "$test_dir/moving.gif"
+if command -v ffmpeg >/dev/null; then
+  ffmpeg -hide_banner -loglevel error -y -f lavfi -i 'testsrc2=size=630x378:rate=5:duration=2' \
+    -c:v libx264 -pix_fmt yuv420p "$test_dir/moving.mp4"
+  swiftc -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
+    "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/native/CanvasVideo.swift" \
+    "$root/plugins/media/tests/video_test.swift" -o "$test_dir/video-test"
+  "$test_dir/video-test" "$test_dir/moving.mp4"
+fi

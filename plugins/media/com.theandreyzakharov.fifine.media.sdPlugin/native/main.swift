@@ -171,6 +171,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                     try? FileManager.default.removeItem(at: current.directory.appendingPathComponent(current.config.mediaName))
                     current.config.mediaName = ""
                     current.asset = nil
+                    current.video = nil
                     current.save()
                     render(currentTile.groupID)
                     broadcastStatus(currentTile.groupID)
@@ -189,7 +190,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.message = "Choose one image or GIF for the whole canvas"
+        panel.message = "Choose one image, GIF, or video for the whole canvas"
         NSApplication.shared.setActivationPolicy(.accessory)
         NSApplication.shared.activate(ignoringOtherApps: true)
         panel.begin { [weak self] result in
@@ -204,7 +205,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             } catch {
                 for context in current.contexts.keys {
                     self.send(["event": "sendToPropertyInspector", "context": context,
-                               "action": actionID, "payload": ["error": "Could not load this image or GIF"]])
+                               "action": actionID, "payload": ["error": "Could not load this image, GIF, or video"]])
                 }
             }
         }
@@ -212,8 +213,12 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func tick() {
         for (id, current) in groups {
-            guard current.config.playing, let asset = current.asset, asset.frameCount > 1,
-                  !current.contexts.isEmpty else { continue }
+            guard current.config.playing, !current.contexts.isEmpty else { continue }
+            if current.video != nil {
+                current.requestVideoFrame { [weak self] in self?.render(id) }
+                continue
+            }
+            guard let asset = current.asset, asset.frameCount > 1 else { continue }
             if lastFrame[id] == current.currentIndex() { continue }
             render(id)
         }
@@ -245,8 +250,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
               "payload": ["column": tile.column as Any? ?? NSNull(), "row": tile.row as Any? ?? NSNull(),
                           "connected": current.contexts.count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
-                          "mediaName": config.mediaName, "frameCount": current.asset?.frameCount ?? 0,
-                          "width": current.asset?.width ?? 0, "height": current.asset?.height ?? 0,
+                          "mediaName": config.mediaName, "frameCount": current.asset?.frameCount ?? current.video?.frameCount ?? 0,
+                          "width": current.asset?.width ?? current.video?.width ?? 0,
+                          "height": current.asset?.height ?? current.video?.height ?? 0,
+                          "duration": current.video?.duration ?? 0, "isVideo": current.video != nil,
                           "fit": config.fit, "zoom": config.zoom, "offsetX": config.offsetX,
                           "offsetY": config.offsetY, "gap": config.gap, "speed": config.speed,
                           "playing": config.playing]])
