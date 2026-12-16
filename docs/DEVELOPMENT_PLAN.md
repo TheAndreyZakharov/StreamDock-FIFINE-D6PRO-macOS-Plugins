@@ -6018,17 +6018,17 @@ Mock Providers предназначены только для разработк
 
 ## Phase 9 — Calendar
 
-- [ ] EventKit.
-- [ ] Системные разрешения.
-- [ ] Calendar Sources.
-- [ ] Reminders Sources.
-- [ ] Today.
-- [ ] Tomorrow.
-- [ ] Next Event.
-- [ ] Calendar Overview.
-- [ ] Property Inspector.
+- [x] EventKit helper с отдельными статусами доступа.
+- [x] Подписанный локальный helper и отдельные запросы разрешений.
+- [x] Выбор источников календаря на каждой кнопке.
+- [x] Выбор списков напоминаний на каждой кнопке.
+- [x] Today: оставшиеся события и задачи с датой выполнения.
+- [x] Tomorrow: количество и время первого события.
+- [x] Next Event: время, название и обратный отсчёт.
+- [x] Reminders Due и Calendar Overview.
+- [x] Property Inspector для доступа, источников и All-Day.
 - [ ] Проверка закрытых приложений.
-- [ ] Тестирование.
+- [ ] Проверка реальных данных после разрешения и физических кнопок.
 
 ## Phase 10 — Media Canvas
 

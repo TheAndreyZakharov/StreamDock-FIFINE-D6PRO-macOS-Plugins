@@ -1,0 +1,18 @@
+{
+  "Actions": [
+    {"Icon":"images/today.png","Name":"Calendar Today","States":[{"Image":"images/today.png"}],"Controllers":["Keypad"],"Tooltip":"Events and reminders left today","UUID":"com.theandreyzakharov.fifine.calendar.today","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/tomorrow.png","Name":"Calendar Tomorrow","States":[{"Image":"images/tomorrow.png"}],"Controllers":["Keypad"],"Tooltip":"Events and reminders tomorrow","UUID":"com.theandreyzakharov.fifine.calendar.tomorrow","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/next.png","Name":"Next Event","States":[{"Image":"images/next.png"}],"Controllers":["Keypad"],"Tooltip":"Time of the next event","UUID":"com.theandreyzakharov.fifine.calendar.next","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/reminders.png","Name":"Reminders Due","States":[{"Image":"images/reminders.png"}],"Controllers":["Keypad"],"Tooltip":"Incomplete reminders due today","UUID":"com.theandreyzakharov.fifine.calendar.reminders","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/overview.png","Name":"Calendar Overview","States":[{"Image":"images/overview.png"}],"Controllers":["Keypad"],"Tooltip":"Today and tomorrow counts","UUID":"com.theandreyzakharov.fifine.calendar.overview","PropertyInspectorPath":"inspector/index.html"}
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "Calendar",
+  "Description": "Local EventKit calendar and reminder counts for macOS.",
+  "Icon": "images/today.png",
+  "CodePathMac": "bin/calendar",
+  "Version": "0.1.0",
+  "OS": [{"Platform":"mac","MinimumVersion":"11.0"}],
+  "Software": {"MinimumVersion":"2.10"}
+}

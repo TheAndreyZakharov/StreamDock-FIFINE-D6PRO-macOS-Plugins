@@ -5,3 +5,5 @@ plugins/battery/*.sdPlugin/bin/battery
 plugins/system/*.sdPlugin/bin/system
 plugins/activity/*.sdPlugin/bin/activity
 research/calendar-helper/*.app/
+plugins/calendar/*.sdPlugin/bin/calendar
+plugins/calendar/*.sdPlugin/helper/*.app/
