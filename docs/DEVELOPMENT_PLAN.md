@@ -5983,20 +5983,22 @@ Mock Providers предназначены только для разработк
 
 ## Phase 7 — System Monitor
 
-- [ ] Базовые характеристики.
-- [ ] CPU.
-- [ ] RAM.
-- [ ] Storage.
-- [ ] Network.
+- [x] Базовый uptime и load average.
+- [x] Общая загрузка CPU.
+- [x] Приблизительное использование RAM.
+- [x] Свободное место и процент занятого на корневом томе.
+- [x] Скорость выбранного сетевого интерфейса.
 - [ ] GPU.
 - [ ] Temperature.
 - [ ] Power.
 - [ ] Hardware Providers.
-- [ ] System Metric.
-- [ ] System Overview.
-- [ ] Metric Graph.
-- [ ] Property Inspector.
-- [ ] Оптимизация.
+- [x] System Metric для реализованных метрик.
+- [x] System Overview для CPU, RAM, root volume и download.
+- [x] Metric Graph с историей 60 отсчётов.
+- [x] Metric Carousel с ручным и автоматическим переключением.
+- [x] Property Inspector для метрик, интерфейса и карусели.
+- [x] Общий сборщик и обновление раз в две секунды.
+- [ ] Проверка в Control Deck и на физических кнопках.
 
 ## Phase 8 — Activity Tracker
 

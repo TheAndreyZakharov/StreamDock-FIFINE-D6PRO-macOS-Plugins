@@ -1,0 +1,244 @@
+import AppKit
+import CoreText
+import Foundation
+
+private let prefix = "com.theandreyzakharov.fifine.system."
+private let actionNames: Set<String> = ["metric", "overview", "graph", "carousel"]
+private let metricNames = ["cpu", "ram", "ramUsed", "diskFree", "diskUsed", "download", "upload", "load", "uptime"]
+
+struct SystemKey {
+    var action: String
+    var settings: [String: Any]
+    var index = 0
+    var lastSwitch = Date()
+}
+
+final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
+    private let collector = MetricsCollector()
+    private let uuid: String
+    private let registerEvent: String
+    private var session: URLSession!
+    private var socket: URLSessionWebSocketTask!
+    private var contexts: [String: SystemKey] = [:]
+    private var phase: CGFloat = 0
+
+    init(port: String, uuid: String, registerEvent: String) {
+        self.uuid = uuid
+        self.registerEvent = registerEvent
+        super.init()
+        collector.collect()
+        session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+        socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
+        socket.resume()
+        receive()
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            self?.collector.collect()
+            self?.drawAll()
+        }
+        Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.tick() }
+    }
+
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                    didOpenWithProtocol protocol: String?) {
+        send(["event": registerEvent, "uuid": uuid])
+    }
+
+    private func send(_ object: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: object),
+              let value = String(data: data, encoding: .utf8) else { return }
+        socket.send(.string(value)) { error in
+            if let error { fputs("System send: \(error)\n", stderr) }
+        }
+    }
+
+    private func receive() {
+        socket.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let message):
+                if case .string(let text) = message, let data = text.data(using: .utf8),
+                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    DispatchQueue.main.async { self.handle(object) }
+                }
+                self.receive()
+            case .failure(let error): fputs("System receive: \(error)\n", stderr)
+            }
+        }
+    }
+
+    private func handle(_ message: [String: Any]) {
+        guard let event = message["event"] as? String,
+              let context = message["context"] as? String else { return }
+        let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
+        let payload = message["payload"] as? [String: Any] ?? [:]
+        switch event {
+        case "willAppear":
+            guard actionNames.contains(action) else { return }
+            contexts[context] = SystemKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
+            draw(context)
+        case "willDisappear": contexts.removeValue(forKey: context)
+        case "didReceiveSettings":
+            guard var state = contexts[context] else { return }
+            state.settings = payload["settings"] as? [String: Any] ?? [:]
+            contexts[context] = state
+            draw(context)
+        case "keyUp":
+            guard var state = contexts[context] else { return }
+            if state.action == "carousel" {
+                state.index += 1
+                state.lastSwitch = Date()
+                contexts[context] = state
+            } else { collector.collect() }
+            draw(context)
+        case "sendToPlugin":
+            guard var state = contexts[context] else { return }
+            if let settings = payload["settings"] as? [String: Any] {
+                state.settings.merge(settings) { _, new in new }
+                contexts[context] = state
+                send(["event": "setSettings", "context": context, "payload": state.settings])
+                draw(context)
+            }
+            send(["event": "sendToPropertyInspector", "context": context,
+                  "action": prefix + state.action,
+                  "payload": ["interfaces": collector.latest.interfaces]])
+        default: break
+        }
+    }
+
+    private func drawAll() { for context in contexts.keys { draw(context) } }
+
+    private func tick() {
+        phase += 0.28
+        for (context, var state) in contexts {
+            if state.action == "carousel", state.settings["autoRotate"] as? Bool == true,
+               Date().timeIntervalSince(state.lastSwitch) >= max(3, (state.settings["interval"] as? NSNumber)?.doubleValue ?? 6) {
+                state.index += 1
+                state.lastSwitch = Date()
+                contexts[context] = state
+            }
+            draw(context)
+        }
+    }
+
+    private func metric(_ state: SystemKey) -> String {
+        if state.action == "carousel" {
+            let selected = (state.settings["metrics"] as? [String] ?? ["cpu", "ram", "diskFree", "download"])
+                .filter { metricNames.contains($0) }
+            return selected.isEmpty ? "cpu" : selected[state.index % selected.count]
+        }
+        let choice = state.settings["metric"] as? String ?? "cpu"
+        return metricNames.contains(choice) ? choice : "cpu"
+    }
+
+    private func interface(_ state: SystemKey) -> String {
+        let requested = state.settings["interface"] as? String ?? ""
+        if collector.latest.interfaces.contains(requested) { return requested }
+        return collector.latest.interfaces.contains("en0") ? "en0" : (collector.latest.interfaces.first ?? "")
+    }
+
+    private func key(_ metric: String, _ state: SystemKey) -> String {
+        metric == "download" || metric == "upload" ? "\(metric).\(interface(state))" : metric
+    }
+
+    private func display(_ name: String, _ value: Double?) -> (String, String, NSColor) {
+        guard let value, value.isFinite else { return ("N/A", "", .gray) }
+        switch name {
+        case "cpu": return ("\(Int(value.rounded()))%", "CPU", .systemCyan)
+        case "ram": return ("\(Int(value.rounded()))%", "RAM", .systemPurple)
+        case "ramUsed": return (String(format: "%.1f", value), "GB RAM", .systemPurple)
+        case "diskFree": return (String(format: "%.0f", value), "GB FREE", .systemGreen)
+        case "diskUsed": return ("\(Int(value.rounded()))%", "SSD USED", .systemGreen)
+        case "download", "upload":
+            let mb = value / 1_048_576
+            return mb >= 1 ? (String(format: "%.1f", mb), "MB/s", .systemBlue)
+                : (String(format: "%.0f", value / 1024), "KB/s", .systemBlue)
+        case "load": return (String(format: "%.2f", value), "LOAD", .systemOrange)
+        case "uptime": return (String(format: "%.1f", value), "HOURS UP", .systemYellow)
+        default: return ("N/A", "", .gray)
+        }
+    }
+
+    private func draw(_ context: String) {
+        guard let state = contexts[context], let png = render(state) else { return }
+        send(["event": "setImage", "context": context,
+              "payload": ["target": 0, "image": "data:image/png;base64,\(png.base64EncodedString())"]])
+    }
+
+    private func render(_ state: SystemKey) -> Data? {
+        guard let image = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
+                                    bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        image.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        image.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+        if state.action == "overview" {
+            label(image, "SYSTEM", y: 107, size: 12, color: .white)
+            for (index, name) in ["cpu", "ram", "diskFree", "download"].enumerated() {
+                let (value, unit, tint) = display(name, collector.latest.values[key(name, state)])
+                let heading = ["cpu": "CPU", "ram": "RAM", "diskFree": "FREE", "download": "DOWN"][name] ?? name.uppercased()
+                let suffix = name == "diskFree" ? " GB" : (name == "download" ? " \(unit)" : "")
+                let row = "\(heading)  \(value)\(suffix)"
+                label(image, row, y: CGFloat(83 - index * 21), size: 11, color: tint)
+            }
+        } else {
+            let name = metric(state)
+            let metricKey = key(name, state)
+            let value = collector.latest.values[metricKey]
+            let (number, unit, tint) = display(name, value)
+            label(image, name.uppercased(), y: 107, size: 11, color: tint)
+            if state.action == "graph" {
+                let points = collector.history[metricKey] ?? []
+                let maximum = ["cpu", "ram", "diskUsed"].contains(name) ? 100 : max(1, (points.max() ?? 1) * 1.2)
+                if points.count > 1 {
+                    image.setStrokeColor(tint.cgColor)
+                    image.setLineWidth(2)
+                    for (index, point) in points.enumerated() {
+                        let x = CGFloat(12 + 102 * Double(index) / Double(max(1, points.count - 1)))
+                        let y = CGFloat(20 + 65 * min(1, max(0, point / maximum)))
+                        if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
+                        else { image.addLine(to: CGPoint(x: x, y: y)) }
+                    }
+                    image.strokePath()
+                }
+                label(image, number, y: 77, size: 22, color: .white)
+            } else {
+                image.setStrokeColor(NSColor(white: 0.18, alpha: 1).cgColor)
+                image.setLineWidth(3)
+                image.strokeEllipse(in: CGRect(x: 27, y: 26, width: 72, height: 72))
+                image.setStrokeColor(tint.cgColor)
+                image.setLineCap(.round)
+                image.setLineWidth(3)
+                image.addArc(center: CGPoint(x: 63, y: 62), radius: 36,
+                             startAngle: phase, endAngle: phase + 0.45, clockwise: false)
+                image.strokePath()
+                label(image, number, y: 53, size: number.count > 5 ? 23 : 29, color: .white)
+            }
+            label(image, unit.isEmpty ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : unit,
+                  y: 9, size: 9, color: tint)
+        }
+        guard let cgImage = image.makeImage() else { return nil }
+        return NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:])
+    }
+
+    private func label(_ context: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color
+        ]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: attributes))
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        context.textPosition = CGPoint(x: (126 - width) / 2, y: y)
+        CTLineDraw(line, context)
+    }
+}
+
+let arguments = ProcessInfo.processInfo.arguments
+func argument(_ name: String) -> String? {
+    guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
+    return arguments[index + 1]
+}
+guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+      let event = argument("-registerEvent") else {
+    fputs("Missing StreamDock launch arguments\n", stderr)
+    exit(2)
+}
+let plugin = SystemPlugin(port: port, uuid: uuid, registerEvent: event)
+RunLoop.main.run()

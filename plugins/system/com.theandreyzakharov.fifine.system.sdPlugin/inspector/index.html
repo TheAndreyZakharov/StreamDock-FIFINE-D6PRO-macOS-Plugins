@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>System Monitor Settings</title>
+  <style>
+    body { margin:0; padding:18px; background:#080c12; color:#f4f9fb; font:14px system-ui,sans-serif; }
+    h2 { margin:0 0 17px; font-size:17px; }
+    label { display:block; margin:14px 0 7px; font-weight:600; }
+    select,input { box-sizing:border-box; width:100%; padding:10px; border:1px solid #36515e; border-radius:8px; background:#15212a; color:white; }
+    #metrics { display:grid; gap:6px; }
+    #metrics label { margin:0; padding:7px; background:#14212a; border-radius:7px; }
+    input[type=checkbox] { width:auto; }
+    p { color:#a4b7c1; line-height:1.45; }
+  </style>
+</head>
+<body>
+  <h2 id="title">System Monitor</h2>
+  <div id="single">
+    <label for="metric">Metric</label><select id="metric">
+      <option value="cpu">CPU usage</option><option value="ram">RAM usage</option>
+      <option value="ramUsed">RAM used (GB)</option><option value="diskFree">Disk free (GB)</option>
+      <option value="diskUsed">Disk used</option><option value="download">Download speed</option>
+      <option value="upload">Upload speed</option><option value="load">Load average</option>
+      <option value="uptime">Uptime (hours)</option>
+    </select>
+  </div>
+  <div id="carousel" hidden>
+    <label>Carousel metrics</label><div id="metrics"></div>
+    <label><input id="auto" type="checkbox"> Auto rotate</label>
+    <label for="interval">Interval (seconds)</label><input id="interval" type="number" min="3" max="60" value="6">
+  </div>
+  <label for="interface">Network interface</label><select id="interface"><option value="">Automatic (en0 when available)</option></select>
+  <p>Network speed uses this interface's counters. CPU, RAM and disk values are collected once for all active keys. Unsupported values show N/A.</p>
+  <p id="status" role="status"></p>
+  <script src="index.js"></script>
+</body>
+</html>

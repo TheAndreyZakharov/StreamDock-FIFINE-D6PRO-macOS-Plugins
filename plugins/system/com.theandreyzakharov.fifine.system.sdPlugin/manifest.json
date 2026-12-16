@@ -1,0 +1,41 @@
+{
+  "Actions": [
+    {
+      "Icon": "images/metric.png", "Name": "System Metric",
+      "States": [{"Image": "images/metric.png"}], "Controllers": ["Keypad"],
+      "Tooltip": "One system metric with a live value",
+      "UUID": "com.theandreyzakharov.fifine.system.metric",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/overview.png", "Name": "System Overview",
+      "States": [{"Image": "images/overview.png"}], "Controllers": ["Keypad"],
+      "Tooltip": "CPU, RAM, disk and download at once",
+      "UUID": "com.theandreyzakharov.fifine.system.overview",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/graph.png", "Name": "Metric Graph",
+      "States": [{"Image": "images/graph.png"}], "Controllers": ["Keypad"],
+      "Tooltip": "Live history of a system metric",
+      "UUID": "com.theandreyzakharov.fifine.system.graph",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/carousel.png", "Name": "Metric Carousel",
+      "States": [{"Image": "images/carousel.png"}], "Controllers": ["Keypad"],
+      "Tooltip": "Cycle through selected system metrics",
+      "UUID": "com.theandreyzakharov.fifine.system.carousel",
+      "PropertyInspectorPath": "inspector/index.html"
+    }
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "System Monitor",
+  "Description": "Live CPU, RAM, storage and network metrics from macOS.",
+  "Icon": "images/metric.png",
+  "CodePathMac": "bin/system",
+  "Version": "0.1.0",
+  "OS": [{"Platform": "mac", "MinimumVersion": "11.0"}],
+  "Software": {"MinimumVersion": "2.10"}
+}
