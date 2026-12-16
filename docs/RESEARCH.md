@@ -18,6 +18,10 @@ The HTML runtime connected to the local WebSocket. A generated 126 × 126 PNG ap
 
 The physical LCD display and `keyUp` event still require a physical button press. Reliable animation rate, RGB control, and other native APIs remain unverified. The test plugin must not be presented as a finished user plugin.
 
+## RGB Controller API boundary (2026-12-16)
+
+The [StreamDock Device SDK command list](https://creator.key123.vip/websocket/events-sent.html) documents `setBrightness`, `setLEDBrightness`, `setLEDColor`, and `setKeyboardRGBBacklight`. That interface addresses a device path through a separate device-control WebSocket; it does not establish that FIFINE Control Deck 2.10.179.426 forwards these commands from an ordinary plugin or that D6 Pro supports each one. No RGB command has been sent to the connected D6 Pro. Inspect the installed application's supported plugin events and confirm a D6 Pro-specific capability before enabling a write action. In particular, LCD brightness and housing RGB are different targets.
+
 The separate Weather plugin then displayed a live Open-Meteo temperature for Moscow, visibly changed its accent arc in the app preview, and restored the saved city after restarting Control Deck. The physical display and key press remain unverified.
 
 Its city picker was later checked with `Paris`: the inspector listed Paris in France and several US states. Choosing Paris, Texas changed the weather button, and choosing Moscow, Russia restored the original location. This checks disambiguation without silently taking the first result.
