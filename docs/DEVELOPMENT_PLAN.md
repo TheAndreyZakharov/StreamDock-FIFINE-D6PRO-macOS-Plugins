@@ -6033,18 +6033,18 @@ Mock Providers предназначены только для разработк
 
 ## Phase 10 — Media Canvas
 
-- [ ] Canvas Tile.
-- [ ] Canvas Manager.
-- [ ] Координаты.
-- [ ] Static Image.
-- [ ] Canvas Preview.
-- [ ] Crop / Zoom.
-- [ ] GIF.
-- [ ] Synchronization.
+- [x] Canvas Tile для сетки 5 × 3.
+- [x] Общий Canvas Manager и один файл на холст.
+- [x] Координаты SDK с ручным запасным режимом.
+- [x] Статические изображения через ImageIO.
+- [x] Общий Canvas Preview и сетка занятых позиций.
+- [x] Fill/Fit/Stretch, Crop/Zoom, положение и пропуск пикселей рамок.
+- [x] GIF с единым декодером и таймером до 5 FPS.
+- [x] Кадр делится на 15 частей до отправки кнопкам.
 - [ ] Video.
 - [ ] FPS Optimization.
-- [ ] Property Inspector.
-- [ ] Тестирование.
+- [x] Property Inspector для плитки, медиа и воспроизведения.
+- [ ] Проверка всех 15 физических LCD и рассинхронизации.
 
 ## Phase 11 — RGB Controller
 

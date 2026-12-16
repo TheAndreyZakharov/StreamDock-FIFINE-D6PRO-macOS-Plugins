@@ -9,3 +9,4 @@ plugins/calendar/*.sdPlugin/bin/calendar
 plugins/calendar/*.sdPlugin/helper/*.app/
 plugins/github/*.sdPlugin/bin/github
 plugins/github/*.sdPlugin/helper/*.app/
+plugins/media/*.sdPlugin/bin/media

@@ -1,0 +1,63 @@
+'use strict';
+const $ = id => document.getElementById(id);
+let socket, context, action, settings = {};
+function send(payload) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
+}
+function renderGrid(positions, duplicate) {
+  $('grid').replaceChildren();
+  for (let index=0; index<15; index++) {
+    const cell=document.createElement('span');
+    cell.textContent=String(index+1);
+    if (positions.includes(index)) cell.classList.add('present');
+    $('grid').append(cell);
+  }
+  $('connection').textContent=`${positions.length} / 15 tiles connected${duplicate ? ' — duplicate position' : ''}`;
+}
+function render(payload) {
+  if (Number.isInteger(payload.column) && Number.isInteger(payload.row))
+    $('current').textContent=`Tile position: row ${payload.row+1}, column ${payload.column+1}`;
+  else $('current').textContent='Tile position unavailable: choose row and column below.';
+  renderGrid(payload.positions || [], payload.duplicate);
+  $('mediaName').textContent=payload.mediaName ? `${payload.mediaName} · ${payload.width} × ${payload.height} · ${payload.frameCount} frame(s)` : 'No image selected; test pattern is shown.';
+  if (payload.preview) $('preview').src=payload.preview;
+  for (const name of ['fit','zoom','offsetX','offsetY','gap','speed']) {
+    if (payload[name] !== undefined && document.activeElement !== $(name)) $(name).value=String(payload[name]);
+  }
+  if (payload.error) $('status').textContent=payload.error;
+  else $('status').textContent=payload.playing ? 'Playing' : 'Paused';
+}
+function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
+  context=uuid;
+  action=JSON.parse(info).action;
+  socket=new WebSocket(`ws://127.0.0.1:${port}`);
+  socket.addEventListener('open',()=>{
+    socket.send(JSON.stringify({uuid,event}));
+    socket.send(JSON.stringify({event:'getSettings',context}));
+    send({refresh:true});
+  });
+  socket.addEventListener('message',({data})=>{
+    try {
+      const message=JSON.parse(data);
+      if (message.event==='didReceiveSettings') {
+        settings=message.payload?.settings || {};
+        $('canvasId').value=settings.canvasId || 'default';
+        $('column').value=settings.manualColumn ?? '';
+        $('row').value=settings.manualRow ?? '';
+      }
+      if (message.event==='sendToPropertyInspector') render(message.payload || {});
+    } catch(error) {console.error('Media Canvas inspector error',error);}
+  });
+}
+$('canvasId').addEventListener('change',()=>{settings.canvasId=$('canvasId').value.trim() || 'default';send({settings:{canvasId:settings.canvasId}});});
+for (const name of ['column','row']) $(name).addEventListener('change',()=>{
+  const key=name==='column'?'manualColumn':'manualRow';
+  settings[key]=$(name).value===''?null:Number($(name).value);
+  send({settings:{[key]:settings[key]}});
+});
+for (const name of ['fit','zoom','offsetX','offsetY','gap','speed']) $(name).addEventListener('change',()=>{
+  send({canvasSettings:{[name]:name==='fit'?$(name).value:Number($(name).value)}});
+});
+$('choose').addEventListener('click',()=>send({choose:true}));
+$('remove').addEventListener('click',()=>{if (confirm('Remove the stored media from this canvas?')) send({remove:true});});
+for (const name of ['play','pause','restart']) $(name).addEventListener('click',()=>send({[name]:true}));
