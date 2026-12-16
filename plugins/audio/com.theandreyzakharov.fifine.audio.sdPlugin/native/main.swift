@@ -3,7 +3,7 @@ import CoreText
 import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.audio."
-private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "status"]
+private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "profile", "status"]
 
 struct AudioKey {
     var action: String
@@ -106,6 +106,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func activate(_ context: String) {
         guard var key = contexts[context] else { return }
+        if key.action == "profile" { applyProfile(context); return }
         let target: String?
         let kind: String
         switch key.action {
@@ -146,12 +147,61 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
 
+    private func applyProfile(_ context: String) {
+        guard var key = contexts[context] else { return }
+        let assignments = [("output", key.settings["outputUID"] as? String ?? ""),
+                           ("input", key.settings["inputUID"] as? String ?? ""),
+                           ("systemOutput", key.settings["systemOutputUID"] as? String ?? "")]
+            .filter { !$0.1.isEmpty }
+        guard !assignments.isEmpty else {
+            key.message = "Set profile devices"
+            contexts[context] = key; draw(context); sendStatus(context); return
+        }
+        let allAvailable = assignments.allSatisfy { kind, uid in
+            devices.contains { $0.uid == uid && (kind == "input" ? $0.input : $0.output) }
+        }
+        guard allAvailable else {
+            key.message = "Profile device offline"
+            contexts[context] = key; draw(context); sendStatus(context); return
+        }
+        let outputUID = key.settings["outputUID"] as? String ?? ""
+        let volume = key.settings["volume"] as? Int
+        if volume != nil && outputUID.isEmpty {
+            key.message = "Choose output for volume"
+            contexts[context] = key; draw(context); sendStatus(context); return
+        }
+        let applied = assignments.map { kind, uid in AudioDevices.select(uid: uid, kind: kind) }
+        let volumeApplied = volume.map { AudioDevices.setOutputVolume(uid: outputUID, percent: $0) } ?? true
+        key.message = applied.allSatisfy { $0 } && volumeApplied ? "Applying…" : "Partial apply"
+        contexts[context] = key
+        draw(context); sendStatus(context)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+            guard let self else { return }
+            self.refresh()
+            guard var latest = self.contexts[context] else { return }
+            let confirmed = assignments.allSatisfy { kind, uid in
+                self.devices.contains { device in
+                    device.uid == uid && (kind == "input" ? device.isDefaultInput :
+                        kind == "output" ? device.isDefaultOutput : device.isDefaultSystemOutput)
+                }
+            }
+            let volumeConfirmed = volume.map { desired in
+                AudioDevices.outputVolume(uid: outputUID).map { abs($0 - desired) <= 2 } ?? false
+            } ?? true
+            latest.message = confirmed && volumeApplied && volumeConfirmed ? "Profile active" : "Check audio settings"
+            self.contexts[context] = latest
+            self.draw(context); self.sendStatus(context)
+        }
+    }
+
     private func sendStatus(_ context: String) {
         guard let key = contexts[context] else { return }
         let values: [[String: Any]] = devices.map { device in
             ["uid": device.uid, "name": device.name, "input": device.input,
              "output": device.output, "isDefaultInput": device.isDefaultInput,
-             "isDefaultOutput": device.isDefaultOutput]
+             "isDefaultOutput": device.isDefaultOutput,
+             "isDefaultSystemOutput": device.isDefaultSystemOutput,
+             "volume": device.output ? (AudioDevices.outputVolume(uid: device.uid) as Any? ?? NSNull()) : NSNull()]
         }
         send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
               "payload": ["action": key.action, "devices": values, "message": key.message]])
@@ -186,6 +236,10 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             heading = "OUTPUT CYCLE"
             main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
             footer = "TAP TO SWITCH"
+        case "profile":
+            heading = "AUDIO PROFILE"
+            main = key.settings["profileName"] as? String ?? "PROFILE"
+            footer = "TAP TO APPLY"
         default:
             heading = "AUDIO STATUS"
             main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"

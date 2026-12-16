@@ -55,7 +55,7 @@ with socket.socket() as server:
             connection.sendall(('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n'
                                 'Connection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n').encode())
             assert read_frame(connection) == {'event': 'registerPlugin', 'uuid': 'test-plugin'}
-            for action in ('selectInput', 'selectOutput', 'cycleOutput', 'status'):
+            for action in ('selectInput', 'selectOutput', 'cycleOutput', 'profile', 'status'):
                 context = 'key-' + action
                 write_frame(connection, {
                     'event': 'willAppear', 'context': context,
@@ -77,6 +77,35 @@ with socket.socket() as server:
                 if message['event'] == 'setSettings' and message['context'] == 'key-selectInput':
                     assert message['payload']['uid'] == 'persistent-test-uid'
                     break
+            write_frame(connection, {
+                'event': 'sendToPlugin', 'context': 'key-profile',
+                'action': 'com.theandreyzakharov.fifine.audio.profile',
+                'payload': {'refresh': True}
+            })
+            while True:
+                message = read_frame(connection)
+                if message['event'] == 'sendToPropertyInspector' and message['context'] == 'key-profile':
+                    devices = message['payload']['devices']
+                    current_input = next(d['uid'] for d in devices if d['isDefaultInput'])
+                    current_output = next(d['uid'] for d in devices if d['isDefaultOutput'])
+                    break
+            write_frame(connection, {
+                'event': 'sendToPlugin', 'context': 'key-profile',
+                'action': 'com.theandreyzakharov.fifine.audio.profile',
+                'payload': {'settings': {'profileName': 'Current', 'inputUID': current_input,
+                                         'outputUID': current_output}}
+            })
+            while True:
+                message = read_frame(connection)
+                if message['event'] == 'setSettings' and message['context'] == 'key-profile':
+                    break
+            write_frame(connection, {'event': 'keyUp', 'context': 'key-profile',
+                                     'action': 'com.theandreyzakharov.fifine.audio.profile'})
+            while True:
+                message = read_frame(connection)
+                if message['event'] == 'sendToPropertyInspector' and message['context'] == 'key-profile':
+                    if message['payload']['message'] == 'Profile active':
+                        break
             print('audio native protocol: ok')
     finally:
         process.terminate()

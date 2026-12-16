@@ -92,6 +92,28 @@ enum AudioDevices {
         return true
     }
 
+    static func outputVolume(uid: String) -> Int? {
+        guard let id = deviceID(uid: uid) else { return nil }
+        var property = address(kAudioDevicePropertyVolumeScalar, scope: kAudioDevicePropertyScopeOutput)
+        guard AudioObjectHasProperty(id, &property) else { return nil }
+        var scalar: Float32 = 0
+        var size = UInt32(MemoryLayout<Float32>.size)
+        guard AudioObjectGetPropertyData(id, &property, 0, nil, &size, &scalar) == noErr,
+              scalar.isFinite else { return nil }
+        return Int((max(0, min(1, scalar)) * 100).rounded())
+    }
+
+    static func setOutputVolume(uid: String, percent: Int) -> Bool {
+        guard let id = deviceID(uid: uid) else { return false }
+        var property = address(kAudioDevicePropertyVolumeScalar, scope: kAudioDevicePropertyScopeOutput)
+        var settable = DarwinBoolean(false)
+        guard AudioObjectIsPropertySettable(id, &property, &settable) == noErr,
+              settable.boolValue else { return false }
+        var scalar = Float32(max(0, min(100, percent))) / 100
+        return AudioObjectSetPropertyData(id, &property, 0, nil,
+            UInt32(MemoryLayout<Float32>.size), &scalar) == noErr
+    }
+
     private static func deviceID(uid: String) -> AudioObjectID? {
         var property = address(kAudioHardwarePropertyDevices)
         var size: UInt32 = 0

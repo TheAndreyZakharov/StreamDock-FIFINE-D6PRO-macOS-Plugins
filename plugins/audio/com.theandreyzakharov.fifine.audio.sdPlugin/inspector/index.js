@@ -7,7 +7,8 @@ function render(payload){
   const kind=payload.action||action.split('.').pop();
   $('single').hidden=!['selectInput','selectOutput'].includes(kind);
   $('cycles').hidden=kind!=='cycleOutput';
-  $('description').textContent={selectInput:'Press the key to restore the selected system microphone.',selectOutput:'Press the key to set the system output.',cycleOutput:'Press the key to switch to the next available output.',status:'Shows the current system input and output.'}[kind]||'';
+  $('profile').hidden=kind!=='profile';
+  $('description').textContent={selectInput:'Press the key to restore the selected system microphone.',selectOutput:'Press the key to set the system output.',cycleOutput:'Press the key to switch to the next available output.',profile:'Press the key to apply a saved audio setup.',status:'Shows the current system input and output.'}[kind]||'';
   const compatible=devices.filter(d=>kind==='selectInput'?d.input:d.output);
   const chosen=settings.uid||'';
   $('device').replaceChildren(new Option('Choose a device',''));
@@ -26,6 +27,17 @@ function render(payload){
     input.type='checkbox';input.checked=true;input.dataset.uid=uid;
     label.append(input,document.createTextNode('Saved output (offline)'));$('choices').append(label);
   }
+  $('profileName').value=settings.profileName||'';
+  for(const [field,isInput] of [['outputUID',false],['inputUID',true],['systemOutputUID',false]]){
+    const menu=$(field),saved=settings[field]||'';
+    menu.replaceChildren(new Option('Do not change',''));
+    for(const d of devices.filter(d=>isInput?d.input:d.output))menu.add(new Option(d.name,d.uid));
+    if(saved&&!devices.some(d=>d.uid===saved))menu.add(new Option('Saved device (offline)',saved));
+    menu.value=saved;
+  }
+  $('setVolume').checked=Number.isInteger(settings.volume);
+  $('volume').disabled=!$('setVolume').checked;
+  $('volume').value=Number.isInteger(settings.volume)?String(settings.volume):'60';
   $('message').textContent=payload.message||'';
 }
 function connectElgatoStreamDeckSocket(port,uuid,event,app,info){
@@ -35,4 +47,8 @@ function connectElgatoStreamDeckSocket(port,uuid,event,app,info){
 }
 $('device').addEventListener('change',()=>{settings.uid=$('device').value;send({settings:{uid:settings.uid}});});
 $('choices').addEventListener('change',()=>{settings.uids=[...$('choices').querySelectorAll('input:checked')].map(e=>e.dataset.uid);send({settings:{uids:settings.uids}});});
+for(const field of ['profileName','outputUID','inputUID','systemOutputUID'])$(field).addEventListener('change',()=>{settings[field]=$(field).value;send({settings:{[field]:settings[field]}});});
+function updateVolume(){settings.volume=$('setVolume').checked?Math.max(0,Math.min(100,Number($('volume').value))):null;$('volume').disabled=!$('setVolume').checked;send({settings:{volume:settings.volume}});}
+$('setVolume').addEventListener('change',updateVolume);
+$('volume').addEventListener('change',updateVolume);
 $('refresh').addEventListener('click',()=>send({refresh:true}));
