@@ -22,6 +22,8 @@ The separate Weather plugin then displayed a live Open-Meteo temperature for Mos
 
 Its city picker was later checked with `Paris`: the inspector listed Paris in France and several US states. Choosing Paris, Texas changed the weather button, and choosing Moscow, Russia restored the original location. This checks disambiguation without silently taking the first result.
 
+Weather v0.2 added five actions: Current Weather, Weather Metric, Forecast, Weather Overview, and Weather Carousel. Each was installed and assigned to a separate key on page 2 of Scene 1. The app preview showed live Moscow values for each action; changing the metric to wind speed showed 5 km/h, Forecast showed tomorrow's high/low and rain probability, Overview combined temperature, humidity, wind, and precipitation, and Carousel visibly changed to its forecast screen automatically. An explicit Search button and Enter handler avoid focus loss during slow input in the embedded Property Inspector. These are app-preview observations; the physical LCD and physical key events are still unverified.
+
 ## Architecture decision
 
 Use the confirmed HTML/JavaScript WebSocket route for the common plugin runtime and Property Inspector. Add native macOS helpers only for functions that require system APIs. Each finished plugin will have an independent `.sdPlugin` directory and package. The test plugin remains isolated under `research/`.

@@ -1,22 +1,58 @@
 {
   "Actions": [
     {
-      "Icon": "images/weather.png",
+      "Icon": "images/current.png",
       "Name": "Current Weather",
-      "States": [{ "Image": "images/weather.png" }],
+      "States": [{ "Image": "images/current.png" }],
       "Controllers": ["Keypad"],
       "Tooltip": "Current temperature and conditions for a chosen city",
       "UUID": "com.theandreyzakharov.fifine.weather.current",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/metric.png",
+      "Name": "Weather Metric",
+      "States": [{ "Image": "images/metric.png" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Show humidity, wind, pressure, rain and more",
+      "UUID": "com.theandreyzakharov.fifine.weather.metric",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/forecast.png",
+      "Name": "Forecast",
+      "States": [{ "Image": "images/forecast.png" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Daily high, low and rain chance; press to change day",
+      "UUID": "com.theandreyzakharov.fifine.weather.forecast",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/overview.png",
+      "Name": "Weather Overview",
+      "States": [{ "Image": "images/overview.png" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Temperature, humidity, wind and rain together",
+      "UUID": "com.theandreyzakharov.fifine.weather.overview",
+      "PropertyInspectorPath": "inspector/index.html"
+    },
+    {
+      "Icon": "images/carousel.png",
+      "Name": "Weather Carousel",
+      "States": [{ "Image": "images/carousel.png" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Cycle through weather views automatically or on press",
+      "UUID": "com.theandreyzakharov.fifine.weather.carousel",
       "PropertyInspectorPath": "inspector/index.html"
     }
   ],
   "SDKVersion": 1,
   "Author": "TheAndreyZakharov",
   "Name": "Weather",
-  "Description": "Current weather from Open-Meteo without an API key.",
-  "Icon": "images/weather.png",
+  "Description": "Current conditions, metrics, forecasts, overview and carousel from Open-Meteo.",
+  "Icon": "images/current.png",
   "CodePath": "plugin/index.html",
-  "Version": "0.1.0",
+  "Version": "0.2.0",
   "OS": [{ "Platform": "mac", "MinimumVersion": "11.0" }],
   "Software": { "MinimumVersion": "2.10" }
 }

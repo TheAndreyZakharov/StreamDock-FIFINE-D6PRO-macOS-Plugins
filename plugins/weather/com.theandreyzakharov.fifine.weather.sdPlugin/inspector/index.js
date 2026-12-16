@@ -3,15 +3,30 @@
 const city = document.getElementById('city');
 const results = document.getElementById('results');
 const selectButton = document.getElementById('save');
+const searchButton = document.getElementById('search');
 const status = document.getElementById('status');
+const heading = document.getElementById('heading');
+const metric = document.getElementById('metric');
+const day = document.getElementById('day');
+const unit = document.getElementById('unit');
+const interval = document.getElementById('interval');
+const hint = document.getElementById('hint');
 let socket;
 let context;
 let action;
-let debounce;
 
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   context = uuid;
   action = JSON.parse(info).action;
+  const mode = action.split('.').pop();
+  const titles = { current: 'Current Weather', metric: 'Weather Metric', forecast: 'Forecast', overview: 'Weather Overview', carousel: 'Weather Carousel' };
+  heading.textContent = titles[mode] || 'Weather';
+  document.getElementById('metric-wrap').style.display = mode === 'metric' ? 'block' : 'none';
+  document.getElementById('carousel-wrap').style.display = mode === 'carousel' ? 'block' : 'none';
+  hint.textContent = mode === 'forecast' ? 'Press the key to view the next day.'
+    : mode === 'carousel' ? 'Press the key to switch view immediately.'
+      : 'Press the key to refresh.';
+  updateDayVisibility();
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({ uuid, event }));
@@ -20,8 +35,14 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   socket.addEventListener('message', ({ data }) => {
     try {
       const message = JSON.parse(data);
-      if (message.event === 'didReceiveSettings' && typeof message.payload?.settings?.city === 'string') {
-        city.value = message.payload.settings.city;
+      if (message.event === 'didReceiveSettings') {
+        const settings = message.payload?.settings || {};
+        if (typeof settings.city === 'string' && document.activeElement !== city) city.value = settings.city;
+        if (typeof settings.metric === 'string') metric.value = settings.metric;
+        if (Number.isSafeInteger(settings.dayOffset)) day.value = String(settings.dayOffset);
+        if (typeof settings.unit === 'string') unit.value = settings.unit;
+        if (Number.isFinite(settings.carouselInterval)) interval.value = String(settings.carouselInterval);
+        updateDayVisibility();
       }
       if (message.event === 'sendToPropertyInspector') {
         const payload = message.payload || {};
@@ -55,8 +76,7 @@ function send(payload) {
   socket.send(JSON.stringify({ event: 'sendToPlugin', action, context, payload }));
 }
 
-city.addEventListener('input', () => {
-  clearTimeout(debounce);
+function searchCity() {
   results.replaceChildren();
   results.disabled = true;
   selectButton.disabled = true;
@@ -66,11 +86,36 @@ city.addEventListener('input', () => {
     return;
   }
   status.textContent = 'Searching…';
-  debounce = setTimeout(() => send({ search: name }), 400);
+  send({ search: name });
+}
+
+city.addEventListener('input', () => {
+  results.replaceChildren();
+  results.disabled = true;
+  selectButton.disabled = true;
+  status.textContent = '';
 });
+city.addEventListener('keydown', event => {
+  if (event.key === 'Enter') { event.preventDefault(); searchCity(); }
+});
+searchButton.addEventListener('click', searchCity);
 
 selectButton.addEventListener('click', () => {
   if (results.disabled || !results.value) return;
   status.textContent = 'Loading weather…';
   send({ choose: Number(results.value) });
 });
+
+function updateDayVisibility() {
+  const mode = action?.split('.').pop();
+  document.getElementById('day-wrap').style.display =
+    mode === 'forecast' || (mode === 'metric' && metric.value === 'rainChance') ? 'block' : 'none';
+}
+
+metric.addEventListener('change', () => {
+  updateDayVisibility();
+  send({ settings: { metric: metric.value } });
+});
+day.addEventListener('change', () => send({ settings: { dayOffset: Number(day.value) } }));
+unit.addEventListener('change', () => send({ settings: { unit: unit.value } }));
+interval.addEventListener('change', () => send({ settings: { carouselInterval: Number(interval.value) } }));

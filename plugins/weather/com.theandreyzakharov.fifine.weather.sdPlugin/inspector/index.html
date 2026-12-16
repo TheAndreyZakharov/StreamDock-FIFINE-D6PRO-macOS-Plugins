@@ -16,12 +16,38 @@
   </style>
 </head>
 <body>
-  <h2>Current Weather</h2>
+  <h2 id="heading">Weather</h2>
   <label for="city">City</label>
-  <input id="city" placeholder="Search city" autocomplete="off">
+  <div class="row"><input id="city" placeholder="Search city" autocomplete="off"><button id="search">Search</button></div>
   <label for="results" style="margin-top:14px">Search results</label>
   <div class="row"><select id="results" disabled><option>Enter a city to search</option></select><button id="save" disabled>Select</button></div>
-  <p>Uses live Open-Meteo data. Press the key to refresh.</p>
+  <div id="metric-wrap" style="display:none">
+    <label for="metric" style="margin-top:14px">Metric</label>
+    <select id="metric">
+      <option value="humidity">Humidity</option><option value="feels">Feels like</option>
+      <option value="wind">Wind speed</option><option value="gust">Wind gusts</option>
+      <option value="pressure">Sea-level pressure</option><option value="rain">Precipitation</option>
+      <option value="rainChance">Daily rain chance</option><option value="cloud">Cloud cover</option>
+      <option value="visibility">Visibility</option><option value="dew">Dew point</option>
+      <option value="uv">UV index</option>
+    </select>
+  </div>
+  <div id="day-wrap" style="display:none">
+    <label for="day" style="margin-top:14px">Forecast day</label>
+    <select id="day">
+      <option value="0">Today</option><option value="1" selected>Tomorrow</option>
+      <option value="2">Day 3</option><option value="3">Day 4</option>
+      <option value="4">Day 5</option><option value="5">Day 6</option><option value="6">Day 7</option>
+    </select>
+  </div>
+  <label for="unit" style="margin-top:14px">Temperature unit</label>
+  <select id="unit"><option value="celsius">Celsius</option><option value="fahrenheit">Fahrenheit</option></select>
+  <div id="carousel-wrap" style="display:none">
+    <label for="interval" style="margin-top:14px">Auto-switch interval (seconds)</label>
+    <input id="interval" type="number" min="3" max="60" value="6">
+  </div>
+  <p id="hint">Press the key to refresh.</p>
+  <p>Weather data by <a href="https://open-meteo.com/" style="color:#72d8f2">Open-Meteo</a>.</p>
   <p id="status" role="status"></p>
   <script src="index.js"></script>
 </body>
