@@ -1,0 +1,22 @@
+{
+  "Actions": [
+    {
+      "Icon": "images/weather.png",
+      "Name": "Current Weather",
+      "States": [{ "Image": "images/weather.png" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Current temperature and conditions for a chosen city",
+      "UUID": "com.theandreyzakharov.fifine.weather.current",
+      "PropertyInspectorPath": "inspector/index.html"
+    }
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "Weather",
+  "Description": "Current weather from Open-Meteo without an API key.",
+  "Icon": "images/weather.png",
+  "CodePath": "plugin/index.html",
+  "Version": "0.1.0",
+  "OS": [{ "Platform": "mac", "MinimumVersion": "11.0" }],
+  "Software": { "MinimumVersion": "2.10" }
+}

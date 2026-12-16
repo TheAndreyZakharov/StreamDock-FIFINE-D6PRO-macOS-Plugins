@@ -5,6 +5,7 @@
 - macOS 27.0.1, Apple Silicon (`arm64`).
 - FIFINE Control Deck 2.10.179.426 is installed at `/Applications/fifine Control Deck.app`.
 - The app reports `D6 PRO_0B11` as connected and displays a 5 × 3 key grid.
+- The app log reports D6 Pro firmware `V3.D6.1.009` for the connected device.
 - User plugins are loaded from `~/Library/Application Support/HotSpot/StreamDock/plugins/`.
 - Installed plugins use `.sdPlugin` directories with a root `manifest.json`. The installed Weather plugin uses `CodePath` for an HTML/JavaScript runtime; the installed audio switcher uses `CodePathMac` for a native executable.
 - The official [StreamDock Plugin SDK](https://github.com/MiraboxSpace/StreamDock-Plugin-SDK) includes JavaScript, Node.js, Python, C++, Qt, and Vue templates. Its documentation is linked from that repository.
@@ -15,7 +16,9 @@ The source for a development-only plugin is in `research/poc/`. It was installed
 
 The HTML runtime connected to the local WebSocket. A generated 126 × 126 PNG appeared in the app's key preview. The Property Inspector opened; changing the label to `HELLO` updated the preview. After restarting Control Deck, the label was restored from saved settings. This confirms `willAppear`, `setImage`, `sendToPlugin`, `setSettings`, and `didReceiveSettings` for this app version.
 
-The physical LCD display and `keyUp` event still require a physical button press. Firmware version, reliable animation rate, RGB control, and other native APIs remain unverified. The test plugin must not be presented as a finished user plugin.
+The physical LCD display and `keyUp` event still require a physical button press. Reliable animation rate, RGB control, and other native APIs remain unverified. The test plugin must not be presented as a finished user plugin.
+
+The separate Weather plugin then displayed a live Open-Meteo temperature for Moscow, visibly changed its accent arc in the app preview, and restored the saved city after restarting Control Deck. The physical display and key press remain unverified.
 
 ## Architecture decision
 

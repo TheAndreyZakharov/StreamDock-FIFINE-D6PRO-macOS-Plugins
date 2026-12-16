@@ -5863,7 +5863,7 @@ Mock Providers предназначены только для разработк
 - [x] Определить версию macOS.
 - [x] Определить архитектуру Mac.
 - [x] Определить версию Control Deck.
-- [ ] Определить версию прошивки D6 Pro.
+- [x] Определить версию прошивки D6 Pro.
 - [x] Изучить официальный SDK.
 - [ ] Изучить работающие macOS-плагины.
 - [x] Определить формат плагина.
@@ -5968,15 +5968,15 @@ Mock Providers предназначены только для разработк
 
 ## Phase 6 — Weather
 
-- [ ] Open-Meteo Client.
-- [ ] Geocoding.
+- [x] Open-Meteo Client.
+- [x] Geocoding.
 - [ ] Сохраненные города.
-- [ ] Current Weather.
+- [x] Current Weather.
 - [ ] Weather Metric.
 - [ ] Forecast.
 - [ ] Weather Carousel.
 - [ ] Погодные иконки.
-- [ ] Property Inspector.
+- [x] Property Inspector.
 - [ ] Кеширование.
 - [ ] Тестирование.
 
