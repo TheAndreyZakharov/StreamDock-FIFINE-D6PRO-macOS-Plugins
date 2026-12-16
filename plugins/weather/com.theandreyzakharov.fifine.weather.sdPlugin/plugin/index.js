@@ -4,6 +4,7 @@ const ACTION = 'com.theandreyzakharov.fifine.weather.current';
 const CACHE_MS = 15 * 60 * 1000;
 const instances = new Map();
 const requests = new Map();
+const searches = new Map();
 const canvas = document.createElement('canvas');
 canvas.width = canvas.height = 126;
 const ctx = canvas.getContext('2d');
@@ -74,7 +75,37 @@ async function fetchJSON(url, signal) {
   return data;
 }
 
-async function update(context, searchCity = '') {
+async function search(context, name) {
+  const state = instances.get(context);
+  if (!state) return;
+  searches.get(context)?.abort();
+  const controller = new AbortController();
+  searches.set(context, controller);
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const query = new URLSearchParams({ name, count: '10', language: 'en', format: 'json' });
+    const response = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?${query}`, controller.signal);
+    state.searchResults = (response.results || []).map(place => ({
+      id: place.id,
+      name: place.name,
+      admin1: place.admin1 || '',
+      country: place.country || '',
+      latitude: place.latitude,
+      longitude: place.longitude,
+      timezone: place.timezone || ''
+    }));
+    send('sendToPropertyInspector', context, { query: name, results: state.searchResults, error: '' }, ACTION);
+  } catch (error) {
+    if (error.name !== 'AbortError' || searches.get(context) === controller) {
+      send('sendToPropertyInspector', context, { query: name, results: [], error: error.message }, ACTION);
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (searches.get(context) === controller) searches.delete(context);
+  }
+}
+
+async function update(context) {
   const state = instances.get(context);
   if (!state) return;
   requests.get(context)?.abort();
@@ -84,17 +115,6 @@ async function update(context, searchCity = '') {
   state.status = 'LOADING';
   draw(context);
   try {
-    if (searchCity) {
-      const query = new URLSearchParams({ name: searchCity, count: '1', language: 'en', format: 'json' });
-      const places = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?${query}`, controller.signal);
-      const place = places.results?.[0];
-      if (!place) throw new Error('City not found');
-      state.cityName = place.name;
-      state.latitude = place.latitude;
-      state.longitude = place.longitude;
-      send('setSettings', context, { city: state.cityName, latitude: state.latitude, longitude: state.longitude });
-      send('sendToPropertyInspector', context, { city: state.cityName, error: '' }, ACTION);
-    }
     if (!Number.isFinite(state.latitude) || !Number.isFinite(state.longitude)) {
       state.status = 'SET CITY';
       draw(context);
@@ -131,7 +151,7 @@ function handle(message) {
       instances.set(context, {
         cityName: typeof settings.city === 'string' ? settings.city : '',
         latitude: Number(settings.latitude), longitude: Number(settings.longitude),
-        status: 'SET CITY', data: null, updated: 0
+        status: 'SET CITY', data: null, updated: 0, searchResults: []
       });
       if (settings.latitude == null || settings.longitude == null) {
         instances.get(context).latitude = NaN;
@@ -144,8 +164,26 @@ function handle(message) {
       update(context);
       break;
     case 'sendToPlugin': {
-      const city = message.payload?.city;
-      if (typeof city === 'string' && city.trim().length >= 2) update(context, city.trim());
+      const state = instances.get(context);
+      if (!state) break;
+      const name = message.payload?.search;
+      if (typeof name === 'string' && name.trim().length >= 2) search(context, name.trim());
+      const choice = message.payload?.choose;
+      if (Number.isSafeInteger(choice)) {
+        const place = state.searchResults.find(result => result.id === choice);
+        if (!place) break;
+        state.cityName = place.name;
+        state.latitude = place.latitude;
+        state.longitude = place.longitude;
+        state.data = null;
+        state.updated = 0;
+        send('setSettings', context, {
+          city: place.name, cityId: place.id, latitude: place.latitude,
+          longitude: place.longitude, timezone: place.timezone
+        });
+        send('sendToPropertyInspector', context, { selected: place, error: '' }, ACTION);
+        update(context);
+      }
       break;
     }
     case 'didReceiveSettings': {
@@ -161,6 +199,8 @@ function handle(message) {
     case 'willDisappear':
       requests.get(context)?.abort();
       requests.delete(context);
+      searches.get(context)?.abort();
+      searches.delete(context);
       instances.delete(context);
       break;
   }

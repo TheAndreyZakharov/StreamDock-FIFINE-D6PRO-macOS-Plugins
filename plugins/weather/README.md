@@ -10,10 +10,10 @@ Alternatively, copy `com.theandreyzakharov.fifine.weather.sdPlugin` into `~/Libr
 
 ## Use
 
-Drag **Custom → Current Weather** to a key. Enter a city in the Property Inspector and select **Apply**. The plugin resolves the city through Open-Meteo geocoding, saves its coordinates in Control Deck settings, and fetches current conditions. Press the key to refresh. Automatic refresh runs every 15 minutes. If a refresh fails, the last value remains visible with an `OFFLINE` or `TIMEOUT` label; a new action with no data shows that status alone.
+Drag **Custom → Current Weather** to a key. Enter a city in the Property Inspector, choose the correct result using its region and country, then select **Select**. The plugin saves that location's ID, coordinates, and timezone in Control Deck settings and fetches current conditions. Press the key to refresh. Automatic refresh runs every 15 minutes. If a refresh fails, the last value remains visible with an `OFFLINE` or `TIMEOUT` label; a new action with no data shows that status alone.
 
 This plugin currently implements only the Current Weather action. Forecast, metrics, overview, carousel, localization, and release packaging remain in the development plan.
 
 ## Tested
 
-On macOS 27.0.1, FIFINE Control Deck 2.10.179.426, and connected D6 Pro firmware V3.D6.1.009: the action appeared in Control Deck, displayed live data for Moscow, animated in the app preview, and restored the selected city after an app restart. The physical LCD image and physical press to refresh are still awaiting direct verification.
+On macOS 27.0.1, FIFINE Control Deck 2.10.179.426, and connected D6 Pro firmware V3.D6.1.009: the action appeared in Control Deck, displayed live data for Moscow, animated in the app preview, and restored the selected city after an app restart. A search for Paris showed several regions; explicitly choosing Paris, Texas displayed its weather, then selecting Moscow restored the original city. The physical LCD image and physical press to refresh are still awaiting direct verification.

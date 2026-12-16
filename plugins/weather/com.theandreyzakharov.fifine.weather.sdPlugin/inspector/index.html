@@ -7,8 +7,10 @@
     h2 { margin: 0 0 18px; font-size: 17px; }
     label { display: block; margin-bottom: 8px; font-weight: 600; }
     .row { display: flex; gap: 8px; }
-    input { min-width: 0; flex: 1; padding: 10px; border: 1px solid #35596b; border-radius: 8px; background: #17212c; color: #fff; }
+    input, select { box-sizing: border-box; min-width: 0; width: 100%; padding: 10px; border: 1px solid #35596b; border-radius: 8px; background: #17212c; color: #fff; }
+    select { flex: 1; }
     button { padding: 10px 14px; border: 0; border-radius: 8px; background: #41c7eb; color: #051017; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
     p { color: #a3b6c0; line-height: 1.45; }
     #status { min-height: 20px; color: #e7ad81; }
   </style>
@@ -16,7 +18,9 @@
 <body>
   <h2>Current Weather</h2>
   <label for="city">City</label>
-  <div class="row"><input id="city" placeholder="City, country" autocomplete="off"><button id="save">Apply</button></div>
+  <input id="city" placeholder="Search city" autocomplete="off">
+  <label for="results" style="margin-top:14px">Search results</label>
+  <div class="row"><select id="results" disabled><option>Enter a city to search</option></select><button id="save" disabled>Select</button></div>
   <p>Uses live Open-Meteo data. Press the key to refresh.</p>
   <p id="status" role="status"></p>
   <script src="index.js"></script>

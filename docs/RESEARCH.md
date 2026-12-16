@@ -20,6 +20,8 @@ The physical LCD display and `keyUp` event still require a physical button press
 
 The separate Weather plugin then displayed a live Open-Meteo temperature for Moscow, visibly changed its accent arc in the app preview, and restored the saved city after restarting Control Deck. The physical display and key press remain unverified.
 
+Its city picker was later checked with `Paris`: the inspector listed Paris in France and several US states. Choosing Paris, Texas changed the weather button, and choosing Moscow, Russia restored the original location. This checks disambiguation without silently taking the first result.
+
 ## Architecture decision
 
 Use the confirmed HTML/JavaScript WebSocket route for the common plugin runtime and Property Inspector. Add native macOS helpers only for functions that require system APIs. Each finished plugin will have an independent `.sdPlugin` directory and package. The test plugin remains isolated under `research/`.
