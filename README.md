@@ -1,0 +1,1 @@
+# StreamDock-FIFINE-D6PRO-macOS-Plugins
