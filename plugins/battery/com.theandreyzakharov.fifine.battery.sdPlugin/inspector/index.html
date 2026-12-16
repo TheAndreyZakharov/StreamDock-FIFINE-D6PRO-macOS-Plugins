@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>Battery Monitor Settings</title>
+  <style>
+    body { margin:0; padding:18px; background:#080c12; color:#f4f9fb; font:14px system-ui,sans-serif; }
+    h2 { margin:0 0 16px; font-size:17px; }
+    label { display:block; margin:16px 0 7px; font-weight:600; }
+    select,input { width:100%; box-sizing:border-box; padding:10px; border:1px solid #37525b; border-radius:8px; background:#17232b; color:white; }
+    #devices { display:grid; gap:8px; }
+    .device { display:flex; align-items:center; gap:8px; padding:8px; border:1px solid #2b414c; border-radius:8px; background:#111b23; }
+    .device input { width:auto; }
+    .device span { flex:1; }
+    .device button { background:#273943; color:#e3edf0; border:0; border-radius:6px; padding:6px; cursor:pointer; }
+    small { color:#a3b7c0; }
+    p { color:#a3b7c0; line-height:1.4; }
+    #status { color:#f0b88b; }
+  </style>
+</head>
+<body>
+  <h2 id="title">Battery Monitor</h2>
+  <div id="single"><label for="device">Device</label><select id="device"><option value="">Select a device</option></select></div>
+  <div id="multiple" hidden><label>Devices (in display order)</label><div id="devices"></div></div>
+  <div id="rotation" hidden>
+    <label><input id="auto" type="checkbox" style="width:auto"> Auto rotate</label>
+    <label for="interval">Interval (seconds)</label><input id="interval" type="number" min="3" max="60" value="10">
+  </div>
+  <p>Known devices remain in this list when disconnected. Press a device key to refresh; press a carousel key to advance.</p>
+  <p id="status" role="status"></p>
+  <script src="index.js"></script>
+</body>
+</html>

@@ -27,3 +27,7 @@ Weather v0.2 added five actions: Current Weather, Weather Metric, Forecast, Weat
 ## Architecture decision
 
 Use the confirmed HTML/JavaScript WebSocket route for the common plugin runtime and Property Inspector. Add native macOS helpers only for functions that require system APIs. Each finished plugin will have an independent `.sdPlugin` directory and package. The test plugin remains isolated under `research/`.
+
+## Native Battery Monitor research
+
+`IOPSCopyPowerSourcesInfo` and `IOPSGetPowerSourceDescription` returned the local MacBook's internal battery at 100%, including a hardware serial number for stable key binding. `system_profiler SPBluetoothDataType` returned no connected Bluetooth device data in this session, so no external-device claim is verified. The Battery Monitor uses a Swift native `CodePathMac` process because an HTML plugin cannot read IOKit directly. The native process connected to FIFINE Control Deck according to its log; a local WebSocket protocol test confirmed `registerPlugin`, `setImage`, device listing, and `setSettings`. The app window was unavailable to the UI automation after this installation, so visual key and physical-device behavior remain unverified.

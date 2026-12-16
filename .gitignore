@@ -1,3 +1,4 @@
 .DS_Store
 dist/
 *.log
+plugins/battery/*.sdPlugin/bin/battery

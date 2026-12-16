@@ -17,6 +17,10 @@ if [[ ${#bundles[@]} -ne 1 || ! -f "${bundles[0]}/manifest.json" ]]; then
   exit 1
 fi
 
+if [[ -f "$plugin_dir/build.sh" ]]; then
+  bash "$plugin_dir/build.sh"
+fi
+
 mkdir -p "$repo_root/dist"
 archive="$repo_root/dist/$plugin_name-macOS-arm64.zip"
 ditto -c -k --sequesterRsrc --keepParent "${bundles[0]}" "$archive"

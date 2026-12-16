@@ -5934,13 +5934,13 @@ Mock Providers предназначены только для разработк
 
 ## Phase 3 — Battery Monitor
 
-- [ ] MacBook Battery.
+- [x] MacBook Battery через IOKit Power Sources.
 - [ ] Обнаружение внешних устройств.
-- [ ] Реестр известных устройств.
-- [ ] Battery Device.
-- [ ] Battery Carousel.
-- [ ] Battery Overview.
-- [ ] Property Inspector.
+- [x] Реестр известных устройств с серийным ID и последним уровнем.
+- [x] Battery Device (базовая реализация).
+- [x] Battery Carousel (базовая реализация).
+- [x] Battery Overview (базовая реализация).
+- [x] Property Inspector (выбор устройств и интервала).
 - [ ] Тестирование отключения и подключения.
 
 ## Phase 4 — AI Usage Monitor
