@@ -1,0 +1,22 @@
+{
+  "Actions": [
+    {
+      "Icon": "images/action.png",
+      "Name": "Connection Test",
+      "States": [{ "Image": "images/action.png" }],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Test button rendering, presses, and saved settings",
+      "UUID": "com.theandreyzakharov.fifine.poc.test",
+      "PropertyInspectorPath": "inspector/index.html"
+    }
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "FIFINE Connection Test",
+  "Description": "A development-only test of the Control Deck plugin protocol.",
+  "Icon": "images/action.png",
+  "CodePath": "plugin/index.html",
+  "Version": "0.1.0",
+  "OS": [{ "Platform": "mac", "MinimumVersion": "11.0" }],
+  "Software": { "MinimumVersion": "2.10" }
+}
