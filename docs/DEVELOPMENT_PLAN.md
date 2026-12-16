@@ -5945,9 +5945,9 @@ Mock Providers предназначены только для разработк
 
 ## Phase 4 — AI Usage Monitor
 
-- [ ] Codex Provider.
-- [ ] Поддерживаемая авторизация.
-- [ ] Получение лимитов.
+- [x] Codex Provider через один локальный App Server.
+- [x] Использование существующей авторизации Codex CLI.
+- [x] Получение реальных окон лимитов.
 - [ ] Dual Rings.
 - [ ] Reset Countdown.
 - [ ] Property Inspector.
