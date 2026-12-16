@@ -10,6 +10,6 @@ The plugin changes system defaults only when a selection key is pressed. It does
 
 ## Verification
 
-Run `bash plugins/audio/tests/run_probe.sh` to print the live, read-only JSON inventory. The probe does not alter system settings. A macOS execution sandbox may hide audio devices; the normal user session returned 14 devices on the development Mac. `python3 plugins/audio/tests/native_protocol_test.py` checks registration, PNG images for all four actions, and settings persistence with a local WebSocket host. It does not switch devices.
+Run `bash plugins/audio/tests/run_probe.sh` to print the live, read-only JSON inventory. The probe does not alter system settings. A macOS execution sandbox may hide audio devices; the normal user session returned 14 devices on the development Mac. `bash plugins/audio/tests/run_self_select_test.sh` re-selects only the existing default input and output, confirms they remain selected, and rejects an offline UID. `python3 plugins/audio/tests/native_protocol_test.py` checks registration, PNG images for all four actions, and settings persistence with a local WebSocket host. It does not switch devices.
 
 Apple's [CoreAudio documentation](https://developer.apple.com/documentation/CoreAudio) describes the hardware system and device properties. [`AudioObjectSetPropertyData`](https://developer.apple.com/documentation/coreaudio/audioobjectsetpropertydata%28_%3A_%3A_%3A_%3A_%3A_%3A%29) may apply changes asynchronously, which is why the plugin must verify the resulting default.
