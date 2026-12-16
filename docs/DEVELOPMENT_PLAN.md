@@ -6002,17 +6002,19 @@ Mock Providers предназначены только для разработк
 
 ## Phase 8 — Activity Tracker
 
-- [ ] Activity Detection.
-- [ ] AFK.
+- [x] Базовое определение активности через Core Graphics.
+- [x] Настраиваемый AFK-порог с включённым grace period.
 - [ ] Session Tracking.
-- [ ] Application Tracking.
-- [ ] SQLite.
-- [ ] Activity Time.
+- [x] Учёт времени по bundle ID активного приложения.
+- [x] Локальное хранение дневной статистики в SQLite.
+- [x] Activity Time за сегодня.
+- [x] Application Time за сегодня.
+- [x] Activity Control: пауза и возобновление.
 - [ ] Activity Graph.
 - [ ] Goals.
 - [ ] Optional Background Mode.
-- [ ] Property Inspector.
-- [ ] Тестирование.
+- [x] Property Inspector для приложения и AFK-порога.
+- [ ] Проверка подсчёта в Control Deck и на физических кнопках.
 
 ## Phase 9 — Calendar
 

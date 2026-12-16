@@ -1,0 +1,16 @@
+{
+  "Actions": [
+    {"Icon":"images/time.png","Name":"Activity Time","States":[{"Image":"images/time.png"}],"Controllers":["Keypad"],"Tooltip":"Active time today","UUID":"com.theandreyzakharov.fifine.activity.time","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/application.png","Name":"Application Time","States":[{"Image":"images/application.png"}],"Controllers":["Keypad"],"Tooltip":"Active time in one application","UUID":"com.theandreyzakharov.fifine.activity.application","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/control.png","Name":"Activity Control","States":[{"Image":"images/control.png"}],"Controllers":["Keypad"],"Tooltip":"Pause or resume activity tracking","UUID":"com.theandreyzakharov.fifine.activity.control","PropertyInspectorPath":"inspector/index.html"}
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "Activity Tracker",
+  "Description": "Local active time tracking by application for macOS.",
+  "Icon": "images/time.png",
+  "CodePathMac": "bin/activity",
+  "Version": "0.1.0",
+  "OS": [{"Platform":"mac","MinimumVersion":"11.0"}],
+  "Software": {"MinimumVersion":"2.10"}
+}

@@ -3,3 +3,4 @@ dist/
 *.log
 plugins/battery/*.sdPlugin/bin/battery
 plugins/system/*.sdPlugin/bin/system
+plugins/activity/*.sdPlugin/bin/activity

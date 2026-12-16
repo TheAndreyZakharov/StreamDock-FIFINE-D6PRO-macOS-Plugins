@@ -1,0 +1,183 @@
+import AppKit
+import CoreText
+import Foundation
+
+private let prefix = "com.theandreyzakharov.fifine.activity."
+private let actions: Set<String> = ["time", "application", "control"]
+
+struct ActivityKey {
+    var action: String
+    var settings: [String: Any]
+}
+
+final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
+    private let recorder: ActivityRecorder
+    private let uuid: String
+    private let registerEvent: String
+    private var session: URLSession!
+    private var socket: URLSessionWebSocketTask!
+    private var contexts: [String: ActivityKey] = [:]
+    private var phase: CGFloat = 0
+
+    init(port: String, uuid: String, registerEvent: String) throws {
+        self.uuid = uuid
+        self.registerEvent = registerEvent
+        let support = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/FIFINEPluginSuite", isDirectory: true)
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        recorder = try ActivityRecorder(path: support.appendingPathComponent("activity.sqlite3").path)
+        super.init()
+        session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+        socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
+        socket.resume()
+        receive()
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            self.recorder.sample()
+            self.phase += 0.24
+            self.drawAll()
+        }
+    }
+
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                    didOpenWithProtocol protocol: String?) {
+        send(["event": registerEvent, "uuid": uuid])
+    }
+
+    private func send(_ object: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: object),
+              let value = String(data: data, encoding: .utf8) else { return }
+        socket.send(.string(value)) { error in
+            if let error { fputs("Activity send: \(error)\n", stderr) }
+        }
+    }
+
+    private func receive() {
+        socket.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let message):
+                if case .string(let text) = message, let data = text.data(using: .utf8),
+                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    DispatchQueue.main.async { self.handle(object) }
+                }
+                self.receive()
+            case .failure(let error): fputs("Activity receive: \(error)\n", stderr)
+            }
+        }
+    }
+
+    private func handle(_ message: [String: Any]) {
+        guard let event = message["event"] as? String,
+              let context = message["context"] as? String else { return }
+        let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
+        let payload = message["payload"] as? [String: Any] ?? [:]
+        switch event {
+        case "willAppear":
+            guard actions.contains(action) else { return }
+            contexts[context] = ActivityKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
+            if action == "control", let minutes = contexts[context]?.settings["afkMinutes"] as? NSNumber {
+                recorder.afkAfter = min(3600, max(60, minutes.doubleValue * 60))
+            }
+            draw(context)
+        case "willDisappear": contexts.removeValue(forKey: context)
+        case "didReceiveSettings":
+            guard var key = contexts[context] else { return }
+            key.settings = payload["settings"] as? [String: Any] ?? [:]
+            contexts[context] = key
+            if key.action == "control", let minutes = key.settings["afkMinutes"] as? NSNumber {
+                recorder.afkAfter = min(3600, max(60, minutes.doubleValue * 60))
+            }
+            draw(context)
+        case "keyUp":
+            if contexts[context]?.action == "control" {
+                recorder.setPaused(!recorder.isPaused)
+                drawAll()
+            }
+        case "sendToPlugin":
+            guard var key = contexts[context] else { return }
+            if let settings = payload["settings"] as? [String: Any] {
+                key.settings.merge(settings) { _, new in new }
+                contexts[context] = key
+                if key.action == "control", let minutes = key.settings["afkMinutes"] as? NSNumber {
+                    recorder.afkAfter = min(3600, max(60, minutes.doubleValue * 60))
+                }
+                send(["event": "setSettings", "context": context, "payload": key.settings])
+                draw(context)
+            }
+            send(["event": "sendToPropertyInspector", "context": context,
+                  "action": prefix + key.action,
+                  "payload": ["bundles": recorder.recentBundles(), "paused": recorder.isPaused]])
+        default: break
+        }
+    }
+
+    private func drawAll() { for context in contexts.keys { draw(context) } }
+
+    private func draw(_ context: String) {
+        guard let key = contexts[context], let image = render(key) else { return }
+        send(["event": "setImage", "context": context,
+              "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])
+    }
+
+    private func render(_ key: ActivityKey) -> Data? {
+        guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
+                                     bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        bitmap.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+        let isControl = key.action == "control"
+        let isApplication = key.action == "application"
+        let bundle = key.settings["bundle"] as? String
+        let seconds = isApplication ? (bundle.map { recorder.todaySeconds(bundle: $0) } ?? 0)
+            : recorder.todaySeconds()
+        let hours = Int(seconds) / 3600
+        let minutes = (Int(seconds) % 3600) / 60
+        let number = isControl ? (recorder.isPaused ? "▶" : "Ⅱ") : "\(hours)h \(minutes)m"
+        let heading = isControl ? "TRACKING" : (isApplication ? String((bundle ?? "SELECT APP").split(separator: ".").last ?? "APP").uppercased() : "TODAY")
+        let tint: NSColor = recorder.isPaused ? .systemOrange : .systemCyan
+        label(bitmap, String(heading.prefix(16)), y: 106, size: 11, color: tint)
+        bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
+        bitmap.setLineWidth(3)
+        bitmap.strokeEllipse(in: CGRect(x: 23, y: 23, width: 80, height: 80))
+        bitmap.setStrokeColor(tint.cgColor)
+        bitmap.setLineCap(.round)
+        bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 40,
+                      startAngle: phase, endAngle: phase + 0.45, clockwise: false)
+        bitmap.strokePath()
+        label(bitmap, number, y: 53, size: isControl ? 32 : 22, color: .white)
+        label(bitmap, recorder.isPaused ? "PAUSED" : (isControl ? "TAP TO PAUSE" : "ACTIVE TIME"),
+              y: 9, size: 9, color: tint)
+        guard let image = bitmap.makeImage() else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+    }
+
+    private func label(_ context: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color
+        ]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: attributes))
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        context.textPosition = CGPoint(x: (126 - width) / 2, y: y)
+        CTLineDraw(line, context)
+    }
+}
+
+let arguments = ProcessInfo.processInfo.arguments
+func argument(_ name: String) -> String? {
+    guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
+    return arguments[index + 1]
+}
+guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+      let event = argument("-registerEvent") else {
+    fputs("Missing StreamDock launch arguments\n", stderr)
+    exit(2)
+}
+do {
+    let plugin = try ActivityPlugin(port: port, uuid: uuid, registerEvent: event)
+    RunLoop.main.run()
+    withExtendedLifetime(plugin) {}
+} catch {
+    fputs("Activity initialization: \(error)\n", stderr)
+    exit(1)
+}

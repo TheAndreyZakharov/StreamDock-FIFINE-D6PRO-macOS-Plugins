@@ -1,0 +1,19 @@
+# Activity Tracker for FIFINE Control Deck
+
+Activity Tracker records time spent actively using this Mac. It reads time since the last keyboard, mouse, or tablet input through Core Graphics and the foreground application's bundle ID through `NSWorkspace`. It never records key contents, window titles, documents, or screen content. Its data stays in `~/Library/Application Support/FIFINEPluginSuite/activity.sqlite3`.
+
+## Install
+
+Run `./scripts/install.sh activity` from the repository root and restart FIFINE Control Deck. The script builds the native Swift plugin and backs up any existing installation. `./scripts/package.sh activity` creates an arm64 ZIP and SHA-256 checksum in `dist/`.
+
+## Actions
+
+- **Activity Time** shows today's active hours and minutes.
+- **Application Time** shows today's active hours and minutes for one selected application. The inspector lists recently recorded application bundle IDs. Select an app after it has accumulated activity.
+- **Activity Control** pauses or resumes recording on a key press. Its inspector sets a global 1–60 minute AFK timeout; the default is five minutes. The most recently loaded Activity Control setting applies if several control keys specify different values.
+
+Tracking runs only while Control Deck and the plugin are running. An interval over five seconds between samples is discarded, so sleep or process suspension is not counted. Time past the AFK timeout is excluded; the grace period up to the timeout is included. A missing input reading or foreground app is not recorded. Paused state resets when the plugin restarts. The first implementation counts current-day totals and does not include the planned graph, goals, historical periods, background agent, or export tools.
+
+## Verification
+
+`python3 plugins/activity/tests/native_protocol_test.py` checks native registration, PNG output for all three actions, and settings against a local WebSocket host. A real-session 2.2-second probe also recorded 2.208 active seconds under the foreground Safari bundle ID in temporary SQLite storage. The package checksum passed. The plugin still needs a live Control Deck key and physical LCD check; the automated protocol host and probe do not establish that activity is counted correctly in the app session.
