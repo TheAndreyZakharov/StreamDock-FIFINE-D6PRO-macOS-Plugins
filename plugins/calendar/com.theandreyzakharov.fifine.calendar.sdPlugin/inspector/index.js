@@ -29,7 +29,17 @@ function sourceList(element, setting) {
     element.append(row);
   }
 }
+const options = {includePast:['today','overview'], includeOngoing:['today','overview'],
+  includeOverdue:['today','overview','reminders'],privateTitle:['next']};
+for (const id of Object.keys(options)) document.getElementById(id).onchange=e=>{
+  settings[id]=e.target.checked;send({settings:{[id]:settings[id]}});
+};
 function render() {
+  for (const [id,modes] of Object.entries(options)) {
+    const input=document.getElementById(id);
+    input.parentElement.hidden=!modes.includes(action?.split('.').pop());
+    input.checked=settings[id]??['includeOngoing','includeOverdue'].includes(id);
+  }
   allDay.checked = settings.allDay === true;
   sourceList(eventSources,'eventSources');
   sourceList(reminderSources,'reminderSources');
@@ -39,6 +49,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   action = JSON.parse(info).action;
   title.textContent = {today:'Calendar Today',tomorrow:'Calendar Tomorrow',next:'Next Event',reminders:'Reminders Due',overview:'Calendar Overview'}[action.split('.').pop()] || 'Calendar';
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  DeckUI.bind(socket, action, context);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({uuid,event}));
     socket.send(JSON.stringify({event:'getSettings',context}));
@@ -49,6 +60,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
       const message = JSON.parse(data);
       if (message.event === 'didReceiveSettings') {settings = message.payload?.settings || {}; render();}
       if (message.event === 'sendToPropertyInspector') {
+        if(message.payload?.error){eventsStatus.textContent='Calendar helper unavailable';remindersStatus.textContent='';return;}
         sources.eventSources = message.payload?.eventSources || [];
         sources.reminderSources = message.payload?.reminderSources || [];
         eventsStatus.textContent = message.payload?.eventsAuthorized ? 'Calendar access granted' : 'Calendar access needed';

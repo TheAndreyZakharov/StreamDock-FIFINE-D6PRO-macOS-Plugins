@@ -12,11 +12,11 @@ Calendar and Reminders permission requests are **separate** and begin only when 
 
 - **Calendar Today:** future or ongoing timed events overlapping today, plus incomplete reminders due today or earlier.
 - **Calendar Tomorrow:** events beginning tomorrow and incomplete reminders due tomorrow. Its footer shows the first timed event's start when available; all-day events are excluded from that time.
-- **Next Event:** next future event's start time, short title, and countdown.
+- **Next Event:** next future event in the helper's today/tomorrow range, with start time, optional title, and countdown. Hide event titles to protect privacy.
 - **Reminders Due:** incomplete reminders due today or earlier.
 - **Calendar Overview:** total counts for today and tomorrow.
 
-The inspector selects calendar sources and reminder lists per key, includes all-day events by option, and offers a manual refresh. A shared EventKit snapshot refreshes every two minutes and on key press. Event titles stay in process memory for the Next Event key and are not sent to external services. The first version does not mark tasks complete or modify events. Some detailed counting rules, progress views, and custom date actions from the development plan remain pending.
+Today and Overview can include finished events and exclude events in progress. Due-today totals can omit previous days’ overdue tasks. Next Event respects the all-day filter. Permission clicks are queued during refresh. A failed helper is reported separately. The inspector selects calendar sources and reminder lists per key, includes all-day events by option, and offers a manual refresh. A shared EventKit snapshot refreshes every two minutes and on key press. Event titles stay in process memory for the Next Event key and are not sent to external services. The first version does not mark tasks complete or modify events. Some detailed counting rules, progress views, and custom date actions from the development plan remain pending.
 
 ## Verification
 
