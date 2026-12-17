@@ -15,7 +15,7 @@
 
 1. Restart Control Deck only with the owner's agreement. Verify drag-and-drop, live inspector, settings persistence, page changes and LCD legibility for every action. Check all 15 coordinates, synchronization and gap size on the physical D6 Pro.
 2. Test disconnect/reconnect, sleep/wake, offline, and 24-hour load. Compare each available system metric against a known reference. Unsupported IORegistry keys stay unavailable; do not label thermal state as temperature.
-3. Verify live Calendar and Reminders separately with user authorization. The helper currently searches only today and tomorrow, and a timed-out reminder fetch can look empty. Extend the horizon and distinguish timeout from empty before certifying it. Test newly authorized and revoked states.
+3. Verify live Calendar and Reminders separately with user authorization. The helper now supports a configurable 1–30 day Next search and reports an explicit timeout rather than zero. Test grant, denial, revocation, application-closed behavior and installed updates on the physical macOS/Control Deck setup.
 4. Use a user-selected GitHub token in Keychain to verify real private-count policy, revocation, reconnect and lifetime completeness. Test the installed Codex CLI signed in, signed out, after a reset and overnight. Add providers only for supported APIs.
 5. Supervise real audio changes and lock conflict handling. Verify external HID batteries, including unavailable fields and similarly named devices. Test PC-mode RGB in person. LCD brightness remains unsupported without a confirmed command.
 6. Supervise opt-in Spotify Automation/privacy and real CDN artwork. Document real-device images and panel skew; do not equate host timing with visible LCD refresh.
@@ -23,7 +23,7 @@
 ## Remaining software vs. host evidence
 
 - **Implemented and host-tested:** 37 native actions plus five Weather actions; RU coverage of 315 authored static inspector strings; allowlisted same-action profiles; local Activity CSV/JSON, idempotent restore, retention and selective erasure; [single-key and wall timing](docs/FRAME_TIMING.md). These profiles do not recreate a Control Deck page.
-- **Software still open:** Calendar's configurable horizon and explicit reminder timeouts; optional background/login Activity with shared state and duplicate-accounting protection; activity categorization and interval-level history; wider dynamic/native localization; optional integrations only where documented sources exist. No agent is installed or activated. Per-item media in/out points and advanced editing are not implemented.
+- **Software still open:** Calendar's optional live EventKit change notifications and optional calendar/reminder write actions; optional background/login Activity with shared state and duplicate-accounting protection; activity categorization and interval-level history; wider dynamic/native localization; optional integrations only where documented sources exist. No agent is installed or activated. Per-item media in/out points and advanced editing are not implemented.
 - **Hardware/account gates:** the numbered items above. A loopback reconnect or a deliberately delayed socket is not a test of USB wake, sustained load or real account permissions.
 
 Do not publish the development collection as stable. RGB remains experimental. GitHub release tags, shared downloads, and any Control Deck marketplace submission are separate decisions.

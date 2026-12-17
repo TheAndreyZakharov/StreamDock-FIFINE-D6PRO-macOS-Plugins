@@ -10,14 +10,16 @@ Calendar and Reminders permission requests are **separate** and begin only when 
 
 ## Actions
 
-- **Calendar Today:** future or ongoing timed events overlapping today, plus incomplete reminders due today or earlier.
-- **Calendar Tomorrow:** events beginning tomorrow and incomplete reminders due tomorrow. Its footer shows the first timed event's start when available; all-day events are excluded from that time.
-- **Next Event:** next future event in the helper's today/tomorrow range, with start time, optional title, and countdown. Hide event titles to protect privacy.
-- **Reminders Due:** incomplete reminders due today or earlier.
-- **Calendar Overview:** total counts for today and tomorrow.
+- **Today:** remaining, total, current or elapsed events; events, reminders, or separate counts. Task progress uses completed reminders, not elapsed meetings. Incomplete reminders due today may optionally include older overdue tasks.
+- **Tomorrow:** overlapping events and due reminders. The first/last timed meeting starts tomorrow (not an all-day event at midnight or a carry-over meeting). Schedule view shows their times and total non-overlapping busy time. Titles are off until opted in. A missing provider never appears as a free day.
+- **Next Event:** looks 1–30 calendar days ahead from today. Optionally prefer a meeting now and show its end/countdown. The clock can show time or countdown, with a calendar-color indicator and a privacy switch for titles.
+- **Reminders:** incomplete due today or tomorrow, all incomplete (including undated), completed today, overdue, or the next future deadline. A date-only reminder is overdue only after its due day ends.
+- **Overview:** today/tomorrow, this week, remaining week, next week, next deadline or a selected date between seven days ago and 30 days ahead. Optionally switch view on key press; otherwise press to refresh.
 
-Today and Overview can include finished events and exclude events in progress. Due-today totals can omit previous days’ overdue tasks. Next Event respects the all-day filter. Permission clicks are queued during refresh. A failed helper is reported separately. The inspector selects calendar sources and reminder lists per key, includes all-day events by option, and offers a manual refresh. A shared EventKit snapshot refreshes every two minutes and on key press. Event titles stay in process memory for the Next Event key and are not sent to external services. The first version does not mark tasks complete or modify events. Some detailed counting rules, progress views, and custom date actions from the development plan remain pending.
+Source filters are saved per key and can reset to all sources. Filtering does not rewrite Calendar or Reminders. The helper reads the current macOS accounts using public EventKit, includes recurring occurrences individually, always excludes canceled events and excludes invitations you declined unless enabled. Permissions are separate. An unavailable or timed-out category shows a status instead of zero; the other category remains usable. Titles and calendar records stay on the Mac, in memory, and are not included in settings or exported data.
+
+The shared in-memory snapshot refreshes periodically (two minutes), on wake, at day/time-zone changes, when settings are opened and on key press. Permission requests and background reads have separate time limits. An ignored permission request cannot indefinitely block later refreshes. Initial permission granting, Apple/iCloud/Google/Exchange sync, revocation, closed-app behavior and physical LCD legibility still require a live user-authorized test. A permanently running EventKit change listener and reminder write actions are not installed.
 
 ## Verification
 
-`python3 plugins/calendar/tests/native_protocol_test.py` checks native registration, PNG output for all five actions, and settings against a local WebSocket host. The helper's no-permission snapshot returned explicit false authorization flags and no data. The helper's ad-hoc signature and package checksum passed. Live calendar/reminder values and the physical LCD still need a permission grant and direct verification.
+From the repo root, run `bash plugins/calendar/tests/run_stats.sh` for calendar math; after `./scripts/build.sh calendar`, run `python3 -B plugins/calendar/tests/snapshot_protocol.py` for native fixture rendering without accessing real calendar records. Both run in the full offline suite.

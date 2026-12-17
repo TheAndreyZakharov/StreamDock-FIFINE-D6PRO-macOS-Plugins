@@ -33,6 +33,8 @@ swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,Key
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,KeyMotion}.swift \
   plugins/spotify/*.sdPlugin/native/NowPlaying.swift plugins/spotify/tests/model.swift -o "$TMPDIR/spotify-test"
 "$TMPDIR/spotify-test"
+bash plugins/calendar/tests/run_stats.sh
+python3 -B plugins/calendar/tests/snapshot_protocol.py
 python3 tests/protocol.py
 python3 -B tests/media_wall.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" tests/motion-policy.swift -o "$TMPDIR/motion-policy"

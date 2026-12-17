@@ -15,6 +15,6 @@ fi
 sign_local "$app"
 swiftc "${swift_flags[@]}" \
   "$(dirname "$0")/../../shared/DeckRuntime.swift" "$(dirname "$0")/../../shared/KeyMotion.swift" \
-   "$bundle/native/main.swift" -o "$bundle/bin/calendar"
+   "$bundle/native/CalendarStats.swift" "$bundle/native/main.swift" -o "$bundle/bin/calendar"
 sign_local "$bundle/bin/calendar"
 echo "Built: $bundle/bin/calendar"

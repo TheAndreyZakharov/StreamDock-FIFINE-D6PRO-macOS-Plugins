@@ -23,7 +23,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
     private var snapshot: [String: Any] = [:]
     private var refreshing = false
     private var pendingPermissions: [String] = []
-    private let iso = ISO8601DateFormatter()
+    private var pendingRefresh = false
+    private var dayStamp = Calendar.current.startOfDay(for: Date())
+    private var zoneStamp = TimeZone.current.identifier
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -38,7 +40,18 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         Timer.scheduledTimer(withTimeInterval: 120, repeats: true) { [weak self] _ in if self?.contexts.isEmpty == false { self?.refresh() } }
         Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
             guard let self else { return }
+            let day = Calendar.current.startOfDay(for: Date())
+            let zone = TimeZone.current.identifier
+            if day != self.dayStamp || zone != self.zoneStamp {
+                self.dayStamp = day
+                self.zoneStamp = zone
+                if !self.contexts.isEmpty { self.refresh() }
+            }
             self.drawAll()
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self, !self.contexts.isEmpty else { return }
+            self.refresh()
         }
     }
 
@@ -94,7 +107,23 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             key.settings = payload["settings"] as? [String: Any] ?? [:]
             contexts[context] = key
             draw(context)
-        case "keyUp": refresh()
+        case "keyUp":
+            if var key = contexts[context], key.settings["cycleOnPress"] as? Bool == true {
+                let modes: [String: (String, [String])] = [
+                    "today": ("todayMode", ["remaining", "total", "current", "elapsed"]),
+                    "tomorrow": ("tomorrowDisplay", ["count", "split", "schedule"]),
+                    "reminders": ("reminderMode", ["today", "tomorrow", "all", "completed", "overdue", "next"]),
+                    "overview": ("overviewMode", ["days", "week", "weekLeft", "nextWeek", "deadline", "custom"])
+                ]
+                if let (field, values) = modes[key.action] {
+                    let index = values.firstIndex(of: key.settings[field] as? String ?? "") ?? 0
+                    key.settings[field] = values[(index + 1) % values.count]
+                    contexts[context] = key
+                    send(["event": "setSettings", "context": context, "payload": key.settings])
+                    draw(context)
+                }
+            }
+            refresh()
         case "sendToPlugin":
             guard var key = contexts[context] else { return }
             if let settings = payload["settings"] as? [String: Any] {
@@ -112,7 +141,11 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func runHelper(_ argument: String?) -> [String: Any]? {
-        guard DeckRuntime.isolated == nil else { return nil }
+        if DeckRuntime.isolated != nil {
+            guard argument == nil, let data = try? Data(contentsOf: DeckRuntime.home.appendingPathComponent("calendar-fixture.json"))
+            else { return nil }
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        }
         let process = Process()
         process.executableURL = helper
         process.arguments = argument.map { [$0] } ?? []
@@ -121,6 +154,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         process.standardError = FileHandle.nullDevice
         do {
             try process.run()
+            let deadline = DispatchWorkItem { if process.isRunning { process.terminate() } }
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + (argument == nil ? 20 : 95), execute: deadline)
+            defer { deadline.cancel() }
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
             guard process.terminationStatus == 0 else { return nil }
@@ -130,7 +166,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func refresh(request: String? = nil) {
         if refreshing {
-            if let request, !pendingPermissions.contains(request) { pendingPermissions.append(request) }
+            if let request {
+                if !pendingPermissions.contains(request) { pendingPermissions.append(request) }
+            } else { pendingRefresh = true }
             return
         }
         refreshing = true
@@ -143,6 +181,10 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 self.drawAll()
                 for context in self.contexts.keys { self.sendSources(context) }
                 if !self.pendingPermissions.isEmpty { self.refresh(request: self.pendingPermissions.removeFirst()) }
+                else if self.pendingRefresh {
+                    self.pendingRefresh = false
+                    self.refresh()
+                }
             }
         }
     }
@@ -153,19 +195,11 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
               "action": prefix + key.action,
               "payload": ["error": snapshot["error"] ?? false, "eventsAuthorized": snapshot["eventsAuthorized"] ?? false,
                           "remindersAuthorized": snapshot["remindersAuthorized"] ?? false,
+                          "eventsState": snapshot["eventsState"] ?? "unknown", "remindersState": snapshot["remindersState"] ?? "unknown",
+                          "completedState": snapshot["completedState"] ?? "unknown",
+                          "permissionResult": snapshot["permissionResult"] ?? "",
                           "eventSources": snapshot["eventSources"] ?? [],
                           "reminderSources": snapshot["reminderSources"] ?? []]])
-    }
-
-    private func filtered(_ collection: String, sourceSetting: String, key: CalendarKey) -> [[String: Any]] {
-        let all = snapshot[collection] as? [[String: Any]] ?? []
-        guard let ids = key.settings[sourceSetting] as? [String] else { return all }
-        return all.filter { ids.contains($0["source"] as? String ?? "") }
-    }
-
-    private func date(_ item: [String: Any], field: String) -> Date? {
-        guard let text = item[field] as? String else { return nil }
-        return iso.date(from: text)
     }
 
     private func drawAll() { for context in contexts.keys { draw(context) } }
@@ -181,86 +215,188 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let eventAccess = snapshot["eventsAuthorized"] as? Bool == true
-        let reminderAccess = snapshot["remindersAuthorized"] as? Bool == true
-        let events = filtered("events", sourceSetting: "eventSources", key: key).filter {
-            key.settings["allDay"] as? Bool == true || $0["allDay"] as? Bool != true
-        }
-        let reminders = filtered("reminders", sourceSetting: "reminderSources", key: key)
+        let accent = style.accent ?? NSColor(srgbRed: 1, green: 0.48, blue: 0.44, alpha: 1)
         let now = Date()
-        let calendar = Calendar.current
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now)!
-        let tomorrowStart = calendar.startOfDay(for: tomorrow)
-        let todayStart = calendar.startOfDay(for: now)
-        let includePast = key.settings["includePast"] as? Bool == true
-        let includeOngoing = key.settings["includeOngoing"] as? Bool != false
-        let includeOverdue = key.settings["includeOverdue"] as? Bool != false
-        let todayEvents = events.filter { item in
-            guard let start = date(item, field: "start"), let end = date(item, field: "end") else { return false }
-            guard start < tomorrowStart, end > todayStart else { return false }
-            if end <= now { return includePast }
-            return start >= now || includeOngoing || item["allDay"] as? Bool == true
+        let model = CalendarStats(snapshot: snapshot, settings: key.settings, now: now, calendar: .current)
+        let content = key.settings["content"] as? String ?? "both"
+        let useEvents = content != "tasks"
+        let useTasks = content != "events"
+        let partial = (useEvents && !model.eventsReady) || (useTasks && !model.remindersReady)
+        let overdue = key.settings["includeOverdue"] as? Bool != false
+        let nextOngoing = key.settings["includeOngoing"] as? Bool == true
+        let todayOngoing = key.settings["includeOngoing"] as? Bool != false
+        let todayMode = key.settings["todayMode"] as? String ?? (key.settings["includePast"] as? Bool == true ? "total" : "remaining")
+
+        func label(_ text: String, _ y: CGFloat, _ size: CGFloat, _ color: NSColor = .white) {
+            style.label(bitmap, text, y: y, size: size, color: color)
         }
-        let tomorrowEvents = events.filter { item in
-            guard let start = date(item, field: "start") else { return false }
-            return calendar.isDate(start, inSameDayAs: tomorrow) && (key.settings["allDay"] as? Bool == true || item["allDay"] as? Bool != true)
+        func footer(_ text: String) { label(text, 9, 9, accent) }
+        func count(_ value: Int) { label(String(value), 37, 28) }
+        func daysLabel(_ value: Date, date: Bool = false) -> String {
+            let fmt = DateFormatter()
+            fmt.dateFormat = date ? "EEE HH:mm" : "HH:mm"
+            return fmt.string(from: value)
         }
-        let todayTasks = reminders.filter { item in
-            guard let due = date(item, field: "due") else { return false }
-            return due < tomorrowStart && (includeOverdue || due >= todayStart)
+        func duration(_ minutes: Int) -> String {
+            if minutes < 60 { return "\(minutes)M" }
+            if minutes < 24 * 60 { return "\(minutes / 60)H \(minutes % 60)M" }
+            return "\(minutes / 1440)D \((minutes / 60) % 24)H"
         }
-        let tomorrowTasks = reminders.filter { item in
-            guard let due = date(item, field: "due") else { return false }
-            return calendar.isDate(due, inSameDayAs: tomorrow)
+        func unavailable(_ forEvents: Bool, _ forTasks: Bool) {
+            let relevant = [(forEvents, "eventsState"), (forTasks, "remindersState")].filter { $0.0 }.map { snapshot[$0.1] as? String ?? "denied" }
+            if relevant.contains("timeout") { label("TIMED OUT", 37, 15); footer("PRESS TO RETRY") }
+            else if relevant.contains("failed") { label("UNAVAILABLE", 37, 13); footer("PRESS TO RETRY") }
+            else { label("ALLOW", 37, 22); footer("OPEN SETTINGS") }
         }
-        let tint = style.accent ?? NSColor(srgbRed:1, green:0.48, blue:0.44, alpha:1)
-        style.label(bitmap, key.action.uppercased(), y: 106, size: 11, color: tint)
-        if snapshot["error"] as? Bool == true || snapshot.isEmpty {
-            style.label(bitmap, snapshot.isEmpty ? "LOADING" : "HELPER ERROR", y: 34, size: 13, color: .white)
-        } else if !eventAccess && !reminderAccess {
-            style.label(bitmap, "ALLOW", y: 34, size: 22, color: .white)
-            style.label(bitmap, "OPEN SETTINGS", y: 9, size: 9, color: tint)
-        } else if key.action == "today" || key.action == "tomorrow" {
-            let isToday = key.action == "today"
-            let count = (eventAccess ? (isToday ? todayEvents.count : tomorrowEvents.count) : 0)
-                + (reminderAccess ? (isToday ? todayTasks.count : tomorrowTasks.count) : 0)
-            style.label(bitmap, "\(count)", y: 32, size: 30, color: .white)
-            var footer = isToday ? (includePast ? "TODAY" : "LEFT TODAY") : "TOMORROW"
-            if eventAccess != reminderAccess { footer = eventAccess ? "EVENTS ONLY" : "TASKS ONLY" }
-            if !isToday, eventAccess,
-               let first = tomorrowEvents.filter({ $0["allDay"] as? Bool != true })
-                   .compactMap({ date($0, field: "start") }).min() {
-                let formatter = DateFormatter()
-                formatter.dateFormat = "HH:mm"
-                footer = "FIRST \(formatter.string(from: first))"
-            }
-            style.label(bitmap, footer, y: 9, size: 9, color: tint)
-        } else if key.action == "reminders" {
-            style.label(bitmap, reminderAccess ? "\(todayTasks.count)" : "ALLOW", y: 34, size: 30, color: .white)
-            style.label(bitmap, reminderAccess ? "TASKS DUE" : "REMINDERS", y: 9, size: 9, color: tint)
-        } else if key.action == "next" {
-            let next = events.filter { item in
-                date(item, field: "start").map { $0 > now } ?? false
-            }.min { (date($0, field: "start") ?? .distantFuture) < (date($1, field: "start") ?? .distantFuture) }
-            if let next, let start = date(next, field: "start") {
-                let formatter = DateFormatter()
-                formatter.timeStyle = .short
-                style.label(bitmap, formatter.string(from: start), y: 41, size: 18, color: .white)
-                if key.settings["privateTitle"] as? Bool != true {
-                    style.label(bitmap, String((next["title"] as? String ?? "EVENT").prefix(16)), y: 26, size: 9, color: tint)
-                }
-                let minutes = max(0, Int(start.timeIntervalSince(now) / 60))
-                style.label(bitmap, minutes < 60 ? "IN \(minutes) MIN" : "IN \(minutes / 60)H \(minutes % 60)M",
-                      y: 9, size: 9, color: tint)
+        func dailyCounts(_ day: DateInterval?, eventMode: String = "total", pastDue: Bool = false) -> (Int?, Int?) {
+            let e = useEvents && model.eventsReady ? model.events(in: day, mode: eventMode, includeOngoing: todayOngoing).count : nil
+            let t = useTasks && model.remindersReady ? model.tasks(in: day, overdue: pastDue).count : nil
+            return (e, t)
+        }
+        func showCounts(_ pair: (Int?, Int?), split: Bool) {
+            if split && useEvents && useTasks {
+                label("EVENTS  " + (pair.0.map(String.init) ?? "—"), 56, 15)
+                label("TASKS   " + (pair.1.map(String.init) ?? "—"), 34, 15)
             } else {
-                style.label(bitmap, eventAccess ? "—" : "ALLOW", y: 34, size: 24, color: .white)
-                style.label(bitmap, eventAccess ? "NONE NEXT 2 DAYS" : "CALENDAR", y: 9, size: 9, color: tint)
+                count((pair.0 ?? 0) + (pair.1 ?? 0))
             }
+        }
+        func partialFooter() -> String {
+            if useEvents && useTasks && snapshot["eventsState"] as? String != "denied" && snapshot["remindersState"] as? String != "denied" { return "PARTIAL DATA" }
+            return model.eventsReady ? "EVENTS ONLY" : "TASKS ONLY"
+        }
+
+        label(key.action.uppercased(), 105, 11, accent)
+        if snapshot.isEmpty {
+            label("LOADING", 40, 14)
+        } else if snapshot["error"] as? Bool == true {
+            label("HELPER ERROR", 40, 12)
+            footer("PRESS TO RETRY")
         } else {
-            style.label(bitmap, "\(todayEvents.count + todayTasks.count)", y: 39, size: 25, color: .white)
-            style.label(bitmap, "TODAY", y: 26, size: 9, color: tint)
-            let footer = eventAccess != reminderAccess ? "PARTIAL DATA" : "\(tomorrowEvents.count + tomorrowTasks.count) TOMORROW"
-            style.label(bitmap, footer, y: 9, size: 9, color: tint)
+            switch key.action {
+            case "today":
+                let daily = dailyCounts(model.today, eventMode: todayMode, pastDue: overdue)
+                let eventOnly = useEvents && (todayMode == "current" || todayMode == "elapsed")
+                let pair = eventOnly ? (daily.0, nil) : daily
+                if pair.0 == nil && pair.1 == nil { unavailable(useEvents, useTasks && !eventOnly); break }
+                let display = key.settings["todayDisplay"] as? String ?? "count"
+                if !eventOnly && display == "progress" && useTasks && model.remindersReady && model.completedReady {
+                    let done = model.completedToday
+                    let total = done + model.tasks(in: model.today).count
+                    label("\(done)/\(total)", 39, 25)
+                    footer("TODAY TASKS DONE")
+                    if total > 0 {
+                        bitmap.setFillColor(accent.withAlphaComponent(0.22).cgColor)
+                        bitmap.fill(CGRect(x: 13, y: 26, width: 100, height: 4))
+                        bitmap.setFillColor(accent.cgColor)
+                        bitmap.fill(CGRect(x: 13, y: 26, width: 100 * CGFloat(done) / CGFloat(total), height: 4))
+                    }
+                } else {
+                    showCounts(pair, split: !eventOnly && display == "split")
+                    if eventOnly { footer(todayMode == "current" ? "CURRENT EVENTS" : "ELAPSED EVENTS") }
+                    else if partial { footer(partialFooter()) }
+                    else if display == "progress" { footer("PROGRESS UNAVAILABLE") }
+                    else if useTasks && model.completedReady && key.settings["showCompleted"] as? Bool == true { footer("\(model.completedToday) TASKS DONE") }
+                    else { footer(["remaining": "LEFT TODAY", "total": "TODAY TOTAL", "current": "CURRENT EVENTS", "elapsed": "ELAPSED EVENTS"][todayMode] ?? "TODAY") }
+                }
+            case "tomorrow":
+                let pair = dailyCounts(model.tomorrow)
+                if pair.0 == nil && pair.1 == nil { unavailable(useEvents, useTasks); break }
+                let display = key.settings["tomorrowDisplay"] as? String ?? "count"
+                let first = useEvents ? model.firstMeeting(in: model.tomorrow) : nil
+                let firstOn = key.settings["showFirstTime"] as? Bool != false
+                let titleOn = key.settings["showFirstTitle"] as? Bool == true
+                if display == "schedule", model.eventsReady, useEvents {
+                    label(first.map { daysLabel($0.start) } ?? "—", 60, 20)
+                    if titleOn, let first { label(String(first.title.prefix(18)), 42, 9) }
+                    if let last = model.lastMeeting(in: model.tomorrow) { label("LAST " + daysLabel(last.start), 26, 10, accent) }
+                    footer(first == nil ? "NO TIMED EVENTS" : "BUSY " + duration(model.busyMinutes(in: model.tomorrow)))
+                } else {
+                    showCounts(pair, split: display == "split")
+                    if titleOn, let first { label(String(first.title.prefix(19)), 23, 9) }
+                    if let first, firstOn {
+                        if partial { label("PARTIAL", 89, 8, accent) }
+                        footer("FIRST " + daysLabel(first.start))
+                    } else if partial { footer(partialFooter()) }
+                    else { footer((pair.0 ?? 0) + (pair.1 ?? 0) == 0 ? (useEvents && useTasks ? "FREE DAY" : (useEvents ? "NO EVENTS" : "NO TASKS")) : "TOMORROW") }
+                }
+            case "next":
+                guard model.eventsReady else { unavailable(true, false); break }
+                let horizon = min(max(key.settings["nextDays"] as? Int ?? 14, 1), 30)
+                guard let result = model.nextEvent(includeOngoing: nextOngoing, days: horizon) else {
+                    label("—", 39, 25); footer("NONE IN \(horizon)D"); break
+                }
+                let event = result.event
+                let instant = result.ongoing ? event.end : event.start
+                if key.settings["showCalendarColor"] as? Bool != false,
+                   let value = event.color, value.count == 7, value.first == "#", let rgb = UInt32(value.dropFirst(), radix: 16) {
+                    bitmap.setFillColor(NSColor(srgbRed: CGFloat((rgb >> 16) & 255) / 255,
+                                                green: CGFloat((rgb >> 8) & 255) / 255,
+                                                blue: CGFloat(rgb & 255) / 255, alpha: 1).cgColor)
+                    bitmap.fill(CGRect(x: 13, y: 101, width: 7, height: 7))
+                }
+                let minutes = Int(ceil(max(0, instant.timeIntervalSince(now)) / 60))
+                let mode = key.settings["nextDisplay"] as? String ?? "both"
+                if event.allDay {
+                    label("ALL DAY", 55, 17)
+                } else if mode == "countdown" {
+                    label(duration(minutes), 54, 19)
+                } else {
+                    label(daysLabel(instant, date: !Calendar.current.isDate(instant, inSameDayAs: now)), 54, 17)
+                }
+                if key.settings["privateTitle"] as? Bool != true { label(String(event.title.prefix(18)), 31, 10) }
+                if event.allDay { footer(daysLabel(instant, date: true).components(separatedBy: " ").first ?? "ALL DAY") }
+                else if mode == "time" { footer(result.ongoing ? "ENDS" : "STARTS") }
+                else { footer((result.ongoing ? "ENDS IN " : "IN ") + duration(minutes)) }
+            case "reminders":
+                let mode = key.settings["reminderMode"] as? String ?? "today"
+                if mode == "completed" {
+                    if model.completedReady { count(model.completedToday); footer("COMPLETED TODAY") }
+                    else if snapshot["completedState"] as? String == "timeout" { label("TIMED OUT", 37, 15); footer("PRESS TO RETRY") }
+                    else if snapshot["remindersAuthorized"] as? Bool == true { label("UNAVAILABLE", 37, 13); footer("PRESS TO RETRY") }
+                    else { unavailable(false, true) }
+                    break
+                }
+                guard model.remindersReady else { unavailable(false, true); break }
+                switch mode {
+                case "tomorrow": count(model.tasks(in: model.tomorrow).count); footer("DUE TOMORROW")
+                case "all": count(model.tasks.count); footer("\(model.undated) WITHOUT DATE")
+                case "overdue": count(model.overdue.count); footer("OVERDUE")
+                case "next":
+                    if let due = model.nextTask?.due {
+                        label(model.nextTask?.dueAllDay == true ? "ALL DAY" : daysLabel(due, date: true), 42, 16)
+                        footer("NEXT DEADLINE")
+                    } else { label("—", 42, 24); footer("NO NEXT DEADLINE") }
+                default: count(model.tasks(in: model.today, overdue: overdue).count); footer("\(model.overdue.count) OVERDUE")
+                }
+            default:
+                let mode = key.settings["overviewMode"] as? String ?? "days"
+                if !(useEvents && model.eventsReady) && !(useTasks && model.remindersReady) { unavailable(useEvents, useTasks); break }
+                if mode == "days" {
+                    let today = dailyCounts(model.today, eventMode: todayMode, pastDue: overdue)
+                    let tomorrow = dailyCounts(model.tomorrow)
+                    label("TODAY  \((today.0 ?? 0) + (today.1 ?? 0))", 60, 16)
+                    label("TOMORROW  \((tomorrow.0 ?? 0) + (tomorrow.1 ?? 0))", 37, 14)
+                    if partial { footer(partialFooter()) }
+                    else if useEvents, let first = model.firstMeeting(in: model.tomorrow) { footer("FIRST " + daysLabel(first.start)) }
+                    else { footer("EVENTS / TASKS") }
+                } else if mode == "deadline" {
+                    guard model.remindersReady, useTasks else { unavailable(false, true); break }
+                    if let task = model.nextTask, let due = task.due {
+                        label(daysLabel(due, date: true), 43, 17); footer(task.dueAllDay ? "DATE ONLY" : "NEXT DEADLINE")
+                    } else { label("—", 43, 24); footer("NO NEXT DEADLINE") }
+                } else {
+                    let interval = mode == "custom" ? model.customDay(key.settings["customDate"] as? String) : model.week(mode == "nextWeek" ? 1 : 0)
+                    guard let interval else { label("CHOOSE DATE", 40, 13); footer("OPEN SETTINGS"); break }
+                    let e = useEvents && model.eventsReady ? model.events(in: interval, mode: mode == "weekLeft" ? "remaining" : "total").count : nil
+                    let t: Int?
+                    if useTasks && model.remindersReady {
+                        t = model.tasks(in: interval).filter { task in mode != "weekLeft" || task.due.map { $0 >= (model.today?.start ?? now) } == true }.count
+                    } else { t = nil }
+                    showCounts((e,t), split: true)
+                    footer(partial ? partialFooter() : (["custom": "SELECTED DATE", "weekLeft": "LEFT THIS WEEK", "nextWeek": "NEXT WEEK"][mode] ?? "THIS WEEK"))
+                }
+            }
         }
         guard let image = bitmap.makeImage() else { return nil }
         return KeyFace(base:image, family:.calendar, action:key.action, style:style)
