@@ -28,7 +28,7 @@ import WebKit
             print("WebKit \(plugin) OK")
         }
         precondition(total == 43)
-        print("43 inspectors and 5 weather actions OK")
+        print("43 per-key title inspectors (English and Russian) and 5 weather actions OK")
     }
 
     @MainActor static func check(_ file:URL, action:String, isPlugin:Bool) async throws {
@@ -238,6 +238,49 @@ import WebKit
             }
             const tabs=document.getElementById('deck-tabs');
             if(!tabs)return 'no tabs';
+            {
+              const media=action.endsWith('.media.tile');
+              tabs.querySelector(media?'[data-tab=General]':'[data-tab=Appearance]').click();
+              const language=document.getElementById('deck-language');
+              const locale=code=>{language.value=code;language.dispatchEvent(new Event('change'));};
+              locale('en');
+              const labels=[...document.querySelectorAll('label')].filter(l=>
+                l.textContent.trim()==='Show title' && l.querySelector('input[type=checkbox]'));
+              const toggle=labels[0]?.querySelector('input[type=checkbox]');
+              if(labels.length!==1||!toggle||(media&&toggle.id!=='showTitle'))
+                return 'missing or duplicate per-key title checkbox';
+              const appearance={motion:'off',accent:'#44aa66',title:'Custom heading',size:110};
+              inbound('didReceiveSettings',{settings:{appearance,canvasId:'title-check'}});
+              if(!toggle.checked||toggle.disabled||!toggle.getClientRects().length)return 'default-on title checkbox unavailable';
+              const toggleAndSave=shown=>{
+                const start=events.length;
+                toggle.click();
+                const changed=events.slice(start);
+                const update=changed.find(m=>m.event==='sendToPlugin' && m.action===action && m.context===context &&
+                  m.payload?.settings?.appearance?.showTitle===shown);
+                if(toggle.checked!==shown||!update||Object.keys(update.payload.settings).join()!=='appearance')return null;
+                const saved=update.payload.settings.appearance;
+                if(saved.motion!==appearance.motion||saved.accent!==appearance.accent||
+                   saved.title!==appearance.title||saved.size!==appearance.size)return null;
+                if(!media && !changed.some(m=>m.context===context && m.payload?.requestPreview===true))return null;
+                if(changed.some(m=>m.event==='setTitle'||m.event==='setGlobalSettings'))return null;
+                return saved;
+              };
+              const hidden=toggleAndSave(false);
+              if(!hidden)return 'title off did not save a scoped appearance/preview';
+              inbound('didReceiveSettings',{settings:{appearance:hidden,canvasId:'title-check'}});
+              if(toggle.checked)return 'saved title off did not restore';
+              locale('ru');
+              if(labels[0].textContent.trim()!=='Заголовок')return 'title checkbox missing Russian localization';
+              const shown=toggleAndSave(true);
+              if(!shown)return 'title did not switch back on';
+              inbound('didReceiveSettings',{settings:{appearance:shown}});
+              if(!toggle.checked)return 'saved title on did not restore';
+              locale('en');
+              if(labels[0].textContent.trim()!=='Show title')return 'title checkbox missing English localization';
+              inbound('didReceiveSettings',{settings:{appearance}});
+              if(!toggle.checked)return 'legacy title value should default on';
+            }
             if(!action.endsWith('.media.tile')){
               tabs.querySelector('[data-tab=Appearance]').click();
               const menu=document.querySelector('.deck-panel select');
