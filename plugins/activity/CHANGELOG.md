@@ -1,5 +1,9 @@
 # Activity Tracker changes
 
+## 0.5.1 · Development
+
+Hide the per-key display title to enlarge active time, the goal gauge, seven-day history or the tracking control. Keep app and period context and tracking status visible.
+
 ## 0.5.0 · Development
 
 Add local JSON/CSV, insert-only backup restore, retention and confirmed erasure. Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

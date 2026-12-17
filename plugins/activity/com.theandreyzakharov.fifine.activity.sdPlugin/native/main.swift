@@ -234,42 +234,69 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         let number = "\(hours)h \(minutes)m"
         let heading = isControl ? "TRACKING" : (isApplication ? String((bundle ?? "SELECT APP").split(separator: ".").last ?? "APP").uppercased() : key.action == "goal" ? "GOAL" : key.action == "graph" ? "7 DAYS" : period.uppercased())
         let tint: NSColor = recorder.isPaused ? .systemOrange : (style.accent ?? NSColor(srgbRed:1, green:0.39, blue:0.54, alpha:1))
-        style.label(bitmap, String(heading.prefix(16)), y: 106, size: 11, color: tint)
+        let titled = style.showTitle
+        if titled { style.label(bitmap, String(heading.prefix(16)), y: 106, size: 11, color: tint) }
+        var glyphTransform = CGAffineTransform.identity
         if key.action == "goal" {
             let goalPeriod = key.settings["goalPeriod"] as? String == "week" ? "week" : "today"
             let target = max(15, min(10080, (key.settings["targetMinutes"] as? NSNumber)?.intValue ?? 480))
             let current = recorder.totalSeconds(period: goalPeriod)
             let fraction = min(1, current / Double(target * 60))
+            let center = CGPoint(x: 63, y: titled ? 63 : 72)
+            let radius: CGFloat = titled ? 39 : 47
             bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
             bitmap.setLineWidth(style.stroke + 4)
-            bitmap.strokeEllipse(in: CGRect(x: 24, y: 24, width: 78, height: 78))
+            bitmap.strokeEllipse(in: CGRect(x: center.x - radius, y: center.y - radius,
+                                             width: radius * 2, height: radius * 2))
             bitmap.setStrokeColor(tint.cgColor)
-            bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 39,
+            bitmap.addArc(center: center, radius: radius,
                           startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi * fraction, clockwise: true)
             bitmap.strokePath()
-            style.label(bitmap, "\(Int((current / Double(target * 60) * 100).rounded()))%", y: 47, size: 23, color: .white)
-            style.label(bitmap, "\(Int(current / 60)) / \(target) MIN", y: 9, size: 9, color: tint)
+            style.label(bitmap, "\(Int((current / Double(target * 60) * 100).rounded()))%",
+                        y: titled ? 47 : 46, size: titled ? 23 : 30, color: .white,
+                        maxWidth: titled ? 126 : 78)
+            style.label(bitmap, "\(Int(current / 60)) / \(target) MIN", y: titled ? 9 : 8,
+                        size: titled ? 9 : 11, color: tint)
         } else if key.action == "graph" {
             let history = recorder.dailyHistory()
             let maximum = max(1, history.map(\.1).max() ?? 1)
             for (index, day) in history.enumerated() {
-                let x = CGFloat(13 + index * 16)
-                let height = CGFloat(day.1 / maximum * 44)
+                let x = CGFloat((titled ? 13 : 8) + index * 16)
+                let height = CGFloat(day.1 / maximum * (titled ? 44 : 60))
                 bitmap.setFillColor(tint.cgColor)
-                bitmap.fill(CGRect(x: x, y: 29, width: 10, height: max(2, height)))
+                bitmap.fill(CGRect(x: x, y: titled ? 29 : 25, width: titled ? 10 : 14,
+                                   height: max(2, height)))
             }
-            style.label(bitmap, number, y: 9, size: 13, color: .white)
+            style.label(bitmap, number, y: titled ? 9 : 7, size: titled ? 13 : 18, color: .white)
+            if !titled { glyphTransform = CGAffineTransform(translationX: 0, y: 15) }
         } else {
+            // Keep the source of the value legible even when there is no
+            // heading: a cycling time key still needs to identify its period.
+            let appName = bundle?.split(separator: ".").last.map(String.init)
+            let timeframe = ["last7": "Last 7 days", "last30": "Last 30 days",
+                             "lastWeek": "Last week", "lastMonth": "Last month"][period] ?? period.capitalized
+            let detail = titled ? nil : (isApplication ? appName : key.action == "time" ? timeframe : nil)
+            let statusY: CGFloat = detail == nil ? 8 : 6
             if isControl {
-                style.label(bitmap, recorder.isPaused ? "RESUME" : "PAUSE", y: 34, size: 18, color: .white)
+                style.label(bitmap, recorder.isPaused ? "RESUME" : "PAUSE", y: titled ? 34 : 30,
+                            size: titled ? 18 : 30, color: .white)
             } else {
-                style.label(bitmap, isApplication && (bundle ?? "").isEmpty ? "—" : number, y: 34, size: 22, color: .white)
+                let needsApp = isApplication && (bundle ?? "").isEmpty
+                style.label(bitmap, needsApp ? (titled ? "—" : "SELECT APP") : number,
+                            y: titled ? 34 : (detail == nil ? 30 : 36),
+                            size: titled ? 22 : (needsApp ? 23 : 32), color: .white)
+                if let detail { style.label(bitmap, detail, y: 20, size: 11, color: tint) }
             }
             style.label(bitmap, recorder.isPaused ? "PAUSED" : (!recorder.isSessionTrackable ? "SESSION LOCKED" : (recorder.isIdle ? "IDLE" : isControl ? "ACTIVE NOW" : "ACTIVE TIME")),
-                  y: 9, size: 9, color: tint)
+                        y: titled ? 9 : statusY, size: titled ? 9 : (detail == nil ? 11 : 10), color: tint)
+            if !titled {
+                glyphTransform = CGAffineTransform(translationX: 0, y: 10).scaledBy(x: 1.28, y: 1.28)
+            }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.activity, action:key.action, style:style, compact: key.action == "goal" || key.action == "graph", paused: recorder.isPaused)
+        return KeyFace(base:image, family:.activity, action:key.action, style:style,
+                       compact: key.action == "goal" || key.action == "graph",
+                       paused: recorder.isPaused, glyphTransform: glyphTransform)
     }
 
 

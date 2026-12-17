@@ -18,6 +18,8 @@ Tracking runs only while Control Deck and the plugin are running. It does not co
 
 **Activity Control → Local activity history:** choose a local CSV or versioned JSON backup via the macOS save panel. JSON import adds only missing `(day, application bundle ID)` pairs and never overwrites or double-counts a locally recorded day. Backups may identify the apps you use; share them only deliberately. The default is to keep all days. Keeping 7, 30, 90 or 365 days includes today. Shortening retention, removing one app/day, clearing one app, or clearing the whole history requires a separate native confirmation. A short key press only pauses or resumes. **Start new session** resets the session total without deleting saved days.
 
+Turn off **Appearance → Show title** on any action to give its readings, graph or controls more room. Each key remembers its own setting, and app, period and tracking context stays visible.
+
 ## Verification
 
 `bash plugins/activity/tests/run_recorder_period_test.sh` checks SQLite period totals, seven-day history, midnight accounting, and session-state gating. `python3 plugins/activity/tests/native_protocol_test.py` checks native registration, PNG output for all five actions, and settings against a local WebSocket host. The installed 0.2.2 process was observed recording active time in the user's SQLite database. The package checksum passed. The plugin still needs a live Control Deck key and physical LCD check; the database observation does not prove the key display is correct.
