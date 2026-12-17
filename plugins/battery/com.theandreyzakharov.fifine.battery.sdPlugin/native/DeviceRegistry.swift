@@ -142,11 +142,12 @@ enum BluetoothReport {
               let profiles = root["SPBluetoothDataType"] as? [[String:Any]] else { return [] }
         var result: [BatteryDevice] = []
         for profile in profiles {
-            guard let connected = profile["device_connected"] as? [[String:Any]] else { continue }
-            for item in connected {
+            let connected = profile["device_connected"]
+            let entries = connected as? [[String:Any]] ?? (connected as? [String:Any]).map { [$0] } ?? []
+            for item in entries {
                 for (name, raw) in item {
                     guard let device = raw as? [String:Any] else { continue }
-                    let keys = ["device_address","device_serialNumber","device_serial_number"]
+                    let keys = ["device_address","device_serialNumber","device_serial_number","device_identifier"]
                         .compactMap { DeviceRegistry.identifier(device[$0]) }
                     guard let first = keys.first else { continue }
                     let hint = ["device_minorType","device_minorClass","device_classOfDevice"]
@@ -161,14 +162,14 @@ enum BluetoothReport {
                     var components = false
                     for (part, label) in [("Left"," · L"),("Right"," · R"),("Case"," · Case")] {
                         let key = "device_batteryLevel" + part
-                        if let rawLevel = device[key] {
+                        if let rawLevel = device[key] ?? device["device_batteryLevel_" + part.lowercased()] {
                             add("/" + part.lowercased(),label,percentage(rawLevel))
                             components = true
                         }
                     }
                     let main = ["Main","Combined","Single",""].compactMap {
                         percentage(device["device_batteryLevel" + $0])
-                    }.first
+                    }.first ?? percentage(device["device_batteryLevel_main"])
                     // A connected device that withholds its battery is still
                     // selectable. Never average two buds to invent a main level.
                     if main != nil || !components { add("","",main) }

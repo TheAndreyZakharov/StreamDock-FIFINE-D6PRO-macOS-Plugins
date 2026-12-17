@@ -40,6 +40,13 @@ struct RegistryTests {
         precondition(discovered.filter { $0.level == nil }.count == 2)
         precondition(discovered.first { $0.id.hasSuffix("/right") }?.level == 0)
         precondition(discovered.first { $0.id.hasSuffix("/case") }?.kind == "case")
+        let alternate = BluetoothReport.parse(Data("""
+        {"SPBluetoothDataType":[{"device_connected":{
+          "Audio":{"device_identifier":"11111111-2222-3333-4444-555555555555","device_batteryLevel_main":"52%"},
+          "Buds":{"device_address":"01:23:45:67:89:AB","device_batteryLevel_left":"21%","device_batteryLevel_right":"42%"}},
+          "device_not_connected":{"Hidden":{"device_address":"12:34:56:78:90:AB","device_batteryLevel":"99%"}}}]}
+        """.utf8))
+        precondition(alternate.compactMap(\.level).sorted() == [21,42,52])
         var bridge = hid
         bridge.id = "hid:SERIAL"
         bridge.aliases = ["serial", "11:22:33:44:55:66"]

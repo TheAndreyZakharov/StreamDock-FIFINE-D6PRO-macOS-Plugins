@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.4.1 · Development
+
+Recognize more Bluetooth report layouts and discover batteries whose device identity is published by a parent HID service.
+
 ## 0.4.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

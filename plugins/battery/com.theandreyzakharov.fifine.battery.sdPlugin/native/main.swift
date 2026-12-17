@@ -154,7 +154,8 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     // require additional privileges and is unnecessary for battery reporting.
     private func hidDevices() -> [BatteryDevice] {
         var devices: [String: BatteryDevice] = [:]
-        for service in ["IOHIDDevice", "IOHIDEventService", "AppleDeviceManagementHIDEventService"] {
+        for service in ["IOHIDDevice", "IOHIDEventService", "AppleDeviceManagementHIDEventService",
+                        "AppleBluetoothHIDKeyboard", "AppleBluetoothHIDMouse", "AppleHSBluetoothDevice"] {
             var iterator: io_iterator_t = 0
             guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(service), &iterator) == KERN_SUCCESS else { continue }
             defer { IOObjectRelease(iterator) }
@@ -163,15 +164,22 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 func property(_ key: String) -> Any? {
                     IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
                 }
-                let level = BluetoothReport.percentage(property("BatteryPercent"))
-                let raw = ["SerialNumber","DeviceAddress","BluetoothAddress"].compactMap { property($0) }
-                let aliases = raw.compactMap(DeviceRegistry.identifier)
+                func inheritedBluetoothAddress(_ key: String) -> Any? {
+                    IORegistryEntrySearchCFProperty(entry, kIOServicePlane, key as CFString, kCFAllocatorDefault,
+                        IOOptionBits(kIORegistryIterateRecursively | kIORegistryIterateParents))
+                }
+                let level = ["BatteryPercent","BatteryPercentCombined","BatteryPercentSingle"].lazy
+                    .compactMap { BluetoothReport.percentage(property($0)) }.first
+                let primary = ["SerialNumber","DeviceAddress","BluetoothAddress"].compactMap { property($0) }
+                let fallback = ["BluetoothAddress","Bluetooth Device Address"].compactMap { inheritedBluetoothAddress($0) }
+                let aliases = (primary + fallback).compactMap(DeviceRegistry.identifier)
                 guard let serial = aliases.first else { continue }
                 let transport = property("Transport") as? String ?? ""
                 guard level != nil || transport.lowercased().contains("bluetooth") else { continue }
                 let id = "hid:" + serial
                 if level == nil && devices[id]?.level != nil { continue }
-                let name = property("Product") as? String ?? property("ProductName") as? String ?? "HID"
+                let name = property("Product") as? String ?? property("ProductName") as? String
+                    ?? property("Bluetooth Product Name") as? String ?? "HID"
                 let usage = (property("PrimaryUsagePage") as? Int) == 1 ? property("PrimaryUsage") as? Int : nil
                 let hint = [2:"mouse",5:"gamepad",6:"keyboard"][usage ?? -1] ?? ""
                 devices[id] = BatteryDevice(id:id, name:name, level:level,
