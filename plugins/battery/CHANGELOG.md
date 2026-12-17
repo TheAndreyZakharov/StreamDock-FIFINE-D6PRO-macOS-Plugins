@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.5.1 · Development
+
+Right-align charge values and give device names more space in the semicircle legend.
+
 ## 0.5.0 · Development
 
 Match the four Codex Dual Limits layouts, extend the meter layouts to four devices, and reflow all Battery actions when the title is hidden. The classic overview remains selectable.

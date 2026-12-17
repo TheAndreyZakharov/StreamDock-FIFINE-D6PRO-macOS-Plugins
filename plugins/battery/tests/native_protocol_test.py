@@ -332,6 +332,62 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
                             save(frame,tag)
                             im.append(frame)
                         assert im[0].crop((0,30,126,126)).tobytes()!=im[1].crop((0,30,126,126)).tobytes(),tag
+                # Right alignment uses optical bounds. Keep the last ink at
+                # x=117 for one-, two-, and three-digit values and the dash.
+                legend_specs = [
+                    ('empty',0),('low',7),('middle',58),('full',100),('stale',100),('missing',None),
+                ]
+                legend = [
+                    {'id':f'hid:legend-{tag}','name':'Длинное имя — Bluetooth Keyboard 世界',
+                     'level':level,'charging':tag=='full','connected':True,'lastSeen':0,'source':'HID'}
+                    for tag,level in legend_specs
+                ]
+                fixture_path.write_text(json.dumps(legend))
+                send_frame(connection, {'event':'keyUp','context':'key-1','action':single,'payload':{}})
+                send_frame(connection, {'event':'sendToPlugin','context':'key-1','action':single,'payload':{'request':'devices'}})
+                listed = receive_matching('key-1','devices')['devices']
+                assert any(d['id']=='hid:legend-stale' and d['level']==100 and d['connected'] for d in listed)
+                legend[4]['connected']=False
+                fixture_path.write_text(json.dumps(legend))
+                send_frame(connection, {'event':'keyUp','context':'key-1','action':single,'payload':{}})
+
+                for title in (True,False):
+                    for scale in (75,100,120):
+                        for names in [('empty',),('low','full'),('middle','stale','missing'),
+                                      ('empty','low','middle','full')]:
+                            n=len(names)
+                            tag=f'legend-{n}-{scale}-{"on" if title else "off"}'
+                            im=compare_frames(overview,tag,{'overviewLayout':'semicircles',
+                                'deviceIds':[f'hid:legend-{name}' for name in names],
+                                'appearance':{'motion':'off','showTitle':title,'size':scale}})
+                            for i, name in enumerate(names):
+                                base=(37-i*10) if n>2 else (31-i*17) if title else (34-i*20)
+                                baseline=126-base
+                                split=9 if n>2 else 17
+                                light=lambda x,y: min(im.getpixel((x,y)))>140
+                                digits=[x for x in range(90,126) for y in range(baseline-split,baseline+1) if light(x,y)]
+                                assert digits and max(digits) in (116,117), (tag,name,max(digits,default=None))
+                                names_ink=[x for x in range(17,61) for y in range(baseline-9,baseline+1) if light(x,y)]
+                                assert max(names_ink,default=0) >= 40, (tag,name,'name has no usable column')
+                            save(im,tag)
+                        # A custom foreground and light theme cannot move the right gutter.
+                        tag=f'legend-light-{scale}-{"on" if title else "off"}'
+                        im=compare_frames(overview,tag,{'overviewLayout':'semicircles',
+                            'deviceIds':['hid:legend-full','hid:legend-stale'],
+                            'appearance':{'motion':'off','showTitle':title,'size':scale,
+                                          'background':'#FFFFFF','foreground':'#DDDDDD'}})
+                        for i in range(2):
+                            baseline=126-((31-i*17) if title else (34-i*20))
+                            positions=[x for x in range(90,126) for y in range(baseline-17,baseline+1)
+                                       if max(im.getpixel((x,y)))<180]
+                            assert positions and max(positions) in (116,117), tag
+                            if scale==120 and not title:
+                                # Ink above an ellipsis baseline proves actual name
+                                # letters survive the widest stale value.
+                                x0 = 26 if i==0 else 18
+                                assert any(max(im.getpixel((x,y)))<180 for x in range(x0,39)
+                                           for y in range(baseline-8,baseline-5)), (tag,i,'only ellipsis')
+                        save(im,tag)
             print('battery native protocol: ok')
     finally:
         process.terminate()

@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 enum BatteryOverview: String {
     case animated, rings, bars, concentric, semicircles
@@ -114,6 +115,34 @@ enum BatteryOverview: String {
                 canvas.addArc(center:center,radius:radius,startAngle:.pi,endAngle:.pi*(1-fraction),clockwise:true)
                 canvas.strokePath()
             }
+            // Measure one percentage column at the actual appearance scale.
+            // Reserve at least 100%, and include any actual stale marker.
+            let valueSize: CGFloat = crowded ? 10 : (expanded ? 18 : 16)
+            let nameSize: CGFloat = crowded ? 8 : (expanded ? 10 : 9)
+            let nameFont = NSFont.systemFont(ofSize:nameSize * style.scale,weight:.semibold)
+            let ink = legendInk(style)
+            func line(_ text: String, _ font: NSFont) -> CTLine {
+                CTLineCreateWithAttributedString(NSAttributedString(string:text,
+                    attributes:[.font:font,.foregroundColor:ink]))
+            }
+            let right: CGFloat = 118
+            let left: CGFloat = 17
+            let gap: CGFloat = 7
+            let values = ["100%"] + rows.map(val)
+            func widest(_ font: NSFont) -> CGFloat {
+                values.map { text -> CGFloat in
+                    let probe = line(text,font)
+                    return max(CGFloat(CTLineGetTypographicBounds(probe,nil,nil,nil)),
+                               CTLineGetBoundsWithOptions(probe,.useGlyphPathBounds).width)
+                }.max() ?? 0
+            }
+            let nominalFont = NSFont.monospacedDigitSystemFont(ofSize:valueSize * style.scale,weight:.semibold)
+            let nominalWidth = widest(nominalFont)
+            let valueFont = nominalWidth > 50 ? NSFont.monospacedDigitSystemFont(
+                ofSize:nominalFont.pointSize * 50 / nominalWidth,weight:.semibold) : nominalFont
+            let nameWidth = right - widest(valueFont).rounded(.up) - gap - left
+            let ellipsis = line("…",nameFont)
+
             for (i,row) in rows.enumerated() {
                 let radius = CGFloat((expanded ? 52 : 45) - i * (crowded ? 10 : (expanded ? 14 : 12)))
                 let y = CGFloat(crowded ? 37 - i * 10 : (expanded ? 34 - i*20 : 31 - i*17))
@@ -121,13 +150,30 @@ enum BatteryOverview: String {
                 arc(radius,1,track)
                 if let value = row.level, value > 0 { arc(radius,CGFloat(value)/100,color) }
                 dot(CGPoint(x:9.5,y:y+5.5),color,diameter:crowded ? 4 : 5)
-                style.label(canvas,row.label(limit:8),x:29,y:y+2,size:crowded ? 8 : (expanded ? 10 : 9),color:.white,maxWidth:29)
-                style.label(canvas,val(row),x:63,y:y,size:crowded ? 10 : (expanded ? 18 : 16),
-                            color:.white,minimum:crowded ? 9 : 10,maxWidth:expanded ? 44 : 40)
-                if row.charging && row.connected && !crowded {
-                    style.label(canvas,"CHARGING",x:103,y:y+2,size:7,color:.white,maxWidth:35)
+                let name = row.name.split(whereSeparator:{ $0.isWhitespace }).joined(separator:" ")
+                let charging = row.charging && row.connected && !crowded ? "⚡︎ " : ""
+                let fullName = line(charging + name,nameFont)
+                let visibleName = CTLineGetTypographicBounds(fullName,nil,nil,nil) <= nameWidth ? fullName
+                    : CTLineCreateTruncatedLine(fullName,Double(nameWidth),.end,ellipsis)
+                if let visibleName {
+                    canvas.textPosition = CGPoint(x:left,y:y+2)
+                    CTLineDraw(visibleName,canvas)
                 }
+                let value = line(val(row),valueFont)
+                let bounds = CTLineGetBoundsWithOptions(value,.useGlyphPathBounds)
+                canvas.textPosition = CGPoint(x:right-bounds.maxX,y:y)
+                CTLineDraw(value,canvas)
             }
         }
+    }
+
+    private func legendInk(_ style: KeyStyle) -> NSColor {
+        guard let bg = style.background.usingColorSpace(.sRGB), let fg = style.foreground.usingColorSpace(.sRGB)
+        else { return style.foreground }
+        func luminance(_ color: NSColor) -> CGFloat {
+            0.2126*color.redComponent + 0.7152*color.greenComponent + 0.0722*color.blueComponent
+        }
+        guard abs(luminance(bg)-luminance(fg)) < 0.32 else { return fg }
+        return fg.blended(withFraction:0.57,of:luminance(bg) > 0.5 ? .black : .white) ?? fg
     }
 }
