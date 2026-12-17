@@ -44,18 +44,57 @@ const canvas = document.createElement('canvas');
 canvas.width = canvas.height = 126;
 const ctx = canvas.getContext('2d');
 let socket;
-let phase = 0;
+const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+let animation, offset=0, phase=0, lastTick=0;
+const elapsed = () => globalThis.performance?.now?.() ?? Date.now();
+function moving(state) {
+  return state.settings.appearance?.motion!=='off' && !reduced?.matches;
+}
+function clock() {
+  const visible=Array.from(instances.entries()).filter(([,s])=>moving(s));
+  if(!visible.length) { stopMotion(); return; }
+  if(socket?.readyState!==WebSocket.OPEN || socket.bufferedAmount>65536) return;
+  const now=elapsed();
+  const delta=Math.max(0,Math.min(200,now-lastTick));
+  lastTick=now;
+  phase=(phase+delta*Math.PI/2000*Math.min(1,3/visible.length))%(8*Math.PI);
+  // Limit the entire Weather process, not each individual key, to 30 updates/s.
+  for(let i=0;i<Math.min(3,visible.length);i++) {
+    const [id,s]=visible[offset++%visible.length];
+    if(now-(s.sentAt??0) >= (s.settings.appearance.motion==='slow'?480:80)) draw(id,true);
+  }
+}
+function stopMotion() {
+  if(animation!=null) clearInterval(animation);
+  animation=null;
+}
+function animate() {
+  if(animation==null && socket?.readyState===WebSocket.OPEN && [...instances.values()].some(moving))
+    animation=setInterval(clock,100);
+  else if(![...instances.values()].some(moving)) stopMotion();
+}
+reduced?.addEventListener?.('change',()=>{ animate(); for(const id of instances.keys()) draw(id); });
 
 function send(event, context, payload, action) {
   if (socket?.readyState !== WebSocket.OPEN) return;
   socket.send(JSON.stringify({ event, context, payload, ...(action ? { action } : {}) }));
 }
 
-function draw(context) {
+function framePhase(state) {
+  if(!moving(state))return 0;
+  return state.settings.appearance.motion==='slow'?phase/4:phase;
+}
+
+function draw(context, animated = false) {
   const state = instances.get(context);
   if (!state) return;
-  WeatherRenderer.render(ctx, state, phase);
-  send('setImage', context, { target: 0, image: canvas.toDataURL('image/png') });
+  if(!animated) animate();
+  WeatherRenderer.render(ctx,state,framePhase(state));
+  state.sentAt=elapsed();
+  const image=canvas.toDataURL('image/png');
+  if (animated && state.lastImage===image) return;
+  state.lastImage=image;
+  send('setImage', context, { target: 0, image });
 }
 
 function normalize(settings = {}) {
@@ -281,7 +320,7 @@ function handle(message) {
       if (!state) break;
       const data=message.payload || {};
       if(data.requestPreview) {
-        WeatherRenderer.render(ctx,state,phase);
+        WeatherRenderer.render(ctx,state,framePhase(state));
         send('sendToPropertyInspector',context,{ keyPreview:canvas.toDataURL('image/png') },PREFIX+state.action);
         break;
       }
@@ -322,12 +361,19 @@ function handle(message) {
       searches.get(context)?.abort();
       searches.delete(context);
       instances.delete(context);
+      animate();
       break;
   }
 }
 
 function connectElgatoStreamDeckSocket(port, uuid, event) {
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  socket.addEventListener('close', () => {
+    stopMotion();
+    for(const item of searches.values()) item.abort();
+    searches.clear();
+    instances.clear();
+  });
   socket.addEventListener('open', () => socket.send(JSON.stringify({ uuid, event })));
   socket.addEventListener('message', ({ data }) => {
     try { handle(JSON.parse(data)); } catch (error) { console.error('Weather message error', error); }
@@ -335,14 +381,13 @@ function connectElgatoStreamDeckSocket(port, uuid, event) {
 }
 
 setInterval(() => {
-  phase = (phase + 0.28) % (2 * Math.PI);
   const now = Date.now();
   for (const [context, state] of instances) {
     if (state.action === 'carousel' && now - state.lastSwitch >= state.settings.carouselInterval * 1000) {
       state.carouselIndex = (state.carouselIndex + 1) % 4;
       state.lastSwitch = now;
+      draw(context);
     }
-    draw(context);
     const key = keyFor(state.settings);
     const cache = weatherCache.get(key);
     if (key && cache && !cache.promise && now - cache.fetchedAt >= CACHE_MS && now >= cache.retryAt) {
