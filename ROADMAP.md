@@ -5,6 +5,7 @@
 ## Reproducible checks
 
 - `./scripts/test.sh`: real native entrypoints against a local WebSocket host, all 41 inspectors in a non-persistent WebKit view, all five Weather plugin entrypoints, PNG dimensions, key settings and previews, local provider and media tests. The fake transport is confined to tests.
+- `python3 -B tests/motion.py`: real PNG stream, default black pixels, changing frames, slow/disabled modes, a 15-key shared animation budget, and no hidden-key frames. The main runner selects the current accessibility and thermal policy automatically. Use `./tests/preview.sh` after a build for an isolated six-key animation preview.
 - `./tests/install.sh`: all ten bundles in an isolated temporary HOME, replacement without stale files, restorable backup and single uninstall.
 - `./scripts/package.sh all`: local independent archives plus development collection; extracted contents revalidated before publication to dist.
 - `python3 scripts/generate-icons.py --check`: verify all icons match their vector definitions without overwriting them.

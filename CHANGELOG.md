@@ -2,6 +2,8 @@
 
 ## Development series
 
+Black LCD update: live motion for 36 native actions and five Weather actions, energy-aware native scheduling, reduced-motion support, bounded frame queues and an isolated preview capture. All 52 static fallbacks use pure black negative space. Media never draws the motion layer over the owner's content.
+
 Original two-tone icons replace the letter, sample-value and missing-glyph artwork across the 41 actions. Ten separate plugin emblems no longer reuse the first action. Native deployments now match macOS 14.0 arm64. All bundles share a local settings shell and render previews; native transport closes with the host. Runtime-only packages are rechecked after extraction. No stable tag or public release is implied.
 
 - [Activity Tracker 0.3.0](plugins/activity/CHANGELOG.md): Track uninterrupted sessions and rolling periods; correct seven-day graph totals and AFK state.
