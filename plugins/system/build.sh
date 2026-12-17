@@ -6,6 +6,7 @@ bundle="$plugin_dir/com.theandreyzakharov.fifine.system.sdPlugin"
 source "$(dirname "$0")/../../scripts/swift.sh"
 mkdir -p "$bundle/bin"
 swiftc "${swift_flags[@]}" \
-  "$bundle/native/Metrics.swift" "$(dirname "$0")/../../shared/DeckRuntime.swift" "$bundle/native/main.swift" -o "$bundle/bin/system"
+  "$bundle/native/Metrics.swift" "$(dirname "$0")/../../shared/DeckRuntime.swift" "$(dirname "$0")/../../shared/KeyMotion.swift" \
+   "$bundle/native/main.swift" -o "$bundle/bin/system"
 sign_local "$bundle/bin/system"
 echo "Built: $bundle/bin/system"

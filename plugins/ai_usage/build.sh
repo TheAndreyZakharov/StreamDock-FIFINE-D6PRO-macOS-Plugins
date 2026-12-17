@@ -6,6 +6,7 @@ source "$(dirname "$0")/../../scripts/swift.sh"
 mkdir -p "$bundle/bin"
 swiftc "${swift_flags[@]}" \
   "$root/native/UsageModel.swift" "$root/native/CodexUsageClient.swift" \
-  "$(dirname "$0")/../../shared/DeckRuntime.swift" "$bundle/native/main.swift" -o "$bundle/bin/aiusage"
+  "$(dirname "$0")/../../shared/DeckRuntime.swift" "$(dirname "$0")/../../shared/KeyMotion.swift" \
+   "$bundle/native/main.swift" -o "$bundle/bin/aiusage"
 sign_local "$bundle/bin/aiusage"
 echo "Built: $bundle/bin/aiusage"

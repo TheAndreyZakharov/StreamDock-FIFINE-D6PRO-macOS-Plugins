@@ -17,10 +17,10 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: CalendarKey] = [:]
     private var snapshot: [String: Any] = [:]
-    private var phase: CGFloat = 0
     private var refreshing = false
     private var pendingPermissions: [String] = []
     private let iso = ISO8601DateFormatter()
@@ -36,9 +36,8 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         socket.resume()
         receive()
         Timer.scheduledTimer(withTimeInterval: 120, repeats: true) { [weak self] _ in if self?.contexts.isEmpty == false { self?.refresh() } }
-        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
             guard let self else { return }
-            self.phase += 0.22
             self.drawAll()
         }
     }
@@ -49,10 +48,6 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
-        }
         socket.send(.string(value)) { error in
             if let error { fputs("Calendar send: \(error)\n", stderr) }
         }
@@ -80,9 +75,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -175,12 +170,11 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func drawAll() { for context in contexts.keys { draw(context) } }
     private func draw(_ context: String) {
-        guard let key = contexts[context], let image = render(key) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
-    private func render(_ key: CalendarKey) -> Data? {
+    private func render(_ key: CalendarKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
@@ -219,26 +213,18 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             guard let due = date(item, field: "due") else { return false }
             return calendar.isDate(due, inSameDayAs: tomorrow)
         }
-        let tint = style.accent ?? NSColor.systemCyan
+        let tint = style.accent ?? NSColor(srgbRed:1, green:0.48, blue:0.44, alpha:1)
         style.label(bitmap, key.action.uppercased(), y: 106, size: 11, color: tint)
-        bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
-        bitmap.setLineWidth(style.stroke)
-        bitmap.strokeEllipse(in: CGRect(x: 25, y: 24, width: 76, height: 76))
-        bitmap.setStrokeColor(tint.cgColor)
-        bitmap.setLineCap(.round)
-        bitmap.addArc(center: CGPoint(x: 63, y: 62), radius: 38,
-                      startAngle: phase, endAngle: phase + 0.40, clockwise: false)
-        bitmap.strokePath()
         if snapshot["error"] as? Bool == true || snapshot.isEmpty {
-            style.label(bitmap, snapshot.isEmpty ? "LOADING" : "HELPER ERROR", y: 54, size: 16, color: .white)
+            style.label(bitmap, snapshot.isEmpty ? "LOADING" : "HELPER ERROR", y: 34, size: 13, color: .white)
         } else if !eventAccess && !reminderAccess {
-            style.label(bitmap, "ALLOW", y: 53, size: 22, color: .white)
+            style.label(bitmap, "ALLOW", y: 34, size: 22, color: .white)
             style.label(bitmap, "OPEN SETTINGS", y: 9, size: 9, color: tint)
         } else if key.action == "today" || key.action == "tomorrow" {
             let isToday = key.action == "today"
             let count = (eventAccess ? (isToday ? todayEvents.count : tomorrowEvents.count) : 0)
                 + (reminderAccess ? (isToday ? todayTasks.count : tomorrowTasks.count) : 0)
-            style.label(bitmap, "\(count)", y: 52, size: 34, color: .white)
+            style.label(bitmap, "\(count)", y: 32, size: 30, color: .white)
             var footer = isToday ? (includePast ? "TODAY" : "LEFT TODAY") : "TOMORROW"
             if eventAccess != reminderAccess { footer = eventAccess ? "EVENTS ONLY" : "TASKS ONLY" }
             if !isToday, eventAccess,
@@ -250,7 +236,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             }
             style.label(bitmap, footer, y: 9, size: 9, color: tint)
         } else if key.action == "reminders" {
-            style.label(bitmap, reminderAccess ? "\(todayTasks.count)" : "ALLOW", y: 52, size: 30, color: .white)
+            style.label(bitmap, reminderAccess ? "\(todayTasks.count)" : "ALLOW", y: 34, size: 30, color: .white)
             style.label(bitmap, reminderAccess ? "TASKS DUE" : "REMINDERS", y: 9, size: 9, color: tint)
         } else if key.action == "next" {
             let next = events.filter { item in
@@ -259,25 +245,25 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             if let next, let start = date(next, field: "start") {
                 let formatter = DateFormatter()
                 formatter.timeStyle = .short
-                style.label(bitmap, formatter.string(from: start), y: 56, size: 20, color: .white)
+                style.label(bitmap, formatter.string(from: start), y: 41, size: 18, color: .white)
                 if key.settings["privateTitle"] as? Bool != true {
-                    style.label(bitmap, String((next["title"] as? String ?? "EVENT").prefix(16)), y: 34, size: 9, color: tint)
+                    style.label(bitmap, String((next["title"] as? String ?? "EVENT").prefix(16)), y: 26, size: 9, color: tint)
                 }
                 let minutes = max(0, Int(start.timeIntervalSince(now) / 60))
                 style.label(bitmap, minutes < 60 ? "IN \(minutes) MIN" : "IN \(minutes / 60)H \(minutes % 60)M",
                       y: 9, size: 9, color: tint)
             } else {
-                style.label(bitmap, eventAccess ? "—" : "ALLOW", y: 53, size: 24, color: .white)
+                style.label(bitmap, eventAccess ? "—" : "ALLOW", y: 34, size: 24, color: .white)
                 style.label(bitmap, eventAccess ? "NONE NEXT 2 DAYS" : "CALENDAR", y: 9, size: 9, color: tint)
             }
         } else {
-            style.label(bitmap, "\(todayEvents.count + todayTasks.count)", y: 61, size: 28, color: .white)
-            style.label(bitmap, "TODAY", y: 38, size: 9, color: tint)
+            style.label(bitmap, "\(todayEvents.count + todayTasks.count)", y: 39, size: 25, color: .white)
+            style.label(bitmap, "TODAY", y: 26, size: 9, color: tint)
             let footer = eventAccess != reminderAccess ? "PARTIAL DATA" : "\(tomorrowEvents.count + tomorrowTasks.count) TOMORROW"
             style.label(bitmap, footer, y: 9, size: 9, color: tint)
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.calendar, action:key.action, style:style)
     }
 
 

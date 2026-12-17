@@ -21,6 +21,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var tiles: [String: CanvasTile] = [:]
     private var groups: [String: CanvasGroup] = [:]
     private var displayed: [String: Data] = [:]
@@ -92,6 +93,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         return (col, row)
     }
     private func remove(_ context: String) {
+        motion.forget(context)
         displayed.removeValue(forKey: context)
         guard let tile = tiles.removeValue(forKey: context), let current = groups[tile.groupID] else { return }
         current.contexts.removeValue(forKey: context)
@@ -109,32 +111,32 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         tiles[context] = tile
         render(id, only:context)
-        if tile.column == nil || tile.row == nil { sendPlaceholder(context) }
+        if tile.column == nil || tile.row == nil { drawGuide(context) }
         sendStatus(context)
     }
 
-    private func sendPlaceholder(_ context: String) {
-        guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
-                                     bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
-        bitmap.setFillColor(NSColor.black.cgColor)
-        bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "SET POSITION",
-            attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .bold),
-                         .foregroundColor: NSColor.white]))
-        bitmap.textPosition = CGPoint(x: 13, y: 56)
-        CTLineDraw(line, bitmap)
-        guard let image = bitmap.makeImage(),
-              let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(data.base64EncodedString())"]])
+    private func drawGuide(_ context: String, index: Int? = nil, playing: Bool = true) {
+        guard let bitmap = CGContext(data:nil,width:126,height:126,bitsPerComponent:8,bytesPerRow:0,
+                                     space:CGColorSpaceCreateDeviceRGB(),
+                                     bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+        let style = KeyStyle(playing ? tiles[context]?.settings ?? [:] : ["appearance":["motion":"off"]])
+        let pink = NSColor(srgbRed:1,green:0.5,blue:0.73,alpha:1)
+        bitmap.setFillColor(style.background.cgColor)
+        bitmap.fill(CGRect(x:0,y:0,width:126,height:126))
+        style.label(bitmap, "MEDIA", y:107, size:11, color:pink)
+        style.label(bitmap, index.map { String(format:"%02d",$0+1) } ?? "—", y:34, size:25, color:.white)
+        style.label(bitmap, index == nil ? "SET POSITION" : "ADD MEDIA", y:12, size:10, color:pink)
+        guard let base = bitmap.makeImage() else { return }
+        displayed.removeValue(forKey:context)
+        motion.show(KeyFace(base:base,family:.media,action:"tile",style:style,
+                            value:index.map { CGFloat($0) }),on:context)
     }
 
     private func handle(_ message: [String: Any]) {
         guard let event = message["event"] as? String,
               let context = message["context"] as? String else { return }
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         switch event {
         case "willAppear":
             guard message["action"] as? String == actionID else { return }
@@ -260,11 +262,19 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
     private func render(_ id: String, only: String? = nil) {
-        guard let current = groups[id], let full = current.frame() else { return }
+        guard let current = groups[id] else { return }
+        if current.video == nil && current.asset == nil {
+            for (context, coordinate) in current.contexts where only == nil || only == context {
+                drawGuide(context,index:coordinate.row*5+coordinate.column,playing:current.config.playing)
+            }
+            return
+        }
+        guard let full = current.frame() else { return }
         lastFrame[id] = current.currentIndex()
         for (context, coordinate) in current.contexts where only == nil || only == context {
             guard let image = current.tile(full, column: coordinate.column, row: coordinate.row) else { continue }
             if displayed[context] == image { continue }
+            if displayed[context] == nil { motion.forget(context) }
             displayed[context] = image
             send(["event": "setImage", "context": context,
                   "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])

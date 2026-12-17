@@ -11,6 +11,7 @@ const DeckUI = (() => {
     macOS: ['#151723', '#fafafa', '#65a5ff'], Minimal: ['#0e1011', '#eceef0', '#fcad69']
   };
   const local = {
+    'Icon motion':'Движение иконки', 'Adaptive':'Адаптивное', 'Slow':'Медленно', 'Off':'Выключено',
     General:'Основное', Appearance:'Вид', Advanced:'Ещё', About:'О плагине',
     Language:'Язык', System:'Система', Theme:'Тема', Background:'Фон', Text:'Текст',
     Accent:'Акцент', 'Text scale':'Размер текста', 'Stroke width':'Толщина линии',
@@ -71,6 +72,7 @@ const DeckUI = (() => {
       if (/^#[0-9a-f]{6}$/i.test(value[key])) clean[key] = value[key];
     }
     if (typeof value.theme==='string' && themes[value.theme] && Object.hasOwnProperty.call(themes,value.theme)) clean.theme = value.theme;
+    if (['auto','slow','off'].includes(value.motion)) clean.motion=value.motion;
     if (typeof value.title === 'string') clean.title = value.title.slice(0,20);
     if (typeof value.showTitle === 'boolean') clean.showTitle = value.showTitle;
     for (const [field,min,max] of [['size',75,120],['stroke',2,8]]) {
@@ -184,6 +186,9 @@ const DeckUI = (() => {
       const theme=field(panel,'theme','Theme','select');
       theme.add(new Option('—',''));theme.options[0].disabled=true;
       for (const name of Object.keys(themes)) theme.add(new Option(name,name));
+      const motion=field(panel,'motion','Icon motion','select');
+      motion.id='deck-motion';
+      for(const [name,id] of [['Adaptive','auto'],['Slow','slow'],['Off','off']]) motion.add(new Option(name,id));
       const colors=el('div','',panel);colors.className='deck-row';
       for(const [key,label] of [['background','Background'],['foreground','Text'],['accent','Accent']]) field(colors,key,label,'color');
       Object.assign(field(panel,'size','Text scale','range'),{min:75,max:120,step:5});
@@ -203,8 +208,8 @@ const DeckUI = (() => {
         } catch {report.textContent=t('Invalid appearance');}
       });
       update=()=>{
-        const [background,foreground,accent]=themes.Midnight;
-        const defaults={background,foreground,accent,size:100,stroke:3,showTitle:true,theme:'',title:''};
+        const [background,foreground,accent]=themes.Black;
+        const defaults={background,foreground,accent,size:100,stroke:3,showTitle:true,theme:style.background?'':'Black',motion:'auto',title:''};
         for(const [key,input] of Object.entries(fields)) {
           const value=style[key]??defaults[key];
           if(input.type==='checkbox')input.checked=value;else input.value=String(value);

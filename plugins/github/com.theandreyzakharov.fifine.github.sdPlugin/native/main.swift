@@ -19,6 +19,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: GitHubKey] = [:]
     private var snapshot: [String: Any] = [:]
@@ -34,7 +35,6 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter
     }()
-    private var phase: CGFloat = 0
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -47,9 +47,8 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         socket.resume()
         receive()
         Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { [weak self] _ in if self?.contexts.isEmpty == false { self?.refresh() } }
-        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             guard let self else { return }
-            self.phase += 0.2
             self.drawAll()
         }
     }
@@ -59,10 +58,6 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
-        }
         socket.send(.string(value)) { error in
             if let error { fputs("GitHub send: \(error)\n", stderr) }
         }
@@ -88,9 +83,9 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -181,9 +176,8 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     }
     private func drawAll() { for context in contexts.keys { draw(context) } }
     private func draw(_ context: String) {
-        guard let key = contexts[context], let image = render(key) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
     private func days() -> [String: Int] {
@@ -243,7 +237,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         return run
     }
 
-    private func render(_ key: GitHubKey) -> Data? {
+    private func render(_ key: GitHubKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
@@ -256,8 +250,8 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
               y: 106, size: 11, color: tint)
         if state == "needsAuth" || state == "loading" || state == "error" {
             style.label(bitmap, state == "needsAuth" ? "CONNECT" : state == "loading" ? "LOADING" : "ERROR",
-                  y: 54, size: 19, color: .white)
-            style.label(bitmap, state == "needsAuth" ? "OPEN SETTINGS" : state.uppercased(), y: 9, size: 9, color: tint)
+                  y: 34, size: 19, color: .white)
+            style.label(bitmap, state == "needsAuth" ? "OPEN SETTINGS" : state == "loading" ? "SYNC" : "CHECK SETTINGS", y: 9, size: 9, color: tint)
         } else {
             let values = cachedDays
             if key.action == "graph" {
@@ -273,41 +267,31 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                     let color = value == 0 ? NSColor(white: 0.18, alpha: 1)
                         : tint.withAlphaComponent(min(1, 0.38 + CGFloat(value) / 15))
                     bitmap.setFillColor(color.cgColor)
-                    bitmap.fill(CGRect(x: 12 + column * step, y: 87 - row * 11, width: step - 2, height: 8))
+                    bitmap.fill(CGRect(x: 12 + column * step, y: 67 - row * 8, width: step - 2, height: 6))
                 }
                 style.label(bitmap, "\(weeks) WEEKS", y: 9, size: 9, color: tint)
             } else if key.action == "streak" {
                 let longest = (key.settings["longest"] as? Bool == true) != (key.index % 2 == 1)
                 let available = longest ? snapshot["complete"] as? Bool == true : values[day(Date())] != nil
-                style.label(bitmap, available ? "\(streak(values, longest: longest))" : "—", y: 54, size: 32, color: .white)
+                style.label(bitmap, available ? "\(streak(values, longest: longest))" : "—", y: 34, size: 32, color: .white)
                 style.label(bitmap, longest ? "LONGEST DAYS" : "CURRENT DAYS", y: 9, size: 9, color: tint)
             } else if key.action == "overview" {
                 for (index, period) in ["today", "week", "year"].enumerated() {
                     style.label(bitmap, "\(period.uppercased())  \(count(period, days: values).map(String.init) ?? "—")",
-                          y: CGFloat(78 - index * 26), size: 13, color: .white)
+                          y: CGFloat(58 - index * 21), size: 13, color: .white)
                 }
             } else {
                 let configured = key.settings["period"] as? String ?? "last365"
                 let initial = periods.firstIndex(of: configured) ?? 4
                 let period = periods[(initial + key.index) % periods.count]
                 let value = count(period, days: values)
-                style.label(bitmap, value.map(String.init) ?? "—", y: 54, size: 28, color: .white)
+                style.label(bitmap, value.map(String.init) ?? "—", y: 34, size: 28, color: .white)
                 style.label(bitmap, period == "lifetime" && value == nil ? "LIFETIME PARTIAL" : period.uppercased(),
                       y: 9, size: 9, color: tint)
             }
         }
-        if key.action != "graph" && state != "needsAuth" && state != "loading" && state != "error" {
-            bitmap.setStrokeColor(NSColor(white: 0.18, alpha: 1).cgColor)
-            bitmap.setLineWidth(style.stroke)
-            bitmap.strokeEllipse(in: CGRect(x: 24, y: 25, width: 78, height: 78))
-            bitmap.setStrokeColor(tint.cgColor)
-            bitmap.setLineCap(.round)
-            bitmap.addArc(center: CGPoint(x: 63, y: 64), radius: 39,
-                          startAngle: phase, endAngle: phase + 0.40, clockwise: false)
-            bitmap.strokePath()
-        }
         guard let image = bitmap.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.github, action:key.action, style:style, compact: key.action == "graph" || key.action == "overview")
     }
 
 }

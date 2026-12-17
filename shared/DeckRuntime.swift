@@ -16,6 +16,7 @@ final class FrameQueue {
     private var sending = Set<String>()
     private var next: [String: String] = [:]
 
+    func isBusy(_ context: String) -> Bool { sending.contains(context) }
     func forget(_ context: String) { next.removeValue(forKey: context) }
 
     func submit(_ value: String, context: String, socket: URLSessionWebSocketTask) {
@@ -40,6 +41,7 @@ struct KeyStyle {
     let stroke: CGFloat
     let title: String
     let showTitle: Bool
+    let motion: String
 
     init(_ settings: [String: Any] = [:]) {
         let style = settings["appearance"] as? [String: Any] ?? [:]
@@ -49,7 +51,8 @@ struct KeyStyle {
             return NSColor(srgbRed: CGFloat(rgb >> 16) / 255, green: CGFloat((rgb >> 8) & 255) / 255,
                            blue: CGFloat(rgb & 255) / 255, alpha: 1)
         }
-        background = color("background") ?? NSColor(srgbRed: 0.02, green: 0.03, blue: 0.05, alpha: 1)
+        background = color("background") ?? .black
+        motion = style["motion"] as? String ?? "auto"
         foreground = color("foreground") ?? .white
         accent = color("accent")
         scale = CGFloat(min(120, max(75, (style["size"] as? NSNumber)?.intValue ?? 100))) / 100
@@ -82,7 +85,7 @@ struct KeyStyle {
         var line = make(font)
         var width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         if width > available {
-            line = make(max(7, font * available / width))
+            line = make(max(7, font * (available - 1) / width))
             let ellipsis = CTLineCreateWithAttributedString(NSAttributedString(string: "…",
                 attributes: [.font: NSFont.systemFont(ofSize: 7), .foregroundColor: ink]))
             line = CTLineCreateTruncatedLine(line, Double(available), .end, ellipsis) ?? line

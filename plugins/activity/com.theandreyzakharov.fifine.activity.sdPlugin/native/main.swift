@@ -19,9 +19,9 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: ActivityKey] = [:]
-    private var phase: CGFloat = 0
 
     init(port: String, uuid: String, registerEvent: String) throws {
         self.uuid = uuid
@@ -38,7 +38,6 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.recorder.sample()
-            self.phase += 0.24
             self.drawAll()
         }
     }
@@ -51,10 +50,6 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
-        }
         socket.send(.string(value)) { error in
             if let error { fputs("Activity send: \(error)\n", stderr) }
         }
@@ -82,9 +77,9 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -141,12 +136,11 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
     private func drawAll() { for context in contexts.keys { draw(context) } }
 
     private func draw(_ context: String) {
-        guard let key = contexts[context], let image = render(key) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
-    private func render(_ key: ActivityKey) -> Data? {
+    private func render(_ key: ActivityKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
@@ -169,7 +163,7 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         let minutes = (Int(seconds) % 3600) / 60
         let number = "\(hours)h \(minutes)m"
         let heading = isControl ? "TRACKING" : (isApplication ? String((bundle ?? "SELECT APP").split(separator: ".").last ?? "APP").uppercased() : key.action == "goal" ? "GOAL" : key.action == "graph" ? "7 DAYS" : period.uppercased())
-        let tint: NSColor = recorder.isPaused ? .systemOrange : (style.accent ?? .systemCyan)
+        let tint: NSColor = recorder.isPaused ? .systemOrange : (style.accent ?? NSColor(srgbRed:1, green:0.39, blue:0.54, alpha:1))
         style.label(bitmap, String(heading.prefix(16)), y: 106, size: 11, color: tint)
         if key.action == "goal" {
             let goalPeriod = key.settings["goalPeriod"] as? String == "week" ? "week" : "today"
@@ -183,43 +177,29 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 39,
                           startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi * fraction, clockwise: true)
             bitmap.strokePath()
-            style.label(bitmap, "\(Int((current / Double(target * 60) * 100).rounded()))%", y: 55, size: 25, color: .white)
+            style.label(bitmap, "\(Int((current / Double(target * 60) * 100).rounded()))%", y: 47, size: 23, color: .white)
             style.label(bitmap, "\(Int(current / 60)) / \(target) MIN", y: 9, size: 9, color: tint)
         } else if key.action == "graph" {
             let history = recorder.dailyHistory()
             let maximum = max(1, history.map(\.1).max() ?? 1)
             for (index, day) in history.enumerated() {
                 let x = CGFloat(13 + index * 16)
-                let height = CGFloat(day.1 / maximum * 59)
+                let height = CGFloat(day.1 / maximum * 44)
                 bitmap.setFillColor(tint.cgColor)
                 bitmap.fill(CGRect(x: x, y: 29, width: 10, height: max(2, height)))
             }
             style.label(bitmap, number, y: 9, size: 13, color: .white)
         } else {
-            bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
-            bitmap.setLineWidth(style.stroke)
-            bitmap.strokeEllipse(in: CGRect(x: 23, y: 23, width: 80, height: 80))
-            bitmap.setStrokeColor(tint.cgColor)
-            bitmap.setLineCap(.round)
-            bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 40,
-                          startAngle: phase, endAngle: phase + 0.45, clockwise: false)
-            bitmap.strokePath()
             if isControl {
-                bitmap.setFillColor(style.foreground.cgColor)
-                if recorder.isPaused {
-                    bitmap.move(to: CGPoint(x: 54, y: 46)); bitmap.addLine(to: CGPoint(x: 80, y: 63))
-                    bitmap.addLine(to: CGPoint(x: 54, y: 80)); bitmap.closePath(); bitmap.fillPath()
-                } else {
-                    for x in [50,68] { bitmap.fill(CGRect(x: x, y: 47, width: 8, height: 32)) }
-                }
+                style.label(bitmap, recorder.isPaused ? "RESUME" : "PAUSE", y: 34, size: 18, color: .white)
             } else {
-                style.label(bitmap, isApplication && (bundle ?? "").isEmpty ? "—" : number, y: 53, size: 22, color: .white)
+                style.label(bitmap, isApplication && (bundle ?? "").isEmpty ? "—" : number, y: 34, size: 22, color: .white)
             }
-            style.label(bitmap, recorder.isPaused ? "PAUSED" : (!recorder.isSessionTrackable ? "SESSION LOCKED" : (recorder.isIdle ? "IDLE" : isControl ? "TAP TO PAUSE" : "ACTIVE TIME")),
+            style.label(bitmap, recorder.isPaused ? "PAUSED" : (!recorder.isSessionTrackable ? "SESSION LOCKED" : (recorder.isIdle ? "IDLE" : isControl ? "ACTIVE NOW" : "ACTIVE TIME")),
                   y: 9, size: 9, color: tint)
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.activity, action:key.action, style:style, compact: key.action == "goal" || key.action == "graph", paused: recorder.isPaused)
     }
 
 

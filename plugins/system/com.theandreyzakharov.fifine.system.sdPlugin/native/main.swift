@@ -21,9 +21,9 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: SystemKey] = [:]
-    private var phase: CGFloat = 0
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -50,10 +50,6 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
-        }
         socket.send(.string(value)) { error in
             if let error { fputs("System send: \(error)\n", stderr) }
         }
@@ -81,9 +77,9 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -125,15 +121,14 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private func drawAll() { for context in contexts.keys { draw(context) } }
 
     private func tick() {
-        phase += 0.28
         for (context, var state) in contexts {
             if state.action == "carousel", state.settings["autoRotate"] as? Bool == true,
                Date().timeIntervalSince(state.lastSwitch) >= max(3, (state.settings["interval"] as? NSNumber)?.doubleValue ?? 6) {
                 state.index += 1
                 state.lastSwitch = Date()
                 contexts[context] = state
+                draw(context)
             }
-            draw(context)
         }
     }
 
@@ -188,18 +183,18 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func draw(_ context: String) {
-        guard let state = contexts[context], let png = render(state) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(png.base64EncodedString())"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
-    private func render(_ state: SystemKey) -> Data? {
+    private func render(_ state: SystemKey) -> KeyFace? {
         style = KeyStyle(state.settings)
         guard let image = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                     bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         image.setFillColor(style.background.cgColor)
         image.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+        var gauge: CGFloat?
         if state.action == "overview" {
             style.label(image, "SYSTEM", y: 107, size: 12, color: .white)
             let names = (state.settings["metrics"] as? [String] ?? ["cpu", "ram", "diskFree", "download"])
@@ -209,7 +204,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 let heading = ["cpu": "CPU", "ram": "RAM", "diskFree": "FREE", "download": "DOWN"][name] ?? name.uppercased()
                 let suffix = name == "diskFree" ? " GiB" : (["download", "upload", "voltage", "power", "temperature", "current"].contains(name) ? " \(unit.replacingOccurrences(of: "BATTERY ", with: ""))" : "")
                 let row = "\(heading)  \(value)\(suffix)"
-                style.label(image, row, y: CGFloat(83 - index * 21), size: 11, color: tint)
+                style.label(image, row, y: CGFloat(61 - index * 17), size: 11, color: tint)
             }
         } else {
             let name = metric(state)
@@ -228,30 +223,24 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                     image.setLineWidth(2)
                     for (index, point) in points.enumerated() {
                         let x = CGFloat(12 + 102 * Double(index) / Double(max(1, points.count - 1)))
-                        let y = CGFloat(20 + 65 * min(1, max(0, (point - minimum) / (maximum - minimum))))
+                        let y = CGFloat(20 + 25 * min(1, max(0, (point - minimum) / (maximum - minimum))))
                         if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
                         else { image.addLine(to: CGPoint(x: x, y: y)) }
                     }
                     image.strokePath()
                 }
-                style.label(image, number, y: 77, size: 22, color: .white)
+                style.label(image, number, y: 53, size: 18, color: .white)
             } else {
-                image.setStrokeColor(NSColor(white: 0.18, alpha: 1).cgColor)
-                image.setLineWidth(style.stroke)
-                image.strokeEllipse(in: CGRect(x: 27, y: 26, width: 72, height: 72))
-                image.setStrokeColor(tint.cgColor)
-                image.setLineCap(.round)
-                image.setLineWidth(style.stroke)
-                image.addArc(center: CGPoint(x: 63, y: 62), radius: 36,
-                             startAngle: phase, endAngle: phase + 0.45, clockwise: false)
-                image.strokePath()
-                style.label(image, number, y: 53, size: number.count > 5 ? 23 : 29, color: .white)
+                if ["cpu","gpu","ram","diskUsed","charge","health","userCPU","kernelCPU","idleCPU"].contains(name),
+                   let value { gauge = CGFloat(value) }
+                style.label(image, number, y: 34, size: number.count > 5 ? 21 : 26, color: .white)
             }
-            style.label(image, unit.isEmpty ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : unit,
+            let subtitle = name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
+            style.label(image, subtitle.isEmpty || subtitle == name.uppercased() ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : subtitle,
                   y: 9, size: 9, color: tint)
         }
         guard let cgImage = image.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:])
+        return KeyFace(base:cgImage, family:.system, action:state.action, style:style, value: gauge, compact: state.action == "graph" || state.action == "overview")
     }
 
 

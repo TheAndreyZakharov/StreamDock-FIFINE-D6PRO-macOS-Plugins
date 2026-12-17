@@ -18,10 +18,10 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: KeyState] = [:]
     private var known: [String: BatteryDevice] = [:]
-    private var phase: CGFloat = 0
     private let uuid: String
     private let registerEvent: String
     private let registryURL: URL
@@ -59,10 +59,6 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
-        }
         socket.send(.string(value)) { error in
             if let error { fputs("Battery send: \(error)\n", stderr) }
         }
@@ -91,9 +87,9 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -213,26 +209,23 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func tick() {
-        phase += 0.22
         for (context, var state) in contexts {
             if state.action == "carousel", state.settings["autoRotate"] as? Bool == true,
                Date().timeIntervalSince(state.lastSwitch) >= max(3, state.settings["interval"] as? Double ?? 10) {
                 state.index += 1
                 state.lastSwitch = Date()
                 contexts[context] = state
+                draw(context)
             }
-            draw(context)
         }
     }
 
     private func draw(_ context: String) {
-        guard let state = contexts[context], let image = render(state),
-              let encoded = image.base64EncodedString() as String? else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(encoded)"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
-    private func render(_ state: KeyState) -> Data? {
+    private func render(_ state: KeyState) -> KeyFace? {
         style = KeyStyle(state.settings)
         let width = 126
         let colorSpace = CGColorSpaceCreateDeviceRGB()
@@ -241,6 +234,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: width, height: width))
+        var charge: CGFloat?
         let ids = state.settings["deviceIds"] as? [String]
         let chosen = state.settings["deviceId"] as? String
         let available = known.values.sorted { $0.name < $1.name }
@@ -252,7 +246,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
             for (index, device) in devices.prefix(3).enumerated() {
                 let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(String(device.name.prefix(8)).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
-                style.label(bitmap, text, y: CGFloat(80 - index * 25), size: 12,
+                style.label(bitmap, text, y: CGFloat(57 - index * 22), size: 12,
                       color: device.connected ? .white : .gray)
             }
         } else {
@@ -267,31 +261,18 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 : (level ?? 0) < warning ? .systemRed : (level ?? 0) < 30 ? .systemOrange
                 : (level ?? 0) < 60 ? .systemYellow : .systemGreen)
             style.label(bitmap, String(name.prefix(15)).uppercased(), y: 106, size: 11, color: .white)
-            bitmap.setLineWidth(style.stroke + 2)
-            bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
-            bitmap.strokeEllipse(in: CGRect(x: 28, y: 26, width: 70, height: 70))
-            bitmap.setStrokeColor(tint.cgColor)
-            bitmap.setLineCap(.round)
-            bitmap.addArc(center: CGPoint(x: 63, y: 61), radius: 35,
-                          startAngle: .pi / 2, endAngle: .pi / 2 + 2 * .pi * CGFloat(level ?? 0) / 100,
-                          clockwise: false)
-            bitmap.strokePath()
-            bitmap.setStrokeColor((style.accent ?? .systemCyan).cgColor)
-            bitmap.setLineWidth(2)
-            bitmap.addArc(center: CGPoint(x: 63, y: 61), radius: 42,
-                          startAngle: phase, endAngle: phase + 0.32, clockwise: false)
-            bitmap.strokePath()
-            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 55,
+            if connected, let level { charge = CGFloat(level) }
+            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 34,
                   size: 25, color: connected ? .white : .gray)
             let footer = !connected ? (level.map { "LAST \($0)%" } ?? "OFFLINE")
                 : (device?.charging == true ? "CHARGING" : (level ?? 100) < warning ? "LOW BATTERY" : "CONNECTED")
             style.label(bitmap, footer, y: 9, size: 9, color: tint)
             if state.action == "carousel", !devices.isEmpty {
-                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", y: 98, size: 8, color: .systemCyan)
+                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", x: 18, y: 80, size: 7, color: .systemCyan)
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview")
     }
 
 

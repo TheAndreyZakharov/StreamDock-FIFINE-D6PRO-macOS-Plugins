@@ -18,11 +18,11 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: UsageKey] = [:]
     private var inspectorContexts: Set<String> = []
     private var client: CodexUsageClient!
-    private var phase: CGFloat = 0
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -36,7 +36,6 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         socket.resume()
         receive()
         Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
-            self?.phase += 0.5
             self?.drawAll()
             self?.sendAllStatus()
         }
@@ -50,10 +49,6 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let text = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(text, context: context, socket: socket)
-            return
-        }
         socket.send(.string(text)) { error in
             if let error { fputs("AI Usage send: \(error)\n", stderr) }
         }
@@ -81,9 +76,9 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -161,9 +156,8 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func draw(_ context: String) {
-        guard let key = contexts[context], let png = render(key) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(png.base64EncodedString())"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
     private func window(_ key: UsageKey) -> UsageWindow? {
@@ -210,7 +204,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.strokePath()
     }
 
-    private func render(_ key: UsageKey) -> Data? {
+    private func render(_ key: UsageKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let canvas = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
@@ -218,14 +212,12 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let short = client.snapshot?.short, long = client.snapshot?.long
-        let stale = client.snapshot.map { Date().timeIntervalSince($0.updatedAt) > 300 } ?? true
+        let stale = client.snapshot.map { Date().timeIntervalSince($0.updatedAt) > 300 } ?? false
         let title = key.action == "countdown" ? "CODEX RESET" : "CODEX"
         style.label(canvas, title, y: 108, size: 11, color: .white)
-        canvas.setFillColor((style.accent ?? .systemCyan).withAlphaComponent(0.7).cgColor)
-        canvas.fillEllipse(in: CGRect(x: 61 + 48 * cos(phase), y: 61 + 48 * sin(phase), width: 3, height: 3))
         if client.snapshot == nil {
-            style.label(canvas, "N/A", y: 56, size: 29, color: .gray)
-            style.label(canvas, String(client.status.prefix(19)).uppercased(), y: 22, size: 9, color: .gray)
+            style.label(canvas, "N/A", y: 36, size: 25, color: .gray)
+            style.label(canvas, String(client.status.prefix(19)).uppercased(), y: 17, size: 9, color: .gray)
         } else if key.action == "dual", key.settings["layout"] as? String == "bars" {
             for (i, window) in [short,long].enumerated() {
                 let y = CGFloat(74 - i * 44)
@@ -283,7 +275,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         }
         if stale { style.label(canvas, "STALE", y: 4, size: 6, color: .systemOrange) }
         guard let image = canvas.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.ai, action:key.action, style:style, compact: client.snapshot != nil)
     }
 
 

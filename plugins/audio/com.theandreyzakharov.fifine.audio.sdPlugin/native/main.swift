@@ -24,6 +24,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: AudioKey] = [:]
     private var inspectorContexts: Set<String> = []
@@ -62,10 +63,6 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
-        }
         socket.send(.string(value)) { error in
             if let error { fputs("Audio send: \(error)\n", stderr) }
         }
@@ -113,9 +110,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = contexts[context], let image = render(key) else { return }
+            guard let key = contexts[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -376,12 +373,11 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func draw(_ context: String) {
-        guard let key = contexts[context], let data = render(key) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(data.base64EncodedString())"]])
+        guard let key = contexts[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
-    private func render(_ key: AudioKey) -> Data? {
+    private func render(_ key: AudioKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let canvas = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
@@ -430,20 +426,11 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             footer = "IN: " + (devices.first(where: { $0.isDefaultInput })?.name ?? "NONE")
         }
         style.label(canvas, heading, y: 106, size: 11, color: tint)
-        canvas.setStrokeColor(tint.cgColor); canvas.setLineWidth(2.5)
-        canvas.strokeEllipse(in: CGRect(x: 45, y: 64, width: 36, height: 36))
-        canvas.setLineCap(.round)
-        for (index, gain) in [3,8,5,10,4].enumerated() {
-            let x = CGFloat(53 + index * 5)
-            canvas.move(to: CGPoint(x:x,y:82-CGFloat(gain)))
-            canvas.addLine(to: CGPoint(x:x,y:82+CGFloat(gain)))
-        }
-        canvas.strokePath()
-        style.label(canvas, String(main.prefix(18)), y: 42, size: main.count > 12 ? 11 : 14, color: .white)
+        style.label(canvas, String(main.prefix(18)), y: 37, size: main.count > 12 ? 12 : 15, color: .white)
         style.label(canvas, String((key.currentMessage.isEmpty ? footer : key.currentMessage).prefix(20)).uppercased(),
               y: 17, size: 9, color: key.currentMessage.contains("unavailable") ? .systemOrange : tint)
         guard let image = canvas.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.audio, action:key.action, style:style)
     }
 
 

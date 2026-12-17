@@ -18,6 +18,7 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
+    private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var keys: [String: RGBKey] = [:]
     private var inspectors = Set<String>()
@@ -50,10 +51,6 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ value: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: value),
               let text = String(data: data, encoding: .utf8) else { return }
-        if value["event"] as? String == "setImage", let context = value["context"] as? String {
-            frames.submit(text, context: context, socket: socket)
-            return
-        }
         socket.send(.string(text)) { error in
             if let error { fputs("RGB send: \(error)\n", stderr) }
         }
@@ -80,9 +77,9 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let event = message["event"] as? String, let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { frames.forget(context) }
+        if event == "willDisappear" { motion.forget(context) }
         if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
-            guard let key = keys[context], let image = render(key) else { return }
+            guard let key = keys[context], let image = render(key)?.png(0) else { return }
             send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
                   "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
             return
@@ -185,12 +182,11 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private func sendAllStatus() { for context in inspectors { sendStatus(context) } }
     private func drawAll() { for context in keys.keys { draw(context) } }
     private func draw(_ context: String) {
-        guard let key = keys[context], let png = render(key) else { return }
-        send(["event": "setImage", "context": context,
-              "payload": ["target": 0, "image": "data:image/png;base64,\(png.base64EncodedString())"]])
+        guard let key = keys[context], let face = render(key) else { return }
+        motion.show(face, on: context)
     }
 
-    private func render(_ key: RGBKey) -> Data? {
+    private func render(_ key: RGBKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let cg = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                  bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
@@ -221,10 +217,10 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         style.label(cg, "RGB", y: 108, size: 9, color:tint)
         style.label(cg, title, y: 54, size: title.count > 8 ? 12 : 16, color: .white)
         let failed = status.contains("failed") || status.contains("unavailable")
-        let footer = failed ? "HID ERROR" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
+        let footer = failed ? "HID ERROR" : key.action == "effect" ? "PREVIEW" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
         style.label(cg, footer, y: 9, size: 10, color: failed ? .systemOrange : tint)
         guard let image = cg.makeImage() else { return nil }
-        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        return KeyFace(base:image, family:.rgb, action:key.action, style:style)
     }
 
 

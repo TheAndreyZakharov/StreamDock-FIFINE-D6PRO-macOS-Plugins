@@ -14,5 +14,6 @@ if [[ -d "$app/Contents/MacOS/GitHubHelper.dSYM" ]]; then
 fi
 sign_local "$app"
 swiftc "${swift_flags[@]}" \
-  "$(dirname "$0")/../../shared/DeckRuntime.swift" "$bundle/native/main.swift" -o "$bundle/bin/github"
+  "$(dirname "$0")/../../shared/DeckRuntime.swift" "$(dirname "$0")/../../shared/KeyMotion.swift" \
+   "$bundle/native/main.swift" -o "$bundle/bin/github"
 sign_local "$bundle/bin/github"
