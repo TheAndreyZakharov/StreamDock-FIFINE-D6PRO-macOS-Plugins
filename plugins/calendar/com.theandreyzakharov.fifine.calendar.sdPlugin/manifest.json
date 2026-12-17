@@ -10,7 +10,7 @@
   "Author": "TheAndreyZakharov",
   "Name": "Calendar",
   "Description": "Local EventKit calendar and reminder counts for macOS.",
-  "Icon": "images/today.png",
+  "Icon": "images/plugin.png",
   "CodePathMac": "bin/calendar",
   "Version": "0.2.0",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],

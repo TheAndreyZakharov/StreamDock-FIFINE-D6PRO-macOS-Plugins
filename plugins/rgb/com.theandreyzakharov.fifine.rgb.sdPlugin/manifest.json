@@ -9,7 +9,7 @@
   "Author":"TheAndreyZakharov",
   "Name":"RGB Controller",
   "Description":"Control the D6 Pro's 23 LED ring with color, effects and brightness.",
-  "Icon":"images/effect.png",
+  "Icon":"images/plugin.png",
   "CodePathMac":"bin/rgb",
   "Version":"0.3.0",
   "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],

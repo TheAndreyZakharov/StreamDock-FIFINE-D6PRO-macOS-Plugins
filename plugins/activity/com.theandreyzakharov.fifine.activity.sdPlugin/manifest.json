@@ -10,7 +10,7 @@
   "Author": "TheAndreyZakharov",
   "Name": "Activity Tracker",
   "Description": "Local active time tracking by application for macOS.",
-  "Icon": "images/time.png",
+  "Icon": "images/plugin.png",
   "CodePathMac": "bin/activity",
   "Version": "0.3.0",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],

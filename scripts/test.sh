@@ -11,6 +11,7 @@ trap 'rm -rf "$TMPDIR"' EXIT
 export FIFINE_ISOLATED_HOME="$TMPDIR/home"
 if [[ ${1:-} != --built ]]; then ./scripts/build.sh all; fi
 python3 scripts/validate.py all
+python3 scripts/generate-icons.py --check
 for js in plugins/*/*.sdPlugin/inspector/*.js plugins/weather/*.sdPlugin/plugin/*.js; do node --check "$js"; done
 node plugins/weather/tests/model.test.js
 node plugins/weather/tests/runtime.test.js

@@ -26,7 +26,7 @@
   "Author": "TheAndreyZakharov",
   "Name": "Battery Monitor",
   "Description": "Battery levels from macOS IOKit power sources.",
-  "Icon": "images/device.png",
+  "Icon": "images/plugin.png",
   "CodePathMac": "bin/battery",
   "Version": "0.2.0",
   "OS": [{"Platform": "mac", "MinimumVersion": "14.0"}],

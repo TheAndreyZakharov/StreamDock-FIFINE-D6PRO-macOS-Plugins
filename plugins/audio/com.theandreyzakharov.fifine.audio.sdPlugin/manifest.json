@@ -11,7 +11,7 @@
   "Author":"TheAndreyZakharov",
   "Name":"Audio Switcher",
   "Description":"Switch and inspect macOS audio devices using CoreAudio.",
-  "Icon":"images/status.png",
+  "Icon":"images/plugin.png",
   "CodePathMac":"bin/audio",
   "Version":"0.4.0",
   "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],
