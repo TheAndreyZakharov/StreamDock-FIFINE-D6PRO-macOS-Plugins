@@ -13,7 +13,7 @@ Independent plugins for FIFINE Control Deck on macOS. Each plugin is packaged as
 | Media Canvas | [`plugins/media`](plugins/media/README.md) | One image, GIF, or video across 15 keys |
 | Audio Switcher | [`plugins/audio`](plugins/audio/README.md) | Device selection, cycle, profiles, optional microphone lock |
 | AI Usage Monitor | [`plugins/ai_usage`](plugins/ai_usage/README.md) | Real Codex limit windows through the local App Server |
-| RGB Controller | [`plugins/rgb`](plugins/rgb/README.md) | HID color, effects, brightness; physical output awaiting confirmation |
+| RGB Controller | [`plugins/rgb`](plugins/rgb/README.md) | HID color, effects, brightness; physical color command confirmed |
 
 ## Install
 
@@ -25,7 +25,7 @@ Build and install one plugin, for example:
 
 Replace `weather` with a folder name from the table. Restart FIFINE Control Deck to load an installed or updated bundle. The installer backs up an existing bundle in the same plugin directory before copying the update. No `sudo` is required. Each plugin's README describes its setup and permissions.
 
-Use `./scripts/build.sh all` to build all ten plugins, `./scripts/package.sh all` to create ten separate archives, or `./scripts/install.sh all` to install the full set. RGB Controller is experimental and still requires a visual check on the attached D6 Pro.
+Use `./scripts/build.sh all` to build all ten plugins, `./scripts/package.sh all` to create ten separate archives, or `./scripts/install.sh all` to install the full set. RGB Controller is experimental: one color command was visually confirmed on the attached D6 Pro, while its Control Deck key actions and animations still need physical checks.
 
 To create an independent ZIP archive and SHA-256 file:
 

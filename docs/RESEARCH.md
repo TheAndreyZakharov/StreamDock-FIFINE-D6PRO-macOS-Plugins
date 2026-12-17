@@ -28,6 +28,8 @@ The [FIFINE D6 manual](https://m.media-amazon.com/images/I/B10SRIOVtDL.pdf#page=
 
 On 2026-12-17, a read-only IOKit probe of the attached D6 Pro successfully opened its vendor HID interface nonexclusively while Control Deck was running. The device reports VID `0x3142`, PID `0x0060`, usage page `0xFFA0`, and `MaxOutputReportSize = 1024`, matching the [published 23-LED protocol](https://github.com/Wilian-N-Silva/fifine-d6-signalrgb). No output report was sent; visual response and plugin-control mode remain unverified.
 
+Later that day, after the user double-pressed the physical RGB button for PC control mode, `bash plugins/rgb/tests/run_visual_test.sh` sent one 1024-byte `CRT` HID report for 15%-brightness cyan. IOKit returned success, and the user visually confirmed that the attached D6 Pro ring became cyan. This verifies one physical color command on this Mac, not yet the Control Deck key actions, effect timing, or coexistence of two simultaneous RGB controllers.
+
 The separate Weather plugin then displayed a live Open-Meteo temperature for Moscow, visibly changed its accent arc in the app preview, and restored the saved city after restarting Control Deck. The physical display and key press remain unverified.
 
 Its city picker was later checked with `Paris`: the inspector listed Paris in France and several US states. Choosing Paris, Texas changed the weather button, and choosing Moscow, Russia restored the original location. This checks disambiguation without silently taking the first result.
