@@ -25,3 +25,10 @@ assert.equal(forecast(sample, 1, 'celsius').label, 'TOMORROW');
 assert.equal(forecast(sample, 1, 'celsius').high, '1°');
 assert.equal(forecast(sample, 1, 'celsius').low, '-4°');
 console.log('weather model: ok');
+
+assert.equal(metric(sample,'wind',{wind:'m/s'}).value,'3.4');
+assert.equal(metric({current:{pressure_msl:1013}},'pressure',{mmHg:true}).value,'760');
+assert.equal(metric({daily:{sunset:['2026-01-01T18:45']}},'sunset',{hour12:true}).value,'6:45');
+assert.equal(metric({air:{pm2_5:[null]}},'pm2',{}).value,'—');
+assert.equal(condition(67).type,'frozen');
+assert.equal(condition(96).type,'hail');

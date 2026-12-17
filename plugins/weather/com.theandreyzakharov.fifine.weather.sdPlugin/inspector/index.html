@@ -17,10 +17,17 @@
 </head>
 <body>
   <h2 id="heading">Weather</h2>
+  <label for="saved">Saved places</label><div class="row"><select id="saved"></select><button id="forget">Forget</button><button id="default">Default</button></div>
   <label for="city">City</label>
   <div class="row"><input id="city" placeholder="Search city" autocomplete="off"><button id="search">Search</button></div>
   <label for="results" style="margin-top:14px">Search results</label>
   <div class="row"><select id="results" disabled><option>Enter a city to search</option></select><button id="save" disabled>Select</button></div>
+  <details><summary>Enter coordinates</summary>
+    <label for="lat">Latitude</label><input id="lat" type="number" min="-90" max="90" step="any">
+    <label for="lon">Longitude</label><input id="lon" type="number" min="-180" max="180" step="any">
+    <button id="coords">Use coordinates</button>
+  </details>
+  <div id="hour-wrap" hidden><label for="hour">Hours ahead (0–23)</label><input type="number" id="hour" min="0" max="23" value="0"></div>
   <div id="metric-wrap" style="display:none">
     <label for="metric" style="margin-top:14px">Metric</label>
     <select id="metric">
@@ -30,6 +37,30 @@
       <option value="rainChance">Daily rain chance</option><option value="cloud">Cloud cover</option>
       <option value="visibility">Visibility</option><option value="dew">Dew point</option>
       <option value="uv">UV index</option>
+      <option value="temperature" data-source="current">Temperature</option>
+      <option value="direction" data-source="current">Wind direction</option>
+      <option value="daylight" data-source="current">Day / night</option>
+      <option value="condition" data-source="current">Condition</option>
+      <option value="high" data-source="daily">High</option>
+      <option value="low" data-source="daily">Low</option>
+      <option value="sunrise" data-source="daily">Sunrise</option>
+      <option value="sunset" data-source="daily">Sunset</option>
+      <option value="sun" data-source="daily">Daylight</option>
+      <option value="precip" data-source="daily">Precipitation</option>
+      <option value="snow" data-source="daily">Snowfall</option>
+      <option value="windMax" data-source="daily">Peak wind</option>
+      <option value="hourlyTemp" data-source="hourly">Hourly temp</option>
+      <option value="hourlyChance" data-source="hourly">Hourly chance</option>
+      <option value="nextRain" data-source="hourly">Next rain</option>
+      <option value="euAQI" data-source="air">European AQI</option>
+      <option value="usAQI" data-source="air">US AQI</option>
+      <option value="pm2" data-source="air">PM2.5</option>
+      <option value="pm10" data-source="air">PM10</option>
+      <option value="co" data-source="air">Carbon monoxide</option>
+      <option value="no2" data-source="air">Nitrogen dioxide</option>
+      <option value="so2" data-source="air">Sulphur dioxide</option>
+      <option value="ozone" data-source="air">Ozone</option>
+      <option value="grass" data-source="air">Grass pollen</option>
     </select>
   </div>
   <div id="day-wrap" style="display:none">
@@ -46,9 +77,15 @@
     <label for="interval" style="margin-top:14px">Auto-switch interval (seconds)</label>
     <input id="interval" type="number" min="3" max="60" value="6">
   </div>
+  <details><summary>Units and time</summary>
+    <label for="wind">Wind</label><select id="wind"><option>km/h</option><option>m/s</option><option>mph</option></select>
+    <label><input type="checkbox" id="mmHg"> Pressure in mmHg</label>
+    <label><input type="checkbox" id="inches"> Precipitation in inches</label>
+    <label><input type="checkbox" id="hour12"> 12-hour clock</label>
+  </details>
   <p id="hint">Press the key to refresh.</p>
-  <p>Weather data by <a href="https://open-meteo.com/" style="color:#72d8f2">Open-Meteo</a>.</p>
+  <p>Weather data by <a href="https://open-meteo.com/" style="color:#72d8f2">Open-Meteo</a>. Air quality: CAMS ENSEMBLE / CAMS global via Open-Meteo.</p>
   <p id="status" role="status"></p>
-  <script src="index.js"></script>
+  <script src="deck.js"></script><script src="index.js"></script>
 </body>
 </html>

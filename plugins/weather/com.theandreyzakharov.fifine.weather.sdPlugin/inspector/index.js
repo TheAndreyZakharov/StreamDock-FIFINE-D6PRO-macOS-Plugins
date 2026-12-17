@@ -28,9 +28,11 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
       : 'Press the key to refresh.';
   updateDayVisibility();
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  DeckUI.bind(socket, action, context);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({ uuid, event }));
     socket.send(JSON.stringify({ event: 'getSettings', context }));
+    send({ places: true });
   });
   socket.addEventListener('message', ({ data }) => {
     try {
@@ -42,6 +44,8 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
         if (Number.isSafeInteger(settings.dayOffset)) day.value = String(settings.dayOffset);
         if (typeof settings.unit === 'string') unit.value = settings.unit;
         if (Number.isFinite(settings.carouselInterval)) interval.value = String(settings.carouselInterval);
+        for(const id of ['wind','hour']) field(id).value = settings[id] ?? (id==='wind'?'km/h':0);
+        for(const id of ['mmHg','inches','hour12']) field(id).checked = !!settings[id];
         updateDayVisibility();
       }
       if (message.event === 'sendToPropertyInspector') {
@@ -57,6 +61,12 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
           results.disabled = payload.results.length === 0;
           selectButton.disabled = payload.results.length === 0;
           status.textContent = payload.error || (payload.results.length ? 'Choose the correct location.' : 'No matching cities.');
+        }
+        if (Array.isArray(payload.places)) {
+          field('saved').replaceChildren(new Option('Choose a place',''));
+          for (const place of payload.places) field('saved').add(new Option(
+            (place.default ? '★ ' : '') + place.city + ' (' + place.key + ')',place.key));
+          field('saved').value=payload.current||'';
         }
         if (payload.selected) {
           city.value = payload.selected.name;
@@ -106,10 +116,29 @@ selectButton.addEventListener('click', () => {
   send({ choose: Number(results.value) });
 });
 
+const field = id => document.getElementById(id);
+field('saved').onchange = () => {if(field('saved').value) send({place:field('saved').value});};
+for (const id of ['forget','default']) field(id).onclick = () => {
+  if(field('saved').value) send({[id]:field('saved').value});
+};
+field('coords').onclick = () => {
+  const latitude=field('lat').valueAsNumber, longitude=field('lon').valueAsNumber;
+  if (!(Math.abs(latitude)<=90 && Math.abs(longitude)<=180)) {
+    status.textContent='Enter a latitude from −90 to 90 and longitude from −180 to 180.';return;
+  }
+  send({coords:{latitude, longitude, city:city.value.trim() || latitude.toFixed(2)+', '+longitude.toFixed(2)}});
+};
+for (const id of ['wind','hour','mmHg','inches','hour12']) field(id).onchange = () => {
+  const input=field(id);
+  send({settings:{[id]:input.type==='checkbox'?input.checked:id==='hour'?Number(input.value):input.value}});
+};
+
 function updateDayVisibility() {
+  field('hour-wrap').hidden=!(action?.endsWith('.metric') && metric.value !== 'nextRain' &&
+    ['hourly','air'].includes(metric.selectedOptions[0]?.dataset.source));
   const mode = action?.split('.').pop();
   document.getElementById('day-wrap').style.display =
-    mode === 'forecast' || (mode === 'metric' && metric.value === 'rainChance') ? 'block' : 'none';
+    mode === 'forecast' || (mode === 'metric' && (metric.value === 'rainChance' || metric.selectedOptions[0]?.dataset.source === 'daily')) ? 'block' : 'none';
 }
 
 metric.addEventListener('change', () => {

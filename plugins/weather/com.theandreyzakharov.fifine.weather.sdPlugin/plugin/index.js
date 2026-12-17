@@ -7,6 +7,39 @@ const MIN_REFRESH_MS = 60 * 1000;
 const instances = new Map();
 const searches = new Map();
 const weatherCache = new Map();
+// Browser storage is optional (some Control Deck web views reject it).
+function read(name, fallback) {
+  try {return JSON.parse(localStorage.getItem('fifine.weather.v2.'+name)) ?? fallback;} catch {return fallback;}
+}
+function write(name, value) {
+  try {localStorage.setItem('fifine.weather.v2.'+name,JSON.stringify(value));} catch {}
+}
+const saved = read('places', []);
+const places = new Map((Array.isArray(saved)?saved:[]).filter(p=>p&&locationKey(p)).map(p=>[locationKey(p),p]));
+const storedCache = read('cache',{});
+const disk = storedCache && typeof storedCache==='object' && !Array.isArray(storedCache) ? storedCache : {};
+let defaultPlace = read('default','');
+function air(settings) {return WeatherModel.METRICS[settings.metric]?.source==='air';}
+function keyFor(settings) {
+  const key=locationKey(settings);
+  return key ? key+(air(settings)?':air':'') : '';
+}
+function remember(context, place) {
+  const key = locationKey(place);
+  if(!key) return;
+  places.set(key,place);
+  while (places.size > 32) places.delete(places.keys().next().value);
+  write('places',[...places.values()]);
+  changeSettings(context,place);
+  send('sendToPropertyInspector',context,{selected:{name:place.city},error:''},PREFIX+instances.get(context).action);
+}
+function sendPlaces(context) {
+  const state=instances.get(context);
+  send('sendToPropertyInspector',context,{
+    places:[...places].map(([key,p])=>({key,city:p.city,default:key===defaultPlace})),
+    current:locationKey(state.settings)
+  },PREFIX+state.action);
+}
 const canvas = document.createElement('canvas');
 canvas.width = canvas.height = 126;
 const ctx = canvas.getContext('2d');
@@ -27,13 +60,17 @@ function draw(context) {
 
 function normalize(settings = {}) {
   return {
+    appearance: settings.appearance && typeof settings.appearance === 'object' ? settings.appearance : {},
+    hour: Number.isInteger(settings.hour) ? Math.max(0, Math.min(23,settings.hour)) : 0,
+    wind: ['km/h','m/s','mph'].includes(settings.wind) ? settings.wind : 'km/h',
+    inches: !!settings.inches, mmHg: !!settings.mmHg, hour12: !!settings.hour12,
     city: typeof settings.city === 'string' ? settings.city : '',
     cityId: Number.isSafeInteger(settings.cityId) ? settings.cityId : null,
     latitude: typeof settings.latitude === 'number' && Number.isFinite(settings.latitude) ? settings.latitude : null,
     longitude: typeof settings.longitude === 'number' && Number.isFinite(settings.longitude) ? settings.longitude : null,
     timezone: typeof settings.timezone === 'string' ? settings.timezone : '',
     unit: settings.unit === 'fahrenheit' ? 'fahrenheit' : 'celsius',
-    metric: WeatherModel.METRICS[settings.metric] ? settings.metric : 'humidity',
+    metric: Object.prototype.hasOwnProperty.call(WeatherModel.METRICS, settings.metric) ? settings.metric : 'humidity',
     dayOffset: Number.isSafeInteger(settings.dayOffset) ? Math.max(0, Math.min(6, settings.dayOffset)) : 1,
     carouselInterval: Number.isFinite(settings.carouselInterval)
       ? Math.max(3, Math.min(60, settings.carouselInterval)) : 6
@@ -41,7 +78,7 @@ function normalize(settings = {}) {
 }
 
 function locationKey(settings) {
-  if (!Number.isFinite(settings.latitude) || !Number.isFinite(settings.longitude)) return '';
+  if (!Number.isFinite(settings.latitude) || !Number.isFinite(settings.longitude) || Math.abs(settings.latitude)>90 || Math.abs(settings.longitude)>180) return '';
   return `${settings.latitude.toFixed(4)},${settings.longitude.toFixed(4)}`;
 }
 
@@ -68,13 +105,14 @@ async function search(context, name) {
   try {
     const query = new URLSearchParams({ name, count: '10', language: 'en', format: 'json' });
     const data = await fetchJSON(`https://geocoding-api.open-meteo.com/v1/search?${query}`, controller.signal);
+    if (searches.get(context)!==controller || instances.get(context)!==state) return;
     state.searchResults = (data.results || []).map(place => ({
       id: place.id, name: place.name, admin1: place.admin1 || '', country: place.country || '',
       latitude: place.latitude, longitude: place.longitude, timezone: place.timezone || ''
     }));
     send('sendToPropertyInspector', context, { query: name, results: state.searchResults, error: '' }, PREFIX + state.action);
   } catch (error) {
-    if (error.name !== 'AbortError' || searches.get(context) === controller) {
+    if (searches.get(context) === controller && instances.get(context)===state) {
       send('sendToPropertyInspector', context, { query: name, results: [], error: error.message }, PREFIX + state.action);
     }
   } finally {
@@ -84,6 +122,12 @@ async function search(context, name) {
 }
 
 function forecastUrl(settings) {
+  if (air(settings)) {
+    const fields = Object.values(WeatherModel.METRICS).filter(m=>m.source==='air').map(m=>m.field);
+    const query = new URLSearchParams({latitude:String(settings.latitude),longitude:String(settings.longitude),
+      hourly:fields.join(','),forecast_hours:'24',timezone:'auto'});
+    return 'https://air-quality-api.open-meteo.com/v1/air-quality?'+query;
+  }
   const query = new URLSearchParams({
     latitude: String(settings.latitude), longitude: String(settings.longitude),
     current: [
@@ -93,21 +137,30 @@ function forecastUrl(settings) {
     ].join(','),
     daily: [
       'temperature_2m_max', 'temperature_2m_min', 'weather_code',
-      'precipitation_probability_max', 'sunrise', 'sunset'
+      'precipitation_probability_max', 'sunrise', 'sunset','daylight_duration','precipitation_sum','snowfall_sum','wind_speed_10m_max'
     ].join(','),
-    hourly: 'temperature_2m,precipitation_probability',
+    hourly: 'temperature_2m,precipitation_probability,precipitation',
     forecast_days: '7', forecast_hours: '24', timezone: 'auto'
   });
   return `https://api.open-meteo.com/v1/forecast?${query}`;
 }
 
 async function snapshotFor(settings, force = false) {
-  const key = locationKey(settings);
+  const key = keyFor(settings);
   if (!key) throw new Error('Choose a city');
   let entry = weatherCache.get(key);
   if (!entry) {
     entry = { snapshot: null, fetchedAt: 0, lastAttempt: 0, retryAt: 0, failures: 0, promise: null };
+    const previous=disk[key];
+    if (previous && previous.key===key && Number.isFinite(previous.fetchedAt) && previous.fetchedAt <= Date.now()
+        && Date.now()-previous.fetchedAt < 48*3600000 && previous.snapshot?.current && previous.snapshot?.daily) {
+      entry.snapshot=previous.snapshot;entry.fetchedAt=previous.fetchedAt;
+    }
     weatherCache.set(key, entry);
+    for (const [id, item] of weatherCache) {
+      if (weatherCache.size <= 32) break;
+      if (id!==key && !item.promise && ![...instances.values()].some(state=>keyFor(state.settings)===id)) weatherCache.delete(id);
+    }
   }
   const now = Date.now();
   if (entry.promise) return entry.promise;
@@ -121,12 +174,18 @@ async function snapshotFor(settings, force = false) {
   entry.promise = (async () => {
     try {
       const data = await fetchJSON(forecastUrl(settings), controller.signal);
-      if (!Number.isFinite(data.current?.temperature_2m) || !Array.isArray(data.daily?.time)) {
+      if (air(settings)) {
+        if (!Array.isArray(data.hourly?.time)) throw new Error('Incomplete air quality data');
+        data.air=data.hourly;data.current={};data.daily={};
+      } else if (!Number.isFinite(data.current?.temperature_2m) || !Array.isArray(data.daily?.time)) {
         throw new Error('Incomplete weather data');
       }
       entry.snapshot = data;
       entry.fetchedAt = Date.now();
       entry.failures = 0;
+      disk[key]={key,snapshot:data,fetchedAt:entry.fetchedAt};
+      for(const item of Object.values(disk).filter(item=>item?.key).sort((a,b)=>b.fetchedAt-a.fetchedAt).slice(16)) delete disk[item.key];
+      write('cache',disk);
       entry.retryAt = 0;
       return data;
     } catch (error) {
@@ -145,27 +204,26 @@ async function snapshotFor(settings, force = false) {
 async function update(context, force = false) {
   const state = instances.get(context);
   if (!state) return;
-  const key = locationKey(state.settings);
-  if (!key) {
-    state.status = 'SET CITY';
-    draw(context);
-    return;
-  }
-  const oldSnapshot = state.snapshot;
-  state.status = oldSnapshot ? '' : 'LOADING';
+  const key = keyFor(state.settings);
+  if (!key) { state.snapshot=null;state.status='SET CITY';draw(context);return; }
+  const pending=snapshotFor(state.settings,force);
+  const cache=weatherCache.get(key);
+  if(cache?.snapshot) state.snapshot=cache.snapshot;
+  state.status = !state.snapshot?'LOADING':Date.now()-cache.fetchedAt>=CACHE_MS || cache.retryAt>Date.now()?'STALE':'';
   draw(context);
-  try {
-    const snapshot = await snapshotFor(state.settings, force);
-    if (instances.get(context) !== state || locationKey(state.settings) !== key) return;
-    state.snapshot = snapshot;
-    const cache = weatherCache.get(key);
-    state.status = cache && cache.retryAt > Date.now() ? 'STALE' : '';
-    draw(context);
-  } catch (error) {
-    if (instances.get(context) !== state) return;
-    state.status = error.name === 'AbortError' ? 'TIMEOUT' : 'OFFLINE';
-    send('sendToPropertyInspector', context, { error: error.message }, PREFIX + state.action);
-    draw(context);
+  let snapshot, error;
+  try {snapshot=await pending;} catch (failure) {error=failure;}
+  // All keys showing this source must advance together, even when only one
+  // instance owned the timer tick or another disappeared during the request.
+  for (const [id,item] of instances) {
+    if(keyFor(item.settings)!==key)continue;
+    if (snapshot) {
+      item.snapshot=snapshot;item.status=cache.retryAt>Date.now()?'STALE':'';
+    } else {
+      item.status=item.snapshot?'STALE':error?.name==='AbortError'?'TIMEOUT':'OFFLINE';
+      send('sendToPropertyInspector',id,{error:error?.message || item.status},PREFIX+item.action);
+    }
+    draw(id);
   }
 }
 
@@ -173,7 +231,8 @@ function changeSettings(context, values) {
   const state = instances.get(context);
   if (!state || !values || typeof values !== 'object') return;
   const next = normalize({ ...state.settings, ...values });
-  const moved = locationKey(next) !== locationKey(state.settings);
+  if(state.action!=='metric' && air(next)) next.metric='humidity';
+  const moved = keyFor(next) !== keyFor(state.settings);
   state.settings = next;
   if (moved) state.snapshot = null;
   save(context);
@@ -191,6 +250,8 @@ function handle(message) {
     case 'willAppear': {
       if (!ACTIONS.has(action)) break;
       const settings = normalize(message.payload?.settings);
+      if(!locationKey(settings)&&places.has(defaultPlace)) Object.assign(settings,places.get(defaultPlace));
+      if(action!=='metric' && air(settings)) settings.metric='humidity';
       instances.set(context, {
         action, settings, snapshot: null, status: 'LOADING', searchResults: [],
         carouselIndex: 0, lastSwitch: Date.now()
@@ -199,8 +260,13 @@ function handle(message) {
       update(context);
       break;
     }
+    case 'keyDown':
+      if(state)state.down=Date.now();
+      break;
     case 'keyUp':
       if (!state) break;
+      if (state.down && Date.now()-state.down>=700) {state.down=null;update(context,true);break;}
+      state.down=null;
       if (state.action === 'forecast') {
         changeSettings(context, { dayOffset: (state.settings.dayOffset + 1) % 7 });
       } else if (state.action === 'carousel') {
@@ -213,25 +279,44 @@ function handle(message) {
       break;
     case 'sendToPlugin': {
       if (!state) break;
+      const data=message.payload || {};
+      if(data.requestPreview) {
+        WeatherRenderer.render(ctx,state,phase);
+        send('sendToPropertyInspector',context,{ keyPreview:canvas.toDataURL('image/png') },PREFIX+state.action);
+        break;
+      }
+      if(data.coords && locationKey(data.coords)) {
+        const {city,latitude,longitude}=data.coords;
+        remember(context,{city:String(city).slice(0,64),cityId:null,latitude,longitude,timezone:''});
+      }
+      if(places.has(data.place))remember(context,places.get(data.place));
+      if(places.has(data.default)){defaultPlace=data.default;write('default',defaultPlace);}
+      if(places.delete(data.forget)) {
+        if(data.forget===defaultPlace){defaultPlace='';write('default','');}
+        write('places',[...places.values()]);
+      }
+      if(data.coords||data.places||data.place||data.forget||data.default)sendPlaces(context);
       const name = message.payload?.search;
       if (typeof name === 'string' && name.trim().length >= 2) search(context, name.trim());
       const choice = message.payload?.choose;
       if (Number.isSafeInteger(choice)) {
         const place = state.searchResults.find(result => result.id === choice);
         if (!place) break;
-        changeSettings(context, {
+        remember(context, {
           city: place.name, cityId: place.id, latitude: place.latitude,
           longitude: place.longitude, timezone: place.timezone
         });
-        send('sendToPropertyInspector', context, { selected: place, error: '' }, PREFIX + state.action);
+        sendPlaces(context);
       }
       if (message.payload?.settings) changeSettings(context, message.payload.settings);
       break;
     }
     case 'didReceiveSettings':
       if (!state) break;
+      const old = keyFor(state.settings);
       state.settings = normalize(message.payload?.settings);
-      draw(context);
+      if(state.action!=='metric' && air(state.settings))state.settings.metric='humidity';
+      if (old!==keyFor(state.settings)) {state.snapshot=null;update(context);} else draw(context);
       break;
     case 'willDisappear':
       searches.get(context)?.abort();
@@ -258,7 +343,7 @@ setInterval(() => {
       state.lastSwitch = now;
     }
     draw(context);
-    const key = locationKey(state.settings);
+    const key = keyFor(state.settings);
     const cache = weatherCache.get(key);
     if (key && cache && !cache.promise && now - cache.fetchedAt >= CACHE_MS && now >= cache.retryAt) {
       update(context);
