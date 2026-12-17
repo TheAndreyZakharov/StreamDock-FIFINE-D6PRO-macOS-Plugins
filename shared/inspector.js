@@ -29,6 +29,11 @@ const DeckUI = (() => {
   const local = {
     'Adaptive 30 Hz':'Адаптивное · 30 Гц', 'Experimental 60 Hz':'Экспериментальное · 60 Гц',
     'Setup icon motion':'Движение иконки настройки',
+    'Portable action profile':'Переносимый профиль действия', 'Export saved profile':'Экспорт сохранённого профиля',
+    'Apply action profile':'Применить профиль действия','Profile ready to copy':'Профиль готов к копированию',
+    'Profile sent to key':'Профиль отправлен на кнопку','Invalid or incompatible profile':'Неверный или несовместимый профиль',
+    'Appearance and supported display options for this action only. Accounts, device bindings, locations, media, access and custom titles stay local.':
+    'Оформление и поддерживаемые параметры этого действия. Аккаунты, привязки, местоположения, медиа, доступ и подписи остаются локальными.',
     'Icon palette':'Палитра иконки', 'Setup icon palette':'Палитра схемы', 'Smooth':'Плавное', 'Custom':'Своя',
     'Multicolor':'Разноцветная', 'White':'Белая', 'Blue':'Синяя', 'Lilac':'Сиреневая', 'Pink':'Розовая',
     'Red':'Красная', 'Green':'Зелёная', 'Output icons':'Значки выходов', 'Headphones':'Наушники',
@@ -109,6 +114,37 @@ const DeckUI = (() => {
     }
     return clean;
   };
+
+  // Versioned, per-action templates. Only these presentation/behavior choices
+  // travel. Never serialize the settings object: it can contain local device
+  // IDs, account selections, media paths, locations or user-written text.
+  const profileFields = {
+    activity:{period:'period',onPress:'onPress',goalPeriod:'goalPeriod',targetMinutes:[15,10080]},
+    ai_usage:{layout:'layout',window:'window'}, audio:{cycleKind:'cycleKind'},
+    battery:{skipOffline:true}, calendar:{allDay:true,includeOngoing:true,includeOverdue:true},
+    github:{layout:'layout',weeks:[4,12],sunday:true,longest:true,period:'period'},
+    media:{}, rgb:{}, spotify:{layout:'layout'}, system:{metric:'metric',autoRotate:true,interval:[3,60]},
+    weather:{metric:'metric',dayOffset:[0,6],unit:'unit',wind:'wind',hour:[0,23],hour12:true,
+      inches:true,mmHg:true,carouselInterval:[3,60]}
+  };
+  function portable(raw, importing=false) {
+    if(!raw || typeof raw!=='object' || Array.isArray(raw)) throw new Error();
+    const fields=profileFields[about.folder]||{}, clean={};
+    if(importing && Object.keys(raw).some(k=>k!=='appearance' && !Object.hasOwnProperty.call(fields,k)))
+      throw new Error();
+    if(Object.hasOwnProperty.call(raw,'appearance')){
+      clean.appearance=safeStyle(raw.appearance); delete clean.appearance.title;
+    }
+    for(const [key,rule] of Object.entries(fields)){
+      if(!Object.hasOwnProperty.call(raw,key)) continue;
+      const value=raw[key];
+      const valid=rule===true ? typeof value==='boolean' : Array.isArray(rule)
+        ? Number.isInteger(value)&&value>=rule[0]&&value<=rule[1]
+        : typeof value==='string' && Array.from(document.getElementById(rule)?.options||[]).some(o=>o.value===value);
+      if(valid)clean[key]=value; else if(importing)throw new Error();
+    }
+    return clean;
+  }
 
   function bind(socket, action, context) {
     if (document.getElementById("deck-tabs")) return;
@@ -285,6 +321,38 @@ const DeckUI = (() => {
         motion.value=style.motion || 'auto';
       });
     }
+    el('label','Portable action profile',advanced).htmlFor='deck-profile';
+    const profile=el('textarea','',advanced);profile.id='deck-profile';profile.maxLength=16384;
+    el('p','Appearance and supported display options for this action only. Accounts, device bindings, locations, media, access and custom titles stay local.',advanced);
+    const outcome=el('p','',advanced);outcome.setAttribute('role','status');
+    let savedSettings=null;
+    const exportProfile=button(advanced,'Export saved profile',()=>{
+      try {
+        const fields=portable(savedSettings);fields.appearance??={};
+        profile.value=JSON.stringify({format:'fifine.action-profile',version:1,action,settings:fields},null,2);
+        profile.select();outcome.textContent=t('Profile ready to copy');
+      } catch { outcome.textContent=t('Invalid or incompatible profile'); }
+    });
+    exportProfile.id='deck-profile-export';exportProfile.disabled=true;
+    const applyProfile=button(advanced,'Apply action profile',()=>{
+      try {
+        if(profile.value.length>16384 || !savedSettings || socket.readyState!==WebSocket.OPEN)throw new Error();
+        const input=JSON.parse(profile.value);
+        if(input?.format!=='fifine.action-profile'||input.version!==1||input.action!==action)throw new Error();
+        const fields=portable(input.settings,true);
+        if(!Object.keys(fields).length)throw new Error();
+        if(fields.appearance && typeof savedSettings.appearance?.title==='string')
+          fields.appearance.title=savedSettings.appearance.title.slice(0,20);
+        send({settings:fields});outcome.textContent=t('Profile sent to key');
+      } catch {outcome.textContent=t('Invalid or incompatible profile');}
+    });
+    applyProfile.id='deck-profile-apply';applyProfile.disabled=true;
+    socket.addEventListener('message',event=>{
+      let m;try{m=JSON.parse(event.data);}catch{return;}
+      if(m.event==='didReceiveSettings'){
+        savedSettings=m.payload?.settings||{};exportProfile.disabled=false;applyProfile.disabled=false;
+      }
+    });
     el('h3',about.name+' · '+about.version,details);
     el('p',about.description,details);
     el('p',about.source,details);

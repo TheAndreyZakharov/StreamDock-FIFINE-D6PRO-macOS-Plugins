@@ -145,6 +145,20 @@ import WebKit
               movement.value=mode;movement.dispatchEvent(new Event('change'));
               if(!events.some(m=>m.payload?.settings?.appearance?.motion===mode))return 'motion did not save: '+mode;
             }
+            inbound('didReceiveSettings',{settings:{appearance:{motion:'adaptive30',title:'private text'},
+              enabled:true,uid:'local-only',accountID:'private-account',executable:'/private-test/tool',records:['private-activity'],grant:true,token:'never-export',city:'private-place'}});
+            const box=document.getElementById('deck-profile');
+            document.getElementById('deck-profile-export').click();
+            if(/never-export|local-only|private-place|private text|private-test|private-account|private-activity|"grant"|"enabled"/.test(box.value))return 'private profile field leaked';
+            const p=JSON.parse(box.value), apply=document.getElementById('deck-profile-apply');
+            if(p.action!==action||p.settings.appearance.motion!=='adaptive30')return 'wrong portable profile';
+            p.settings.appearance.motion='experimental60';box.value=JSON.stringify(p);apply.click();
+            const restored=events.at(-1)?.payload?.settings;
+            if(restored?.appearance?.motion!=='experimental60'||restored.appearance.title!=='private text')
+              return 'valid profile not applied';
+            const n=events.length;p.action='wrong';box.value=JSON.stringify(p);apply.click();
+            p.action=action;p.settings.enabled=true;box.value=JSON.stringify(p);apply.click();
+            if(n!==events.length)return 'unsafe or wrong-action profile accepted';
             const palette=document.getElementById('deck-palette');
             if(!palette || palette.options.length!==8)return 'palette menu missing';
             for(const name of ['white','blue','lilac','pink','red','green','multicolor']){
