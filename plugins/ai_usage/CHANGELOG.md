@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.4.0 · Development
+
+Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.
+
 ## 0.3.0 · Development
 
 Apply the selected icon accent to ordinary limit rings; retain warning cues.

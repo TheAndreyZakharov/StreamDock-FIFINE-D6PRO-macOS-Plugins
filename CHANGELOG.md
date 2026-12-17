@@ -1,5 +1,9 @@
 # Change log
 
+## Synchronized playback and portable controls · Development
+
+All 11 independently versioned bundles now expose bounded adaptive 30 Hz / experimental 60 Hz decorative motion and local same-action profiles. Media 0.5.0 adds the 15-position barrier, monotonic source timing and bounded whole-batch transport. Activity 0.5.0 adds local backup/merge and confirmed history controls. [Host timing and hardware gates](docs/FRAME_TIMING.md) stay separate. The bilingual catalog covers 315 authored static inspector strings. No account, physical refresh, login item or stable release is implied.
+
 ## LCD palettes and connected devices · Development
 
 - [Activity Tracker 0.4.0](plugins/activity/CHANGELOG.md): Keep white readouts on black with seven selectable palettes and optional Smooth motion.

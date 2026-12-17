@@ -1,5 +1,9 @@
 # Calendar changes
 
+## 0.4.0 · Development
+
+Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.
+
 ## 0.3.0 · Development
 
 Add seven LCD palettes and Smooth motion without changing EventKit access.

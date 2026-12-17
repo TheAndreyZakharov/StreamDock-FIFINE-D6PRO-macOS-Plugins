@@ -1,5 +1,9 @@
 # Audio Switcher changes
 
+## 0.6.0 · Development
+
+Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.
+
 ## 0.5.0 · Development
 
 Match animated headphones, speakers, displays and microphones to configured or current routes; add per-key overrides.

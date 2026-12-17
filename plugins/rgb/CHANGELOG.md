@@ -1,5 +1,9 @@
 # RGB Controller changes
 
+## 0.5.0 · Development
+
+Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.
+
 ## 0.4.0 · Development
 
 Match animated LCD glows to the actual preview colors without introducing HID writes.

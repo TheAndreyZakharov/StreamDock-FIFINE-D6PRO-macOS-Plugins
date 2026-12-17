@@ -1,5 +1,9 @@
 # Weather changes
 
+## 0.5.0 · Development
+
+Add adaptive 30 Hz/experimental 60 Hz decoration, backpressure and stale-socket protection. Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.
+
 ## 0.4.0 · Development
 
 Apply palettes, white readouts and Smooth motion to current conditions, metrics and forecasts.
