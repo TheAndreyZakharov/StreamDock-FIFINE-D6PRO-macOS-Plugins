@@ -6,6 +6,8 @@ Before using a key, double press the D6 Pro's physical RGB button to enter PC co
 
 Build and install with `./scripts/install.sh rgb`, then restart FIFINE Control Deck. `bash plugins/rgb/tests/run_packet_test.sh` validates the packet and effects without writing to the device. `bash plugins/rgb/tests/run_probe.sh` opens the device for a read-only identity check.
 
+For a supervised hardware check, first double press the physical RGB button for PC mode, then run `bash plugins/rgb/tests/run_visual_test.sh`. It sends one low-brightness cyan HID report. The command only confirms whether macOS accepted the report; a person must inspect the ring to confirm the color. The physical RGB button can return the device to its built-in mode.
+
 ## Hardware research
 
 The connected D6 Pro reports USB VID `0x3142`, PID `0x0060`, vendor usage page `0xFFA0`, and a 1024-byte output report. `bash plugins/rgb/tests/run_probe.sh` uses IOKit to confirm that the vendor HID interface can be opened with nonexclusive access while FIFINE Control Deck remains running. The probe reads identity and capabilities only; it sends no report. The normal macOS user session opened the attached device successfully on 2026-12-17.
