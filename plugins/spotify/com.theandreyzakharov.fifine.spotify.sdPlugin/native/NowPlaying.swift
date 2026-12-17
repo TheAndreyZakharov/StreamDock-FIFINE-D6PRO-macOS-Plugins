@@ -165,7 +165,7 @@ struct TrackKey {
         canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x:0,y:0,width:126,height:126))
         style.label(canvas,"Spotify",y:110,size:11,color:.white)
-        var layout = "text"
+        var layout = track.hasTrack || track.state == "pausedHidden" ? "text" : "idle"
         if !track.hasTrack {
             style.label(canvas,track.state == "pausedHidden" ? "Paused" : track.description,y:34,size:15,color:.white)
             let detail = ["denied":"MACOS AUTOMATION", "disabled":"OPEN SETTINGS",
@@ -195,6 +195,6 @@ struct TrackKey {
             }
         }
         guard let base = canvas.makeImage() else { return nil }
-        return KeyFace(base:base,family:.spotify,action:layout,style:style,paused:track.state == "paused")
+        return KeyFace(base:base,family:.spotify,action:layout,style:style,paused:track.state == "paused" || track.state == "pausedHidden")
     }
 }

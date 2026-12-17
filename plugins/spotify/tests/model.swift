@@ -38,6 +38,10 @@ import AppKit
             precondition(key.render(b,cover:nil)?.png(0) != fallback.png(0))
         }
         precondition(images.count == 3)
+        let disabled = TrackKey(settings:[:]).render(a,cover:image)!
+        precondition(disabled.action == "idle" && disabled.png(0) != disabled.png(0.75))
+        let hidden = TrackKey(settings:["enabled":true,"hidePaused":true]).render(b,cover:image)!
+        precondition(hidden.paused && hidden.action == "text")
         precondition(!TrackKey(settings:[:]).visible(a).hasTrack)
         precondition(!TrackKey(settings:["enabled":true,"hidePaused":true]).visible(b).hasTrack)
 

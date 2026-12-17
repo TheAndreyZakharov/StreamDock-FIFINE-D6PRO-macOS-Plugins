@@ -353,7 +353,13 @@ struct KeyFace {
             }
         case .spotify:
             let a = tint(0x33E482), b = highlight(0xACF388)
-            if action == "text" {
+            if action == "idle" {
+                // A breathing record, not playback bars, while disconnected.
+                arc(0,0,16,0,2 * .pi,a.withAlphaComponent(0.45+0.5*pulse),w)
+                arc(0,0,11,0.4,1.1,white,2)
+                dot(0,0,5,b)
+                dot(0,0,1.8,style.background)
+            } else if action == "text" {
                 arc(0,0,18,0,2 * .pi,a.withAlphaComponent(0.28),w)
                 arc(0,0,18,t,t+3.8,a,w)
                 if paused {
