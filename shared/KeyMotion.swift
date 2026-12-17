@@ -20,6 +20,9 @@ struct KeyFace {
     var equipment: EquipmentGlyph?
     var liveCell: CGRect?
     var ring: [NSColor]?
+    var drawsGlyph = true
+
+    var motionMode: String { drawsGlyph ? style.motion : "off" }
 
     func png(_ seconds: Double) -> Data? {
         guard let c = CGContext(data:nil, width:126, height:126, bitsPerComponent:8, bytesPerRow:0,
@@ -27,7 +30,7 @@ struct KeyFace {
                                 bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         c.draw(base, in:CGRect(x:0,y:0,width:126,height:126))
         let theta = CGFloat(seconds.truncatingRemainder(dividingBy: 4)) * .pi / 2
-        glyph(c, theta)
+        if drawsGlyph { glyph(c, theta) }
         guard let image = c.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage:image).representation(using:.png, properties:[:])
     }
@@ -460,9 +463,9 @@ final class KeyMotion {
 
     func show(_ face: KeyFace, on context: String) {
         let old = faces.updateValue(face,forKey:context)
-        if old?.style.motion != face.style.motion {
+        if old?.motionMode != face.motionMode {
             order.removeAll { $0 == context }
-            if face.style.motion != "off" { order.append(context) }
+            if face.motionMode != "off" { order.append(context) }
             due.removeValue(forKey:context)
         }
         send(context, face, at:ProcessInfo.processInfo.systemUptime, force:true)
@@ -485,7 +488,7 @@ final class KeyMotion {
     }
 
     private func schedule() {
-        let peak = order.compactMap { faces[$0].map { Self.target($0.style.motion) } }.max() ?? 0
+        let peak = order.compactMap { faces[$0].map { Self.target($0.motionMode) } }.max() ?? 0
         let hz = quiet ? min(peak, 10) : peak
         guard hz > 0, !reduceMotion, ProcessInfo.processInfo.thermalState != .critical else {
             clock?.invalidate(); clock = nil; return
@@ -516,7 +519,7 @@ final class KeyMotion {
             let context = order[cursor % order.count]
             cursor = (cursor+1) % order.count
             guard let face = faces[context], !frames.isBusy(context) else { continue }
-            let hz = min(constrained ? 2 : 60, Self.target(face.style.motion))
+            let hz = min(constrained ? 2 : 60, Self.target(face.motionMode))
             guard hz > 0 else { continue }
             let period = 1 / Double(hz), next = due[context] ?? now
             guard next <= now + min(0.001,period/16) else { continue }
@@ -527,11 +530,11 @@ final class KeyMotion {
     }
 
     private func send(_ context: String, _ face: KeyFace, at now: Double, force: Bool) {
-        let still = face.style.motion == "off" || reduceMotion || ProcessInfo.processInfo.thermalState == .critical
-        let t = still ? 0 : presentationTime * (face.style.motion == "slow" ? 0.3 : 1)
+        let still = face.motionMode == "off" || reduceMotion || ProcessInfo.processInfo.thermalState == .critical
+        let t = still ? 0 : presentationTime * (face.motionMode == "slow" ? 0.3 : 1)
         guard let data=face.png(t), force || previous[context] != data else { return }
         previous[context]=data
-        if force { due[context] = now + 1 / Double(max(1, Self.target(face.style.motion))) }
+        if force { due[context] = now + 1 / Double(max(1, Self.target(face.motionMode))) }
         let payload:[String:Any] = ["target":0,"image":"data:image/png;base64,"+data.base64EncodedString()]
         let message:[String:Any] = ["event":"setImage","context":context,"payload":payload]
         guard let json=try? JSONSerialization.data(withJSONObject:message),

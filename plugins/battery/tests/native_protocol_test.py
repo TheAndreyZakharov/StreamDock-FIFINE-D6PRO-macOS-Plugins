@@ -3,6 +3,7 @@
 import argparse
 import base64
 import hashlib
+import io
 import json
 import os
 import plistlib
@@ -11,6 +12,8 @@ import struct
 import subprocess
 import tempfile
 from pathlib import Path
+
+from PIL import Image
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--read-only-mac-accessories', action='store_true',
@@ -173,6 +176,15 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             assert rings['event'] == 'setImage' and rings['context'] == 'overview'
             assert rings['payload']['image'].startswith('data:image/png;base64,')
             assert rings['payload']['image'] != default['payload']['image']
+            def pixels(url):
+                return Image.open(io.BytesIO(base64.b64decode(url.split(',',1)[1]))).convert('RGB')
+            # Region of the classic glyph (Core Graphics y79–100).
+            classic_glyph = (44, 26, 82, 46)
+            assert pixels(default['payload']['image']).crop(classic_glyph).getbbox() is not None
+            assert pixels(rings['payload']['image']).crop(classic_glyph).getbbox() is None
+            assert pixels(rings['payload']['image']).crop((0,47,126,86)).getbbox() is not None
+            assert pixels(rings['payload']['image']).crop((0,88,126,126)).getbbox() is not None
+
             if not real:
                 assert 'bindings' in receive_frame(connection)['payload']
                 for choice in (old_hid, device_id):
@@ -196,6 +208,32 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
                             break
                     assert reply['payload']['keyPreview'] == rings['payload']['image']
 
+            # The first frame of an existing empty semicircle key must not
+            # reveal the classic glyph, even with automatic motion enabled.
+            send_frame(connection, {'event':'willAppear','context':'empty','action':overview,
+                'payload':{'settings':{'overviewLayout':'semicircles','deviceIds':[]}}})
+            while True:
+                frame = receive_frame(connection)
+                if frame['context'] == 'empty' and frame['event'] == 'setImage':
+                    break
+            assert pixels(frame['payload']['image']).getbbox() is None
+            send_frame(connection, {'event':'sendToPlugin','context':'empty','action':overview,
+                'payload':{'requestPreview':True}})
+            while True:
+                frame = receive_frame(connection)
+                if 'keyPreview' in frame.get('payload',{}):
+                    break
+            assert pixels(frame['payload']['keyPreview']).getbbox() is None
+            send_frame(connection, {'event':'sendToPlugin','context':'empty','action':overview,
+                'payload':{'settings':{'overviewLayout':'animated','appearance':{'motion':'off'}}}})
+            while True:
+                frame = receive_frame(connection)
+                if frame['context'] == 'empty' and frame['event'] == 'setImage':
+                    break
+            assert pixels(frame['payload']['image']).crop(classic_glyph).getbbox() is not None
+            meta = json.loads((bundle / 'manifest.json').read_text())
+            placeholder = next(a for a in meta['Actions'] if a['UUID'] == overview)['States'][0]['Image']
+            assert Image.open(bundle / placeholder).convert('RGB').getbbox() is None
             print('battery native protocol: ok')
     finally:
         process.terminate()

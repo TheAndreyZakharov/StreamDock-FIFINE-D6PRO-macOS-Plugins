@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.4.4 · Development
+
+Keep the semicircle overview free of the classic battery glyph at startup and during display changes.
+
 ## 0.4.3 · Development
 
 Merge HID and power-source records by the physical Bluetooth identifier while preserving existing key assignments. Add an optional nested-semicircle overview.

@@ -303,11 +303,10 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             .filter { seen.insert($0.id).inserted } ?? available
         let devices = state.settings["skipOffline"] as? Bool == true ? selected.filter(\.connected) : selected
 
+        let semicircles = state.action == "overview" && state.settings["overviewLayout"] as? String == "semicircles"
         if state.action == "overview" {
-            style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
-            if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
             let shown = devices.prefix(3)
-            if state.settings["overviewLayout"] as? String == "semicircles" {
+            if semicircles {
                 bitmap.saveGState()
                 bitmap.setLineCap(.round)
                 bitmap.setLineWidth(5.5)
@@ -331,6 +330,8 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
                 bitmap.restoreGState()
             } else {
+                style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
+                if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
                 for (index, device) in shown.enumerated() {
                     let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(device.label(limit:8).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
                     style.label(bitmap, text, y: CGFloat(57 - index * 22), size: 12,
@@ -361,7 +362,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment)
+        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment, drawsGlyph: !semicircles)
     }
 
 
