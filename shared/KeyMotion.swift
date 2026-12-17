@@ -3,6 +3,10 @@ import Foundation
 
 // Only this lightweight foreground runs on the animation clock. The data plane
 // is rasterized by each provider on its original, independent update schedule.
+enum EquipmentGlyph: String {
+    case headphones, speaker, display, microphone, other
+}
+
 struct KeyFace {
     enum Family { case activity, ai, audio, battery, calendar, github, media, rgb, system }
     let base: CGImage
@@ -12,6 +16,7 @@ struct KeyFace {
     var value: CGFloat?
     var compact = false
     var paused = false
+    var equipment: EquipmentGlyph?
 
     func png(_ seconds: Double) -> Data? {
         guard let c = CGContext(data:nil, width:126, height:126, bitsPerComponent:8, bytesPerRow:0,
@@ -70,6 +75,42 @@ struct KeyFace {
         if compact {
             c.translateBy(x:0,y:7)
             c.scaleBy(x:0.64,y:0.64)
+        }
+        if let equipment, equipment != .microphone, equipment != .other {
+            let a = tint(0x4CDBFF), b = color(0x969BFF)
+            switch equipment {
+            case .headphones:
+                arc(0,0,17,0,.pi,white,w)
+                arc(0,0,13,0.62,2.52,a,2)
+                for side: CGFloat in [-1,1] {
+                    let x = side * 16
+                    rect(x-5,-15,10,18,4,a)
+                    line([p(side*11,-3),p(side*11,-12)],white,2.5)
+                }
+                for j in -1...1 {
+                    let h = 2.5+3.5*(1+cos(2*t+CGFloat(j)*2))/2
+                    let x = CGFloat(j)*4.5
+                    line([p(x,-3-h),p(x,-3+h)],b,2)
+                }
+            case .speaker:
+                shape([p(-20,-6),p(-13,-6),p(-4,-14),p(-4,14),p(-13,6),p(-20,6)],white)
+                for j in 0..<3 {
+                    let i = CGFloat(j)
+                    let k = 0.67 + 0.33*cos(t*2-i*1.6)
+                    arc(-2,0,7+i*6,-0.79,0.79,(j==2 ? b:a).withAlphaComponent(k),w)
+                }
+            case .display:
+                rect(-21,-9,42,24,4,white,w)
+                line([p(0,-10),p(0,-15)],white,w)
+                line([p(-10,-15),p(10,-15)],a,w)
+                for j in -2...2 {
+                    let x = CGFloat(j)*6
+                    let h = 1.5+2.4*(1+cos(2*t+CGFloat(j)*1.4))
+                    line([p(x,3-h),p(x,3+h)],j == 0 ? b:a,2.5)
+                }
+            default: break
+            }
+            return
         }
         switch family {
         case .activity:
@@ -130,8 +171,8 @@ struct KeyFace {
             }
         case .audio:
             let a = tint(0x4CDBFF), b = color(0x969BFF)
-            if action == "selectInput" || action == "lockInput" {
-                if action == "selectInput" {
+            if action == "selectInput" || action == "lockInput" || equipment == .microphone {
+                if action == "selectInput" || equipment == .microphone {
                     rect(-6,-5,12,21,6,white,w)
                     arc(0,1,13,.pi,2 * .pi,a,w)
                     line([p(0,-12),p(0,-17)],a,w)
@@ -147,13 +188,6 @@ struct KeyFace {
                         let x = side * (20+CGFloat(j)*6)
                         line([p(x,-h),p(x,h)], j == 0 ? a : b, 2.6)
                     }
-                }
-            } else if action == "selectOutput" {
-                shape([p(-20,-6),p(-13,-6),p(-4,-14),p(-4,14),p(-13,6),p(-20,6)],white)
-                for j in 0..<3 {
-                    let i = CGFloat(j)
-                    let k = 0.67 + 0.33*cos(t*2-i*1.6)
-                    arc(-2,0,7+i*6,-0.79,0.79,(j==2 ? b:a).withAlphaComponent(k),w)
                 }
             } else if action == "profile" {
                 for j in 0..<3 {

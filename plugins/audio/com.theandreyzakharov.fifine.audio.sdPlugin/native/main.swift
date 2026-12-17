@@ -47,7 +47,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             known = (try? JSONDecoder().decode([String: AudioDeviceInfo].self, from: data)) ?? [:]
         }
         refresh()
-        observer = AudioDeviceObserver { [weak self] in self?.refresh() }
+        if DeckRuntime.isolated == nil {
+            observer = AudioDeviceObserver { [weak self] in self?.refresh() }
+        }
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
@@ -86,11 +88,12 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func refresh() {
-        devices = AudioDevices.list()
+        devices = DeckRuntime.isolated == nil ? AudioDevices.list() : []
         var changed = false
         for device in devices {
             if let old = known[device.uid], old.name == device.name, old.input == device.input,
-               old.output == device.output, old.transport == device.transport { continue }
+               old.output == device.output, old.transport == device.transport,
+               old.outputTerminal == device.outputTerminal { continue }
             known[device.uid] = device
             changed = true
         }
@@ -138,7 +141,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             contexts[context] = key
             draw(context)
             sendStatus(context)
-        case "keyUp": activate(context)
+        case "keyUp": if DeckRuntime.isolated == nil { activate(context) }
         case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context)
         case "propertyInspectorDidDisappear": inspectorContexts.remove(context)
         case "sendToPlugin":
@@ -385,6 +388,12 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let tint = style.accent ?? NSColor(calibratedRed: 0.23, green: 0.82, blue: 0.95, alpha: 1)
+        var equipment: EquipmentGlyph?
+        func output(_ device: AudioDeviceInfo?) -> EquipmentGlyph? {
+            guard let device else { return nil }
+            let saved = key.settings["glyphOverrides"] as? [String:String]
+            return device.outputGlyph(override: saved?[device.uid])
+        }
         let heading: String
         let main: String
         let footer: String
@@ -393,13 +402,16 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             let input = key.action == "selectInput"
             let uid = key.settings["uid"] as? String ?? ""
             let device = devices.first { $0.uid == uid }
+            if !input { equipment = output(device ?? known[uid]) }
             heading = input ? "MIC INPUT" : "OUTPUT"
             main = device?.name ?? known[uid]?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
             footer = device == nil ? (uid.isEmpty ? "SELECT DEVICE" : "DEVICE OFFLINE") :
                 ((input ? device!.isDefaultInput : device!.isDefaultOutput) ? "ACTIVE" : "TAP TO SET")
         case "cycleOutput":
             heading = key.cycleKind == "input" ? "MIC CYCLE" : key.cycleKind == "systemOutput" ? "SOUNDS CYCLE" : "OUTPUT CYCLE"
-            main = devices.first(where: { isDefault($0, key.cycleKind) })?.name ?? "NO DEVICE"
+            let current = devices.first { isDefault($0, key.cycleKind) }
+            equipment = key.cycleKind == "input" ? .microphone : output(current)
+            main = current?.name ?? "NO DEVICE"
             footer = "TAP TO SWITCH"
         case "lockInput":
             let uid = key.settings["uid"] as? String ?? ""
@@ -407,6 +419,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             main = devices.first(where: { $0.uid == uid })?.name ?? known[uid]?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
             footer = key.locked ? "LOCK ACTIVE" : "TAP TO LOCK"
         case "profile":
+            if let uid = key.settings["outputUID"] as? String {
+                equipment = output(devices.first { $0.uid == uid } ?? known[uid])
+            }
             heading = "AUDIO PROFILE"
             main = key.settings["profileName"] as? String ?? "PROFILE"
             let chosen = ["input", "output", "systemOutput"].compactMap { kind -> (String, String)? in
@@ -417,10 +432,11 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                 devices.contains { $0.uid == uid && isDefault($0, kind) }
             }
             let volumeOK = (key.settings["volume"] as? Int).map { desired in
-                AudioDevices.outputVolume(uid: key.settings["outputUID"] as? String ?? "").map { abs(desired - $0) <= 2 } ?? false
+                DeckRuntime.isolated == nil && (AudioDevices.outputVolume(uid: key.settings["outputUID"] as? String ?? "").map { abs(desired - $0) <= 2 } ?? false)
             } ?? true
             footer = matches && volumeOK ? "PROFILE ACTIVE" : "TAP TO APPLY"
         default:
+            equipment = output(devices.first { $0.isDefaultOutput })
             heading = "AUDIO STATUS"
             main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
             footer = "IN: " + (devices.first(where: { $0.isDefaultInput })?.name ?? "NONE")
@@ -430,7 +446,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         style.label(canvas, String((key.currentMessage.isEmpty ? footer : key.currentMessage).prefix(20)).uppercased(),
               y: 17, size: 9, color: key.currentMessage.contains("unavailable") ? .systemOrange : tint)
         guard let image = canvas.makeImage() else { return nil }
-        return KeyFace(base:image, family:.audio, action:key.action, style:style)
+        return KeyFace(base:image, family:.audio, action:key.action, style:style, equipment:equipment)
     }
 
 

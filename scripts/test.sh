@@ -25,6 +25,10 @@ swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/system/*.sdPlug
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/battery/*.sdPlugin/native/DeviceRegistry.swift \
   plugins/battery/tests/registry.swift -o "$TMPDIR/registry"
 "$TMPDIR/registry"
+swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,KeyMotion}.swift \
+  plugins/audio/native/AudioDevices.swift plugins/audio/*.sdPlugin/native/OutputGlyph.swift \
+  plugins/audio/tests/glyph_test.swift -o "$TMPDIR/glyphs"
+"$TMPDIR/glyphs"
 python3 tests/protocol.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" tests/motion-policy.swift -o "$TMPDIR/motion-policy"
 python3 -B tests/motion.py $("$TMPDIR/motion-policy")

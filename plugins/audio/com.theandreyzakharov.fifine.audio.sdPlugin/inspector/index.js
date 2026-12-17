@@ -16,6 +16,25 @@ function render(payload){
   $('profile').hidden=kind!=='profile';
   $('lock').hidden=kind!=='lockInput';
   $('description').textContent={selectInput:'Press the key to restore the selected system microphone.',selectOutput:'Press the key to set the system output.',cycleOutput:'Press to cycle selected devices, skipping offline ones.',profile:'Press the key to apply a saved audio setup.',lockInput:'Press the key to enable or disable microphone restoration.',status:'Shows the current system input and output.'}[kind]||'';
+  const icons = $('iconList');
+  icons.replaceChildren();
+  $('icons').hidden = ['lockInput','selectInput'].includes(kind) || (kind==='cycleOutput' && settings.cycleKind==='input');
+  for (const d of devices.filter(d=>d.output)) {
+    if (kind==='selectOutput' && settings.uid!==d.uid) continue;
+    if (kind==='profile' && settings.outputUID!==d.uid) continue;
+    const label=document.createElement('label'), menu=document.createElement('select');
+    label.textContent=display(d);
+    for(const [name,id] of [['Automatic',''],['Headphones','headphones'],['Speakers','speaker'],['Display','display'],['Other','other']])
+      menu.add(new Option(name,id));
+    menu.value=settings.glyphOverrides?.[d.uid] || '';
+    menu.onchange=()=>{
+      const glyphOverrides={...settings.glyphOverrides,[d.uid]:menu.value};
+      if(!menu.value) delete glyphOverrides[d.uid];
+      settings.glyphOverrides=glyphOverrides;
+      send({settings:{glyphOverrides}});
+    };
+    label.append(menu); icons.append(label);
+  }
   const compatible=devices.filter(d=>['selectInput','lockInput'].includes(kind)?d.input:d.output);
   const chosen=settings.uid||'';
   $('device').replaceChildren(new Option('Choose a device',''));

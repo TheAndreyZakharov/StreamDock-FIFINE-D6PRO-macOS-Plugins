@@ -10,6 +10,7 @@ struct AudioDeviceInfo: Codable {
     let isDefaultInput: Bool
     let isDefaultOutput: Bool
     let isDefaultSystemOutput: Bool
+    var outputTerminal: UInt32?
 }
 
 enum AudioDevices {
@@ -51,6 +52,18 @@ enum AudioDevices {
         return UnsafeMutableAudioBufferListPointer(list).contains { $0.mNumberChannels > 0 }
     }
 
+    // An output stream's physical terminal is more specific than a transport.
+    // Bluetooth by itself could mean either headphones or a loudspeaker.
+    private static func terminal(_ object: AudioObjectID) -> UInt32? {
+        var property = address(kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeOutput)
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(object, &property, 0, nil, &size) == noErr,
+              size >= MemoryLayout<AudioStreamID>.size else { return nil }
+        var streams = [AudioStreamID](repeating: 0, count: Int(size) / MemoryLayout<AudioStreamID>.size)
+        guard AudioObjectGetPropertyData(object, &property, 0, nil, &size, &streams) == noErr else { return nil }
+        return streams.lazy.compactMap { uint32($0, kAudioStreamPropertyTerminalType) }.first
+    }
+
     static func list() -> [AudioDeviceInfo] {
         var property = address(kAudioHardwarePropertyDevices)
         var size: UInt32 = 0
@@ -68,7 +81,7 @@ enum AudioDevices {
                                    output: channels(id, scope: kAudioDevicePropertyScopeOutput),
                                    transport: uint32(id, kAudioDevicePropertyTransportType) ?? 0,
                                    isDefaultInput: id == input, isDefaultOutput: id == output,
-                                   isDefaultSystemOutput: id == systemOutput)
+                                   isDefaultSystemOutput: id == systemOutput, outputTerminal: terminal(id))
         }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
