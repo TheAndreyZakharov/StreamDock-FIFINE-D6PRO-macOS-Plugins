@@ -1,5 +1,9 @@
 # Weather changes
 
+## 0.5.2 · Development
+
+Hide the per-key display title to make room for larger icons, readings or forecast details. Keep measurement labels, units, dates and offline or stale status visible.
+
 ## 0.5.1 · Development
 
 Preserve configured locations across partial host settings, recover basic weather when an optional forecast field is rejected, and report the fetch result in the inspector.

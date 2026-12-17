@@ -2,13 +2,17 @@
 
 const WeatherRenderer = (() => {
   let style = {};
-  function text(ctx, value, x, y, size, color = '#f5f9fc', weight = '600') {
+  function text(ctx, value, x, y, size, color = '#f5f9fc', weight = '600', fit) {
     color = style.foreground || '#ffffff';
     size *= Math.max(0.75,Math.min(1.2,(Number(style.size) || 100)/100));
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.font = `${weight} ${size}px system-ui, sans-serif`;
-    ctx.fillText(String(value), x, y, 115);
+    if (fit) {
+      const width = ctx.measureText(String(value)).width;
+      if (width > fit) ctx.font = `${weight} ${size * fit / width}px system-ui, sans-serif`;
+    }
+    ctx.fillText(String(value), x, y, fit || 115);
   }
 
   function cloud(ctx, color) {
@@ -23,15 +27,15 @@ const WeatherRenderer = (() => {
     ctx.fill();
   }
 
-  function icon(ctx, type, color, phase) {
+  function icon(ctx, type, color, phase, y = 42, scale = 0.75) {
     ctx.save();
     color=style.accent||color;
     if(style.accent) {
       ctx.shadowColor=style.accent+'44';
       ctx.shadowBlur=3+Math.sin(phase);
     }
-    ctx.translate(63 + 2*Math.sin(phase),42+1.5*Math.sin(phase));
-    ctx.scale(0.75,0.75); ctx.translate(-63,-54);
+    ctx.translate(63 + 2*Math.sin(phase),y+1.5*Math.sin(phase));
+    ctx.scale(scale,scale); ctx.translate(-63,-54);
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = Math.min(6,Math.max(2,Number(style.stroke)||3));
@@ -111,9 +115,64 @@ const WeatherRenderer = (() => {
   }
 
   function footer(ctx, state) {
-    if(!state.status && style.showTitle===false) return;
     const label = state.status || String(style.title||'') || state.settings.city || 'WEATHER';
     text(ctx, label.slice(0, 17).toUpperCase(), 63, 116, 10, state.status ? '#efb48c' : '#9db9c8');
+  }
+
+  // Reallocate the footer space to the data, not an empty strip. Status
+  // messages (such as STALE) still have a slot independent of the title.
+  function titleless(ctx, state, mode, weather, phase) {
+    const { snapshot, settings, status } = state;
+    const put = (value, y, size, width = 112, x = 63) =>
+      text(ctx, value, x, y, size, undefined, '600', width);
+    if (!snapshot) {
+      icon(ctx, 'partly', '#ffc361', phase, 46, 1.03);
+      put(status || 'SET CITY', 105, 25);
+      return;
+    }
+
+    if (mode === 'current') {
+      icon(ctx, weather.type, weather.color, phase, 36, 0.87);
+      put(WeatherModel.temperature(snapshot.current.temperature_2m, settings.unit),
+          status ? 105 : 112, status ? 35 : 41);
+    } else if (mode === 'metric') {
+      const data = WeatherModel.metric(snapshot, state.action === 'carousel' ? 'humidity' : settings.metric, settings);
+      put(data.label, 17, 12);
+      breeze(ctx, phase, data.color, 34);
+      const words = data.kind === 'condition' ? data.value.split(' ') : [];
+      if (words.length > 1) {
+        put(words[0], 71, 24);
+        put(words.slice(1).join(' '), 98, 24);
+      } else {
+        put(data.value, data.unit ? 83 : 94, data.value.length > 4 ? 34 : 45);
+      }
+      if (data.unit) put(data.unit, 107, 15);
+    } else if (mode === 'forecast') {
+      const offset = state.action === 'carousel' ? 1 : settings.dayOffset;
+      const day = WeatherModel.forecast(snapshot, offset, settings.unit);
+      put(day.label || `DAY ${offset + 1}`, 16, 12);
+      icon(ctx, day.condition.type, day.condition.color, phase, status ? 40 : 43, 0.79);
+      put(`${day.high} / ${day.low}`, status ? 90 : 99, status ? 22 : 27);
+      put(`RAIN ${day.chance}`, status ? 106 : 119, 12);
+    } else if (mode === 'overview') {
+      breeze(ctx, phase, '#90d7e8', 16);
+      put(WeatherModel.temperature(snapshot.current.temperature_2m, settings.unit), 62, 37);
+      const humidity = WeatherModel.metric(snapshot, 'humidity', settings);
+      const wind = WeatherModel.metric(snapshot, 'wind', settings);
+      const rain = WeatherModel.metric(snapshot, 'rain', settings);
+      put('HUM', 79, 11, 48, 30);
+      put('WIND', 79, 11, 48, 94);
+      put(humidity.value, 100, 17, 50, 30);
+      put([wind.value, wind.unit].filter(Boolean).join(' '), 100, 16, 54, 94);
+      const rainLine = ['RAIN', rain.value, rain.unit].filter(Boolean).join(' ');
+      if (status) {
+        put(rainLine, 120, 12, 72, 41);
+        put(status, 120, 11, 36, 101);
+        return;
+      }
+      put(rainLine, 120, 13);
+    }
+    if (status) put(status, 121, 10);
   }
 
   function render(ctx, state, phase) {
@@ -129,6 +188,10 @@ const WeatherRenderer = (() => {
     const weather = WeatherModel.condition(code, mode === 'forecast' ? 1 : snapshot?.current?.is_day);
     ctx.fillStyle=style.background || '#000000';
     ctx.fillRect(0,0,126,126);
+    if (style.showTitle === false) {
+      titleless(ctx, state, mode, weather, phase);
+      return;
+    }
 
     if (!snapshot) {
       icon(ctx,'partly','#ffc361',phase);

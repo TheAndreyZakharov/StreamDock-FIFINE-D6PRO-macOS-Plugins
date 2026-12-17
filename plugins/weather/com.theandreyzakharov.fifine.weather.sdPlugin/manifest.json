@@ -52,7 +52,7 @@
   "Description": "Current conditions, metrics, forecasts, overview and carousel from Open-Meteo.",
   "Icon": "images/plugin.png",
   "CodePath": "plugin/index.html",
-  "Version": "0.5.1",
+  "Version": "0.5.2",
   "OS": [{ "Platform": "mac", "MinimumVersion": "11.0" }],
   "Software": { "MinimumVersion": "2.10" }
 }

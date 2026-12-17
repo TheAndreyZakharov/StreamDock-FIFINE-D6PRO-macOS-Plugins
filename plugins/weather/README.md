@@ -24,6 +24,8 @@ You can also enter coordinates directly. The plugin keeps up to 32 selected plac
 
 Actions for the same coordinates and data source share concurrent requests. The plugin attempts to store up to 16 recent snapshots locally for up to 48 hours; storage-disabled web views use memory only. Long-press for at least 0.7 seconds to request a manual refresh. Weather refreshes after 15 minutes. Manual refresh is limited to one network attempt per minute per location. Requests time out after 12 seconds and use increasing retry delays. If a refresh fails, the previous value remains with a `STALE` label; without previous data the key shows `OFFLINE` or `TIMEOUT`.
 
+Turn off **Appearance → Show title** on any action to enlarge the condition icon or readings. Each key remembers its own setting; measurement names, units and weather status stay visible.
+
 ## Verification and limits
 
 `node plugins/weather/tests/model.test.js` checks the weather condition, units, metric and forecast transformations. On macOS 27.0.1 with FIFINE Control Deck 2.10.179.426 and D6 Pro firmware V3.D6.1.009, all five actions appeared in Control Deck and displayed live Moscow data in the app's key preview. Metric selection, explicit location search, and automatic carousel rotation were checked. Selected cities survived an app restart for Current Weather and Weather Metric. Physical LCD output and key presses still require direct observation.
