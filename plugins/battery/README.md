@@ -10,7 +10,7 @@ Run `./scripts/install.sh battery` from the repository root and restart FIFINE C
 
 **Battery Device** binds one key to a device's stable hardware serial number. **Battery Carousel** cycles through selected known devices on press; automatic rotation is optional. **Battery Overview** shows up to three known devices. The inspector lists connected and previously known devices. Known devices are stored in `~/Library/Application Support/FIFINEPluginSuite/battery-devices.json`; a disconnected device keeps its last known level and key binding.
 
-An offline device can be removed with **Forget** in the inspector. This first implementation discovers devices exposed through IOKit Power Sources with a hardware serial number. On the tested MacBook, it detects the internal battery and its actual charge. Other connected devices may not expose a battery through this API. HID, Bluetooth, AirPods component levels, and broader layout controls remain in the development plan.
+An offline device can be removed with **Forget** in the inspector. Power Sources devices require a stable serial. A second, read-only IORegistry provider checks HID services for BatteryPercent and a serial or address; it never opens a device to monitor its inputs. No percentage is inferred from connection state. Per-component AirPods levels and reconnection on external hardware still require verification. Choose display order with the arrows, optionally skip offline devices, and set a low warning threshold (5–50%). An unchecked list means no devices; a new, unconfigured list starts with all known devices.
 
 ## Verification
 

@@ -25,7 +25,9 @@ def receive_frame(connection):
     mask = connection.recv(4) if header[1] & 0x80 else None
     payload = bytearray()
     while len(payload) < length:
-        payload.extend(connection.recv(length - len(payload)))
+        chunk = connection.recv(length - len(payload))
+        if not chunk: raise EOFError('Short WebSocket frame')
+        payload.extend(chunk)
     if mask:
         payload = bytearray(value ^ mask[index % 4] for index, value in enumerate(payload))
     return json.loads(payload)
@@ -58,7 +60,9 @@ with socket.socket() as server:
             connection.settimeout(8)
             request = bytearray()
             while b'\r\n\r\n' not in request:
-                request.extend(connection.recv(4096))
+                part = connection.recv(4096)
+                if not part: raise EOFError("Handshake interrupted")
+                request.extend(part)
             key = next(line.split(': ', 1)[1] for line in request.decode().split('\r\n')
                        if line.lower().startswith('sec-websocket-key:'))
             accept = base64.b64encode(hashlib.sha1((key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').encode()).digest()).decode()

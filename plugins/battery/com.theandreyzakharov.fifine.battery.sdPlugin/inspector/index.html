@@ -20,13 +20,14 @@
 <body>
   <h2 id="title">Battery Monitor</h2>
   <div id="single"><label for="device">Device</label><select id="device"><option value="">Select a device</option></select></div>
-  <div id="multiple" hidden><label>Devices (in display order)</label><div id="devices"></div></div>
+  <div id="multiple" hidden><label>Devices (in display order)</label><div id="devices"></div><label><input id="skipOffline" type="checkbox" style="width:auto"> Skip offline devices</label></div>
+  <label for="warning">Low battery threshold (%)</label><input type="number" id="warning" min="5" max="50" value="15">
   <div id="rotation" hidden>
     <label><input id="auto" type="checkbox" style="width:auto"> Auto rotate</label>
     <label for="interval">Interval (seconds)</label><input id="interval" type="number" min="3" max="60" value="10">
   </div>
   <p>Known devices remain in this list when disconnected. Press a device key to refresh; press a carousel key to advance.</p>
   <p id="status" role="status"></p>
-  <script src="index.js"></script>
+  <script src="deck.js"></script><script src="index.js"></script>
 </body>
 </html>

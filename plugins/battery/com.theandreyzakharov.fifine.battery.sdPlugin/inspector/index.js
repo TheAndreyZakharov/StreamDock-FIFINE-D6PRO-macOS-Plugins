@@ -30,25 +30,39 @@ function render() {
   const selected = settings.deviceId || '';
   device.replaceChildren(new Option('Select a device', ''));
   devices.replaceChildren();
-  for (const item of known) {
-    const suffix = item.connected ? `${item.level ?? '—'}%` : `Offline · last ${item.level ?? '—'}%`;
+  const order = settings.deviceIds ?? known.map(item=>item.id);
+  const rank = item => order.includes(item.id) ? order.indexOf(item.id) : 999;
+  document.getElementById('skipOffline').checked = !!settings.skipOffline;
+  document.getElementById('warning').value = settings.warning ?? 15;
+  for (const item of known.slice().sort((a,b)=>rank(a)-rank(b))) {
+    const suffix = item.connected && !item.stale ? `${item.level ?? '—'}%` : `Offline · last ${item.level ?? '—'}%`;
     device.add(new Option(`${item.name} — ${suffix}`, item.id));
     const row = document.createElement('label');
     row.className = 'device';
     const check = document.createElement('input');
     check.type = 'checkbox';
     check.value = item.id;
-    check.checked = (settings.deviceIds || []).includes(item.id);
+    check.checked = order.includes(item.id);
     check.addEventListener('change', () => {
-      const ids = new Set(settings.deviceIds || []);
+      const ids = new Set(order);
       if (check.checked) ids.add(item.id); else ids.delete(item.id);
-      save({ deviceIds: Array.from(ids) });
+      save({ deviceIds: Array.from(ids) });render();
     });
     const name = document.createElement('span');
     name.textContent = item.name;
     const detail = document.createElement('small');
     detail.textContent = suffix;
+    detail.title=new Date(item.lastSeen*1000).toLocaleString();
     row.append(check, name, detail);
+    if(check.checked)for(const [mark,delta] of [['↑',-1],['↓',1]]) {
+      const move=document.createElement('button');move.textContent=mark;move.style.width='auto';
+      move.type='button';const i=order.indexOf(item.id);move.disabled=!(i+delta in order);
+      move.onclick=e=>{
+        e.preventDefault();const ids=order.slice();[ids[i],ids[i+delta]]=[ids[i+delta],ids[i]];
+        save({deviceIds:ids});render();
+      };
+      row.append(move);
+    }
     if (!item.connected) {
       const forget = document.createElement('button');
       forget.textContent = 'Forget';
@@ -73,6 +87,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   multiple.hidden = mode === 'device';
   rotation.hidden = mode !== 'carousel';
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  DeckUI.bind(socket, action, context);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({ uuid, event }));
     socket.send(JSON.stringify({ event: 'getSettings', context }));
@@ -93,6 +108,8 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   });
 }
 
+document.getElementById('warning').onchange=e=>save({warning:Math.min(50,Math.max(5,Math.round(Number(e.target.value)||15)))});
+document.getElementById('skipOffline').onchange=e=>save({skipOffline:e.target.checked});
 device.addEventListener('change', () => save({ deviceId: device.value }));
 auto.addEventListener('change', () => save({ autoRotate: auto.checked }));
 interval.addEventListener('change', () => save({ interval: Math.max(3, Math.min(60, Number(interval.value) || 10)) }));

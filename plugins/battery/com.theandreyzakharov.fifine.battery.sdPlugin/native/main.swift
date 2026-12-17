@@ -2,18 +2,10 @@ import AppKit
 import CoreText
 import Foundation
 import IOKit.ps
+import IOKit
 
 private let prefix = "com.theandreyzakharov.fifine.battery."
 private let actions: Set<String> = ["device", "carousel", "overview"]
-
-struct BatteryDevice: Codable {
-    var id: String
-    var name: String
-    var level: Int?
-    var charging: Bool
-    var connected: Bool
-    var lastSeen: Date
-}
 
 struct KeyState {
     var action: String
@@ -25,6 +17,8 @@ struct KeyState {
 final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
+    private var style = KeyStyle()
     private var contexts: [String: KeyState] = [:]
     private var known: [String: BatteryDevice] = [:]
     private var phase: CGFloat = 0
@@ -35,7 +29,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
         self.registerEvent = registerEvent
-        let support = FileManager.default.homeDirectoryForCurrentUser
+        let support = DeckRuntime.home
             .appendingPathComponent("Library/Application Support/FIFINEPluginSuite", isDirectory: true)
         try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         registryURL = support.appendingPathComponent("battery-devices.json")
@@ -65,6 +59,10 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
+        if object["event"] as? String == "setImage", let context = object["context"] as? String {
+            frames.submit(value, context: context, socket: socket)
+            return
+        }
         socket.send(.string(value)) { error in
             if let error { fputs("Battery send: \(error)\n", stderr) }
         }
@@ -81,8 +79,9 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error):
-                fputs("Battery receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { exit(0) }
             }
         }
     }
@@ -92,6 +91,13 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
+        if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
+            guard let key = contexts[context], let image = render(key) else { return }
+            send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+                  "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
+            return
+        }
         switch event {
         case "willAppear":
             guard actions.contains(action) else { return }
@@ -140,30 +146,53 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
 
+    // Query published properties only. Opening HID devices to read events would
+    // require additional privileges and is unnecessary for battery reporting.
+    private func hidDevices() -> [BatteryDevice] {
+        var devices: [String: BatteryDevice] = [:]
+        for service in ["AppleDeviceManagementHIDEventService", "IOHIDDevice"] {
+            var iterator: io_iterator_t = 0
+            guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(service), &iterator) == KERN_SUCCESS else { continue }
+            defer { IOObjectRelease(iterator) }
+            while case let entry = IOIteratorNext(iterator), entry != 0 {
+                defer { IOObjectRelease(entry) }
+                func property(_ key: String) -> Any? {
+                    IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+                }
+                guard let level = (property("BatteryPercent") as? NSNumber)?.intValue, (0...100).contains(level),
+                      let serial = (property("SerialNumber") ?? property("DeviceAddress")) as? String,
+                      !serial.isEmpty, serial != "0" else { continue }
+                let id = "hid:" + serial.lowercased()
+                let name = property("Product") as? String ?? property("ProductName") as? String ?? "HID"
+                devices[id] = BatteryDevice(id: id, name: name, level: level,
+                    charging: property("BatteryIsCharging") as? Bool ?? false, connected: true, lastSeen: Date())
+            }
+        }
+        return Array(devices.values)
+    }
+
     private func refreshDevices() {
-        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
-              let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] else { return }
-        var next = known.mapValues { value in
-            var offline = value
-            offline.connected = false
-            return offline
+        var power: [BatteryDevice] = []
+        if let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+           let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] {
+            for source in sources {
+                guard let data = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any],
+                      let serial = data[kIOPSHardwareSerialNumberKey] as? String, !serial.isEmpty else { continue }
+                let id = "iops:\(serial)"
+                let name = (data[kIOPSTransportTypeKey] as? String) == "Internal"
+                    ? "MacBook" : (data[kIOPSNameKey] as? String ?? "Battery")
+                let current = data[kIOPSCurrentCapacityKey] as? Int
+                let maximum = data[kIOPSMaxCapacityKey] as? Int
+                let level = current.flatMap { value in maximum.flatMap { capacity in
+                    capacity > 0 ? min(100, Swift.max(0, Int((Double(value) / Double(capacity) * 100).rounded()))) : nil
+                } }
+                power.append(BatteryDevice(id: id, name: name, level: level,
+                    charging: data[kIOPSIsChargingKey] as? Bool ?? false,
+                    connected: data[kIOPSIsPresentKey] as? Bool ?? true,
+                    lastSeen: Date(), stale: level == nil))
+            }
         }
-        for source in sources {
-            guard let data = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any],
-                  let serial = data[kIOPSHardwareSerialNumberKey] as? String, !serial.isEmpty else { continue }
-            let id = "iops:\(serial)"
-            let name = (data[kIOPSTransportTypeKey] as? String) == "Internal"
-                ? "MacBook" : (data[kIOPSNameKey] as? String ?? "Battery")
-            let current = data[kIOPSCurrentCapacityKey] as? Int
-            let maximum = data[kIOPSMaxCapacityKey] as? Int
-            let level = current.flatMap { value in maximum.flatMap { capacity in
-                capacity > 0 ? min(100, Swift.max(0, Int((Double(value) / Double(capacity) * 100).rounded()))) : nil
-            } }
-            next[id] = BatteryDevice(id: id, name: name, level: level,
-                                     charging: data[kIOPSIsChargingKey] as? Bool ?? false,
-                                     connected: data[kIOPSIsPresentKey] as? Bool ?? true, lastSeen: Date())
-        }
-        known = next
+        known = DeviceRegistry.merge(known: known, hid: hidDevices(), power: power)
         persistDevices()
         for context in contexts.keys { draw(context); sendDevices(context) }
     }
@@ -176,7 +205,8 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let state = contexts[context] else { return }
         let list: [[String: Any]] = known.values.sorted { $0.name < $1.name }.map {
             ["id": $0.id, "name": $0.name, "level": $0.level as Any? ?? NSNull(),
-             "connected": $0.connected, "charging": $0.charging]
+             "connected": $0.connected, "charging": $0.charging, "stale": $0.stale ?? false,
+             "lastSeen": $0.lastSeen.timeIntervalSince1970]
         }
         send(["event": "sendToPropertyInspector", "context": context,
               "action": prefix + state.action, "payload": ["devices": list]])
@@ -203,24 +233,26 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func render(_ state: KeyState) -> Data? {
+        style = KeyStyle(state.settings)
         let width = 126
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         guard let bitmap = CGContext(data: nil, width: width, height: width,
                                      bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        bitmap.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: width, height: width))
-        let ids = (state.settings["deviceIds"] as? [String] ?? [])
+        let ids = state.settings["deviceIds"] as? [String]
         let chosen = state.settings["deviceId"] as? String
         let available = known.values.sorted { $0.name < $1.name }
-        let devices = ids.isEmpty ? available : ids.compactMap { known[$0] }
+        let selected = ids?.compactMap { known[$0] } ?? available
+        let devices = state.settings["skipOffline"] as? Bool == true ? selected.filter(\.connected) : selected
 
         if state.action == "overview" {
-            label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
-            if devices.isEmpty { label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
+            style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
+            if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
             for (index, device) in devices.prefix(3).enumerated() {
-                let text = "\(String(device.name.prefix(8)).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
-                label(bitmap, text, y: CGFloat(80 - index * 25), size: 12,
+                let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(String(device.name.prefix(8)).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
+                style.label(bitmap, text, y: CGFloat(80 - index * 25), size: 12,
                       color: device.connected ? .white : .gray)
             }
         } else {
@@ -229,12 +261,13 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 : chosen.flatMap { known[$0] }
             let name = device?.name ?? (state.action == "device" ? "SELECT DEVICE" : "NO DEVICES")
             let level = device?.level
-            let connected = device?.connected ?? false
+            let connected = device?.connected == true && device?.stale != true
+            let warning = max(5, min(50, state.settings["warning"] as? Int ?? 15))
             let tint: NSColor = !connected ? .gray : (device?.charging == true ? .systemCyan
-                : (level ?? 0) < 15 ? .systemRed : (level ?? 0) < 30 ? .systemOrange
+                : (level ?? 0) < warning ? .systemRed : (level ?? 0) < 30 ? .systemOrange
                 : (level ?? 0) < 60 ? .systemYellow : .systemGreen)
-            label(bitmap, String(name.prefix(15)).uppercased(), y: 106, size: 11, color: .white)
-            bitmap.setLineWidth(5)
+            style.label(bitmap, String(name.prefix(15)).uppercased(), y: 106, size: 11, color: .white)
+            bitmap.setLineWidth(style.stroke + 2)
             bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
             bitmap.strokeEllipse(in: CGRect(x: 28, y: 26, width: 70, height: 70))
             bitmap.setStrokeColor(tint.cgColor)
@@ -243,33 +276,25 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                           startAngle: .pi / 2, endAngle: .pi / 2 + 2 * .pi * CGFloat(level ?? 0) / 100,
                           clockwise: false)
             bitmap.strokePath()
-            bitmap.setStrokeColor(NSColor.systemCyan.cgColor)
+            bitmap.setStrokeColor((style.accent ?? .systemCyan).cgColor)
             bitmap.setLineWidth(2)
             bitmap.addArc(center: CGPoint(x: 63, y: 61), radius: 42,
                           startAngle: phase, endAngle: phase + 0.32, clockwise: false)
             bitmap.strokePath()
-            label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 55,
+            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 55,
                   size: 25, color: connected ? .white : .gray)
             let footer = !connected ? (level.map { "LAST \($0)%" } ?? "OFFLINE")
-                : (device?.charging == true ? "CHARGING" : "CONNECTED")
-            label(bitmap, footer, y: 9, size: 9, color: tint)
+                : (device?.charging == true ? "CHARGING" : (level ?? 100) < warning ? "LOW BATTERY" : "CONNECTED")
+            style.label(bitmap, footer, y: 9, size: 9, color: tint)
             if state.action == "carousel", !devices.isEmpty {
-                label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", y: 98, size: 8, color: .systemCyan)
+                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", y: 98, size: 8, color: .systemCyan)
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 
-    private func label(_ context: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color
-        ]
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: attributes))
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        context.textPosition = CGPoint(x: (126 - width) / 2, y: y)
-        CTLineDraw(line, context)
-    }
+
 }
 
 let arguments = ProcessInfo.processInfo.arguments
@@ -277,7 +302,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else {
     fputs("Missing StreamDock launch arguments\n", stderr)
     exit(2)
