@@ -72,6 +72,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
           city.value = payload.selected.name;
           status.textContent = `Selected ${[payload.selected.name, payload.selected.admin1, payload.selected.country].filter(Boolean).join(', ')}.`;
         }
+        if (payload.weatherStatus && !status.textContent.startsWith('Searching')) status.textContent = payload.weatherStatus;
         if (payload.error && !Array.isArray(payload.results)) status.textContent = payload.error;
       }
     } catch (error) { console.error('Weather inspector message error', error); }

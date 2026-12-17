@@ -1,5 +1,9 @@
 # Weather changes
 
+## 0.5.1 · Development
+
+Preserve configured locations across partial host settings, recover basic weather when an optional forecast field is rejected, and report the fetch result in the inspector.
+
 ## 0.5.0 · Development
 
 Add adaptive 30 Hz/experimental 60 Hz decoration, backpressure and stale-socket protection. Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

@@ -111,7 +111,14 @@ function draw(context, animated = false) {
   send('setImage', context, { target: 0, image });
 }
 
+function coordinate(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+  const number=Number(value);
+  return Number.isFinite(number)?number:null;
+}
+
 function normalize(settings = {}) {
+  settings = settings || {};
   return {
     appearance: settings.appearance && typeof settings.appearance === 'object' ? settings.appearance : {},
     hour: Number.isInteger(settings.hour) ? Math.max(0, Math.min(23,settings.hour)) : 0,
@@ -119,8 +126,8 @@ function normalize(settings = {}) {
     inches: !!settings.inches, mmHg: !!settings.mmHg, hour12: !!settings.hour12,
     city: typeof settings.city === 'string' ? settings.city : '',
     cityId: Number.isSafeInteger(settings.cityId) ? settings.cityId : null,
-    latitude: typeof settings.latitude === 'number' && Number.isFinite(settings.latitude) ? settings.latitude : null,
-    longitude: typeof settings.longitude === 'number' && Number.isFinite(settings.longitude) ? settings.longitude : null,
+    latitude: coordinate(settings.latitude),
+    longitude: coordinate(settings.longitude),
     timezone: typeof settings.timezone === 'string' ? settings.timezone : '',
     unit: settings.unit === 'fahrenheit' ? 'fahrenheit' : 'celsius',
     metric: Object.prototype.hasOwnProperty.call(WeatherModel.METRICS, settings.metric) ? settings.metric : 'humidity',
@@ -142,7 +149,12 @@ function save(context) {
 
 async function fetchJSON(url, signal) {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    const error = new Error(typeof detail?.reason === 'string' ? detail.reason : `HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   const value = await response.json();
   if (value.error) throw new Error(value.reason || 'Service error');
   return value;
@@ -174,7 +186,7 @@ async function search(context, name) {
   }
 }
 
-function forecastUrl(settings) {
+function forecastUrl(settings, basic = false) {
   if (air(settings)) {
     const fields = Object.values(WeatherModel.METRICS).filter(m=>m.source==='air').map(m=>m.field);
     const query = new URLSearchParams({latitude:String(settings.latitude),longitude:String(settings.longitude),
@@ -183,18 +195,19 @@ function forecastUrl(settings) {
   }
   const query = new URLSearchParams({
     latitude: String(settings.latitude), longitude: String(settings.longitude),
-    current: [
+    current: basic ? 'temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,precipitation' : [
       'temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'pressure_msl',
       'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'precipitation',
       'cloud_cover', 'visibility', 'dew_point_2m', 'uv_index', 'weather_code', 'is_day'
     ].join(','),
-    daily: [
+    daily: basic ? 'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max' : [
       'temperature_2m_max', 'temperature_2m_min', 'weather_code',
       'precipitation_probability_max', 'sunrise', 'sunset','daylight_duration','precipitation_sum','snowfall_sum','wind_speed_10m_max'
     ].join(','),
     hourly: 'temperature_2m,precipitation_probability,precipitation',
-    forecast_days: '7', forecast_hours: '24', timezone: 'auto'
+    forecast_days: '7', timezone: 'auto'
   });
+  if (basic) query.delete('hourly');
   return `https://api.open-meteo.com/v1/forecast?${query}`;
 }
 
@@ -226,12 +239,27 @@ async function snapshotFor(settings, force = false) {
   entry.lastAttempt = now;
   entry.promise = (async () => {
     try {
-      const data = await fetchJSON(forecastUrl(settings), controller.signal);
+      let data;
+      try {
+        data = await fetchJSON(forecastUrl(settings), controller.signal);
+      } catch (error) {
+        // Optional fields must not make basic weather unusable when the
+        // upstream model rejects part of the expanded request.
+        if (air(settings) || ![400,422].includes(error.status)) throw error;
+        data = await fetchJSON(forecastUrl(settings,true), controller.signal);
+      }
       if (air(settings)) {
         if (!Array.isArray(data.hourly?.time)) throw new Error('Incomplete air quality data');
         data.air=data.hourly;data.current={};data.daily={};
       } else if (!Number.isFinite(data.current?.temperature_2m) || !Array.isArray(data.daily?.time)) {
         throw new Error('Incomplete weather data');
+      }
+      if (!air(settings) && Array.isArray(data.hourly?.time) && typeof data.current?.time==='string') {
+        const hour=data.current.time.slice(0,13);
+        const start=data.hourly.time.findIndex(time=>typeof time==='string' && time.slice(0,13)===hour);
+        for (const field of Object.keys(data.hourly)) {
+          if (Array.isArray(data.hourly[field])) data.hourly[field]=data.hourly[field].slice(Math.max(0,start),Math.max(0,start)+24);
+        }
       }
       entry.snapshot = data;
       entry.fetchedAt = Date.now();
@@ -272,6 +300,7 @@ async function update(context, force = false) {
     if(keyFor(item.settings)!==key)continue;
     if (snapshot) {
       item.snapshot=snapshot;item.status=cache.retryAt>Date.now()?'STALE':'';
+      send('sendToPropertyInspector',id,{weatherStatus:item.status?'Showing saved weather.':'Weather updated.'},PREFIX+item.action);
     } else {
       item.status=item.snapshot?'STALE':error?.name==='AbortError'?'TIMEOUT':'OFFLINE';
       send('sendToPropertyInspector',id,{error:error?.message || item.status},PREFIX+item.action);
@@ -367,7 +396,8 @@ function handle(message) {
     case 'didReceiveSettings':
       if (!state) break;
       const old = keyFor(state.settings);
-      state.settings = normalize(message.payload?.settings);
+      state.settings = normalize({ ...state.settings, ...message.payload?.settings });
+      if(!locationKey(state.settings)&&places.has(defaultPlace)) Object.assign(state.settings,places.get(defaultPlace));
       if(state.action!=='metric' && air(state.settings))state.settings.metric='humidity';
       if (old!==keyFor(state.settings)) {state.snapshot=null;update(context);} else draw(context);
       break;
