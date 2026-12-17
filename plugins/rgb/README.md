@@ -1,5 +1,7 @@
 # RGB Controller
 
+In **Appearance**, turn off **Show title** for a larger LCD ring and label. The per-key setting does not affect the physical ring.
+
 Four Control Deck actions are available: RGB Power, RGB Color, RGB Effect, and RGB Brightness. Each has a black key icon; active effects animate on the key and the 23-LED ring. Effects are solid, rainbow, breathe, meteor, circle, wave, pulse, and off. The inspector and each preset key show the saved color/effect instead of mirroring an unrelated active preset. Toggle text describes the next command, not verified hardware state. RGB Power can toggle or force on/off and can restore the last effect. Each RGB Color key stores its own name, color, effect, brightness, and speed in Control Deck settings. RGB Brightness can increase, decrease, set, or cycle a level with a configurable step. The plugin sends output only after a key press, and stops on exit; it does not resume an effect on launch.
 
 Before using a key, double press the D6 Pro's physical RGB button to enter PC control mode, as described in the FIFINE manual. Do not use another RGB action or controller simultaneously. The property inspector reports whether IOKit accepted a HID output report; it cannot read back actual LED color. A single low-brightness cyan report sent by the visual test turned the attached D6 Pro ring cyan on 2026-12-17. Control Deck key actions and animations still require physical checks.

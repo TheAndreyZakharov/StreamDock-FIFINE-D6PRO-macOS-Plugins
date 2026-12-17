@@ -1,5 +1,9 @@
 # RGB Controller changes
 
+## 0.5.1 · Development
+
+Enlarge and recenter the LCD ring and core labels when the title is hidden. Hardware outputs are unchanged.
+
 ## 0.5.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

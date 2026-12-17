@@ -198,12 +198,16 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         let level = key.action == "preset" ? (key.settings["brightness"] as? Int ?? 50) : brightness
         let pixels = RGBEffects.frame(effect: mode, color: selected, brightness: level, phase: phase)
         let tint = style.accent ?? NSColor.systemCyan
+        let expanded = !style.showTitle
+        let radius: CGFloat = expanded ? 45 : 39
+        let centreY: CGFloat = expanded ? 66 : 63
+        let dot: CGFloat = expanded ? 4 : 3.5
         for (index, pixel) in pixels.enumerated() {
             let angle = Double(index) * 2 * .pi / 23 - .pi / 2
-            let x = 63 + 39 * cos(angle), y = 63 - 39 * sin(angle)
+            let x = 63 + radius * cos(angle), y = centreY - radius * sin(angle)
             let led = NSColor(srgbRed:CGFloat(pixel.0)/255, green:CGFloat(pixel.1)/255, blue:CGFloat(pixel.2)/255, alpha:1)
             cg.setFillColor((pixel == (0,0,0) ? NSColor(white:0.18,alpha:1) : led).cgColor)
-            cg.fillEllipse(in: CGRect(x: x - 3.5, y: y - 3.5, width: 7, height: 7))
+            cg.fillEllipse(in:CGRect(x:x-dot,y:y-dot,width:2*dot,height:2*dot))
         }
         let title: String
         switch key.action {
@@ -215,10 +219,13 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         default: title = "\(brightness)%"
         }
         style.label(cg, "RGB", y: 108, size: 9, color:tint)
-        style.label(cg, title, y: 54, size: title.count > 8 ? 12 : 16, color: .white, maxWidth:54)
+        style.label(cg,title,y:expanded ? 56 : 54,
+                    size:expanded ? (title.count > 8 ? 15 : 20) : (title.count > 8 ? 12 : 16),
+                    color:.white,maxWidth:expanded ? 65 : 54)
         let failed = status.contains("failed") || status.contains("unavailable")
         let footer = failed ? "HID ERROR" : key.action == "effect" ? "PREVIEW" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
-        style.label(cg, footer, y: 9, size: 10, color: failed ? .systemOrange : tint)
+        style.label(cg,footer,y:expanded ? 7 : 9,size:expanded ? 11 : 10,
+                    color:failed ? .systemOrange : tint)
         guard let image = cg.makeImage() else { return nil }
         // Animate a glow in each LED’s own hue. A preset remains red even
         // if the inspector accent is blue. This preview never writes to HID.
@@ -229,7 +236,13 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
             return NSColor(srgbRed:CGFloat(pixel.0)/scale, green:CGFloat(pixel.1)/scale,
                            blue:CGFloat(pixel.2)/scale, alpha:1)
         }
-        return KeyFace(base:image, family:.rgb, action:key.action, style:style, ring:hues)
+        // RGB's animated overlay is centred 19 px below the common glyph
+        // anchor (y=82). Match the static ring's expanded radius and centre.
+        let scale = radius / 39
+        let transform = expanded ? CGAffineTransform(a:scale,b:0,c:0,d:scale,tx:0,ty:centreY-82+19*scale)
+                                 : .identity
+        return KeyFace(base:image,family:.rgb,action:key.action,style:style,ring:hues,
+                       glyphTransform:transform)
     }
 
 
