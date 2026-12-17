@@ -13,3 +13,13 @@ swiftc "${swift_flags[@]}" -D FIFINE_CODEX_LAYOUT_TEST \
     -o "$test_dir/bin/aiusage"
 sign_local "$test_dir/bin/aiusage"
 python3 -B "$plugin/tests/layout_protocol_test.py" "$test_dir" "$@"
+
+# Generate the common dependency exactly as the release build does, but
+# in the isolated fixture directory without modifying the checkout.
+inspector_bundle="$test_dir/$(basename "$bundle")"
+mkdir -p "$inspector_bundle/inspector"
+cp "$bundle/manifest.json" "$inspector_bundle/"
+cp "$bundle"/inspector/{index.html,index.js} "$inspector_bundle/inspector/"
+python3 -B "$root/scripts/inspector.py" "$inspector_bundle"
+swiftc "${swift_flags[@]}" -parse-as-library "$plugin/tests/title_inspector.swift" -o "$test_dir/title-inspector"
+"$test_dir/title-inspector" "$inspector_bundle"

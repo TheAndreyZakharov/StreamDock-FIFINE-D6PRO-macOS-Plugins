@@ -1,5 +1,6 @@
 """Exercise the real Codex Limits WebSocket entrypoint using test-only JSON."""
 import argparse
+import colorsys
 from io import BytesIO
 import json
 import math
@@ -35,10 +36,21 @@ def assert_band(pixel, expected):
     assert good[expected], (expected, pixel)
 
 
-def arc(frame, radius, progress, expected):
+def assert_meter(pixel, remaining, light=False):
+    # Original Battery Overview HSV, independent of the selected violet accent.
+    expected = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(
+        0.34 * remaining / 100, 0.84, 0.58 if light else 0.96))
+    assert all(abs(a - b) <= 8 for a, b in zip(pixel, expected)), (remaining, pixel, expected)
+
+
+def arc(frame, radius, progress, expected, center=52):
     theta = (1 - progress) * math.pi
-    point = (round(63 + radius * math.cos(theta)), 125 - round(52 + radius * math.sin(theta)))
-    assert_band(frame.getpixel(point), expected)
+    point = (round(63 + radius * math.cos(theta)), 125 - round(center + radius * math.sin(theta)))
+    pixel = frame.getpixel(point)
+    if isinstance(expected, int):
+        assert_meter(pixel, expected)
+    else:
+        assert_band(pixel, expected)
 
 
 def frame_status(sock, key):
@@ -48,9 +60,10 @@ def frame_status(sock, key):
     return (status["shortRemaining"], status["longRemaining"], status["resetCreditsAvailable"])
 
 
-def badge(frame, count):
-    corner = frame.crop((5, 7, 28, 22))
-    first, second = frame.getpixel((11, 13)), frame.getpixel((21, 13))
+def badge(frame, count, title=True):
+    corner = frame.crop((5, 7, 28, 22) if title else (5, 2, 31, 12))
+    y = 13 if title else 7
+    first, second = frame.getpixel((11, y)), frame.getpixel((21, y))
     if count is None:
         assert corner.getbbox() is None, "unsupported count or spinning art leaked into the header"
     elif count == 0:
@@ -105,18 +118,20 @@ def check_layout(sock, manifest, short, long, credits, capture):
     assert ImageChops.difference(frame, preview).getbbox() is None
 
     for remaining, radius, y in [(short, 45, 125 - 36), (long, 33, 125 - 19)]:
-        band = ("gray" if remaining is None else "green" if remaining >= 75 else
-                "yellow" if remaining >= 40 else "orange" if remaining >= 15 else "red")
-        assert_band(frame.getpixel((9, y)), band)
+        pixel = frame.getpixel((9, y))
+        if remaining is None:
+            assert_band(pixel, "gray")
+        else:
+            assert_meter(pixel, remaining)
         if remaining in (None, 0):
             for progress in (0.08, 0.5, 0.92):
                 arc(frame, radius, progress, "gray")
         else:
-            arc(frame, radius, remaining / 200, band)
+            arc(frame, radius, remaining / 200, remaining)
             if remaining < 100:
                 arc(frame, radius, (1 + remaining / 100) / 2, "gray")
             else:
-                arc(frame, radius, 0.93, band)
+                arc(frame, radius, 0.93, remaining)
     assert frame.getpixel((63, 125 - 91)) == (0, 0, 0), "semicircles touch"
 
     if regular:
@@ -153,6 +168,151 @@ def check_layout(sock, manifest, short, long, credits, capture):
     emit(sock, ACTION, context, "willDisappear")
 
 
+def white_pixels(frame, crop):
+    return sum(min(p) >= 210 for p in frame.crop(crop).getdata())
+
+
+def equal_face(a, b, name):
+    delta = ImageChops.difference(a, b).getbbox()
+    assert not delta, (name, delta)
+
+
+def check_reflow(frame, name, mode, short, long):
+    assert frame.size == (126, 126)
+    assert all(frame.getpixel(p) == (0, 0, 0) for p in ((0, 0), (125, 0), (0, 125), (125, 125)))
+    assert white_pixels(frame, (34, 6, 92, 18)) == 0, (name, mode, "title not removed")
+    if mode == "semicircles":
+        arc(frame, 52, short / 200, short, center=57)
+        arc(frame, 38, long / 200, long, center=57)
+        for crop in ((16, 80, 118, 93), (16, 98, 118, 112)):
+            assert white_pixels(frame, crop) > 25, (mode, crop)
+    elif mode == "bars":
+        for y, percent in ((43, short), (94, long)):
+            assert_meter(frame.getpixel((14, y)), percent)
+            assert_meter(frame.getpixel((8 + math.floor(percent * 1.06), y)), percent)
+            assert frame.getpixel((12 + math.floor(percent * 1.06), y)) == (64, 64, 64)
+            assert white_pixels(frame, (20, y - 25, 106, y - 14)) > 35
+    elif mode == "rings":
+        for x, percent in ((32, short), (94, long)):
+            assert_meter(frame.getpixel((x, 16)), percent)
+            assert white_pixels(frame, (x - 20, 86, x + 20, 104)) > 8
+    elif mode == "concentric":
+        assert_meter(frame.getpixel((63, 12)), short)
+        assert_meter(frame.getpixel((63, 23)), long)
+        for crop in ((37, 44, 89, 55), (37, 65, 89, 76)):
+            assert white_pixels(frame, crop) > 25, (mode, crop)
+    elif name == "single":
+        assert_meter(frame.getpixel((63, 11)), short if mode == "short" else long)
+        assert white_pixels(frame, (34, 36, 92, 58)) > 120 and white_pixels(frame, (22, 93, 103, 106)) > 18
+    elif name == "countdown":
+        assert all(abs(a - b) <= 8 for a, b in zip(frame.getpixel((63, 11)), (111, 74, 255)))
+        assert white_pixels(frame, (30, 40, 96, 59)) > 35 and white_pixels(frame, (22, 93, 105, 106)) > 20
+    else:
+        for crop in ((20, 20, 106, 38), (20, 49, 106, 72), (12, 95, 114, 108)):
+            assert white_pixels(frame, crop) > 35, (name, crop)
+
+
+def check_titles(sock, manifest, short, long, count, capture, stale=False):
+    # Independent host contexts: one key keeps a title while the other is edited.
+    prefix = ACTION.rsplit(".", 1)[0] + "."
+    variants = [
+        ("dual", "layout", layout) for layout in ("rings", "bars", "concentric", "semicircles")
+    ] + [
+        (name, "window", choice) for name in ("single", "countdown") for choice in ("short", "long")
+    ] + [("overview", None, None)]
+    anchor = "title-anchor"
+    anchor_action = prefix + "overview"
+    emit(sock, anchor_action, anchor, "willAppear", settings=BASE)
+    anchor_frame = image(wait(sock, anchor, "setImage")["image"])
+
+    for name, field, mode in variants:
+        action = prefix + name
+        key = f"title-{name}-{mode}"
+        settings = dict(BASE, **({field: mode} if field else {}))
+        emit(sock, action, key, "willAppear", settings=settings)
+        default = image(wait(sock, key, "setImage")["image"])
+        assert white_pixels(default, (34, 6, 92, 18)) > 55, (name, mode, "default title missing")
+
+        explicitly_on = dict(settings, appearance=dict(BASE["appearance"], showTitle=True))
+        emit(sock, action, key, "didReceiveSettings", settings=explicitly_on)
+        on = image(wait(sock, key, "setImage")["image"])
+        equal_face(default, on, name)
+        if not stale and short is not None and long is not None:
+            alter = dict(BASE["appearance"], showTitle=True, title="CUSTOM")
+            emit(sock, action, key, "didReceiveSettings", settings=dict(settings, appearance=alter))
+            custom = image(wait(sock, key, "setImage")["image"])
+            head = (0, 0, 126, 19)
+            bbox = ImageChops.difference(on.crop(head), custom.crop(head)).getbbox()
+            assert bbox and bbox[0] >= 27, (name, mode, bbox)
+            equal_face(on.crop((0, 19, 126, 126)), custom.crop((0, 19, 126, 126)), name)
+
+        appearance = dict(BASE["appearance"], showTitle=False)
+        if not stale and short is not None and long is not None:
+            appearance["title"] = "CUSTOM"
+        persisted = dict(settings, appearance=appearance)
+        emit(sock, action, key, "sendToPlugin", settings={"appearance": appearance})
+        assert wait(sock, key, "setSettings") == persisted, (name, mode, "other settings overwritten")
+        off = image(wait(sock, key, "setImage")["image"])
+        assert white_pixels(off, (34, 6, 92, 18)) == 0, (name, mode, "toggle did not hide title")
+        badge(off, None if stale else count, title=False)
+        if short is not None and long is not None:
+            check_reflow(off, name, mode, short, long)
+        elif mode == "semicircles":
+            arc(off, 52, 0.5, "gray", center=57)
+            assert white_pixels(off, (16, 80, 118, 114)) > 30
+        else:
+            assert white_pixels(off, (26, 39, 100, 68)) > 65, (name, mode, "unavailable reading clipped or absent")
+            assert white_pixels(off, (25, 84, 101, 103)) > 20, (name, mode, "unavailable status absent")
+        if stale:
+            assert any(r > 180 and g > 55 and b < 180 for r, g, b in off.crop((45, 115, 81, 124)).getdata())
+            assert frame_status(sock, key) == (short, long, None)
+
+        emit(sock, action, key, "sendToPlugin", requestPreview=True)
+        preview = image(wait(sock, key, "sendToPropertyInspector", "keyPreview")["keyPreview"])
+        equal_face(off, preview, name)
+        emit(sock, anchor_action, anchor, "sendToPlugin", requestPreview=True)
+        other = image(wait(sock, anchor, "sendToPropertyInspector", "keyPreview")["keyPreview"])
+        equal_face(anchor_frame, other, "overview")
+
+        emit(sock, action, key, "willDisappear")
+        key += "-restored"
+        emit(sock, action, key, "willAppear", settings=persisted)
+        restored = image(wait(sock, key, "setImage")["image"])
+        equal_face(off, restored, name)
+        if capture and (short, long, count) == (58, 29, 2) and not stale:
+            stem = f"codex-title-{name}" + (f"-{mode}" if mode else "")
+            on.save(capture / f"{stem}-on.png")
+            off.save(capture / f"{stem}-off.png")
+        if capture and mode == "semicircles" and (count == 0 or stale or short is None):
+            suffix = "stale" if stale else "zero-credit" if count == 0 else "empty"
+            off.save(capture / f"codex-title-semicircles-{suffix}-off.png")
+        emit(sock, action, key, "willDisappear")
+
+    if not stale and (short, long, count) == (58, 29, 2):
+        # Even maximum text and meter strokes leave the credit row and footer clear.
+        for mode in ("rings", "semicircles"):
+            settings = dict(BASE, layout=mode)
+            settings["appearance"] = dict(BASE["appearance"], showTitle=False, size=120, stroke=8)
+            emit(sock, ACTION, mode, "willAppear", settings=settings)
+            off = image(wait(sock, mode, "setImage")["image"])
+            check_reflow(off, "dual", mode, short, long)
+            badge(off, count, title=False)
+            emit(sock, ACTION, mode, "willDisappear")
+
+        settings = dict(BASE, layout="bars")
+        settings["appearance"] = dict(BASE["appearance"], showTitle=False, background="#ffffff")
+        emit(sock, ACTION, "light", "willAppear", settings=settings)
+        off = image(wait(sock, "light", "setImage")["image"])
+        assert off.getpixel((0, 0)) == (255, 255, 255)
+        assert_meter(off.getpixel((14, 43)), short, light=True)
+        assert_meter(off.getpixel((14, 94)), long, light=True)
+        assert off.getpixel((11, 7))[1] > off.getpixel((11, 7))[0], "credit badge missing on white"
+        if capture:
+            off.save(capture / "codex-title-dual-bars-light-off.png")
+        emit(sock, ACTION, "light", "willDisappear")
+    emit(sock, anchor_action, anchor, "willDisappear")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("fixture_bundle", type=Path)
@@ -184,8 +344,25 @@ def main():
         with tempfile.TemporaryDirectory(prefix="fifine-codex-layout-") as home:
             run(args.fixture_bundle, manifest, home,
                 lambda sock, m: check_layout(sock, m, short, long, credits, args.capture))
+        if (short, long, credits) in ((58, 29, 2), (75, 74, 0), (None, None, None)):
+            with tempfile.TemporaryDirectory(prefix="fifine-codex-title-") as home:
+                def title_check(sock, m):
+                    handshake(sock)
+                    check_titles(sock, m, short, long, credits, args.capture)
+                run(args.fixture_bundle, manifest, home, title_check)
+
+    short, long = 58, 29
+    os.environ["FIFINE_CODEX_LAYOUT_FIXTURE"] = json.dumps(dict(
+        rateLimits={"primary": window(short, 300, reset + 7200),
+                    "secondary": window(long, 10080, reset + 500000)},
+        rateLimitResetCredits={"availableCount": 2}, _fixtureAgeSeconds=360))
+    with tempfile.TemporaryDirectory(prefix="fifine-codex-stale-") as home:
+        def stale_check(sock, m):
+            handshake(sock)
+            check_titles(sock, m, short, long, None, args.capture, stale=True)
+        run(args.fixture_bundle, manifest, home, stale_check)
     os.environ.pop("FIFINE_CODEX_LAYOUT_FIXTURE")
-    print("Codex Limits: 126px layout compatibility, exact reset times, and static reset-credit badges passed.")
+    print("Codex Limits: 126px reflow, persistent title/preview, original Battery colors and reset-credit badges passed.")
 
 
 if __name__ == "__main__":

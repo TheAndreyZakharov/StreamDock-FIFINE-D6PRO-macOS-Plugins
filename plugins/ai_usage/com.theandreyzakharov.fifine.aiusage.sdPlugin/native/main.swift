@@ -25,12 +25,14 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private var client: CodexUsageClient!
 
     #if FIFINE_CODEX_LAYOUT_TEST
+    private let fixtureClock = Date()
     private let fixture: UsageSnapshot? = {
         guard DeckRuntime.isolated != nil,
               let raw = ProcessInfo.processInfo.environment["FIFINE_CODEX_LAYOUT_FIXTURE"],
               raw.utf8.count <= 8_192,
               let result = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] else { return nil }
-        return UsageSnapshot(result: result)
+        let age = result["_fixtureAgeSeconds"] as? Double ?? 0
+        return UsageSnapshot(result: result, now: Date().addingTimeInterval(-age))
     }()
     #endif
 
@@ -39,6 +41,13 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         if DeckRuntime.isolated != nil { return fixture }
         #endif
         return client.snapshot
+    }
+
+    private var now: Date {
+        #if FIFINE_CODEX_LAYOUT_TEST
+        if DeckRuntime.isolated != nil { return fixtureClock }
+        #endif
+        return Date()
     }
 
     init(port: String, uuid: String, registerEvent: String) {
@@ -169,7 +178,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                           "longRemaining": snapshot?.long?.remainingPercent as Any? ?? NSNull(),
                           "shortDuration": snapshot?.short?.durationMinutes as Any? ?? NSNull(),
                           "longDuration": snapshot?.long?.durationMinutes as Any? ?? NSNull(),
-                          "resetCreditsAvailable": snapshot?.availableResetCredits() as Any? ?? NSNull(),
+                          "resetCreditsAvailable": snapshot?.availableResetCredits(now: now) as Any? ?? NSNull(),
                           "updatedAt": snapshot?.updatedAt.timeIntervalSince1970 as Any? ?? NSNull()]])
     }
 
@@ -201,9 +210,14 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         return .systemRed
     }
 
+    private func meterColor(_ window: UsageWindow?) -> NSColor {
+        guard let remaining = window?.remainingPercent else { return .gray }
+        return UsageMeterPalette.ink(remaining, light: UsageMeterPalette.isLight(style.background))
+    }
+
     private func timeText(_ window: UsageWindow?, exact: Bool) -> String {
         guard let window else { return "N/A" }
-        guard exact, let date = window.resetsAt else { return window.countdown() }
+        guard exact, let date = window.resetsAt else { return window.countdown(now: now) }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
@@ -223,15 +237,15 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.strokePath()
     }
 
-    private func drawResetBadge(_ count: Int64, on canvas: CGContext) {
-        let light = style.background.usingColorSpace(.sRGB).map {
-            0.213 * $0.redComponent + 0.715 * $0.greenComponent + 0.072 * $0.blueComponent > 0.55
-        } ?? false
+    private func drawResetBadge(_ count: Int64, on canvas: CGContext, showTitle: Bool) {
+        let light = UsageMeterPalette.isLight(style.background)
+        // In the expanded layouts the left meter can reach the previous badge row.
+        let y: CGFloat = showTitle ? 109 : 115
         let green = light ? NSColor(srgbRed:0.03,green:0.47,blue:0.22,alpha:1)
                           : NSColor(srgbRed:0.26,green:0.92,blue:0.53,alpha:1)
         let red = light ? NSColor(srgbRed:0.70,green:0.10,blue:0.25,alpha:1)
                         : NSColor(srgbRed:1,green:0.32,blue:0.43,alpha:1)
-        let dot = CGRect(x:8.5, y:109, width:7, height:7)
+        let dot = CGRect(x:8.5, y:y, width:7, height:7)
         canvas.saveGState()
         defer { canvas.restoreGState() }
         if count == 0 {
@@ -247,7 +261,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
             let line = CTLineCreateWithAttributedString(NSAttributedString(string:label,
                 attributes:[.font:NSFont.monospacedDigitSystemFont(ofSize:10,weight:.semibold),
                             .foregroundColor:green]))
-            canvas.textPosition = CGPoint(x:8.5,y:109)
+            canvas.textPosition = CGPoint(x:8.5,y:y)
             CTLineDraw(line,canvas)
         }
     }
@@ -261,13 +275,16 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let snapshot = self.snapshot
         let short = snapshot?.short, long = snapshot?.long
-        let now = Date()
+        let now = self.now
         let stale = snapshot.map { now.timeIntervalSince($0.updatedAt) > 300 } ?? false
         let resetCredits = snapshot?.availableResetCredits(now:now)
         let semicircles = key.action == "dual" && key.settings["layout"] as? String == "semicircles"
+        let showTitle = style.showTitle
         let title = key.action == "countdown" ? "CODEX RESET" : "CODEX"
-        if let resetCredits { drawResetBadge(resetCredits,on:canvas) }
-        style.label(canvas, title, y: 108, size: 11, color: .white, maxWidth:resetCredits == nil ? 126 : 70)
+        if let resetCredits { drawResetBadge(resetCredits, on: canvas, showTitle: showTitle) }
+        if showTitle {
+            style.label(canvas, title, y: 108, size: 11, color: .white, maxWidth: resetCredits == nil ? 126 : 70)
+        }
         if semicircles {
             func row(_ window: UsageWindow?, fallback: String) -> SemicircleLayout.Row {
                 let reset = window?.resetsAt == nil ? "—" : timeText(window, exact: key.exactTime)
@@ -280,68 +297,81 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                 style.label(canvas, String(client.status.prefix(22)).uppercased(), y: 3, size: 7, color: .white)
             }
         } else if snapshot == nil {
-            style.label(canvas, "N/A", y: 36, size: 25, color: .gray)
-            style.label(canvas, String(client.status.prefix(19)).uppercased(), y: 17, size: 9, color: .gray)
+            style.label(canvas, "N/A", y: showTitle ? 36 : 58, size: showTitle ? 25 : 34, color: .gray)
+            style.label(canvas, String(client.status.prefix(19)).uppercased(),
+                        y: showTitle ? 17 : 31, size: showTitle ? 9 : 11, color: .gray)
         } else if key.action == "dual", key.settings["layout"] as? String == "bars" {
             for (i, window) in [short,long].enumerated() {
-                let y = CGFloat(74 - i * 44)
+                let y = CGFloat(showTitle ? 69 - i * 44 : 78 - i * 50)
                 let value = window.map { "\($0.remainingPercent)%" } ?? "N/A"
                 style.label(canvas, "\(durationLabel(window))  \(value)  \(timeText(window, exact:key.exactTime))",
-                            y: y + 8, size: 10, color: .white)
+                            y: y + (showTitle ? 13 : 19), size: showTitle ? 10 : 12, color: .white)
+                let track = CGRect(x: showTitle ? 13 : 10, y: y, width: showTitle ? 100 : 106, height: showTitle ? 7 : 9)
                 canvas.setFillColor(NSColor(white:0.25,alpha:1).cgColor)
-                canvas.fill(CGRect(x:13,y:y-5,width:100,height:7))
+                canvas.fill(track)
                 if let window {
-                    canvas.setFillColor(color(window).cgColor)
-                    canvas.fill(CGRect(x:13,y:y-5,width:CGFloat(window.remainingPercent),height:7))
+                    canvas.setFillColor(meterColor(window).cgColor)
+                    canvas.fill(CGRect(x: track.minX, y: track.minY,
+                                       width: track.width * CGFloat(window.remainingPercent) / 100, height: track.height))
                 }
             }
         } else if key.action == "dual", key.settings["layout"] as? String == "concentric" {
             for (i, window) in [short,long].enumerated() {
-                ring(canvas, center: CGPoint(x:63,y:61), radius: CGFloat(40-i*8),
-                     percent:window.map { CGFloat($0.remainingPercent) },tint:color(window))
-                let text = key.exactTime ? timeText(window, exact:true) : window.map { "\($0.remainingPercent)%" } ?? "N/A"
-                style.label(canvas, "\(durationLabel(window)) \(text)", y:CGFloat(65-i*18), size:10,color:color(window))
+                let radius = CGFloat(showTitle ? 40 - i * 8 : 46 - i * 11)
+                ring(canvas, center: CGPoint(x: 63, y: showTitle ? 61 : 67), radius: radius,
+                     percent: window.map { CGFloat($0.remainingPercent) }, tint: meterColor(window))
+                let text = key.exactTime ? timeText(window, exact: true) : window.map { "\($0.remainingPercent)%" } ?? "N/A"
+                let period = !showTitle && window?.durationMinutes == nil ? (i == 0 ? "SHORT" : "LONG") : durationLabel(window)
+                let reading = !showTitle && text == "RESET DUE" ? "DUE" : !showTitle && text == "TIME N/A" ? "N/A" : text
+                style.label(canvas, "\(period) \(reading)", y: CGFloat(showTitle ? 65-i*18 : 72-i*21),
+                            size: showTitle ? 10 : 13, color: color(window), maxWidth: showTitle ? 126 : 54)
             }
         } else if key.action == "dual" {
             for (index, window) in [short, long].enumerated() {
-                let x = CGFloat(index == 0 ? 34 : 92)
-                ring(canvas, center: CGPoint(x: x, y: 72), radius: 23,
-                     percent: window.map { CGFloat($0.remainingPercent) }, tint: color(window))
-                style.label(canvas, window.map { "\($0.remainingPercent)%" } ?? "N/A", x: x, y: 67, size: 13, color: .white)
-                style.label(canvas, durationLabel(window), x: x, y: 39, size: 9, color: color(window))
-                style.label(canvas, timeText(window, exact: key.exactTime), x: x, y: 22, size: 9, color: .white)
+                let x = CGFloat(index == 0 ? (showTitle ? 34 : 32) : (showTitle ? 92 : 94))
+                ring(canvas, center: CGPoint(x: x, y: showTitle ? 72 : 83), radius: showTitle ? 23 : 26,
+                     percent: window.map { CGFloat($0.remainingPercent) }, tint: meterColor(window))
+                style.label(canvas, window.map { "\($0.remainingPercent)%" } ?? "N/A", x: x,
+                            y: showTitle ? 67 : 77, size: showTitle ? 13 : 16, color: .white)
+                style.label(canvas, durationLabel(window), x: x, y: showTitle ? 39 : 42,
+                            size: showTitle ? 9 : 10, color: color(window))
+                style.label(canvas, timeText(window, exact: key.exactTime), x: x, y: showTitle ? 22 : 23,
+                            size: showTitle ? 9 : 10, color: .white)
             }
         } else if key.action == "single" {
             let selected = window(key)
-            ring(canvas, center: CGPoint(x: 63, y: 70), radius: 29,
-                 percent: selected.map { CGFloat($0.remainingPercent) }, tint: color(selected), width: 4)
-            style.label(canvas, selected.map { "\($0.remainingPercent)%" } ?? "N/A", y: 62, size: 23, color: .white)
+            ring(canvas, center: CGPoint(x: 63, y: showTitle ? 70 : 77), radius: showTitle ? 29 : 37,
+                 percent: selected.map { CGFloat($0.remainingPercent) }, tint: meterColor(selected), width: 4)
+            style.label(canvas, selected.map { "\($0.remainingPercent)%" } ?? "N/A", y: showTitle ? 62 : 68,
+                        size: showTitle ? 23 : 30, color: .white, maxWidth: showTitle ? 126 : 64)
             style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: key.exactTime))",
-                  y: 18, size: 10, color: color(selected))
+                        y: showTitle ? 18 : 22, size: showTitle ? 10 : 12, color: color(selected))
         } else if key.action == "countdown" {
             let selected = window(key)
             let ratio: CGFloat? = selected.flatMap { item in
                 guard let end = item.resetsAt, let mins = item.durationMinutes, mins > 0 else { return nil }
-                return CGFloat(min(1, max(0, end.timeIntervalSinceNow / Double(mins * 60)))) * 100
+                return CGFloat(min(1, max(0, end.timeIntervalSince(now) / Double(mins * 60)))) * 100
             }
-            ring(canvas, center: CGPoint(x: 63, y: 70), radius: 29,
+            ring(canvas, center: CGPoint(x: 63, y: showTitle ? 70 : 77), radius: showTitle ? 29 : 37,
                  percent: ratio, tint: style.accent ?? .systemCyan, width: 4)
-            style.label(canvas, timeText(selected, exact: key.exactTime), y: 63, size: 17, color: .white)
+            style.label(canvas, timeText(selected, exact: key.exactTime), y: showTitle ? 63 : 68,
+                        size: showTitle ? 17 : 21, color: .white, maxWidth: showTitle ? 126 : 63)
             style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: !key.exactTime))",
-                  y: 18, size: 10, color: .systemCyan)
+                        y: showTitle ? 18 : 22, size: showTitle ? 10 : 12, color: .systemCyan)
         } else {
             style.label(canvas, "\(durationLabel(short))   \(short.map { "\($0.remainingPercent)%" } ?? "N/A")",
-                  y: 76, size: 16, color: color(short))
+                        y: showTitle ? 76 : 89, size: showTitle ? 16 : 22, color: color(short))
             style.label(canvas, "\(durationLabel(long))   \(long.map { "\($0.remainingPercent)%" } ?? "N/A")",
-                  y: 48, size: 16, color: color(long))
+                        y: showTitle ? 48 : 55, size: showTitle ? 16 : 22, color: color(long))
             style.label(canvas, "RESET \(timeText(short, exact: key.exactTime)) / \(timeText(long, exact: key.exactTime))",
-                  y: 19, size: 8, color: .white)
+                        y: showTitle ? 19 : 20, size: showTitle ? 8 : 10, color: .white)
         }
         if stale { style.label(canvas, "STALE", y: 4, size: 6, color: .systemOrange) }
         guard let image = canvas.makeImage() else { return nil }
-        // Keep the large no-data emblem, not the old animated badge next to live limits.
-        return KeyFace(base:image, family:.ai, action:key.action, style:style,
-                       drawsGlyph:snapshot == nil && !semicircles)
+        // The headed no-data face retains its emblem. In the expanded view
+        // the enlarged unavailable/status lines use that space instead.
+        return KeyFace(base: image, family: .ai, action: key.action, style: style,
+                       drawsGlyph: snapshot == nil && !semicircles && showTitle)
     }
 
 

@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.7.0 · Development
+
+Use the existing per-key **Show title** option to enlarge and reflow the content of all four Codex actions when the title is hidden. Match the original Battery Overview gradient on quota meters without tinting their text or reset-credit markers.
+
 ## 0.6.0 · Development
 
 Replace the rotating corner symbol on Codex limit readouts with a static reset-credit indicator when the existing App Server usage response reports a count. Missing or stale counts stay blank. No reset is redeemed by this plugin.
