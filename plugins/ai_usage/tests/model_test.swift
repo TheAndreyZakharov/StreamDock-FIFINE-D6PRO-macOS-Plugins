@@ -17,6 +17,16 @@ import Foundation
         guard let one = UsageSnapshot(result: missing) else { fatalError("partial") }
         precondition(one.short?.remainingPercent == 80 && one.long == nil)
         precondition(one.short?.countdown() == "TIME N/A")
+        let onlyLong = UsageSnapshot(result: ["rateLimits": ["secondary": ["usedPercent": 8]]])
+        precondition(onlyLong?.short == nil && onlyLong?.long?.remainingPercent == 92)
+        for duration in [0, 60] {
+            let pair = UsageSnapshot(result: ["rateLimits": [
+                "primary": ["usedPercent": 10, "windowDurationMins": duration],
+                "secondary": ["usedPercent": 20, "windowDurationMins": duration]
+            ]])
+            precondition(pair?.short?.usedPercent == 10 && pair?.long?.usedPercent == 20)
+        }
+        precondition(UsageSnapshot(result: ["rateLimits": [:]]) == nil)
         print("codex usage model: ok")
     }
 }

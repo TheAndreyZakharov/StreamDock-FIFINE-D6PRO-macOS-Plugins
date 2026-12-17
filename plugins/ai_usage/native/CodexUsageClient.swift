@@ -17,8 +17,19 @@ final class CodexUsageClient {
     private var accountKey: String?
     private var reconnectDelay = 2.0
     private var reconnectScheduled = false
+    private var generation = 0
+    private var initialized = false
+    private var deadline: Timer?
 
-    init(executablePath: String? = nil) {
+    private func watchReply() {
+        deadline?.invalidate()
+        deadline = Timer.scheduledTimer(withTimeInterval: 25, repeats: false) { [weak self] _ in
+            self?.disconnected()
+        }
+    }
+
+    init(executablePath: String? = nil, enabled: Bool = true) {
+        guard enabled else { status = "Offline mode"; return }
         executable = executablePath ?? Self.discover()
         connect()
         Timer.scheduledTimer(withTimeInterval: 120, repeats: true) { [weak self] _ in self?.refresh() }
@@ -54,16 +65,11 @@ final class CodexUsageClient {
 
     func refresh() {
         guard process?.isRunning == true else { connect(); return }
-        guard pendingRateLimitID == nil else { return }
-        if pendingAccountID == nil {
-            nextID += 1
-            pendingAccountID = nextID
-            send(["id": nextID, "method": "account/read", "params": ["refreshToken": false]])
-        }
+        guard initialized, pendingRateLimitID == nil, pendingAccountID == nil else { return }
         nextID += 1
-        pendingRateLimitID = nextID
-        send(["id": nextID, "method": "account/rateLimits/read",
-              "params": ["excludeResetCreditDetails": true]])
+        pendingAccountID = nextID
+        watchReply()
+        send(["id": nextID, "method": "account/read", "params": ["refreshToken": false]])
     }
 
     private func connect() {
@@ -72,23 +78,26 @@ final class CodexUsageClient {
         let server = Process()
         server.executableURL = URL(fileURLWithPath: executable)
         server.arguments = ["app-server", "--stdio"]
-        let stdin = Pipe(), stdout = Pipe(), stderr = Pipe()
+        let stdin = Pipe(), stdout = Pipe()
         server.standardInput = stdin
         server.standardOutput = stdout
-        server.standardError = stderr
+        server.standardError = FileHandle.nullDevice
         do { try server.run() }
         catch { status = "Could not start Codex"; onUpdate?(); scheduleReconnect(); return }
         process = server
+        let session = generation
+        watchReply()
         input = stdin.fileHandleForWriting
         output = stdout.fileHandleForReading
         status = "Connecting"
         onUpdate?()
         stdout.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let data = handle.availableData
-            DispatchQueue.main.async { self?.receive(data) }
+            if data.isEmpty { handle.readabilityHandler = nil }
+            DispatchQueue.main.async { if self?.generation == session { self?.receive(data) } }
         }
         server.terminationHandler = { [weak self] _ in
-            DispatchQueue.main.async { self?.disconnected() }
+            DispatchQueue.main.async { if self?.generation == session { self?.disconnected() } }
         }
         send(["id": 1, "method": "initialize",
               "params": ["clientInfo": ["name": "fifine-ai-usage", "version": "0.1.0"]]])
@@ -100,7 +109,7 @@ final class CodexUsageClient {
         var line = data
         line.append(10)
         do { try input.write(contentsOf: line) }
-        catch { status = "Codex connection lost"; onUpdate?() }
+        catch { disconnected() }
     }
 
     private func receive(_ data: Data) {
@@ -122,12 +131,12 @@ final class CodexUsageClient {
         }
         guard let id = message["id"] as? Int else { return }
         if id == 1 {
-            guard message["result"] != nil else { status = "Codex protocol error"; onUpdate?(); return }
+            guard !initialized, message["result"] != nil else { disconnected(); return }
+            initialized = true
             send(["method": "initialized"])
-            pendingAccountID = 2
-            send(["id": 2, "method": "account/read", "params": ["refreshToken": false]])
             refresh()
         } else if id == pendingAccountID {
+            deadline?.invalidate()
             pendingAccountID = nil
             let result = message["result"] as? [String: Any]
             let account = result?["account"] as? [String: Any]
@@ -140,8 +149,15 @@ final class CodexUsageClient {
             if !accountPresent { status = "Sign in to Codex CLI" }
             else if snapshot == nil { status = "Loading usage" }
             onUpdate?()
-            if accountPresent && snapshot == nil && pendingRateLimitID == nil { refresh() }
+            if accountPresent {
+                nextID += 1
+                pendingRateLimitID = nextID
+                watchReply()
+                send(["id": nextID, "method": "account/rateLimits/read",
+                      "params": ["excludeResetCreditDetails": true]])
+            }
         } else if id == pendingRateLimitID {
+            deadline?.invalidate()
             pendingRateLimitID = nil
             if let result = message["result"] as? [String: Any],
                let parsed = UsageSnapshot(result: result), accountPresent {
@@ -161,15 +177,7 @@ final class CodexUsageClient {
 
     private func disconnected() {
         guard process != nil else { return }
-        output?.readabilityHandler = nil
-        input = nil
-        output = nil
-        process = nil
-        pendingRateLimitID = nil
-        pendingAccountID = nil
-        accountPresent = false
-        accountKey = nil
-        snapshot = nil
+        stop()
         status = "Codex disconnected"
         onUpdate?()
         scheduleReconnect()
@@ -178,16 +186,28 @@ final class CodexUsageClient {
     private func scheduleReconnect() {
         guard !reconnectScheduled else { return }
         reconnectScheduled = true
+        let session = generation
         let delay = reconnectDelay
         reconnectDelay = min(120, reconnectDelay * 2)
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self else { return }
+            guard let self, self.generation == session else { return }
             self.reconnectScheduled = false
             self.connect()
         }
     }
 
-    private func stop() {
+    func stop() {
+        generation += 1
+        initialized = false
+        reconnectScheduled = false
+        deadline?.invalidate()
+        deadline = nil
+        buffer.removeAll()
+        pendingRateLimitID = nil
+        pendingAccountID = nil
+        accountPresent = false
+        accountKey = nil
+        snapshot = nil
         output?.readabilityHandler = nil
         input = nil
         output = nil

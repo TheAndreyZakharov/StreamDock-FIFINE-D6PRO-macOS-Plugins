@@ -10,8 +10,9 @@ struct UsageWindow {
         guard let used = json["usedPercent"] as? NSNumber else { return nil }
         usedPercent = min(100, max(0, used.intValue))
         remainingPercent = 100 - usedPercent
-        durationMinutes = (json["windowDurationMins"] as? NSNumber)?.intValue
-        if let seconds = (json["resetsAt"] as? NSNumber)?.doubleValue, seconds > 0 {
+        let duration = (json["windowDurationMins"] as? NSNumber)?.intValue
+        durationMinutes = duration.flatMap { (1...5_256_000).contains($0) ? $0 : nil }
+        if let seconds = (json["resetsAt"] as? NSNumber)?.doubleValue, seconds > 0, seconds <= 253_402_300_799 {
             resetsAt = Date(timeIntervalSince1970: seconds)
         } else { resetsAt = nil }
     }
@@ -48,10 +49,14 @@ struct UsageSnapshot {
         limitId = selected.0
         limitName = selected.1["limitName"] as? String ?? limitId.uppercased()
         planType = selected.1["planType"] as? String
-        let windows = [selected.1["primary"], selected.1["secondary"]]
-            .compactMap { $0 as? [String: Any] }.compactMap(UsageWindow.init)
-        short = windows.min(by: { ($0.durationMinutes ?? Int.max) < ($1.durationMinutes ?? Int.max) })
-        long = windows.count > 1 ? windows.max(by: { ($0.durationMinutes ?? -1) < ($1.durationMinutes ?? -1) }) : nil
+        let primary = (selected.1["primary"] as? [String: Any]).flatMap(UsageWindow.init)
+        let secondary = (selected.1["secondary"] as? [String: Any]).flatMap(UsageWindow.init)
+        if let a = primary?.durationMinutes, let b = secondary?.durationMinutes, a > b {
+            short = secondary; long = primary
+        } else {
+            short = primary; long = secondary
+        }
+        guard short != nil || long != nil else { return nil }
         updatedAt = now
     }
 }

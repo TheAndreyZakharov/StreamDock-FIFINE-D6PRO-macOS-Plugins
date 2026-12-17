@@ -11,7 +11,7 @@
   "Description":"Live Codex subscription limits through the local App Server.",
   "Icon":"images/dual.png",
   "CodePathMac":"bin/aiusage",
-  "Version":"0.1.1",
+  "Version":"0.2.0",
   "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software":{"MinimumVersion":"2.10"}
 }

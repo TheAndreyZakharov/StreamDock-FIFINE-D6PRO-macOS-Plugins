@@ -17,6 +17,8 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private let registerEvent: String
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
+    private var style = KeyStyle()
     private var contexts: [String: UsageKey] = [:]
     private var inspectorContexts: Set<String> = []
     private var client: CodexUsageClient!
@@ -26,7 +28,8 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         self.uuid = uuid
         self.registerEvent = registerEvent
         super.init()
-        client = CodexUsageClient(executablePath: UserDefaults.standard.string(forKey: "codexExecutable"))
+        client = CodexUsageClient(executablePath: DeckRuntime.isolated == nil ? UserDefaults.standard.string(forKey: "codexExecutable") : nil,
+                                  enabled: DeckRuntime.isolated == nil)
         client.onUpdate = { [weak self] in self?.drawAll(); self?.sendAllStatus() }
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
@@ -47,6 +50,10 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let text = String(data: data, encoding: .utf8) else { return }
+        if object["event"] as? String == "setImage", let context = object["context"] as? String {
+            frames.submit(text, context: context, socket: socket)
+            return
+        }
         socket.send(.string(text)) { error in
             if let error { fputs("AI Usage send: \(error)\n", stderr) }
         }
@@ -62,7 +69,9 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error): fputs("AI Usage receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { self.client.stop(); exit(0) }
             }
         }
     }
@@ -72,6 +81,13 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
+        if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
+            guard let key = contexts[context], let image = render(key) else { return }
+            send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+                  "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
+            return
+        }
         switch event {
         case "willAppear":
             guard actions.contains(action) else { return }
@@ -113,6 +129,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func chooseExecutable() {
+        guard DeckRuntime.isolated == nil else { return }
         let panel = NSOpenPanel()
         panel.message = "Choose the Codex CLI executable"
         panel.canChooseFiles = true
@@ -181,48 +198,69 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func ring(_ canvas: CGContext, center: CGPoint, radius: CGFloat,
                       percent: CGFloat?, tint: NSColor, width: CGFloat = 3) {
-        canvas.setLineWidth(width)
+        canvas.setLineWidth(style.stroke + width - 3)
         canvas.setStrokeColor(NSColor(white: 0.18, alpha: 1).cgColor)
         canvas.strokeEllipse(in: CGRect(x: center.x-radius, y: center.y-radius,
                                       width: radius*2, height: radius*2))
-        guard let percent else { return }
+        guard let percent, percent > 0 else { return }
         canvas.setStrokeColor(tint.cgColor)
         canvas.setLineCap(.round)
         canvas.addArc(center: center, radius: radius, startAngle: .pi/2,
-                      endAngle: .pi/2 + 2 * .pi * max(0.005, min(1, percent / 100)), clockwise: false)
+                      endAngle: .pi/2 + 2 * .pi * min(1, percent / 100), clockwise: false)
         canvas.strokePath()
     }
 
     private func render(_ key: UsageKey) -> Data? {
+        style = KeyStyle(key.settings)
         guard let canvas = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        canvas.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let short = client.snapshot?.short, long = client.snapshot?.long
         let stale = client.snapshot.map { Date().timeIntervalSince($0.updatedAt) > 300 } ?? true
         let title = key.action == "countdown" ? "CODEX RESET" : "CODEX"
-        label(canvas, title, y: 108, size: 11, color: .white)
-        canvas.setFillColor(NSColor.systemCyan.withAlphaComponent(0.7).cgColor)
+        style.label(canvas, title, y: 108, size: 11, color: .white)
+        canvas.setFillColor((style.accent ?? .systemCyan).withAlphaComponent(0.7).cgColor)
         canvas.fillEllipse(in: CGRect(x: 61 + 48 * cos(phase), y: 61 + 48 * sin(phase), width: 3, height: 3))
         if client.snapshot == nil {
-            label(canvas, "N/A", y: 56, size: 29, color: .gray)
-            label(canvas, String(client.status.prefix(19)).uppercased(), y: 22, size: 9, color: .gray)
+            style.label(canvas, "N/A", y: 56, size: 29, color: .gray)
+            style.label(canvas, String(client.status.prefix(19)).uppercased(), y: 22, size: 9, color: .gray)
+        } else if key.action == "dual", key.settings["layout"] as? String == "bars" {
+            for (i, window) in [short,long].enumerated() {
+                let y = CGFloat(74 - i * 44)
+                let value = window.map { "\($0.remainingPercent)%" } ?? "N/A"
+                style.label(canvas, "\(durationLabel(window))  \(value)  \(timeText(window, exact:key.exactTime))",
+                            y: y + 8, size: 10, color: .white)
+                canvas.setFillColor(NSColor(white:0.25,alpha:1).cgColor)
+                canvas.fill(CGRect(x:13,y:y-5,width:100,height:7))
+                if let window {
+                    canvas.setFillColor(color(window).cgColor)
+                    canvas.fill(CGRect(x:13,y:y-5,width:CGFloat(window.remainingPercent),height:7))
+                }
+            }
+        } else if key.action == "dual", key.settings["layout"] as? String == "concentric" {
+            for (i, window) in [short,long].enumerated() {
+                ring(canvas, center: CGPoint(x:63,y:61), radius: CGFloat(40-i*8),
+                     percent:window.map { CGFloat($0.remainingPercent) },tint:color(window))
+                let text = key.exactTime ? timeText(window, exact:true) : window.map { "\($0.remainingPercent)%" } ?? "N/A"
+                style.label(canvas, "\(durationLabel(window)) \(text)", y:CGFloat(65-i*18), size:10,color:color(window))
+            }
         } else if key.action == "dual" {
             for (index, window) in [short, long].enumerated() {
                 let x = CGFloat(index == 0 ? 34 : 92)
                 ring(canvas, center: CGPoint(x: x, y: 72), radius: 23,
                      percent: window.map { CGFloat($0.remainingPercent) }, tint: color(window))
-                label(canvas, window.map { "\($0.remainingPercent)%" } ?? "N/A", x: x, y: 67, size: 13, color: .white)
-                label(canvas, durationLabel(window), x: x, y: 39, size: 9, color: color(window))
-                label(canvas, timeText(window, exact: key.exactTime), x: x, y: 22, size: 9, color: .white)
+                style.label(canvas, window.map { "\($0.remainingPercent)%" } ?? "N/A", x: x, y: 67, size: 13, color: .white)
+                style.label(canvas, durationLabel(window), x: x, y: 39, size: 9, color: color(window))
+                style.label(canvas, timeText(window, exact: key.exactTime), x: x, y: 22, size: 9, color: .white)
             }
         } else if key.action == "single" {
             let selected = window(key)
             ring(canvas, center: CGPoint(x: 63, y: 70), radius: 29,
                  percent: selected.map { CGFloat($0.remainingPercent) }, tint: color(selected), width: 4)
-            label(canvas, selected.map { "\($0.remainingPercent)%" } ?? "N/A", y: 62, size: 23, color: .white)
-            label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: key.exactTime))",
+            style.label(canvas, selected.map { "\($0.remainingPercent)%" } ?? "N/A", y: 62, size: 23, color: .white)
+            style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: key.exactTime))",
                   y: 18, size: 10, color: color(selected))
         } else if key.action == "countdown" {
             let selected = window(key)
@@ -232,30 +270,23 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
             }
             ring(canvas, center: CGPoint(x: 63, y: 70), radius: 29,
                  percent: ratio, tint: .systemCyan, width: 4)
-            label(canvas, timeText(selected, exact: false), y: 63, size: 17, color: .white)
-            label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: true))",
+            style.label(canvas, timeText(selected, exact: key.exactTime), y: 63, size: 17, color: .white)
+            style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: !key.exactTime))",
                   y: 18, size: 10, color: .systemCyan)
         } else {
-            label(canvas, "\(durationLabel(short))   \(short.map { "\($0.remainingPercent)%" } ?? "N/A")",
+            style.label(canvas, "\(durationLabel(short))   \(short.map { "\($0.remainingPercent)%" } ?? "N/A")",
                   y: 76, size: 16, color: color(short))
-            label(canvas, "\(durationLabel(long))   \(long.map { "\($0.remainingPercent)%" } ?? "N/A")",
+            style.label(canvas, "\(durationLabel(long))   \(long.map { "\($0.remainingPercent)%" } ?? "N/A")",
                   y: 48, size: 16, color: color(long))
-            label(canvas, "RESET \(timeText(short, exact: key.exactTime)) / \(timeText(long, exact: key.exactTime))",
+            style.label(canvas, "RESET \(timeText(short, exact: key.exactTime)) / \(timeText(long, exact: key.exactTime))",
                   y: 19, size: 8, color: .white)
         }
-        if stale { label(canvas, "STALE", y: 4, size: 6, color: .systemOrange) }
+        if stale { style.label(canvas, "STALE", y: 4, size: 6, color: .systemOrange) }
         guard let image = canvas.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 
-    private func label(_ canvas: CGContext, _ text: String, x: CGFloat = 63, y: CGFloat,
-                       size: CGFloat, color: NSColor) {
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text,
-            attributes: [.font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color]))
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        canvas.textPosition = CGPoint(x: x - width/2, y: y)
-        CTLineDraw(line, canvas)
-    }
+
 }
 
 let arguments = ProcessInfo.processInfo.arguments
@@ -263,7 +294,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else { exit(1) }
 let plugin = UsagePlugin(port: port, uuid: uuid, registerEvent: event)
 withExtendedLifetime(plugin) { RunLoop.main.run() }
