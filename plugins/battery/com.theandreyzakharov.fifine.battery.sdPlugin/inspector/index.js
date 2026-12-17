@@ -35,7 +35,9 @@ function render() {
   document.getElementById('skipOffline').checked = !!settings.skipOffline;
   document.getElementById('warning').value = settings.warning ?? 15;
   for (const item of known.slice().sort((a,b)=>rank(a)-rank(b))) {
-    const suffix = item.connected && !item.stale ? `${item.level ?? '—'}%` : `Offline · last ${item.level ?? '—'}%`;
+    const last = Number.isInteger(item.level) ? ' · last '+item.level+'%' : '';
+    const status = !item.connected ? 'Offline'+last : item.stale ? 'No reading'+last : item.level+'%';
+    const suffix = status+' · '+item.source;
     device.add(new Option(`${item.name} — ${suffix}`, item.id));
     const row = document.createElement('label');
     row.className = 'device';

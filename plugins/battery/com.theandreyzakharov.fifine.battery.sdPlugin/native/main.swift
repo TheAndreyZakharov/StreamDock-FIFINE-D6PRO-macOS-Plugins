@@ -25,6 +25,8 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     private let uuid: String
     private let registerEvent: String
     private let registryURL: URL
+    private var scanning = false
+    private var lastScan = Date.distantPast
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -46,7 +48,6 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
         receive()
-        refreshDevices()
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.tick() }
         Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.refreshDevices() }
     }
@@ -99,6 +100,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             guard actions.contains(action) else { return }
             contexts[context] = KeyState(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
             draw(context)
+            if Date().timeIntervalSince(lastScan) >= 30 { refreshDevices() }
         case "willDisappear":
             contexts.removeValue(forKey: context)
         case "didReceiveSettings":
@@ -146,7 +148,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     // require additional privileges and is unnecessary for battery reporting.
     private func hidDevices() -> [BatteryDevice] {
         var devices: [String: BatteryDevice] = [:]
-        for service in ["AppleDeviceManagementHIDEventService", "IOHIDDevice"] {
+        for service in ["IOHIDDevice", "IOHIDEventService", "AppleDeviceManagementHIDEventService"] {
             var iterator: io_iterator_t = 0
             guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(service), &iterator) == KERN_SUCCESS else { continue }
             defer { IOObjectRelease(iterator) }
@@ -155,42 +157,64 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 func property(_ key: String) -> Any? {
                     IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
                 }
-                guard let level = (property("BatteryPercent") as? NSNumber)?.intValue, (0...100).contains(level),
-                      let serial = (property("SerialNumber") ?? property("DeviceAddress")) as? String,
-                      !serial.isEmpty, serial != "0" else { continue }
-                let id = "hid:" + serial.lowercased()
+                let level = BluetoothReport.percentage(property("BatteryPercent"))
+                let raw = ["SerialNumber","DeviceAddress","BluetoothAddress"].compactMap { property($0) }
+                let aliases = raw.compactMap(DeviceRegistry.identifier)
+                guard let serial = aliases.first else { continue }
+                let transport = property("Transport") as? String ?? ""
+                guard level != nil || transport.lowercased().contains("bluetooth") else { continue }
+                let id = "hid:" + serial
+                if level == nil && devices[id]?.level != nil { continue }
                 let name = property("Product") as? String ?? property("ProductName") as? String ?? "HID"
-                devices[id] = BatteryDevice(id: id, name: name, level: level,
-                    charging: property("BatteryIsCharging") as? Bool ?? false, connected: true, lastSeen: Date())
+                let usage = (property("PrimaryUsagePage") as? Int) == 1 ? property("PrimaryUsage") as? Int : nil
+                let hint = [2:"mouse",5:"gamepad",6:"keyboard"][usage ?? -1] ?? ""
+                devices[id] = BatteryDevice(id:id, name:name, level:level,
+                    charging:property("BatteryIsCharging") as? Bool ?? false, connected:true, lastSeen:Date(),
+                    source:"HID", aliases:aliases, kind:DeviceRegistry.kind(name,hint:hint))
             }
         }
         return Array(devices.values)
     }
 
-    private func refreshDevices() {
+    private func powerSources() -> [BatteryDevice] {
         var power: [BatteryDevice] = []
         if let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
            let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] {
             for source in sources {
-                guard let data = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any],
-                      let serial = data[kIOPSHardwareSerialNumberKey] as? String, !serial.isEmpty else { continue }
-                let id = "iops:\(serial)"
-                let name = (data[kIOPSTransportTypeKey] as? String) == "Internal"
-                    ? "MacBook" : (data[kIOPSNameKey] as? String ?? "Battery")
-                let current = data[kIOPSCurrentCapacityKey] as? Int
-                let maximum = data[kIOPSMaxCapacityKey] as? Int
-                let level = current.flatMap { value in maximum.flatMap { capacity in
-                    capacity > 0 ? min(100, Swift.max(0, Int((Double(value) / Double(capacity) * 100).rounded()))) : nil
-                } }
+                guard let data = IOPSGetPowerSourceDescription(info, source)?.takeUnretainedValue() as? [String: Any] else { continue }
+                let internalBattery = data[kIOPSTransportTypeKey] as? String == "Internal"
+                let aliases = [kIOPSHardwareSerialNumberKey, "Bluetooth Address", "DeviceAddress"]
+                    .compactMap { DeviceRegistry.identifier(data[$0]) }
+                guard let serial = aliases.first ?? (internalBattery ? "internal-mac" : nil) else { continue }
+                let id = "iops:" + serial
+                let name = internalBattery ? "MacBook" : (data[kIOPSNameKey] as? String ?? "Battery")
+                let level = DeviceRegistry.capacity(current:data[kIOPSCurrentCapacityKey] as? Int,
+                                                    maximum:data[kIOPSMaxCapacityKey] as? Int)
                 power.append(BatteryDevice(id: id, name: name, level: level,
                     charging: data[kIOPSIsChargingKey] as? Bool ?? false,
                     connected: data[kIOPSIsPresentKey] as? Bool ?? true,
-                    lastSeen: Date(), stale: level == nil))
+                    lastSeen:Date(), stale:level == nil, source:"Power Sources", aliases:aliases,
+                    kind:DeviceRegistry.kind(name)))
             }
         }
-        known = DeviceRegistry.merge(known: known, hid: hidDevices(), power: power)
-        persistDevices()
-        for context in contexts.keys { draw(context); sendDevices(context) }
+        return power
+    }
+
+    private func refreshDevices() {
+        guard !contexts.isEmpty, !scanning, DeckRuntime.isolated == nil else { return }
+        scanning = true
+        lastScan = Date()
+        DispatchQueue.global(qos:.utility).async { [weak self] in
+            guard let self else { return }
+            let bluetooth = BluetoothReport.connected()
+            let hid = self.hidDevices(), power = self.powerSources()
+            DispatchQueue.main.async {
+                self.scanning = false
+                self.known = DeviceRegistry.merge(known:self.known, hid:hid, power:power, bluetooth:bluetooth)
+                self.persistDevices()
+                for context in self.contexts.keys { self.draw(context); self.sendDevices(context) }
+            }
+        }
     }
 
     private func persistDevices() {
@@ -202,6 +226,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         let list: [[String: Any]] = known.values.sorted { $0.name < $1.name }.map {
             ["id": $0.id, "name": $0.name, "level": $0.level as Any? ?? NSNull(),
              "connected": $0.connected, "charging": $0.charging, "stale": $0.stale ?? false,
+             "source": $0.source ?? "Saved", "kind": $0.kind ?? "battery",
              "lastSeen": $0.lastSeen.timeIntervalSince1970]
         }
         send(["event": "sendToPropertyInspector", "context": context,
@@ -235,6 +260,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: width, height: width))
         var charge: CGFloat?
+        var equipment: EquipmentGlyph?
         let ids = state.settings["deviceIds"] as? [String]
         let chosen = state.settings["deviceId"] as? String
         let available = known.values.sorted { $0.name < $1.name }
@@ -255,6 +281,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 : chosen.flatMap { known[$0] }
             let name = device?.name ?? (state.action == "device" ? "SELECT DEVICE" : "NO DEVICES")
             let level = device?.level
+            equipment = device?.kind.flatMap(EquipmentGlyph.init(rawValue:))
             let connected = device?.connected == true && device?.stale != true
             let warning = max(5, min(50, state.settings["warning"] as? Int ?? 15))
             let tint: NSColor = !connected ? .gray : (device?.charging == true ? .systemCyan
@@ -264,7 +291,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             if connected, let level { charge = CGFloat(level) }
             style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 34,
                   size: 25, color: connected ? .white : .gray)
-            let footer = !connected ? (level.map { "LAST \($0)%" } ?? "OFFLINE")
+            let footer = !connected ? (level.map { "LAST \($0)%" } ?? (device?.connected == true ? "NO LEVEL" : "OFFLINE"))
                 : (device?.charging == true ? "CHARGING" : (level ?? 100) < warning ? "LOW BATTERY" : "CONNECTED")
             style.label(bitmap, footer, y: 9, size: 9, color: tint)
             if state.action == "carousel", !devices.isEmpty {
@@ -272,7 +299,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview")
+        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment)
     }
 
 

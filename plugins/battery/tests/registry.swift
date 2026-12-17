@@ -21,6 +21,38 @@ struct RegistryTests {
         precondition(scan[power.id]?.level == 42)
         scan = DeviceRegistry.merge(known: previous, hid: [], power: [power])
         precondition(scan[power.id]?.stale == true && scan[power.id]?.level == 84)
-        print("Battery registry transitions passed.")
+        precondition(DeviceRegistry.capacity(current:-1,maximum:100) == nil)
+        precondition(DeviceRegistry.capacity(current:101,maximum:100) == nil)
+        precondition(DeviceRegistry.capacity(current:0,maximum:100) == 0)
+        precondition(DeviceRegistry.identifier("0") == nil)
+        precondition(BluetoothReport.percentage(true) == nil)
+        let fixture = """
+        {"SPBluetoothDataType":[{"device_connected":[
+          {"AirPods":{"device_address":"AA:BB:CC:DD:EE:FF","device_batteryLevelLeft":"71%",
+            "device_batteryLevelRight":"0 %","device_batteryLevelCase":91}},
+          {"Mouse":{"device_address":"11-22-33-44-55-66","device_batteryLevelMain":"81%"}},
+          {"Mouse":{"device_address":"11-22-33-44-55-67","device_batteryLevelMain":"101%"}},
+          {"Keyboard":{"device_address":"11-22-33-44-55-68"}}],
+          "device_not_connected":[{"Ghost":{"device_address":"11-22-33-44-55-69","device_batteryLevelMain":"99%"}}]}]}
+        """
+        let discovered = BluetoothReport.parse(Data(fixture.utf8))
+        precondition(discovered.count == 6)
+        precondition(discovered.filter { $0.level == nil }.count == 2)
+        precondition(discovered.first { $0.id.hasSuffix("/right") }?.level == 0)
+        precondition(discovered.first { $0.id.hasSuffix("/case") }?.kind == "case")
+        var bridge = hid
+        bridge.id = "hid:SERIAL"
+        bridge.aliases = ["serial", "11:22:33:44:55:66"]
+        bridge.source = "HID"
+        let saved = [bridge.id:bridge]
+        let found = DeviceRegistry.merge(known:saved,hid:[bridge],power:[],bluetooth:discovered)
+        precondition(found.count == 6 && found[bridge.id]?.level == 42)
+        precondition(found[bridge.id]?.source == "HID")
+        let changed = DeviceRegistry.merge(known:found,hid:[],power:[],bluetooth:discovered)
+        precondition(changed.count == 6 && changed[bridge.id]?.level == 81)
+        precondition(changed[bridge.id]?.source == "Bluetooth")
+        let offline = DeviceRegistry.merge(known:changed,hid:[],power:[])
+        precondition(offline.values.allSatisfy { !$0.connected && !$0.charging && $0.stale == true })
+        print("Battery provider, component, identity and stale transitions passed.")
     }
 }

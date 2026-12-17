@@ -5,6 +5,7 @@ import Foundation
 // is rasterized by each provider on its original, independent update schedule.
 enum EquipmentGlyph: String {
     case headphones, speaker, display, microphone, other
+    case mouse, keyboard, trackpad, controller, laptop, chargingCase = "case"
 }
 
 struct KeyFace {
@@ -79,6 +80,39 @@ struct KeyFace {
         if let equipment, equipment != .microphone, equipment != .other {
             let a = tint(0x4CDBFF), b = color(0x969BFF)
             switch equipment {
+            case .mouse:
+                rect(-12,-17,24,34,11,white,w)
+                line([p(0,15),p(0,3)],a,w)
+                dot(0,5+6*pulse,2.6,b)
+                line([p(-11,0),p(11,0)],a,2)
+            case .keyboard:
+                rect(-22,-13,44,26,4,white,w)
+                for row in 0...1 {
+                    for i in -2...2 {
+                        let k = 0.65+0.35*cos(2*t-CGFloat(i)-CGFloat(row))
+                        rect(CGFloat(i)*7-2,CGFloat(row)*6,4,3,1,a.withAlphaComponent(k))
+                    }
+                }
+                line([p(-9,-6),p(9,-6)],b,w)
+            case .trackpad:
+                rect(-20,-15,40,30,5,white,w)
+                for x: CGFloat in [-4,4] {
+                    line([p(x,-6+7*pulse),p(x,-1+7*pulse)],a,4)
+                }
+            case .controller:
+                rect(-21,-12,42,24,10,white,w)
+                line([p(-15,0),p(-5,0)],a,w)
+                line([p(-10,-5),p(-10,5)],a,w)
+                dot(8,-3,2+pulse,b); dot(14,3,3-pulse,a)
+            case .laptop:
+                rect(-18,-9,36,24,3,white,w)
+                line([p(-23,-13),p(23,-13)],a,w)
+                line([p(-11+10*pulse,-3),p(-3+10*pulse,8)],b,2)
+                line([p(-4+10*pulse,-3),p(0+10*pulse,2)],b,2)
+            case .chargingCase:
+                rect(-18,-15,36,30,9,white,w)
+                line([p(-17,5),p(17,5)],a,w)
+                dot(0,-4,2+pulse,b)
             case .headphones:
                 arc(0,0,17,0,.pi,white,w)
                 arc(0,0,13,0.62,2.52,a,2)

@@ -1,6 +1,6 @@
 # Battery Monitor for FIFINE Control Deck
 
-Battery Monitor is a native macOS plugin with three actions: **Battery Device**, **Battery Carousel**, and **Battery Overview**. Its key images use a black background, battery color thresholds, and a moving accent arc. The plugin reads [IOKit power sources](https://developer.apple.com/documentation/iokit/1523839-iopscopypowersourcesinfo) and needs no Apple developer account or network service.
+Battery Monitor is a native macOS plugin with three actions: **Battery Device**, **Battery Carousel**, and **Battery Overview**. Its key images use a black background, animated device silhouettes and a separate white charge readout. The plugin reads [IOKit power sources](https://developer.apple.com/documentation/iokit/1523839-iopscopypowersourcesinfo) and needs no Apple developer account or network service.
 
 ## Install
 
@@ -8,9 +8,13 @@ Run `./scripts/install.sh battery` from the repository root and restart FIFINE C
 
 ## Actions
 
-**Battery Device** binds one key to a device's stable hardware serial number. **Battery Carousel** cycles through selected known devices on press; automatic rotation is optional. **Battery Overview** shows up to three known devices. The inspector lists connected and previously known devices. Known devices are stored in `~/Library/Application Support/FIFINEPluginSuite/battery-devices.json`; a disconnected device keeps its last known level and key binding.
+**Battery Device** binds one key to a stable device identifier. **Battery Carousel** cycles through selected known devices on press; automatic rotation is optional. **Battery Overview** shows up to three known devices. The inspector lists connected and previously known devices. Known devices are stored in `~/Library/Application Support/FIFINEPluginSuite/battery-devices.json`; a disconnected device keeps its last known level and key binding.
 
-An offline device can be removed with **Forget** in the inspector. Power Sources devices require a stable serial. A second, read-only IORegistry provider checks HID services for BatteryPercent and a serial or address; it never opens a device to monitor its inputs. No percentage is inferred from connection state. Per-component AirPods levels and reconnection on external hardware still require verification. Choose display order with the arrows, optionally skip offline devices, and set a low warning threshold (5–50%). An unchecked list means no devices; a new, unconfigured list starts with all known devices.
+An offline device can be removed with **Forget** in the inspector. The plugin reads Power Sources, published IORegistry HID battery properties and the **connected** section of macOS System Information’s Bluetooth JSON report. This last read is a background subprocess with a timeout while a Battery key is visible. There is no pairing, active connection, raw HID input, or network call. The source of each level is shown in the inspector. The local registry may contain serials, addresses, names and last levels, never the raw report.
+
+A stable serial or address is required (except for the internal Mac battery). Same-name accessories stay separate. Known serial/address aliases preserve bindings on provider changes. Separate left, right and case levels appear when macOS reports them. An unknown level is not zero: a connected device can show **NO LEVEL**, while missing or disconnected readings with history are marked **LAST**. No charging status is inferred from an old report. Hardware, vendor software and macOS permissions determine which levels are visible. Tests exercise mocked Bluetooth reports, not a promise of support on any untested model.
+
+Choose display order with the arrows, optionally skip offline devices, and set a low warning threshold (5–50%). An unchecked list means no devices; a new, unconfigured list starts with all known devices.
 
 ## Verification
 

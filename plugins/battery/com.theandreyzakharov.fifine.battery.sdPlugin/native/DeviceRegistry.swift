@@ -8,38 +8,165 @@ struct BatteryDevice: Codable {
     var connected: Bool
     var lastSeen: Date
     var stale: Bool?
+    var source: String?
+    var aliases: [String]?
+    var kind: String?
 }
 
-// The same serial may move between providers, e.g. after reconnecting.
-// Keep the first persistent ID so StreamDock settings continue to resolve.
 enum DeviceRegistry {
+    static func identifier(_ value: Any?) -> String? {
+        var text: String
+        if let bytes = value as? Data, bytes.count == 6 {
+            text = bytes.map { String(format: "%02x", $0) }.joined()
+        } else if let raw = value as? String {
+            text = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        } else { return nil }
+        let compact = text.filter { !":- ".contains($0) }
+        if compact.count == 12, compact.allSatisfy(\.isHexDigit) { text = compact }
+        guard !text.isEmpty, text.count < 160, text.contains(where: { $0 != "0" }),
+              !["unknown","n/a","(null)","ffffffffffff"].contains(text) else { return nil }
+        return text
+    }
+
+    static func capacity(current: Int?, maximum: Int?) -> Int? {
+        guard let current, let maximum, maximum > 0, (0...maximum).contains(current) else { return nil }
+        return Int((100 * Double(current) / Double(maximum)).rounded())
+    }
+
+    static func kind(_ name: String, hint: String = "") -> String? {
+        let text = (name + " " + hint).lowercased()
+        for (kind, matches) in [
+            ("trackpad",["trackpad","трекпад","touchpad"]),
+            ("keyboard",["keyboard","клавиатур"]),
+            ("mouse",["mouse","мышь","мышк"]),
+            ("headphones",["airpods","headphon","headset","earbud","наушник","гарнитур","beats","wh-1000","wf-1000"]),
+            ("speaker",["speaker","колонк","динамик"]),
+            ("controller",["gamepad","game controller","wireless controller","геймпад","dualsense","xbox"]),
+            ("laptop",["macbook"])
+        ] where matches.contains(where: text.contains) { return kind }
+        return nil
+    }
+
+    // Never use a display name as identity. A source can publish both serial
+    // and MAC address. Reuse the saved binding across provider changes.
     static func merge(known: [String: BatteryDevice], hid: [BatteryDevice],
-                      power: [BatteryDevice]) -> [String: BatteryDevice] {
+                      power: [BatteryDevice], bluetooth: [BatteryDevice] = []) -> [String: BatteryDevice] {
         var next = known.mapValues { value in
             var offline = value
             offline.connected = false
+            offline.charging = false
+            offline.stale = true
             return offline
         }
-        func serial(_ id: String) -> String {
-            String(id.split(separator: ":", maxSplits: 1).last ?? "").lowercased()
+        func keys(_ source: BatteryDevice) -> [String] {
+            let id = source.id.split(separator: ":", maxSplits: 1).last.map(String.init)
+            return ([id].compactMap { $0 } + (source.aliases ?? [])).compactMap(identifier)
         }
         var ids: [String: String] = [:]
-        for id in known.keys.sorted() { ids[serial(id)] = id }
-        // A valid power source wins a tie. An absent or empty reading must
-        // not displace a current HID reading or erase our last known charge.
-        for var source in hid + power {
-            let key = serial(source.id)
-            let id = ids[key] ?? source.id
-            ids[key] = id
+        for id in known.keys.sorted() {
+            for key in keys(known[id]!) { ids[key] = id }
+        }
+        // Resolve identities before prioritising levels. Current readings
+        // from Power Sources win ties over HID and the Bluetooth report.
+        let sources = bluetooth + hid + power
+        for source in sources.sorted(by: { keys($0).count > keys($1).count }) {
+            let aliases = keys(source)
+            let id = aliases.compactMap { ids[$0] }.first ?? source.id
+            for key in aliases { ids[key] = id }
+        }
+        for var source in sources {
+            let aliases = keys(source)
+            guard let key = aliases.first, let id = ids[key] else { continue }
+            let previous = next[id]
             source.id = id
-            if !source.connected || source.level == nil {
-                if next[id]?.connected == true { continue }
+            source.aliases = Array(Set((previous?.aliases ?? []) + aliases)).sorted()
+            source.kind = source.kind ?? previous?.kind ?? kind(source.name)
+            if !source.connected || source.level.map({ !(0...100).contains($0) }) ?? true {
+                if previous?.connected == true && (previous?.stale != true || !source.connected) {
+                    next[id]?.aliases = source.aliases
+                    continue
+                }
                 source.level = known[id]?.level
                 source.lastSeen = known[id]?.lastSeen ?? source.lastSeen
+                source.charging = false
                 source.stale = true
-            }
+                if source.level != nil { source.source = known[id]?.source }
+            } else { source.stale = false }
             next[id] = source
         }
         return next
+    }
+}
+
+enum BluetoothReport {
+    static func percentage(_ raw: Any?) -> Int? {
+        if let number = raw as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+           number.doubleValue == Double(number.intValue), (0...100).contains(number.intValue) {
+            return number.intValue
+        }
+        guard var text = raw as? String else { return nil }
+        text = text.trimmingCharacters(in:.whitespacesAndNewlines)
+        if text.hasSuffix("%") { text.removeLast() }
+        guard let value = Int(text.trimmingCharacters(in:.whitespacesAndNewlines)),
+              (0...100).contains(value) else { return nil }
+        return value
+    }
+
+    static func parse(_ data: Data, now: Date = Date()) -> [BatteryDevice] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String:Any],
+              let profiles = root["SPBluetoothDataType"] as? [[String:Any]] else { return [] }
+        var result: [BatteryDevice] = []
+        for profile in profiles {
+            guard let connected = profile["device_connected"] as? [[String:Any]] else { continue }
+            for item in connected {
+                for (name, raw) in item {
+                    guard let device = raw as? [String:Any] else { continue }
+                    let keys = ["device_address","device_serialNumber","device_serial_number"]
+                        .compactMap { DeviceRegistry.identifier(device[$0]) }
+                    guard let first = keys.first else { continue }
+                    let hint = ["device_minorType","device_minorClass","device_classOfDevice"]
+                        .compactMap { device[$0] as? String }.joined(separator:" ")
+                    let kind = DeviceRegistry.kind(name,hint:hint)
+                    func add(_ suffix: String, _ label: String, _ value: Int?) {
+                        let ids = keys.map { $0 + suffix }
+                        result.append(BatteryDevice(id:"bt:" + first + suffix, name:name + label, level:value,
+                            charging:false, connected:true, lastSeen:now, stale:value == nil,
+                            source:"Bluetooth", aliases:ids, kind:suffix == "/case" ? "case" : kind))
+                    }
+                    var components = false
+                    for (part, label) in [("Left"," · L"),("Right"," · R"),("Case"," · Case")] {
+                        let key = "device_batteryLevel" + part
+                        if let rawLevel = device[key] {
+                            add("/" + part.lowercased(),label,percentage(rawLevel))
+                            components = true
+                        }
+                    }
+                    let main = ["Main","Combined","Single",""].compactMap {
+                        percentage(device["device_batteryLevel" + $0])
+                    }.first
+                    // A connected device that withholds its battery is still
+                    // selectable. Never average two buds to invent a main level.
+                    if main != nil || !components { add("","",main) }
+                }
+            }
+        }
+        return result
+    }
+
+    static func connected() -> [BatteryDevice] {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath:"/usr/sbin/system_profiler")
+        process.arguments = ["SPBluetoothDataType", "-json", "-timeout", "6"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return [] }
+        let deadline = DispatchWorkItem { if process.isRunning { process.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline:.now()+9, execute:deadline)
+        defer { deadline.cancel() }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0, data.count <= 4_000_000 else { return [] }
+        return parse(data)
     }
 }
