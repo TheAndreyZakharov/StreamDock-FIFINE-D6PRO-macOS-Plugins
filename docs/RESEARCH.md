@@ -30,6 +30,8 @@ On 2026-12-17, a read-only IOKit probe of the attached D6 Pro successfully opene
 
 Later that day, after the user double-pressed the physical RGB button for PC control mode, `bash plugins/rgb/tests/run_visual_test.sh` sent one 1024-byte `CRT` HID report for 15%-brightness cyan. IOKit returned success, and the user visually confirmed that the attached D6 Pro ring became cyan. This verifies one physical color command on this Mac, not yet the Control Deck key actions, effect timing, or coexistence of two simultaneous RGB controllers.
 
+After selecting the native app by its actual bundle identifier `com.fifine.fifinecontroldeck`, Computer Use could inspect its window. On page 2 of Scene 1, the user had assigned `RGB Color` to a D6 Pro key. Its preview showed a red ring on black, and the Property Inspector displayed `HID report sent · visual check needed`. This is direct app evidence that the action rendered and reached a successful IOKit write after a key event. Whether the physical ring became red still awaits the user's visual answer. The same app preview displayed the MacBook battery at 100%, live Moscow weather values, and a CPU percentage from System Monitor.
+
 The separate Weather plugin then displayed a live Open-Meteo temperature for Moscow, visibly changed its accent arc in the app preview, and restored the saved city after restarting Control Deck. The physical display and key press remain unverified.
 
 Its city picker was later checked with `Paris`: the inspector listed Paris in France and several US states. Choosing Paris, Texas changed the weather button, and choosing Moscow, Russia restored the original location. This checks disambiguation without silently taking the first result.
