@@ -159,6 +159,43 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
 
                 if path := os.environ.get('BATTERY_PREVIEW_PATH'):
                     Path(path).write_bytes(base64.b64decode(updated['payload']['image'].split(',', 1)[1]))
+            overview = 'com.theandreyzakharov.fifine.battery.overview'
+            send_frame(connection, {'event':'willAppear','context':'overview','action':overview,
+                'payload':{'settings':{'appearance':{'motion':'off'}}}})
+            default = receive_frame(connection)
+            assert default['event'] == 'setImage' and default['context'] == 'overview'
+            assert default['payload']['image'].startswith('data:image/png;base64,')
+            send_frame(connection, {'event':'sendToPlugin','context':'overview','action':overview,
+                'payload':{'settings':{'overviewLayout':'semicircles'}}})
+            saved = receive_frame(connection)
+            assert saved['event'] == 'setSettings' and saved['payload']['overviewLayout'] == 'semicircles'
+            rings = receive_frame(connection)
+            assert rings['event'] == 'setImage' and rings['context'] == 'overview'
+            assert rings['payload']['image'].startswith('data:image/png;base64,')
+            assert rings['payload']['image'] != default['payload']['image']
+            if not real:
+                assert 'bindings' in receive_frame(connection)['payload']
+                for choice in (old_hid, device_id):
+                    send_frame(connection, {'event':'didReceiveSettings','context':'overview','action':overview,
+                        'payload':{'settings':{'appearance':{'motion':'off'},'deviceIds':[choice],
+                                               'overviewLayout':'semicircles'}}})
+                    # The inspector exposes the real binding regardless of whether the rendered
+                    # frame was coalesced as an identical image.
+                    send_frame(connection, {'event':'sendToPlugin','context':'overview','action':overview,
+                        'payload':{'request':'devices'}})
+                    while True:
+                        reply = receive_frame(connection)
+                        if 'bindings' in reply.get('payload', {}):
+                            break
+                    assert reply['payload']['bindings'].get(old_hid) == (device_id if choice == old_hid else None)
+                    send_frame(connection, {'event':'sendToPlugin','context':'overview','action':overview,
+                        'payload':{'requestPreview':True}})
+                    while True:
+                        reply = receive_frame(connection)
+                        if 'keyPreview' in reply.get('payload', {}):
+                            break
+                    assert reply['payload']['keyPreview'] == rings['payload']['image']
+
             print('battery native protocol: ok')
     finally:
         process.terminate()

@@ -9,6 +9,7 @@ const devices = document.getElementById('devices');
 const auto = document.getElementById('auto');
 const interval = document.getElementById('interval');
 const status = document.getElementById('status');
+const overviewLayout = document.getElementById('overviewLayout');
 let socket;
 let context;
 let action;
@@ -76,6 +77,7 @@ function render() {
     devices.append(row);
   }
   device.value = selected;
+  overviewLayout.value = settings.overviewLayout === 'semicircles' ? 'semicircles' : 'animated';
   auto.checked = settings.autoRotate === true;
   interval.value = String(settings.interval || 10);
   status.textContent = known.length ? '' : 'No battery devices with stable identifiers are available.';
@@ -89,6 +91,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   single.hidden = mode !== 'device';
   multiple.hidden = mode === 'device';
   rotation.hidden = mode !== 'carousel';
+  document.getElementById('overviewOptions').hidden = mode !== 'overview';
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
   DeckUI.bind(socket, action, context);
   socket.addEventListener('open', () => {
@@ -115,5 +118,6 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
 document.getElementById('warning').onchange=e=>save({warning:Math.min(50,Math.max(5,Math.round(Number(e.target.value)||15)))});
 document.getElementById('skipOffline').onchange=e=>save({skipOffline:e.target.checked});
 device.addEventListener('change', () => save({ deviceId: device.value }));
+overviewLayout.addEventListener('change', () => save({ overviewLayout: overviewLayout.value }));
 auto.addEventListener('change', () => save({ autoRotate: auto.checked }));
 interval.addEventListener('change', () => save({ interval: Math.max(3, Math.min(60, Number(interval.value) || 10)) }));

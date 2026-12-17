@@ -306,10 +306,36 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         if state.action == "overview" {
             style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
             if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
-            for (index, device) in devices.prefix(3).enumerated() {
-                let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(device.label(limit:8).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
-                style.label(bitmap, text, y: CGFloat(57 - index * 22), size: 12,
-                      color: device.connected ? .white : .gray)
+            let shown = devices.prefix(3)
+            if state.settings["overviewLayout"] as? String == "semicircles" {
+                bitmap.saveGState()
+                bitmap.setLineCap(.round)
+                bitmap.setLineWidth(5.5)
+                for (index, device) in shown.enumerated() {
+                    let radius = CGFloat(35 - index * 10)
+                    let center = CGPoint(x:63,y:40)
+                    func arc(_ progress: CGFloat, _ color: NSColor) {
+                        bitmap.setStrokeColor(color.cgColor)
+                        bitmap.addArc(center:center,radius:radius,startAngle:.pi,
+                                      endAngle:.pi * (1 - progress),clockwise:true)
+                        bitmap.strokePath()
+                    }
+                    let progress = CGFloat(device.level ?? 0) / 100
+                    let fresh = device.connected && device.stale != true
+                    let tint = NSColor(hue:0.34 * progress,saturation:0.84,brightness:0.96,alpha:1)
+                    arc(1, style.foreground.withAlphaComponent(0.24))
+                    if progress > 0 { arc(progress, fresh ? tint : .systemGray) }
+                    let text = device.level.map { "\(device.label(limit:10)) \(fresh ? "" : "~")\($0)%" }
+                        ?? "\(device.label(limit:10)) —"
+                    style.label(bitmap,text,y:CGFloat(28 - index * 11),size:9,color:.white)
+                }
+                bitmap.restoreGState()
+            } else {
+                for (index, device) in shown.enumerated() {
+                    let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(device.label(limit:8).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
+                    style.label(bitmap, text, y: CGFloat(57 - index * 22), size: 12,
+                                color: device.connected ? .white : .gray)
+                }
             }
         } else {
             let device: BatteryDevice? = state.action == "carousel"

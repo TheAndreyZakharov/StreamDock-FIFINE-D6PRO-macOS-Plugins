@@ -28,7 +28,7 @@
   "Description": "Battery readings from Power Sources, HID and connected Bluetooth devices.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/battery",
-  "Version": "0.4.2",
+  "Version": "0.4.3",
   "OS": [{"Platform": "mac", "MinimumVersion": "14.0"}],
   "Software": {"MinimumVersion": "2.10"}
 }
