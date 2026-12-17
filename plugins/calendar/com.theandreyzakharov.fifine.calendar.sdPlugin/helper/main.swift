@@ -12,13 +12,22 @@ func authorized(_ entity: EKEntityType) -> Bool {
 }
 
 func request(_ entity: EKEntityType) {
+    fputs("EventKit status before request: \(EKEventStore.authorizationStatus(for: entity).rawValue)\n", stderr)
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
-    var finished = false
-    let completion: (Bool, Error?) -> Void = { _, _ in finished = true }
+    app.finishLaunching()
+    let semaphore = DispatchSemaphore(value: 0)
+    let completion: (Bool, Error?) -> Void = { granted, error in
+        if let error { fputs("EventKit request failed: \(error)\n", stderr) }
+        fputs("EventKit request \(entity == .event ? "events" : "reminders"): granted=\(granted)\n", stderr)
+        semaphore.signal()
+    }
     if entity == .event { store.requestFullAccessToEvents(completion: completion) }
     else { store.requestFullAccessToReminders(completion: completion) }
-    while !finished { RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.1)) }
+    while semaphore.wait(timeout: .now()) == .timedOut {
+        RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.1))
+    }
+    fputs("EventKit status after request: \(EKEventStore.authorizationStatus(for: entity).rawValue)\n", stderr)
 }
 
 if args.contains("--request-events") { request(.event) }
