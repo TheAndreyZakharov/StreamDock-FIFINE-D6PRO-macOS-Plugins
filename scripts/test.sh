@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for tool in python3 swiftc node codesign; do
+  command -v "$tool" >/dev/null || { echo "Missing test dependency: $tool" >&2; exit 1; }
+done
+python3 -c 'import PIL'
+mkdir -p dist
+export TMPDIR="$(mktemp -d "$PWD/dist/tests.XXXXXX")/"
+trap 'rm -rf "$TMPDIR"' EXIT
+export FIFINE_ISOLATED_HOME="$TMPDIR/home"
+if [[ ${1:-} != --built ]]; then ./scripts/build.sh all; fi
+python3 scripts/validate.py all
+for js in plugins/*/*.sdPlugin/inspector/*.js plugins/weather/*.sdPlugin/plugin/*.js; do node --check "$js"; done
+node plugins/weather/tests/model.test.js
+node plugins/weather/tests/runtime.test.js
+for test in activity/tests/run_recorder_period_test.sh ai_usage/tests/run_model_test.sh \
+  github/tests/run_graphql_client_test.sh rgb/tests/run_packet_test.sh media/tests/run_render_test.sh; do
+  bash "plugins/$test"
+done
+swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/system/*.sdPlugin/native/Metrics.swift \
+  plugins/system/tests/metrics_test.swift -o "$TMPDIR/metrics"
+"$TMPDIR/metrics"
+swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/battery/*.sdPlugin/native/DeviceRegistry.swift \
+  plugins/battery/tests/registry.swift -o "$TMPDIR/registry"
+"$TMPDIR/registry"
+python3 tests/protocol.py
+swiftc -parse-as-library -module-cache-path "$TMPDIR/fifine-swift-modules" tests/webkit.swift -o "$TMPDIR/webkit"
+"$TMPDIR/webkit"
+echo "Offline suite passed."
