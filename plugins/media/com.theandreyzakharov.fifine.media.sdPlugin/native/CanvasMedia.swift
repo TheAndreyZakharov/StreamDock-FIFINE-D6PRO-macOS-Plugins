@@ -17,7 +17,28 @@ struct CanvasConfig: Codable {
     var slideshow: Double?
     var fps: Int?
     var press: String?
+    var waitForAll: Bool?
+    static let rates = [1, 2, 5, 10, 15, 24, 30, 60]
+    var frameCap: Int { Self.rates.contains(fps ?? 5) ? fps ?? 5 : 5 }
 }
+
+// Both times are anchored once per transition. Changing speed, membership or
+// pause state never reinterprets the already-played part of the timeline.
+struct CanvasClock {
+    private var anchor = 0.0, played = 0.0, source = 0.0, speed = 1.0
+    private(set) var running = false
+    func sample(_ now: Double) -> (played: Double, source: Double) {
+        let dt = running ? max(0, now - anchor) : 0
+        return (played + dt, source + dt * speed)
+    }
+    mutating func set(running: Bool, speed: Double, at now: Double) {
+        guard self.running != running || self.speed != speed else { return }
+        (played, source) = sample(now)
+        anchor = now; self.speed = speed; self.running = running
+    }
+    mutating func restart(at now: Double) { anchor = now; played = 0; source = 0 }
+}
+
 
 final class CanvasAsset {
     let source: CGImageSource
@@ -26,60 +47,79 @@ final class CanvasAsset {
     let frameCount: Int
     let width: Int
     let height: Int
-    private var cachedIndex = -1
-    private var cachedImage: CGImage?
+    private let ends: [Double]
+    private var cachedIndex = 0
+    private var cachedImage: CGImage
 
     init?(url: URL) {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              (1...1000).contains(CGImageSourceGetCount(source)),
-              let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
-              let w = info[kCGImagePropertyPixelWidth as String] as? Int,
-              let h = info[kCGImagePropertyPixelHeight as String] as? Int,
-              (1...8192).contains(w), (1...8192).contains(h), w*h <= 32_000_000,
-              let first = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-        self.source = source
-        frameCount = min(CGImageSourceGetCount(source), 1000)
-        width = first.width
-        height = first.height
-        guard width > 0, height > 0, width <= 8192, height <= 8192 else { return nil }
-        var values: [Double] = []
-        for index in 0..<frameCount {
-            let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [String: Any]
-            let gif = properties?[kCGImagePropertyGIFDictionary as String] as? [String: Any]
-            let delay = (gif?[kCGImagePropertyGIFUnclampedDelayTime as String] as? NSNumber)?.doubleValue
+        guard let size = try? url.resourceValues(forKeys:[.fileSizeKey]).fileSize,
+              (1...50_000_000).contains(size),
+              let source = CGImageSourceCreateWithURL(url as CFURL,
+                  [kCGImageSourceShouldCache:false] as CFDictionary),
+              (1...1000).contains(CGImageSourceGetCount(source)) else { return nil }
+        let count = CGImageSourceGetCount(source)
+        var values = [Double](), ends = [Double](), totalPixels = 0, sum = 0.0
+        var firstW = 0, firstH = 0
+        // Inspect every frame before decoding pixels; multi-page TIFF frames
+        // can be different sizes. Bound aggregate work for random frame seeks.
+        for index in 0..<count {
+            guard let info = CGImageSourceCopyPropertiesAtIndex(source,index,nil) as? [String:Any],
+                  let w = info[kCGImagePropertyPixelWidth as String] as? Int,
+                  let h = info[kCGImagePropertyPixelHeight as String] as? Int,
+                  (1...8192).contains(w), (1...8192).contains(h), w*h <= 32_000_000 else { return nil }
+            totalPixels += w*h
+            guard totalPixels <= 512_000_000 else { return nil }
+            if index == 0 { firstW = w; firstH = h }
+            let gif = info[kCGImagePropertyGIFDictionary as String] as? [String:Any]
+            let raw = (gif?[kCGImagePropertyGIFUnclampedDelayTime as String] as? NSNumber)?.doubleValue
                 ?? (gif?[kCGImagePropertyGIFDelayTime as String] as? NSNumber)?.doubleValue ?? 0.1
-            values.append(max(0.05, min(delay, 10)))
+            // GIF delays are centiseconds. Zero has no authored duration.
+            let delay = raw.isFinite && raw > 0 ? max(0.01,raw) : 0.1
+            values.append(delay); sum += delay; ends.append(sum)
         }
-        delays = values
-        duration = values.reduce(0, +)
-        cachedIndex = 0
-        cachedImage = first
+        guard let first = Self.decode(source, 0) else { return nil }
+        self.source = source; frameCount = count; width = firstW; height = firstH
+        delays = values; self.ends = ends; duration = sum; cachedImage = first
     }
 
-    func image(elapsed: Double, speed: Double, playing: Bool) -> CGImage? {
-        guard frameCount > 1, playing else { return cachedImage ?? CGImageSourceCreateImageAtIndex(source, 0, nil) }
-        let chosen = index(elapsed: elapsed, speed: speed)
-        if chosen != cachedIndex {
-            cachedImage = CGImageSourceCreateImageAtIndex(source, chosen, nil)
-            cachedIndex = chosen
+    private static func decode(_ source: CGImageSource, _ index: Int) -> CGImage? {
+        CGImageSourceCreateThumbnailAtIndex(source,index,[
+            kCGImageSourceCreateThumbnailFromImageAlways:true,
+            kCGImageSourceThumbnailMaxPixelSize:1536,
+            kCGImageSourceCreateThumbnailWithTransform:true,
+            kCGImageSourceShouldCacheImmediately:true
+        ] as CFDictionary)
+    }
+
+    // Used on one serial preparation worker. The inspector never asks the
+    // decoder to generate its own, potentially different, frame.
+    func image(at index: Int) -> CGImage? {
+        guard (0..<frameCount).contains(index) else { return nil }
+        if index != cachedIndex {
+            guard let image = Self.decode(source,index) else { return nil }
+            cachedImage = image; cachedIndex = index
         }
         return cachedImage
     }
 
-    func index(elapsed: Double, speed: Double) -> Int {
-        guard frameCount > 1 else { return 0 }
-        let position = (max(0, elapsed) * max(0.1, speed)).truncatingRemainder(dividingBy: duration)
-        var accumulated = 0.0
-        for (index, delay) in delays.enumerated() {
-            accumulated += delay
-            if position < accumulated { return index }
-        }
-        return frameCount - 1
+    func samplingPeriod(cap: Int, speed: Double) -> Double {
+        let base=1/Double(cap)
+        let ratio=base*speed/duration
+        // If every target lands on the same point of a short loop, sample a
+        // little LESS often. The source's timestamps/speed are never retimed.
+        guard frameCount>1, ratio>=0.99, abs(ratio-ratio.rounded())<0.02 else { return base }
+        return base + duration/Double(frameCount)/speed
     }
 
-    func reset() {
-        cachedIndex = 0
-        cachedImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
+    func index(elapsed: Double, speed: Double = 1) -> Int {
+        guard frameCount > 1 else { return 0 }
+        let position = (max(0, elapsed)*speed).truncatingRemainder(dividingBy:duration)
+        var lo = 0, hi = ends.count
+        while lo < hi {
+            let mid = (lo+hi)/2
+            if position < ends[mid] { hi = mid } else { lo = mid+1 }
+        }
+        return min(lo,frameCount-1)
     }
 }
 
@@ -90,9 +130,21 @@ final class CanvasGroup {
     var asset: CanvasAsset?
     var video: CanvasVideo?
     var contexts: [String: (column: Int, row: Int)] = [:]
-    var started = Date()
-    var frozenElapsed = 0.0
-    var lastFrameID = 0
+    var unpositioned = Set<String>()
+    var clock = CanvasClock()
+    var nextTick = 0.0
+    var retryAt: Double?
+    var ticket = 0
+    var revision = 0
+    var offered: Int?
+    var published: CGImage?
+    var previewPNG: String?
+    var sentGroups = 0, droppedGroups = 0
+    var lastSendSpan = 0.0, presentedSourceSeconds = 0.0
+    var ready: Bool {
+        contexts.count == 15 && unpositioned.isEmpty &&
+            Set(contexts.values.map { $0.row*5 + $0.column }).count == 15
+    }
 
     init(id: String, root: URL) {
         self.id = id
@@ -110,8 +162,6 @@ final class CanvasGroup {
     }
 
     var playlist: [String] { config.playlist ?? [] }
-    var elapsed: TimeInterval { frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0) }
-    var lastTick: TimeInterval = 0
 
     // Only plugin-owned files, never arbitrary paths from a modified canvas.json.
     private func mediaURL(_ name: String) -> URL? {
@@ -188,36 +238,23 @@ final class CanvasGroup {
             config.mediaName = targetName
             asset = newAsset
             video = newVideo
-            started = Date()
-            frozenElapsed = 0
+            restart()
             if let previous { try? FileManager.default.removeItem(at: previous) }
         }
         save()
     }
 
     func setPlaying(_ value: Bool) {
-        if value == config.playing { return }
-        if value { started = Date() }
-        else { frozenElapsed += Date().timeIntervalSince(started) }
-        config.playing = value
-        save()
+        if config.playing != value { config.playing = value; save() }
     }
 
-    func restart() {
-        started = Date()
-        frozenElapsed = 0
-        asset?.reset()
-        video?.reset()
+    func restart(at now: Double = ProcessInfo.processInfo.systemUptime) {
+        clock.restart(at:now); video?.reset(); offered = nil; nextTick = 0
     }
 
-    // Two 100 ms GIF frames would alias to one frame at a 200 ms sampling
-    // interval. Stretch only loops too short to display at least two samples.
-    private var playbackSpeed: Double {
-        guard let asset, asset.frameCount > 1 else { return config.speed }
-        return min(config.speed, asset.duration * Double(max(1, min(5,config.fps ?? 5))) / 2)
-    }
-
-    func frame() -> CGImage? {
+    // Pure geometry, with a captured configuration and source image. The
+    // encoder can finish off the main thread without consulting a moving clock.
+    static func frame(config: CanvasConfig, image mediaImage: CGImage?) -> CGImage? {
         let gap = max(0, min(24, config.gap))
         let width = 630 + 4 * gap
         let height = 378 + 2 * gap
@@ -227,9 +264,6 @@ final class CanvasGroup {
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         context.setFillColor(NSColor.black.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
-        let mediaImage = asset?.image(elapsed: elapsed, speed: playbackSpeed, playing: config.playing)
-            ?? video?.cachedImage
         if let image = mediaImage {
                 let sx = Double(width) / Double(image.width)
                 let sy = Double(height) / Double(image.height)
@@ -259,28 +293,11 @@ final class CanvasGroup {
                 CTLineDraw(line, context)
             } }
         }
-        lastFrameID += 1
         return context.makeImage()
     }
 
-    func currentIndex() -> Int {
-        let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
-        if let asset { return asset.index(elapsed: elapsed, speed: playbackSpeed) }
-        if let video { return video.index(elapsed: elapsed, speed: config.speed) }
-        return 0
-    }
-
-    func requestVideoFrame(completed: @escaping () -> Void) {
-        guard let video, config.playing else { return }
-        let index = currentIndex()
-        video.request(index: index) { [weak self] in
-            guard let self, self.video === video, self.config.playing else { return }
-            completed()
-        }
-    }
-
-    func tile(_ full: CGImage, column: Int, row: Int) -> Data? {
-        let gap = max(0, min(24, config.gap))
+    static func tile(_ full: CGImage, column: Int, row: Int, gap: Int) -> Data? {
+        let gap = max(0,min(24,gap))
         let rectangle = CGRect(x: column * (126 + gap), y: row * (126 + gap), width: 126, height: 126)
         guard let cropped = full.cropping(to: rectangle) else { return nil }
         return NSBitmapImageRep(cgImage: cropped).representation(using: .png, properties: [:])

@@ -113,6 +113,16 @@ import WebKit
                  !summary().includes('Missing: 15') || summary().includes('Ready'))return 'tile collision mismatch';
               inbound('sendToPropertyInspector',{positions:slots});
               if(!summary().includes('Ready'))return 'complete layout not recognized';
+              inbound('sendToPropertyInspector',{positions:slots,ready:false,unpositioned:1});
+              if(summary().includes('Ready')||!summary().includes('Unpositioned: 1'))return 'invalid extra position ignored';
+              const barrier=document.getElementById('waitForAll');
+              barrier.checked=false; barrier.dispatchEvent(new Event('change'));
+              const cap=document.getElementById('fps');
+              for(const hz of [1,2,5,10,15,24,30,60]){
+                cap.value=String(hz); cap.dispatchEvent(new Event('change'));
+                if(!events.some(m=>m.payload?.canvasSettings?.fps===hz))return 'missing wall rate '+hz;
+              }
+              if(!events.some(m=>m.payload?.canvasSettings?.waitForAll===false))return 'barrier did not save';
             }
             if(action.endsWith('.spotify.track')){
               document.getElementById('connect').click();

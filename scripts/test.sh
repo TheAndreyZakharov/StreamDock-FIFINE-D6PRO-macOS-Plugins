@@ -36,6 +36,7 @@ python3 tests/protocol.py
 python3 -B tests/media_wall.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" tests/motion-policy.swift -o "$TMPDIR/motion-policy"
 python3 -B tests/motion.py $("$TMPDIR/motion-policy")
+python3 -B tests/animated_wall.py $("$TMPDIR/motion-policy")
 swiftc -parse-as-library -module-cache-path "$TMPDIR/fifine-swift-modules" tests/webkit.swift -o "$TMPDIR/webkit"
 "$TMPDIR/webkit"
 echo "Offline suite passed."

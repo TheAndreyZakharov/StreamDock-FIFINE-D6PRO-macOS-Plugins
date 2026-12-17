@@ -9,10 +9,11 @@ import Foundation
         defer { try? FileManager.default.removeItem(at: root) }
         let group = CanvasGroup(id: "device:canvas", root: root)
         try group.importFile(png)
-        let full = group.frame()!
+        func frame() -> CGImage { CanvasGroup.frame(config:group.config,image:group.asset!.image(at:0))! }
+        let full=frame()
         let expected: [(Double, Double, Double)] = [(1, 0, 0), (0, 0.5, 0), (0, 0, 1)]
         for row in 0..<3 {
-            let tile = group.tile(full, column: 0, row: row)!
+            let tile = CanvasGroup.tile(full,column:0,row:row,gap:group.config.gap)!
             let color = NSBitmapImageRep(data: tile)!.colorAt(x: 63, y: 63)!
             let (r, g, b) = expected[row]
             precondition(abs(Double(color.redComponent) - r) < 0.02)
@@ -20,15 +21,15 @@ import Foundation
             precondition(abs(Double(color.blueComponent) - b) < 0.02)
         }
         group.config.gap = 10
-        precondition(group.frame()!.width == 670)
-        precondition(group.tile(group.frame()!, column: 4, row: 2) != nil)
+        precondition(frame().width == 670)
+        precondition(CanvasGroup.tile(frame(),column:4,row:2,gap:group.config.gap) != nil)
         let saved = CanvasGroup(id: "device:canvas", root: root)
         precondition(saved.config.mediaName == "media.png")
         precondition(saved.asset?.frameCount == 1)
         try group.importFile(gif)
         precondition(group.asset?.frameCount == 2)
-        let first = NSBitmapImageRep(cgImage: group.asset!.image(elapsed: 0.01, speed: 1, playing: true)!)
-        let second = NSBitmapImageRep(cgImage: group.asset!.image(elapsed: 0.13, speed: 1, playing: true)!)
+        let first = NSBitmapImageRep(cgImage: group.asset!.image(at:group.asset!.index(elapsed:0.01))!)
+        let second = NSBitmapImageRep(cgImage: group.asset!.image(at:group.asset!.index(elapsed:0.13))!)
         precondition(first.colorAt(x: 8, y: 15)!.redComponent > 0.9)
         precondition(second.colorAt(x: 8, y: 15)!.redComponent < 0.1)
         precondition(second.colorAt(x: 28, y: 15)!.redComponent > 0.9)
@@ -45,6 +46,15 @@ import Foundation
         restored.config.mediaName = "../keep.txt"
         try restored.removeCurrent()
         precondition(FileManager.default.fileExists(atPath:sentinel.path))
+        var clock=CanvasClock()
+        clock.set(running:true,speed:1,at:100)
+        clock.set(running:true,speed:2,at:101)
+        clock.set(running:false,speed:2,at:102)
+        precondition(clock.sample(300).source==3 && clock.sample(300).played==2)
+        clock.set(running:true,speed:0.5,at:300)
+        precondition(clock.sample(302).source==4)
+        clock.restart(at:302)
+        precondition(clock.sample(302).source==0)
         print("media: 15-tile geometry, GIF render, playlist, safe removal OK")
     }
 }

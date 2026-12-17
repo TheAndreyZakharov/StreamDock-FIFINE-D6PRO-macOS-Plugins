@@ -4,7 +4,7 @@ let socket, context, action, settings = {};
 function send(payload) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
 }
-function renderGrid(positions, duplicate) {
+function renderGrid(positions, duplicate, ready, unpositioned=0) {
   $('grid').replaceChildren();
   const cells=Array(15).fill(0), missing=[], repeated=[];
   for(const position of positions)
@@ -24,7 +24,8 @@ function renderGrid(positions, duplicate) {
   if(missing.length) details.push('Missing: '+missing.join(', '));
   if(repeated.length) details.push('Duplicate: '+repeated.join(', '));
   else if(duplicate) details.push('Duplicate detected');
-  if(!missing.length && !repeated.length && !duplicate) details.push('Ready');
+  if(unpositioned) details.push('Unpositioned: '+unpositioned);
+  if(ready!==false && !unpositioned && !missing.length && !repeated.length && !duplicate) details.push('Ready');
   $('connection').textContent=details.join(' · ');
 }
 function render(payload) {
@@ -36,14 +37,18 @@ function render(payload) {
   if (Number.isInteger(payload.column) && Number.isInteger(payload.row))
     $('current').textContent=`Tile position: row ${payload.row+1}, column ${payload.column+1}`;
   else $('current').textContent='Tile position unavailable: choose row and column below.';
-  renderGrid(payload.positions || [], payload.duplicate);
+  renderGrid(payload.positions || [], payload.duplicate, payload.ready, payload.unpositioned);
   $('mediaName').textContent=payload.mediaName ? `${payload.mediaName} · ${payload.width} × ${payload.height}${payload.isVideo ? ` · ${payload.duration.toFixed(1)} s video` : ` · ${payload.frameCount} frame(s)`}` : 'No media selected; test pattern is shown.';
   if (payload.preview) $('preview').src=payload.preview;
   for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) {
     if (payload[name] !== undefined && document.activeElement !== $(name)) $(name).value=String(payload[name]);
   }
-  if (payload.error) $('status').textContent=payload.error;
-  else $('status').textContent=payload.playing ? 'Playing' : 'Paused';
+  if(typeof payload.waitForAll==='boolean') $('waitForAll').checked=payload.waitForAll;
+  if(Number.isFinite(payload.sendSpanMs)) $('transport').textContent=
+    'Completed batches: '+payload.sentGroups+' · Replaced before send: '+payload.droppedGroups+
+    ' · Last host send span: '+payload.sendSpanMs.toFixed(1)+' ms';
+  $('status').textContent=!payload.playing?'Paused':payload.motionSuppressed?'Motion disabled by macOS':
+    payload.heldForTiles?'Waiting for 15 unique positions':'Playing';
 }
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   context=uuid;
@@ -77,6 +82,7 @@ for (const name of ['column','row']) $(name).addEventListener('change',()=>{
 for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) $(name).addEventListener('change',()=>{
   send({canvasSettings:{[name]:['fit','press'].includes(name)?$(name).value:Number($(name).value)}});
 });
+$('waitForAll').onchange=()=>send({canvasSettings:{waitForAll:$('waitForAll').checked}});
 $('append').onclick=()=>send({append:true});
 $('previous').onclick=()=>send({advance:-1});
 $('next').onclick=()=>send({advance:1});

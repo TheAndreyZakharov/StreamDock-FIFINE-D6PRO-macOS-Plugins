@@ -7,6 +7,7 @@ import os
 import socket
 import struct
 import subprocess
+import tempfile
 from pathlib import Path
 
 bundle = Path(__file__).resolve().parents[1] / 'com.theandreyzakharov.fifine.media.sdPlugin'
@@ -41,14 +42,14 @@ def write_frame(connection, object):
     connection.sendall(header + payload)
 
 
-with socket.socket() as server:
+with tempfile.TemporaryDirectory() as isolated, socket.socket() as server:
     server.bind(('127.0.0.1', 0))
     server.listen(1)
     server.settimeout(8)
     process = subprocess.Popen([
         str(bundle / 'bin/media'), '-port', str(server.getsockname()[1]),
         '-pluginUUID', 'test-plugin', '-registerEvent', 'registerPlugin'
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], env=dict(os.environ,FIFINE_ISOLATED_HOME=isolated), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         connection, _ = server.accept()
         with connection:

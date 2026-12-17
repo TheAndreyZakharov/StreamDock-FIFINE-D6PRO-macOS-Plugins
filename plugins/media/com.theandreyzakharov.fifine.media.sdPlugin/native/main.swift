@@ -20,14 +20,25 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private let library: URL
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
-    private let frames = FrameQueue()
+    private let frames = FrameQueue(), statuses = FrameQueue()
     private lazy var motion = KeyMotion(frames, socket)
     private var tiles: [String: CanvasTile] = [:]
     private var groups: [String: CanvasGroup] = [:]
-    private var displayed: [String: Data] = [:]
-    private var lastFrame: [String: Int] = [:]
+    private var guides = Set<String>()
+    private var timer: Timer?
+    private var observers = [NSObjectProtocol]()
+    private var accessibilityObserver: NSObjectProtocol?
+    private var reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    private var now: Double { ProcessInfo.processInfo.systemUptime }
+    private var constrained: Bool {
+        ProcessInfo.processInfo.isLowPowerModeEnabled || ProcessInfo.processInfo.thermalState == .serious
+    }
+    private lazy var wall = WallPipe { [weak self] body, done in
+        guard let self else { done(false); return }
+        self.socket.send(.string(body)) { error in DispatchQueue.main.async { done(error == nil) } }
+    }
     private var inspectorContexts: Set<String> = []
-    private var lastPreview = Date()
+    private var lastPreview = 0.0
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -40,7 +51,22 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
         receive()
-        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in self?.tick() }
+        accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName:NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,object:nil,queue:.main) { [weak self] _ in
+                guard let self else { return }
+                self.reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+                self.refreshPolicy()
+            }
+        for name in [ProcessInfo.thermalStateDidChangeNotification, .NSProcessInfoPowerStateDidChange] {
+            observers.append(NotificationCenter.default.addObserver(forName:name,object:nil,queue:.main) {
+                [weak self] _ in self?.refreshPolicy()
+            })
+        }
+    }
+    deinit {
+        timer?.invalidate()
+        if let accessibilityObserver { NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver) }
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
     }
 
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
@@ -48,9 +74,8 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "setImage", let context = object["context"] as? String {
-            frames.submit(value, context: context, socket: socket)
-            return
+        if object["event"] as? String == "sendToPropertyInspector", let key=object["context"] as? String {
+            statuses.submit(value,context:key,socket:socket); return
         }
         socket.send(.string(value)) { error in
             if let error { fputs("Media send: \(error)\n", stderr) }
@@ -92,26 +117,38 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let col, let row, (0..<5).contains(col), (0..<3).contains(row) else { return nil }
         return (col, row)
     }
-    private func remove(_ context: String) {
-        motion.forget(context)
-        displayed.removeValue(forKey: context)
-        guard let tile = tiles.removeValue(forKey: context), let current = groups[tile.groupID] else { return }
-        current.contexts.removeValue(forKey: context)
-        if current.contexts.isEmpty { groups.removeValue(forKey: tile.groupID); lastFrame.removeValue(forKey: tile.groupID) }
+    private func remove(_ context: String, notify: Bool = true) {
+        motion.forget(context); guides.remove(context); inspectorContexts.remove(context); statuses.forget(context)
+        guard let tile = tiles.removeValue(forKey:context), let g = groups[tile.groupID] else { return }
+        g.contexts.removeValue(forKey:context); g.unpositioned.remove(context)
+        if g.contexts.isEmpty && g.unpositioned.isEmpty {
+            wall.invalidate(g.id); g.video?.cancel(); groups.removeValue(forKey:g.id); schedule()
+        } else if notify { changed(g.id) }
     }
-    private func put(_ context: String, device: String, settings: [String: Any], sdkColumn: Int?, sdkRow: Int?) {
-        remove(context)
-        let id = groupID(device: device, settings: settings)
-        var tile = CanvasTile(groupID: id, device: device, settings: settings,
-                              sdkColumn: sdkColumn, sdkRow: sdkRow)
-        if let (column, row) = position(tile) {
-            tile.column = column
-            tile.row = row
-            group(id).contexts[context] = (column, row)
+
+    private func put(_ context: String, device: String, settings: [String:Any], sdkColumn: Int?, sdkRow: Int?) {
+        let id = groupID(device:device,settings:settings)
+        let old = tiles[context]
+        if let old, old.groupID != id {
+            let inspecting = inspectorContexts.contains(context)
+            remove(context)
+            if inspecting { inspectorContexts.insert(context) }
         }
-        tiles[context] = tile
-        render(id, only:context)
-        if tile.column == nil || tile.row == nil { drawGuide(context) }
+        let g=group(id)
+        var tile=CanvasTile(groupID:id,device:device,settings:settings,sdkColumn:sdkColumn,sdkRow:sdkRow)
+        if let (c,r)=position(tile) {
+            tile.column=c; tile.row=r
+            g.contexts[context]=(c,r); g.unpositioned.remove(context)
+        } else {
+            g.contexts.removeValue(forKey:context); g.unpositioned.insert(context)
+        }
+        tiles[context]=tile
+        if tile.column == nil { drawGuide(context) }
+        let moved = old?.groupID != id || old?.column != tile.column || old?.row != tile.row
+        if moved { changed(id,guideOnly:context) }
+        else if g.asset == nil && g.video == nil, let c=tile.column, let r=tile.row {
+            drawGuide(context,index:r*5+c,playing:g.config.playing)
+        }
         sendStatus(context)
     }
 
@@ -127,16 +164,22 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         style.label(bitmap, index.map { String(format:"%02d",$0+1) } ?? "—", y:34, size:25, color:.white)
         style.label(bitmap, index == nil ? "SET POSITION" : "ADD MEDIA", y:12, size:10, color:pink)
         guard let base = bitmap.makeImage() else { return }
-        displayed.removeValue(forKey:context)
+        guides.insert(context)
         motion.show(KeyFace(base:base,family:.media,action:"tile",style:style,
                             value:index.map { CGFloat($0) }),on:context)
     }
 
     private func handle(_ message: [String: Any]) {
-        guard let event = message["event"] as? String,
-              let context = message["context"] as? String else { return }
-        let payload = message["payload"] as? [String: Any] ?? [:]
-        if event == "willDisappear" { motion.forget(context) }
+        guard let event=message["event"] as? String else { return }
+        // Device-level SDK events have no action context. Old device contexts
+        // must not satisfy the ready barrier after a reconnect.
+        if event == "deviceDidDisconnect", let device=message["device"] as? String {
+            for key in tiles.compactMap({ $0.value.device == device ? $0.key : nil }) { remove(key,notify:false) }
+            schedule(); return
+        }
+        if event == "systemDidWakeUp" { refreshPolicy(); return }
+        guard let context=message["context"] as? String else { return }
+        let payload=message["payload"] as? [String:Any] ?? [:]
         switch event {
         case "willAppear":
             guard message["action"] as? String == actionID else { return }
@@ -144,9 +187,9 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             let coordinates = payload["coordinates"] as? [String: Any] ?? [:]
             put(context, device: message["device"] as? String ?? "unknown", settings: settings,
                 sdkColumn: coordinates["column"] as? Int, sdkRow: coordinates["row"] as? Int)
-        case "willDisappear": inspectorContexts.remove(context); remove(context)
-        case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context)
-        case "propertyInspectorDidDisappear": inspectorContexts.remove(context)
+        case "willDisappear": remove(context)
+        case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context); schedule()
+        case "propertyInspectorDidDisappear": inspectorContexts.remove(context); statuses.forget(context); schedule()
         case "didReceiveSettings":
             guard let tile = tiles[context] else { return }
             put(context, device: tile.device, settings: payload["settings"] as? [String: Any] ?? [:],
@@ -159,11 +202,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             case "restart": current.restart()
             default: current.setPlaying(!current.config.playing)
             }
-            render(tile.groupID)
-            broadcastStatus(tile.groupID)
+            changed(tile.groupID)
         case "sendToPlugin":
             guard var tile = tiles[context] else { return }
-            inspectorContexts.insert(context)
+            inspectorContexts.insert(context); schedule()
             if let settings = payload["settings"] as? [String: Any] {
                 tile.settings.merge(settings) { _, new in new }
                 send(["event": "setSettings", "context": context, "payload": tile.settings])
@@ -178,29 +220,29 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 if let y = values["offsetY"] as? NSNumber { current.config.offsetY = min(1, max(-1, y.doubleValue)) }
                 if let gap = values["gap"] as? NSNumber { current.config.gap = min(24, max(0, gap.intValue)) }
                 if let speed = values["speed"] as? NSNumber { current.config.speed = min(3, max(0.25, speed.doubleValue)) }
-                if let fps = values["fps"] as? Int { current.config.fps = min(5,max(1,fps)) }
+                if let fps=values["fps"] as? Int, CanvasConfig.rates.contains(fps) { current.config.fps=fps }
+                if let wait=values["waitForAll"] as? Bool { current.config.waitForAll=wait }
                 if let seconds = values["slideshow"] as? Double { current.config.slideshow = min(3600,max(0,seconds)) }
                 if let press = values["press"] as? String, ["toggle","restart","next","previous"].contains(press) {
                     current.config.press = press
                 }
                 current.save()
-                render(currentTile.groupID)
-                broadcastStatus(currentTile.groupID)
+                changed(currentTile.groupID)
             }
             if payload["choose"] as? Bool == true { chooseFile(for: currentTile.groupID) }
             if payload["append"] as? Bool == true { chooseFile(for: currentTile.groupID, append: true) }
-            if let step = payload["advance"] as? Int { current.advance(step); render(currentTile.groupID) }
+            if let step = payload["advance"] as? Int { current.advance(step); changed(currentTile.groupID) }
             if payload["remove"] as? Bool == true {
-                do { try current.removeCurrent(); render(currentTile.groupID); broadcastStatus(currentTile.groupID) }
+                do { try current.removeCurrent(); changed(currentTile.groupID) }
                 catch {
                     send(["event":"sendToPropertyInspector","context":context,"action":actionID,
                           "payload":["error":"Could not remove the local media copy"]])
                     return
                 }
             }
-            if payload["restart"] as? Bool == true { current.restart(); render(currentTile.groupID) }
-            if payload["play"] as? Bool == true { current.setPlaying(true); render(currentTile.groupID) }
-            if payload["pause"] as? Bool == true { current.setPlaying(false); render(currentTile.groupID) }
+            if payload["restart"] as? Bool == true { current.restart(); changed(currentTile.groupID) }
+            if payload["play"] as? Bool == true { current.setPlaying(true); changed(currentTile.groupID) }
+            if payload["pause"] as? Bool == true { current.setPlaying(false); changed(currentTile.groupID) }
             sendStatus(context)
         default: break
         }
@@ -222,8 +264,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             do {
                 try current.importFile(url, append: append)
-                self.render(groupID)
-                self.broadcastStatus(groupID)
+                self.changed(groupID)
             } catch {
                 for context in current.contexts.keys {
                     self.send(["event": "sendToPropertyInspector", "context": context,
@@ -233,53 +274,144 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
 
-    private func tick() {
-        for (id, current) in groups {
-            guard current.config.playing, !current.contexts.isEmpty else { continue }
-            if let seconds = current.config.slideshow, seconds >= 1, current.playlist.count > 1,
-               current.elapsed >= seconds {
-                current.advance()
-                render(id)
-                broadcastStatus(id)
-                continue
+    private func align(_ g: CanvasGroup, at time: Double) {
+        let canRun = g.config.playing && !g.contexts.isEmpty && !reduced &&
+            ProcessInfo.processInfo.thermalState != .critical && (!(g.config.waitForAll ?? true) || g.ready)
+        g.clock.set(running:canRun,speed:min(3,max(0.25,g.config.speed)),at:time)
+    }
+    private func refreshPolicy() {
+        for id in Array(groups.keys) { changed(id) }
+        schedule()
+    }
+    private func period(_ g:CanvasGroup) -> Double {
+        let cap=constrained ? min(2,g.config.frameCap) : g.config.frameCap
+        let speed=min(3,max(0.25,g.config.speed)), base=1/Double(cap)
+        if let asset=g.asset { return asset.samplingPeriod(cap:cap,speed:speed) }
+        if let video=g.video {
+            let ratio=base*speed/video.duration
+            if ratio>=0.99 && abs(ratio-ratio.rounded())<0.02 {
+                return base+min(video.duration/2,1/max(1,video.nominalFPS))/speed
             }
-            let now = ProcessInfo.processInfo.systemUptime
-            let fps = max(1,min(5,current.config.fps ?? 5))
-            let interval = 1.0 / Double(fps)
-            guard now - current.lastTick >= interval - 0.01 else { continue }
-            current.lastTick = now - current.lastTick > interval * 2 ? now : current.lastTick + interval
-            if current.video != nil {
-                current.requestVideoFrame { [weak self] in self?.render(id) }
-                continue
-            }
-            guard let asset = current.asset, asset.frameCount > 1 else { continue }
-            if lastFrame[id] == current.currentIndex() { continue }
-            render(id)
         }
-        if Date().timeIntervalSince(lastPreview) >= 1 {
-            lastPreview = Date()
+        return base
+    }
+    private func schedule() {
+        let t=now
+        var deadline=inspectorContexts.isEmpty ? Double.infinity : lastPreview+1
+        for g in groups.values {
+            if let retry=g.retryAt { deadline=min(deadline,retry) }
+            guard g.clock.running else { continue }
+            if g.video != nil || (g.asset?.frameCount ?? 0)>1 { deadline=min(deadline,g.nextTick) }
+            if let seconds=g.config.slideshow, seconds>=1, g.playlist.count>1 {
+                deadline=min(deadline,t+seconds-g.clock.sample(t).played)
+            }
+        }
+        timer?.invalidate(); timer=nil
+        guard deadline.isFinite else { return }
+        let delay=max(0.001,deadline-t)
+        timer=Timer.scheduledTimer(withTimeInterval:delay,repeats:false) { [weak self] _ in self?.tick() }
+        timer?.tolerance=min(0.003,delay/16)
+    }
+    private func changed(_ id: String, guideOnly: String? = nil) {
+        guard let g=groups[id] else { return }
+        g.revision &+= 1; g.offered=nil; g.retryAt=nil; g.video?.cancel(); wall.invalidate(id)
+        let t=now
+        align(g,at:t); g.nextTick=t+period(g)
+        if g.video == nil && g.asset == nil {
+            g.published=nil; g.previewPNG=nil
+            for (context,p) in g.contexts where guideOnly == nil || guideOnly == context {
+                drawGuide(context,index:p.row*5+p.column,playing:g.config.playing)
+            }
+        } else {
+            for key in g.contexts.keys where guides.remove(key) != nil { motion.forget(key) }
+            present(g,at:t)
+        }
+        schedule(); broadcastStatus(id)
+    }
+
+    private func tick() {
+        let t=now
+        for g in groups.values {
+            if let retry=g.retryAt, retry <= t {
+                g.retryAt=nil; present(g,at:t)
+            }
+            guard g.clock.running else { continue }
+            if let seconds=g.config.slideshow, seconds>=1, g.playlist.count>1,
+               g.clock.sample(t).played >= seconds {
+                g.advance(); changed(g.id); continue
+            }
+            guard g.video != nil || (g.asset?.frameCount ?? 0)>1, t+0.001 >= g.nextTick else { continue }
+            let period=period(g)
+            g.nextTick=max(t+period*0.5,g.nextTick+period)
+            present(g,at:t)
+        }
+        if t-lastPreview >= 1 {
+            lastPreview=t
             for context in inspectorContexts { sendStatus(context) }
         }
+        schedule()
     }
-    private func render(_ id: String, only: String? = nil) {
-        guard let current = groups[id] else { return }
-        if current.video == nil && current.asset == nil {
-            for (context, coordinate) in current.contexts where only == nil || only == context {
-                drawGuide(context,index:coordinate.row*5+coordinate.column,playing:current.config.playing)
+
+    private func present(_ g: CanvasGroup, at time: Double) {
+        guard !g.contexts.isEmpty, g.contexts.count<=15 else { return }
+        let seconds=g.clock.sample(time).source, revision=g.revision
+        if let asset=g.asset {
+            let index=asset.index(elapsed:seconds)
+            offer(g,signature:index,seconds:seconds.truncatingRemainder(dividingBy:asset.duration)) {
+                asset.image(at:index)
             }
-            return
-        }
-        guard let full = current.frame() else { return }
-        lastFrame[id] = current.currentIndex()
-        for (context, coordinate) in current.contexts where only == nil || only == context {
-            guard let image = current.tile(full, column: coordinate.column, row: coordinate.row) else { continue }
-            if displayed[context] == image { continue }
-            if displayed[context] == nil { motion.forget(context) }
-            displayed[context] = image
-            send(["event": "setImage", "context": context,
-                  "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])
+        } else if let video=g.video {
+            let index=video.index(elapsed:seconds)
+            let use: ()->Void = { [weak self,weak g,weak video] in
+                guard let self, let g, let video, self.groups[g.id] === g,
+                      g.revision == revision, g.video === video, video.cachedIndex==index else { return }
+                let image=video.cachedImage, pts=video.actualSeconds
+                self.offer(g,signature:Int((pts*Double(CanvasVideo.timescale)).rounded()),seconds:pts) { image }
+            }
+            if video.cachedIndex == index { use() }
+            else { video.request(index:index,completed:use) }
         }
     }
+
+    private func offer(_ g: CanvasGroup, signature: Int, seconds: Double, source: @escaping ()->CGImage?) {
+        guard signature != g.offered else { return }
+        let id=g.id, revision=g.revision, config=g.config
+        let members=g.contexts.sorted {
+            let a=$0.value.row*5+$0.value.column, b=$1.value.row*5+$1.value.column
+            return a==b ? $0.key<$1.key : a<b
+        }
+        g.offered=signature; g.ticket &+= 1
+        let ticket=g.ticket
+        wall.offer(id,prepare:{
+            guard let image=source(), let full=CanvasGroup.frame(config:config,image:image) else { return nil }
+            var packets=[String]()
+            for (key,p) in members {
+                guard let data=CanvasGroup.tile(full,column:p.column,row:p.row,gap:config.gap) else { return nil }
+                let msg:[String:Any]=["event":"setImage","context":key,
+                    "payload":["target":0,"image":"data:image/png;base64,"+data.base64EncodedString()]]
+                guard let json=try? JSONSerialization.data(withJSONObject:msg),
+                      let body=String(data:json,encoding:.utf8) else { return nil }
+                packets.append(body)
+            }
+            return WallPipe.Batch(image:full,packets:packets)
+        },done:{ [weak self,weak g] result,batch,span in
+            guard let self, let g, self.groups[id] === g else { return }
+            if case .superseded=result { g.droppedGroups &+= 1 }
+            guard g.revision==revision else { return }
+            if case .sent=result, let batch {
+                g.sentGroups &+= 1; g.lastSendSpan=span; g.presentedSourceSeconds=seconds
+                g.published=batch.image; g.previewPNG=nil
+            } else if g.ticket==ticket {
+                g.offered=nil
+                if case .superseded=result {
+                    // A ninth independent waiting wall was not admitted. A
+                    // paused/still poster must retry too, without a busy loop.
+                    g.retryAt=self.now+0.25; self.schedule()
+                }
+            }
+        })
+    }
+
     private func broadcastStatus(_ id: String) {
         for (context, tile) in tiles where tile.groupID == id { sendStatus(context) }
     }
@@ -288,19 +420,29 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         let current = group(tile.groupID)
         let positions = current.contexts.values.map { $0.row * 5 + $0.column }
         let duplicate = positions.count != Set(positions).count
-        let preview = current.frame().flatMap(current.preview) ?? ""
+        if current.previewPNG == nil {
+            let snapshot = current.published ?? (current.asset == nil && current.video == nil
+                ? CanvasGroup.frame(config:current.config,image:nil) : nil)
+            current.previewPNG = snapshot.flatMap(current.preview)
+        }
+        let preview = current.previewPNG ?? ""
         let config = current.config
         send(["event": "sendToPropertyInspector", "context": context, "action": actionID,
               "payload": ["column": tile.column as Any? ?? NSNull(), "row": tile.row as Any? ?? NSNull(),
                           "connected": Set(positions).count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
-                          "mediaName": config.mediaName, "frameCount": current.asset?.frameCount ?? current.video?.frameCount ?? 0,
+                          "mediaName": config.mediaName, "frameCount": current.asset?.frameCount ?? 0,
                           "width": current.asset?.width ?? current.video?.width ?? 0,
                           "height": current.asset?.height ?? current.video?.height ?? 0,
                           "duration": current.video?.duration ?? 0, "isVideo": current.video != nil,
                           "fit": config.fit, "zoom": config.zoom, "offsetX": config.offsetX,
                           "offsetY": config.offsetY, "gap": config.gap, "speed": config.speed,
-                          "fps": config.fps ?? 5, "press":config.press ?? "toggle",
+                          "fps":config.frameCap, "waitForAll":config.waitForAll ?? true, "ready":current.ready, "unpositioned":current.unpositioned.count,
+                          "heldForTiles":(config.waitForAll ?? true) && !current.ready,
+                          "motionSuppressed":reduced || ProcessInfo.processInfo.thermalState == .critical,
+                          "sentGroups":current.sentGroups, "droppedGroups":current.droppedGroups,
+                          "sendSpanMs":current.lastSendSpan*1000, "sourceSeconds":current.presentedSourceSeconds,
+                          "press":config.press ?? "toggle",
                           "slideshow":config.slideshow ?? 0, "items":current.playlist.count,
                           "index":(current.playlist.firstIndex(of: config.mediaName) ?? -1) + 1,
                           "playing": config.playing]])
