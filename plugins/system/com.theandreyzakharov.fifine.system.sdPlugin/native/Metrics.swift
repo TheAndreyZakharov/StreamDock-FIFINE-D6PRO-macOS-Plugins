@@ -83,6 +83,15 @@ final class MetricsCollector {
     private var sensorValues: [String:Double] = [:]
     private var sensorExpiry = Date.distantPast
 
+    #if FIFINE_SYSTEM_TITLE_TEST
+    // Only the explicitly isolated plugin loads fixture data.
+    func acceptFixture(_ series: [String:[Double]]) {
+        history = series.mapValues { Array($0.filter(\.isFinite).suffix(60)) }
+        latest = MetricSample(values:history.compactMapValues(\.last),interfaces:[])
+    }
+
+    #endif
+
     func acceptTemperatures(_ values: [String:Double]) {
         sensorValues = values
         sensorExpiry = Date().addingTimeInterval(10)

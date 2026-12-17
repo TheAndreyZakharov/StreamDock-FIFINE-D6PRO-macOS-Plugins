@@ -1,5 +1,9 @@
 # System Monitor changes
 
+## 0.4.1 · Development
+
+Reflow key content when the per-key Appearance title is hidden.
+
 ## 0.4.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

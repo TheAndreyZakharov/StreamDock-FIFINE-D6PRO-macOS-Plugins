@@ -26,3 +26,5 @@ The memory selector also exposes active, inactive and purgeable VM pages, estima
 ## Verification
 
 `python3 plugins/system/tests/native_protocol_test.py` starts a local StreamDock-compatible WebSocket host and checks native registration, image output, all four actions, and settings. The collector was exercised on the local Apple Silicon Mac. A visual image preview was inspected. The app must be restarted after installation for the new plugin to load; a physical key and LCD check is still pending.
+
+On any key, turn off **Appearance → Show title** to give the icon and reading more room. The setting applies only to that key and is on by default.

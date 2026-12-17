@@ -27,6 +27,16 @@ struct SystemKey {
 
 final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private let collector = MetricsCollector()
+    #if FIFINE_SYSTEM_TITLE_TEST
+    private var fixture: [String:[Double]]?
+    #endif
+
+    private func collectMetrics() {
+        #if FIFINE_SYSTEM_TITLE_TEST
+        if let fixture { collector.acceptFixture(fixture); return }
+        #endif
+        collector.collect()
+    }
     private var nextSensors = Date.distantPast
     private var probing = false
 
@@ -58,7 +68,13 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         self.uuid = uuid
         self.registerEvent = registerEvent
         super.init()
-        collector.collect()
+        #if FIFINE_SYSTEM_TITLE_TEST
+        if DeckRuntime.isolated != nil,
+           let data = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("system-fixture.json")) {
+            fixture = try? JSONDecoder().decode([String:[Double]].self,from:data)
+        }
+        #endif
+        collectMetrics()
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
@@ -66,7 +82,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             guard self?.contexts.isEmpty == false else { return }
             self?.refreshSensors()
-            self?.collector.collect()
+            self?.collectMetrics()
             self?.drawAll()
         }
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.tick() }
@@ -131,7 +147,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 state.index += 1
                 state.lastSwitch = Date()
                 contexts[context] = state
-            } else { collector.collect() }
+            } else { collectMetrics() }
             draw(context)
         case "sendToPlugin":
             guard var state = contexts[context] else { return }
@@ -229,10 +245,14 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         image.setFillColor(style.background.cgColor)
         image.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         var gauge: CGFloat?
+        let expanded = !style.showTitle
         if state.action == "overview" {
             style.label(image, "SYSTEM", y: 107, size: 12, color: .white)
             let names = (state.settings["metrics"] as? [String] ?? ["cpu", "ram", "diskFree", "download"])
                 .filter { metricNames.contains($0) }
+            if expanded && names.isEmpty {
+                style.label(image, "NO METRICS", y: 47, size: 15, color: .gray)
+            }
             for (index, name) in names.prefix(4).enumerated() {
                 let (value, unit, tint) = display(name, collector.latest.values[key(name, state)])
                 let heading = labels[name] ?? name.uppercased()
@@ -242,8 +262,13 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 else if ["download","upload"].contains(name) { suffix = " " + unit }
                 else if name == "uptime" && !unit.isEmpty { suffix = " h" }
                 else { suffix = "" }
-                let row = "\(heading)  \(value)\(suffix)"
-                style.label(image, row, y: CGFloat(61 - index * 17), size: 11, color: tint)
+                if expanded {
+                    let y = CGFloat(70 - index*20)
+                    style.label(image, heading, x:34, y:y, size:11, color:tint,maxWidth:49)
+                    style.label(image, value + suffix, x:91, y:y, size:13, color:.white,maxWidth:54)
+                } else {
+                    style.label(image, "\(heading)  \(value)\(suffix)", y:CGFloat(61-index*17), size:11, color:tint)
+                }
             }
         } else {
             let name = metric(state)
@@ -259,27 +284,40 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 let maximum = ["cpu", "gpu", "ram", "diskUsed"].contains(name) ? 100 : max(1, (points.max() ?? 1) * 1.2)
                 if points.count > 1 {
                     image.setStrokeColor(tint.cgColor)
-                    image.setLineWidth(2)
+                    image.setLineWidth(expanded ? 2.5 : 2)
                     for (index, point) in points.enumerated() {
-                        let x = CGFloat(12 + 102 * Double(index) / Double(max(1, points.count - 1)))
-                        let y = CGFloat(20 + 25 * min(1, max(0, (point - minimum) / (maximum - minimum))))
+                        let x = CGFloat((expanded ? 8 : 12) + (expanded ? 110 : 102) * Double(index) / Double(max(1, points.count - 1)))
+                        let y = CGFloat(20 + (expanded ? 33 : 25) * min(1, max(0, (point - minimum) / (maximum - minimum))))
                         if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
                         else { image.addLine(to: CGPoint(x: x, y: y)) }
                     }
                     image.strokePath()
                 }
-                style.label(image, number, y: 53, size: 18, color: .white)
+                style.label(image, number, y: expanded ? (points.count > 1 ? 61 : 48) : 53,
+                            size: expanded ? (points.count > 1 ? 23 : 28) : 18, color: .white)
             } else {
                 if ["cpu","gpu","ram","diskUsed","charge","health","userCPU","kernelCPU","idleCPU"].contains(name),
                    let value { gauge = CGFloat(value) }
-                style.label(image, number, y: 34, size: number.count > 5 ? 21 : 26, color: .white)
+                style.label(image, number, y: expanded ? 41 : 34,
+                            size: expanded ? (number.count > 5 ? 25 : 32) : (number.count > 5 ? 21 : 26), color: .white)
             }
             let subtitle = value == nil ? (TemperatureProbe.metrics.contains(name) ? "NO HID SENSOR" : "UNAVAILABLE") : name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
-            style.label(image, subtitle.isEmpty || subtitle == name.uppercased() ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : subtitle,
-                  y: 9, size: 9, color: tint)
+            if expanded && state.action == "carousel" {
+                let metricName = labels[name] ?? name.uppercased()
+                // The key keeps naming whichever metric is active when its banner is hidden.
+                let distinctSubtitle = !subtitle.isEmpty && subtitle != metricName && subtitle != name.uppercased()
+                if distinctSubtitle {
+                    style.label(image, metricName, y: 25, size: 9, color: tint)
+                }
+                style.label(image, distinctSubtitle ? subtitle : metricName,y:10,size:10,color:tint)
+            } else {
+                style.label(image, subtitle.isEmpty || subtitle == name.uppercased() ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : subtitle,
+                      y: expanded ? 10 : 9, size: expanded ? 10 : 9, color: tint)
+            }
         }
         guard let cgImage = image.makeImage() else { return nil }
-        return KeyFace(base:cgImage, family:.system, action:state.action, style:style, value: gauge, compact: state.action == "graph" || state.action == "overview")
+        return KeyFace(base:cgImage, family:.system, action:state.action, style:style, value: gauge, compact: state.action == "graph" || state.action == "overview",
+                       glyphTransform:expanded ? CGAffineTransform(a:1.20,b:0,c:0,d:1.20,tx:0,ty:7) : .identity)
     }
 
 
