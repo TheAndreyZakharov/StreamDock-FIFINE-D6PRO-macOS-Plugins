@@ -4,12 +4,17 @@ const appSection = document.getElementById('app');
 const controlSection = document.getElementById('control');
 const bundle = document.getElementById('bundle');
 const afk = document.getElementById('afk');
+const $ = id => document.getElementById(id);
 let socket, context, action, settings = {}, bundles = [];
 function send(payload) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
 }
 function render() {
   afk.value = String(settings.afkMinutes || 5);
+  $('period').value = settings.period || 'today';
+  $('onPress').value = settings.onPress || 'none';
+  $('goalPeriod').value = settings.goalPeriod || 'today';
+  $('targetMinutes').value = String(settings.targetMinutes || 480);
   bundle.replaceChildren(new Option('Select an application', ''));
   for (const id of bundles) bundle.add(new Option(id, id));
   bundle.value = settings.bundle || '';
@@ -18,9 +23,12 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   context = uuid;
   action = JSON.parse(info).action;
   const mode = action.split('.').pop();
-  title.textContent = {time:'Activity Time',application:'Application Time',control:'Activity Control'}[mode] || 'Activity Tracker';
+  title.textContent = {time:'Activity Time',application:'Application Time',goal:'Activity Goal',graph:'Activity Graph',control:'Activity Control'}[mode] || 'Activity Tracker';
   appSection.hidden = mode !== 'application';
   controlSection.hidden = mode !== 'control';
+  $('periodField').hidden = !['time','application'].includes(mode);
+  $('timeField').hidden = mode !== 'time';
+  $('goalField').hidden = mode !== 'goal';
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({uuid,event}));
@@ -37,6 +45,13 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   render();
 }
 bundle.addEventListener('change', () => {settings.bundle = bundle.value; send({settings:{bundle:bundle.value}});});
+for (const field of ['period','onPress','goalPeriod']) $(field).addEventListener('change', () => {
+  settings[field] = $(field).value; send({settings:{[field]:settings[field]}});
+});
+$('targetMinutes').addEventListener('change', () => {
+  const value = Math.max(15, Math.min(10080, Number($('targetMinutes').value) || 480));
+  settings.targetMinutes = value; send({settings:{targetMinutes:value}});
+});
 afk.addEventListener('change', () => {
   const minutes = Math.max(1, Math.min(60, Number(afk.value) || 5));
   settings.afkMinutes = minutes;

@@ -54,17 +54,66 @@ final class ActivityRecorder {
     }
 
     func todaySeconds(bundle: String? = nil) -> Double {
-        let sql = bundle == nil
-            ? "SELECT COALESCE(SUM(seconds),0) FROM activity WHERE day=?"
-            : "SELECT COALESCE(SUM(seconds),0) FROM activity WHERE day=? AND bundle=?"
+        totalSeconds(period: "today", bundle: bundle)
+    }
+
+    func totalSeconds(period: String, bundle: String? = nil, now: Date = Date()) -> Double {
+        let calendar = Calendar.current
+        let start: Date
+        let end: Date?
+        switch period {
+        case "yesterday":
+            let today = calendar.startOfDay(for: now)
+            start = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+            end = today
+        case "week", "lastWeek":
+            let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
+            start = period == "lastWeek" ? (calendar.date(byAdding: .weekOfYear, value: -1, to: current) ?? current) : current
+            end = period == "lastWeek" ? current : calendar.date(byAdding: .weekOfYear, value: 1, to: current)
+        case "month", "lastMonth":
+            let current = calendar.dateInterval(of: .month, for: now)?.start ?? calendar.startOfDay(for: now)
+            start = period == "lastMonth" ? (calendar.date(byAdding: .month, value: -1, to: current) ?? current) : current
+            end = period == "lastMonth" ? current : calendar.date(byAdding: .month, value: 1, to: current)
+        case "year":
+            start = calendar.dateInterval(of: .year, for: now)?.start ?? calendar.startOfDay(for: now)
+            end = calendar.date(byAdding: .year, value: 1, to: start)
+        case "lifetime":
+            start = Date.distantPast
+            end = nil
+        default:
+            start = calendar.startOfDay(for: now)
+            end = calendar.date(byAdding: .day, value: 1, to: start)
+        }
+        return sum(from: start, until: end, bundle: bundle)
+    }
+
+    func dailyHistory(days: Int = 7, now: Date = Date()) -> [(String, Double)] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        return (0..<max(1, min(31, days))).reversed().map { offset in
+            let date = calendar.date(byAdding: .day, value: -offset, to: today) ?? today
+            let next = calendar.date(byAdding: .day, value: 1, to: date)
+            return (Self.dayString(date), sum(from: date, until: next, bundle: nil))
+        }
+    }
+
+    private func sum(from start: Date, until end: Date?, bundle: String?) -> Double {
+        let sql = "SELECT COALESCE(SUM(seconds),0) FROM activity WHERE day>=?" +
+            (end == nil ? "" : " AND day<?") + (bundle == nil ? "" : " AND bundle=?")
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return 0 }
         defer { sqlite3_finalize(statement) }
-        let day = Self.dayString(Date()) as NSString
+        let day = Self.dayString(start) as NSString
         sqlite3_bind_text(statement, 1, day.utf8String, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        var parameter: Int32 = 2
+        if let end {
+            let endDay = Self.dayString(end) as NSString
+            sqlite3_bind_text(statement, parameter, endDay.utf8String, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+            parameter += 1
+        }
         if let bundle {
             let name = bundle as NSString
-            sqlite3_bind_text(statement, 2, name.utf8String, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+            sqlite3_bind_text(statement, parameter, name.utf8String, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
         }
         return sqlite3_step(statement) == SQLITE_ROW ? sqlite3_column_double(statement, 0) : 0
     }

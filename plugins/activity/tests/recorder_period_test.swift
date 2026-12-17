@@ -1,0 +1,38 @@
+import Foundation
+import SQLite3
+
+@main struct RecorderPeriodTest {
+    static func main() throws {
+        let path = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("activity-period-\(UUID().uuidString).sqlite3").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let recorder = try ActivityRecorder(path: path)
+        let now = Date()
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        let dates = [today, calendar.date(byAdding: .day, value: -1, to: today)!,
+                     calendar.date(byAdding: .day, value: -8, to: today)!]
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        var db: OpaquePointer?
+        guard sqlite3_open(path, &db) == SQLITE_OK, let db else { fatalError("SQLite open") }
+        for (index, date) in dates.enumerated() {
+            let day = formatter.string(from: date)
+            let sql = "INSERT INTO activity(day,bundle,seconds) VALUES('\(day)','com.test.app',\(120 + index * 60))"
+            assert(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
+        }
+        sqlite3_close(db)
+        assert(recorder.totalSeconds(period: "today", now: now) == 120)
+        assert(recorder.totalSeconds(period: "yesterday", now: now) == 180)
+        assert(recorder.totalSeconds(period: "today", bundle: "com.test.app", now: now) == 120)
+        assert(recorder.totalSeconds(period: "today", bundle: "com.other.app", now: now) == 0)
+        assert(recorder.totalSeconds(period: "lifetime", now: now) == 540)
+        let history = recorder.dailyHistory(now: now)
+        assert(history.count == 7)
+        assert(history[6].1 == 120 && history[5].1 == 180)
+        assert(history.map(\.1).reduce(0, +) == 300)
+        print("Activity period and history tests passed")
+    }
+}

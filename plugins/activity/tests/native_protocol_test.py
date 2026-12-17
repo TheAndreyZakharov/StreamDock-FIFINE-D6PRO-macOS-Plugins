@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check three Activity Tracker actions against a local WebSocket host."""
+"""Check five Activity Tracker actions against a local WebSocket host."""
 import base64
 import hashlib
 import json
@@ -60,7 +60,7 @@ with socket.socket() as server:
             connection.sendall(('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n'
                                 'Connection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n').encode())
             assert read_frame(connection) == {'event': 'registerPlugin', 'uuid': 'test-plugin'}
-            for mode in ['time', 'application', 'control']:
+            for mode in ['time', 'application', 'goal', 'graph', 'control']:
                 context = f'key-{mode}'
                 write_frame(connection, {
                     'event': 'willAppear', 'context': context,

@@ -7,7 +7,7 @@ Independent plugins for FIFINE Control Deck on macOS. Each plugin is packaged as
 | Weather | [`plugins/weather`](plugins/weather/README.md) | Current conditions, forecasts, metrics, overview, carousel |
 | Battery Monitor | [`plugins/battery`](plugins/battery/README.md) | Mac and detected device batteries, overview, carousel |
 | System Monitor | [`plugins/system`](plugins/system/README.md) | CPU, memory, storage, network, graphs |
-| Activity Tracker | [`plugins/activity`](plugins/activity/README.md) | Active time and per-app time |
+| Activity Tracker | [`plugins/activity`](plugins/activity/README.md) | Active time, app time, periods, goals, seven-day graph |
 | Calendar | [`plugins/calendar`](plugins/calendar/README.md) | Events and reminders through EventKit |
 | GitHub Contributions | [`plugins/github`](plugins/github/README.md) | Counts, graph, and streaks through GitHub GraphQL |
 | Media Canvas | [`plugins/media`](plugins/media/README.md) | One image, GIF, or video across 15 keys |

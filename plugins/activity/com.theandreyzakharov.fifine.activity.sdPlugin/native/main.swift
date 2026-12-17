@@ -3,11 +3,13 @@ import CoreText
 import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.activity."
-private let actions: Set<String> = ["time", "application", "control"]
+private let actions: Set<String> = ["time", "application", "goal", "graph", "control"]
+private let periods = ["today", "yesterday", "week", "lastWeek", "month", "lastMonth", "year", "lifetime"]
 
 struct ActivityKey {
     var action: String
     var settings: [String: Any]
+    var periodIndex = 0
 }
 
 final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
@@ -93,6 +95,15 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             if contexts[context]?.action == "control" {
                 recorder.setPaused(!recorder.isPaused)
                 drawAll()
+            } else if var key = contexts[context], key.action == "time",
+                      key.settings["onPress"] as? String == "switch" {
+                let selected = (key.settings["periods"] as? [String] ?? ["today", "week", "month"])
+                    .filter { periods.contains($0) }
+                if !selected.isEmpty {
+                    key.periodIndex = (key.periodIndex + 1) % selected.count
+                    contexts[context] = key
+                    draw(context)
+                }
             }
         case "sendToPlugin":
             guard var key = contexts[context] else { return }
@@ -129,25 +140,57 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         let isControl = key.action == "control"
         let isApplication = key.action == "application"
         let bundle = key.settings["bundle"] as? String
-        let seconds = isApplication ? (bundle.map { recorder.todaySeconds(bundle: $0) } ?? 0)
-            : recorder.todaySeconds()
+        let period: String
+        if key.action == "time", key.settings["onPress"] as? String == "switch" {
+            let selected = (key.settings["periods"] as? [String] ?? ["today", "week", "month"])
+                .filter { periods.contains($0) }
+            period = selected.isEmpty ? "today" : selected[key.periodIndex % selected.count]
+        } else { period = key.settings["period"] as? String ?? "today" }
+        let seconds = isApplication ? (bundle.map { recorder.totalSeconds(period: period, bundle: $0) } ?? 0)
+            : recorder.totalSeconds(period: period)
         let hours = Int(seconds) / 3600
         let minutes = (Int(seconds) % 3600) / 60
         let number = isControl ? (recorder.isPaused ? "▶" : "Ⅱ") : "\(hours)h \(minutes)m"
-        let heading = isControl ? "TRACKING" : (isApplication ? String((bundle ?? "SELECT APP").split(separator: ".").last ?? "APP").uppercased() : "TODAY")
+        let heading = isControl ? "TRACKING" : (isApplication ? String((bundle ?? "SELECT APP").split(separator: ".").last ?? "APP").uppercased() : key.action == "goal" ? "GOAL" : key.action == "graph" ? "7 DAYS" : period.uppercased())
         let tint: NSColor = recorder.isPaused ? .systemOrange : .systemCyan
         label(bitmap, String(heading.prefix(16)), y: 106, size: 11, color: tint)
-        bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
-        bitmap.setLineWidth(3)
-        bitmap.strokeEllipse(in: CGRect(x: 23, y: 23, width: 80, height: 80))
-        bitmap.setStrokeColor(tint.cgColor)
-        bitmap.setLineCap(.round)
-        bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 40,
-                      startAngle: phase, endAngle: phase + 0.45, clockwise: false)
-        bitmap.strokePath()
-        label(bitmap, number, y: 53, size: isControl ? 32 : 22, color: .white)
-        label(bitmap, recorder.isPaused ? "PAUSED" : (isControl ? "TAP TO PAUSE" : "ACTIVE TIME"),
-              y: 9, size: 9, color: tint)
+        if key.action == "goal" {
+            let goalPeriod = key.settings["goalPeriod"] as? String == "week" ? "week" : "today"
+            let target = max(15, min(10080, (key.settings["targetMinutes"] as? NSNumber)?.intValue ?? 480))
+            let current = recorder.totalSeconds(period: goalPeriod)
+            let fraction = min(1, current / Double(target * 60))
+            bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
+            bitmap.setLineWidth(7)
+            bitmap.strokeEllipse(in: CGRect(x: 24, y: 24, width: 78, height: 78))
+            bitmap.setStrokeColor(tint.cgColor)
+            bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 39,
+                          startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi * fraction, clockwise: true)
+            bitmap.strokePath()
+            label(bitmap, "\(Int((current / Double(target * 60) * 100).rounded()))%", y: 55, size: 25, color: .white)
+            label(bitmap, "\(Int(current / 60)) / \(target) MIN", y: 9, size: 9, color: tint)
+        } else if key.action == "graph" {
+            let history = recorder.dailyHistory()
+            let maximum = max(1, history.map(\.1).max() ?? 1)
+            for (index, day) in history.enumerated() {
+                let x = CGFloat(13 + index * 16)
+                let height = CGFloat(day.1 / maximum * 59)
+                bitmap.setFillColor(tint.cgColor)
+                bitmap.fill(CGRect(x: x, y: 29, width: 10, height: max(2, height)))
+            }
+            label(bitmap, number, y: 9, size: 13, color: .white)
+        } else {
+            bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
+            bitmap.setLineWidth(3)
+            bitmap.strokeEllipse(in: CGRect(x: 23, y: 23, width: 80, height: 80))
+            bitmap.setStrokeColor(tint.cgColor)
+            bitmap.setLineCap(.round)
+            bitmap.addArc(center: CGPoint(x: 63, y: 63), radius: 40,
+                          startAngle: phase, endAngle: phase + 0.45, clockwise: false)
+            bitmap.strokePath()
+            label(bitmap, number, y: 53, size: isControl ? 32 : 22, color: .white)
+            label(bitmap, recorder.isPaused ? "PAUSED" : (isControl ? "TAP TO PAUSE" : "ACTIVE TIME"),
+                  y: 9, size: 9, color: tint)
+        }
         guard let image = bitmap.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
