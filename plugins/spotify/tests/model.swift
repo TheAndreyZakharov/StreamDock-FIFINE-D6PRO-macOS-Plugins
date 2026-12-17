@@ -38,6 +38,16 @@ import AppKit
             let face = key.render(a,cover:image)!
             precondition(face.png(0) != face.png(0.9))
             images.insert(face.png(0)!)
+            let noBars = TrackKey(settings:["layout":layout,"enabled":true,"animateEqualizer":false]).render(a,cover:image)!
+            precondition(!noBars.drawsEqualizer)
+            precondition(NSBitmapImageRep(cgImage:noBars.base).tiffRepresentation ==
+                         NSBitmapImageRep(cgImage:face.base).tiffRepresentation)
+            precondition(noBars.png(0) != face.png(0))
+            if layout == "text" {
+                precondition(noBars.drawsGlyph && noBars.png(0) != noBars.png(0.9))
+            } else {
+                precondition(!noBars.drawsGlyph && noBars.motionMode == "off" && noBars.png(0) == noBars.png(0.9))
+            }
             let fallback = key.render(a,cover:nil)!
             let pixels = NSBitmapImageRep(cgImage:face.base)
             if layout != "text" {
@@ -48,7 +58,9 @@ import AppKit
         }
         precondition(images.count == 3)
         let disabled = TrackKey(settings:[:]).render(a,cover:image)!
+        let noBarsIdle = TrackKey(settings:["animateEqualizer":false]).render(a,cover:image)!
         precondition(disabled.action == "idle" && disabled.png(0) != disabled.png(0.75))
+        precondition(disabled.png(0.75) == noBarsIdle.png(0.75))
         let hidden = TrackKey(settings:["enabled":true,"hidePaused":true]).render(b,cover:image)!
         precondition(hidden.paused && hidden.action == "text")
         precondition(!TrackKey(settings:[:]).visible(a).hasTrack)

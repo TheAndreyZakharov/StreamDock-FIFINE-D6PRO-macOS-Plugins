@@ -206,6 +206,15 @@ import WebKit
               const menu=document.getElementById('layout');
               menu.value='text';menu.dispatchEvent(new Event('change'));
               if(!events.some(m=>m.payload?.settings?.layout==='text'))return 'Spotify layout missing';
+              const eq=document.getElementById('animateEqualizer');
+              if(!eq?.checked)return 'Spotify equalizer should default on';
+              eq.checked=false;eq.dispatchEvent(new Event('change'));
+              if(events.at(-1)?.payload?.settings?.animateEqualizer!==false ||
+                 events.at(-1)?.payload?.settings?.layout!==undefined)return 'Spotify equalizer update is not a partial setting';
+              inbound('didReceiveSettings',{settings:{animateEqualizer:false}});
+              if(eq.checked)return 'Spotify equalizer false did not restore';
+              eq.checked=true;eq.dispatchEvent(new Event('change'));
+              if(events.at(-1)?.payload?.settings?.animateEqualizer!==true)return 'Spotify equalizer did not re-enable';
             }
             const tabs=document.getElementById('deck-tabs');
             if(!tabs)return 'no tabs';
@@ -253,7 +262,11 @@ import WebKit
               return 'missing Russian synchronization controls';
             if(action.endsWith('.activity.control') && document.getElementById('hist-csv').textContent!=='Экспорт CSV')
               return 'missing Russian history controls';
+            if(action.endsWith('.spotify.track') && !document.getElementById('animateEqualizer').parentElement.textContent.includes('Анимация эквалайзера'))
+              return 'missing Russian Spotify equalizer label';
             choice.value='en';choice.dispatchEvent(new Event('change'));
+            if(action.endsWith('.spotify.track') && !document.getElementById('animateEqualizer').parentElement.textContent.includes('Equalizer animation'))
+              return 'missing English Spotify equalizer label';
             if(!tabs.textContent.includes('General'))return 'English round trip failed';
             tabs.querySelector('[data-tab=General]').click();
           }

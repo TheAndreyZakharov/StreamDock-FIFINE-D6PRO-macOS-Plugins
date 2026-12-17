@@ -7,6 +7,7 @@ function send(payload) {
 function display() {
   $('layout').value=settings.layout || 'combined';
   $('hidePaused').checked=!!settings.hidePaused;
+  $('animateEqualizer').checked=settings.animateEqualizer!==false;
   $('connect').textContent=settings.enabled?'Disconnect':'Connect Spotify';
   $('retry').hidden=!settings.enabled;
 }
@@ -39,3 +40,4 @@ $('connect').onclick=()=>change({enabled:!settings.enabled});
 $('retry').onclick=()=>send({retry:true});
 $('layout').onchange=e=>change({layout:e.target.value});
 $('hidePaused').onchange=e=>change({hidePaused:e.target.checked});
+$('animateEqualizer').onchange=e=>change({animateEqualizer:e.target.checked});

@@ -21,6 +21,7 @@ struct KeyFace {
     var liveCell: CGRect?
     var ring: [NSColor]?
     var drawsGlyph = true
+    var drawsEqualizer = true
 
     var motionMode: String { drawsGlyph ? style.motion : "off" }
 
@@ -367,14 +368,14 @@ struct KeyFace {
                 arc(0,0,18,t,t+3.8,a,w)
                 if paused {
                     for x: CGFloat in [-4,4] { line([p(x,-6),p(x,6)],white,4) }
-                } else {
+                } else if drawsEqualizer {
                     for i in -1...1 {
                         let x = CGFloat(i)*6
                         let h = 3+3*(1+cos(2*t+CGFloat(i)*1.6))
                         line([p(x,-h),p(x,h)],i == 0 ? white:b,3)
                     }
                 }
-            } else {
+            } else if drawsEqualizer {
                 // Flank the original cover. Never move, crop or paint over it.
                 let full = action == "cover"
                 let y: CGFloat = full ? -27 : -9

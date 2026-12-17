@@ -36,6 +36,7 @@ python3 -B plugins/audio/tests/toggle_protocol.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,KeyMotion}.swift \
   plugins/spotify/*.sdPlugin/helper/SpotifyReply.swift plugins/spotify/*.sdPlugin/native/NowPlaying.swift plugins/spotify/tests/model.swift -o "$TMPDIR/spotify-test"
 "$TMPDIR/spotify-test"
+bash plugins/spotify/tests/run_equalizer_test.sh
 bash plugins/calendar/tests/run_stats.sh
 python3 -B plugins/calendar/tests/snapshot_protocol.py
 python3 tests/protocol.py

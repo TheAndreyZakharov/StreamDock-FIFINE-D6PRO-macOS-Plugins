@@ -10,6 +10,22 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
     private let uuid: String, register: String
     private var keys: [String:TrackKey] = [:]
     private let cover = CoverSlot()
+    #if FIFINE_SPOTIFY_EQUALIZER_TEST
+    // Compiled only into the disposable SDK test executable.
+    private let fixture: (playback: Playback, cover: CGImage?)? = {
+        guard let data = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("spotify-fixture.json"))
+        else { return nil }
+        let image = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("spotify-fixture-cover.png"))
+        return (Playback.decode(data),image.flatMap(Artwork.thumbnail))
+    }()
+    #endif
+    private var currentCover: CGImage? {
+        #if FIFINE_SPOTIFY_EQUALIZER_TEST
+        return fixture?.cover
+        #else
+        return cover.image
+        #endif
+    }
     private var playback = Playback(state:"disabled")
     private var timer: Timer?
     private var reading = false
@@ -71,7 +87,7 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
         case "sendToPlugin","keyUp":
             guard var key = keys[context] else { return }
             if payload["requestPreview"] as? Bool == true {
-                if let data = key.render(playback,cover:cover.image)?.png(0) {
+                if let data = key.render(playback,cover:currentCover)?.png(0) {
                     status(context,["keyPreview":"data:image/png;base64," + data.base64EncodedString()])
                 }
                 return
@@ -97,6 +113,9 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func schedule() {
+        #if FIFINE_SPOTIFY_EQUALIZER_TEST
+        playback = fixture?.playback ?? Playback(state:"disabled")
+        #else
         guard DeckRuntime.isolated == nil, keys.values.contains(where:\.enabled) else {
             generation += 1
             timer?.invalidate()
@@ -109,6 +128,7 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
         timer = Timer.scheduledTimer(withTimeInterval:4,repeats:true) { [weak self] _ in self?.poll() }
         timer?.tolerance = 0.35
         poll()
+        #endif
     }
 
     private func poll() {
@@ -127,10 +147,12 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func renderAll() {
+        #if !FIFINE_SPOTIFY_EQUALIZER_TEST
         let wantsArt = keys.values.contains { $0.mode != "text" && $0.visible(playback).hasTrack }
         cover.update(playback,wanted:wantsArt) { [weak self] in self?.renderAll() }
+        #endif
         for (context,key) in keys {
-            if let face = key.render(playback,cover:cover.image) { motion.show(face,on:context) }
+            if let face = key.render(playback,cover:currentCover) { motion.show(face,on:context) }
             let visible = key.visible(playback)
             status(context,["status":visible.description,"statusCode":visible.state])
         }
@@ -144,5 +166,8 @@ func argument(_ name: String) -> String? {
 }
 guard let raw = argument("-port"), let port = UInt16(raw), port > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else { exit(1) }
+#if FIFINE_SPOTIFY_EQUALIZER_TEST
+guard DeckRuntime.isolated != nil else { exit(1) }
+#endif
 let plugin = SpotifyPlugin(port:port,uuid:uuid,register:event)
 withExtendedLifetime(plugin) { RunLoop.main.run() }

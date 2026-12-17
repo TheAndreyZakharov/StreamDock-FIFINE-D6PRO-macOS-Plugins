@@ -1,5 +1,9 @@
 # Spotify Now Playing changes
 
+## 0.2.2 · Development
+
+Add a per-key equalizer animation switch. Turning it off removes the level bars without changing the album art, text, playback, or other appearance options.
+
 ## 0.2.1 · Development
 
 Launch the signed Spotify helper independently of the hardened Control Deck process to restore the macOS Automation prompt. Add recovery instructions for denied permissions.

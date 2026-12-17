@@ -155,6 +155,7 @@ struct TrackKey {
         return Self.modes.contains(saved) ? saved : "combined"
     }
     var enabled: Bool { settings["enabled"] as? Bool == true }
+    var equalizer: Bool { settings["animateEqualizer"] as? Bool != false }
 
     func visible(_ playback:Playback) -> Playback {
         guard enabled else { return Playback(state:"disabled") }
@@ -201,6 +202,11 @@ struct TrackKey {
             }
         }
         guard let base = canvas.makeImage() else { return nil }
-        return KeyFace(base:base,family:.spotify,action:layout,style:style,paused:track.state == "paused" || track.state == "pausedHidden")
+        // On the cover layouts, the bars are the entire animated overlay.
+        // Text and idle still have their own ring or record; keep those.
+        return KeyFace(base:base,family:.spotify,action:layout,style:style,
+                       paused:track.state == "paused" || track.state == "pausedHidden",
+                       drawsGlyph:equalizer || layout == "text" || layout == "idle",
+                       drawsEqualizer:equalizer)
     }
 }

@@ -52,7 +52,7 @@ const DeckUI = (() => {
     ai_usage:{layout:'layout',window:'window'}, audio:{cycleKind:'cycleKind'},
     battery:{skipOffline:true}, calendar:{allDay:true,includeOngoing:true,includeOverdue:true},
     github:{layout:'layout',weeks:[4,12],sunday:true,longest:true,period:'period'},
-    media:{}, rgb:{}, spotify:{layout:'layout'}, system:{metric:'metric',autoRotate:true,interval:[3,60]},
+    media:{}, rgb:{}, spotify:{layout:'layout',animateEqualizer:true}, system:{metric:'metric',autoRotate:true,interval:[3,60]},
     weather:{metric:'metric',dayOffset:[0,6],unit:'unit',wind:'wind',hour:[0,23],hour12:true,
       inches:true,mmHg:true,carouselInterval:[3,60]}
   };
