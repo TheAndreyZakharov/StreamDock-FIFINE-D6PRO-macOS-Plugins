@@ -29,6 +29,8 @@ Use `./scripts/build.sh all` to build all ten plugins, `./scripts/package.sh all
 
 `python3 scripts/validate.py all` checks all ten manifests, 41 unique action IDs, 126 × 126 icons, inspector files, and arm64 native entrypoints. Packaging and installation run the same validation for each selected plugin.
 
+To remove one plugin, run `./scripts/uninstall.sh <plugin-name>`. It moves only that installed bundle to the user's Trash so it can be restored; saved settings, SQLite data, and Keychain items are retained. Restart FIFINE Control Deck to unload the plugin.
+
 To create an independent ZIP archive and SHA-256 file:
 
 ```sh
