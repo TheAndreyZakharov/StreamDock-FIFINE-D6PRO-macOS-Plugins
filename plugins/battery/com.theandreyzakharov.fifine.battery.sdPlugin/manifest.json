@@ -25,10 +25,10 @@
   "SDKVersion": 1,
   "Author": "TheAndreyZakharov",
   "Name": "Battery Monitor",
-  "Description": "Battery levels from macOS IOKit power sources.",
+  "Description": "Battery readings from Power Sources, HID and connected Bluetooth devices.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/battery",
-  "Version": "0.2.0",
+  "Version": "0.3.0",
   "OS": [{"Platform": "mac", "MinimumVersion": "14.0"}],
   "Software": {"MinimumVersion": "2.10"}
 }

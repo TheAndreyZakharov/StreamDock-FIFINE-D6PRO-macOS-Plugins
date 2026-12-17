@@ -1,7 +1,7 @@
 {
   "Actions": [
     {"Icon":"images/count.png","Name":"Contribution Count","States":[{"Image":"images/count.png"}],"Controllers":["Keypad"],"Tooltip":"GitHub contributions by period","UUID":"com.theandreyzakharov.fifine.github.count","PropertyInspectorPath":"inspector/index.html"},
-    {"Icon":"images/graph.png","Name":"Contribution Graph","States":[{"Image":"images/graph.png"}],"Controllers":["Keypad"],"Tooltip":"Last eight weeks of contributions","UUID":"com.theandreyzakharov.fifine.github.graph","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/graph.png","Name":"Contribution Graph","States":[{"Image":"images/graph.png"}],"Controllers":["Keypad"],"Tooltip":"Seven-week grid, total overlay or GitHub mark; contributions or commits","UUID":"com.theandreyzakharov.fifine.github.graph","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/streak.png","Name":"Contribution Streak","States":[{"Image":"images/streak.png"}],"Controllers":["Keypad"],"Tooltip":"Current or longest contribution streak","UUID":"com.theandreyzakharov.fifine.github.streak","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/overview.png","Name":"GitHub Overview","States":[{"Image":"images/overview.png"}],"Controllers":["Keypad"],"Tooltip":"Today, week and year contributions","UUID":"com.theandreyzakharov.fifine.github.overview","PropertyInspectorPath":"inspector/index.html"}
   ],
@@ -11,7 +11,7 @@
   "Description": "GraphQL contribution counts, graph and streak with Keychain token storage.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/github",
-  "Version": "0.2.0",
+  "Version": "0.3.0",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }

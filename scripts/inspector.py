@@ -7,13 +7,13 @@ sources = {
     'activity': 'Core Graphics • NSWorkspace • SQLite',
     'aiusage': 'Codex CLI • Local App Server',
     'audio': 'CoreAudio • System defaults',
-    'battery': 'IOKit • Power Sources • HID',
+    'battery': 'IOKit • HID • Connected Bluetooth',
     'calendar': 'EventKit • Calendar / Reminders permission',
     'github': 'GitHub GraphQL • Keychain',
     'media': 'ImageIO • AVFoundation',
     'rgb': 'D6 Pro HID • Experimental',
     'spotify': 'Spotify desktop • Automation • HTTPS artwork',
-    'system': 'Mach • IOKit • getifaddrs',
+    'system': 'Mach • IOKit • Optional HID temperatures • getifaddrs',
     'weather': 'Open-Meteo • HTTPS',
 }
 bundle = Path(sys.argv[1])

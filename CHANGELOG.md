@@ -1,6 +1,20 @@
 # Change log
 
-## Development series
+## LCD palettes and connected devices · Development
+
+- [Activity Tracker 0.4.0](plugins/activity/CHANGELOG.md): Keep white readouts on black with seven selectable palettes and optional Smooth motion.
+- [AI Usage Monitor 0.3.0](plugins/ai_usage/CHANGELOG.md): Apply the selected icon accent to ordinary limit rings; retain warning cues.
+- [Audio Switcher 0.5.0](plugins/audio/CHANGELOG.md): Match animated headphones, speakers, displays and microphones to configured or current routes; add per-key overrides.
+- [Battery Monitor 0.3.0](plugins/battery/CHANGELOG.md): Merge connected Bluetooth, HID and Power Sources reports, show accessories and their separate components, preserve old bindings and mark stale data.
+- [Calendar 0.3.0](plugins/calendar/CHANGELOG.md): Add seven LCD palettes and Smooth motion without changing EventKit access.
+- [GitHub Contributions 0.3.0](plugins/github/CHANGELOG.md): Add a default 7×7 graph, grid/overlay/logo views and opt-in daily commit-only GraphQL totals.
+- [Media Canvas 0.4.0](plugins/media/CHANGELOG.md): Identify missing and duplicate tile positions, choose setup colors and test two full-wall pixel reconstructions.
+- [RGB Controller 0.4.0](plugins/rgb/CHANGELOG.md): Match animated LCD glows to the actual preview colors without introducing HID writes.
+- [Spotify Now Playing 0.1.0](plugins/spotify/CHANGELOG.md): Add an opt-in macOS player helper, cover, text and combined modes, pause privacy and memory-only artwork.
+- [System Monitor 0.3.0](plugins/system/CHANGELOG.md): Add active, inactive, purgeable and estimated available memory, swap capacity, disk GiB, charging and optional named CPU/GPU temperatures.
+- [Weather 0.4.0](plugins/weather/CHANGELOG.md): Apply palettes, white readouts and Smooth motion to current conditions, metrics and forecasts.
+
+## Earlier development series
 
 Black LCD update: live motion for 36 native actions and five Weather actions, energy-aware native scheduling, reduced-motion support, bounded frame queues and an isolated preview capture. All 52 static fallbacks use pure black negative space. Media never draws the motion layer over the owner's content.
 

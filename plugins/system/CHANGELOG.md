@@ -1,5 +1,9 @@
 # System Monitor changes
 
+## 0.3.0 · Development
+
+Add active, inactive, purgeable and estimated available memory, swap capacity, disk GiB, charging and optional named CPU/GPU temperatures.
+
 ## 0.2.0 · Development
 
 Expose GPU, thermal state, wired and compressed RAM, swap and battery telemetry where available.

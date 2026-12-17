@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.3.0 · Development
+
+Merge connected Bluetooth, HID and Power Sources reports, show accessories and their separate components, preserve old bindings and mark stale data.
+
 ## 0.2.0 · Development
 
 Read published HID battery levels and expose offline filtering, ordering and low-battery thresholds.
