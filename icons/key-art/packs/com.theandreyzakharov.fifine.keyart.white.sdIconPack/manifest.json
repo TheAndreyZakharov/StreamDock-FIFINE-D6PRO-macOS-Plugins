@@ -1,0 +1,10 @@
+{
+  "Name": "FIFINE Key Art · White",
+  "Version": "1.0",
+  "Description": "Original black-background buttons for folders, navigation, apps and utilities.",
+  "Author": "Andrey Zakharov",
+  "URL": "https://github.com/TheAndreyZakharov/StreamDock-FIFINE-D6PRO-macOS-Plugins",
+  "Icon": "icon.png",
+  "Images": "icons",
+  "License": "license.txt"
+}

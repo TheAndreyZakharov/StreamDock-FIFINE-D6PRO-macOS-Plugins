@@ -1,0 +1,1832 @@
+[
+  {
+    "path": "navigation/page-prev.gif",
+    "name": "Previous page",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "page",
+      "prev"
+    ]
+  },
+  {
+    "path": "navigation/page-prev.png",
+    "name": "Previous page (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "page",
+      "prev"
+    ]
+  },
+  {
+    "path": "navigation/page-next.gif",
+    "name": "Next page",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "page",
+      "next"
+    ]
+  },
+  {
+    "path": "navigation/page-next.png",
+    "name": "Next page (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "page",
+      "next"
+    ]
+  },
+  {
+    "path": "navigation/scene-prev.gif",
+    "name": "Previous scene",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "scene",
+      "prev"
+    ]
+  },
+  {
+    "path": "navigation/scene-prev.png",
+    "name": "Previous scene (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "scene",
+      "prev"
+    ]
+  },
+  {
+    "path": "navigation/scene-next.gif",
+    "name": "Next scene",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "scene",
+      "next"
+    ]
+  },
+  {
+    "path": "navigation/scene-next.png",
+    "name": "Next scene (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "scene",
+      "next"
+    ]
+  },
+  {
+    "path": "navigation/scene-grid.gif",
+    "name": "Scene picker",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "scene",
+      "grid"
+    ]
+  },
+  {
+    "path": "navigation/scene-grid.png",
+    "name": "Scene picker (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "scene",
+      "grid"
+    ]
+  },
+  {
+    "path": "navigation/back.gif",
+    "name": "Back • ring",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "back"
+    ]
+  },
+  {
+    "path": "navigation/back.png",
+    "name": "Back • ring (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "back"
+    ]
+  },
+  {
+    "path": "navigation/back-compact.gif",
+    "name": "Back • bent arrow",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "back",
+      "compact"
+    ]
+  },
+  {
+    "path": "navigation/back-compact.png",
+    "name": "Back • bent arrow (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "back",
+      "compact"
+    ]
+  },
+  {
+    "path": "navigation/home.gif",
+    "name": "Home",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "home"
+    ]
+  },
+  {
+    "path": "navigation/home.png",
+    "name": "Home (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "home"
+    ]
+  },
+  {
+    "path": "navigation/up.gif",
+    "name": "Scroll up",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "up"
+    ]
+  },
+  {
+    "path": "navigation/up.png",
+    "name": "Scroll up (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "up"
+    ]
+  },
+  {
+    "path": "navigation/down.gif",
+    "name": "Scroll down",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "down"
+    ]
+  },
+  {
+    "path": "navigation/down.png",
+    "name": "Scroll down (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "down"
+    ]
+  },
+  {
+    "path": "navigation/menu.gif",
+    "name": "Menu",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "menu"
+    ]
+  },
+  {
+    "path": "navigation/menu.png",
+    "name": "Menu (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "menu"
+    ]
+  },
+  {
+    "path": "navigation/folder-open.gif",
+    "name": "Open any folder",
+    "tags": [
+      "Navigation",
+      "pink",
+      "animated",
+      "folder",
+      "open"
+    ]
+  },
+  {
+    "path": "navigation/folder-open.png",
+    "name": "Open any folder (still)",
+    "tags": [
+      "Navigation",
+      "pink",
+      "static",
+      "folder",
+      "open"
+    ]
+  },
+  {
+    "path": "folders/folder-battery.gif",
+    "name": "Folder • device batteries",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "battery"
+    ]
+  },
+  {
+    "path": "folders/folder-battery.png",
+    "name": "Folder • device batteries (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "battery"
+    ]
+  },
+  {
+    "path": "folders/folder-system.gif",
+    "name": "Folder • system metrics",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "system"
+    ]
+  },
+  {
+    "path": "folders/folder-system.png",
+    "name": "Folder • system metrics (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "system"
+    ]
+  },
+  {
+    "path": "folders/folder-calendar.gif",
+    "name": "Folder • calendar",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "calendar"
+    ]
+  },
+  {
+    "path": "folders/folder-calendar.png",
+    "name": "Folder • calendar (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "calendar"
+    ]
+  },
+  {
+    "path": "folders/folder-network.gif",
+    "name": "Folder • network & speed",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "network"
+    ]
+  },
+  {
+    "path": "folders/folder-network.png",
+    "name": "Folder • network & speed (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "network"
+    ]
+  },
+  {
+    "path": "folders/folder-audio.gif",
+    "name": "Folder • audio",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "audio"
+    ]
+  },
+  {
+    "path": "folders/folder-audio.png",
+    "name": "Folder • audio (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "audio"
+    ]
+  },
+  {
+    "path": "folders/folder-work.gif",
+    "name": "Folder • work",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "work"
+    ]
+  },
+  {
+    "path": "folders/folder-work.png",
+    "name": "Folder • work (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "work"
+    ]
+  },
+  {
+    "path": "folders/folder-study.gif",
+    "name": "Folder • study",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "study"
+    ]
+  },
+  {
+    "path": "folders/folder-study.png",
+    "name": "Folder • study (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "study"
+    ]
+  },
+  {
+    "path": "folders/folder-dev.gif",
+    "name": "Folder • development",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "dev"
+    ]
+  },
+  {
+    "path": "folders/folder-dev.png",
+    "name": "Folder • development (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "dev"
+    ]
+  },
+  {
+    "path": "folders/folder-media.gif",
+    "name": "Folder • media",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "media"
+    ]
+  },
+  {
+    "path": "folders/folder-media.png",
+    "name": "Folder • media (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "media"
+    ]
+  },
+  {
+    "path": "folders/folder-games.gif",
+    "name": "Folder • games",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "games"
+    ]
+  },
+  {
+    "path": "folders/folder-games.png",
+    "name": "Folder • games (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "games"
+    ]
+  },
+  {
+    "path": "folders/folder-home.gif",
+    "name": "Folder • smart home",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "home"
+    ]
+  },
+  {
+    "path": "folders/folder-home.png",
+    "name": "Folder • smart home (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "home"
+    ]
+  },
+  {
+    "path": "folders/folder-security.gif",
+    "name": "Folder • security & VPN",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "security"
+    ]
+  },
+  {
+    "path": "folders/folder-security.png",
+    "name": "Folder • security & VPN (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "security"
+    ]
+  },
+  {
+    "path": "folders/folder-server.gif",
+    "name": "Folder • servers",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "server"
+    ]
+  },
+  {
+    "path": "folders/folder-server.png",
+    "name": "Folder • servers (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "server"
+    ]
+  },
+  {
+    "path": "folders/folder-automation.gif",
+    "name": "Folder • automation",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "automation"
+    ]
+  },
+  {
+    "path": "folders/folder-automation.png",
+    "name": "Folder • automation (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "automation"
+    ]
+  },
+  {
+    "path": "folders/folder-apps.gif",
+    "name": "Folder • apps",
+    "tags": [
+      "Folders",
+      "pink",
+      "animated",
+      "folder",
+      "apps"
+    ]
+  },
+  {
+    "path": "folders/folder-apps.png",
+    "name": "Folder • apps (still)",
+    "tags": [
+      "Folders",
+      "pink",
+      "static",
+      "folder",
+      "apps"
+    ]
+  },
+  {
+    "path": "device/vpn-on.gif",
+    "name": "VPN on • shield + check",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "vpn",
+      "on"
+    ]
+  },
+  {
+    "path": "device/vpn-on.png",
+    "name": "VPN on • shield + check (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "vpn",
+      "on"
+    ]
+  },
+  {
+    "path": "device/vpn-off.gif",
+    "name": "VPN off • crossed shield",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "vpn",
+      "off"
+    ]
+  },
+  {
+    "path": "device/vpn-off.png",
+    "name": "VPN off • crossed shield (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "vpn",
+      "off"
+    ]
+  },
+  {
+    "path": "device/settings.gif",
+    "name": "Settings",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "settings"
+    ]
+  },
+  {
+    "path": "device/settings.png",
+    "name": "Settings (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "settings"
+    ]
+  },
+  {
+    "path": "device/server.gif",
+    "name": "Server",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "server"
+    ]
+  },
+  {
+    "path": "device/server.png",
+    "name": "Server (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "server"
+    ]
+  },
+  {
+    "path": "device/battery.gif",
+    "name": "Battery",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "battery"
+    ]
+  },
+  {
+    "path": "device/battery.png",
+    "name": "Battery (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "battery"
+    ]
+  },
+  {
+    "path": "device/monitor.gif",
+    "name": "Activity Monitor",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "monitor"
+    ]
+  },
+  {
+    "path": "device/monitor.png",
+    "name": "Activity Monitor (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "monitor"
+    ]
+  },
+  {
+    "path": "device/cpu.gif",
+    "name": "CPU",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "cpu"
+    ]
+  },
+  {
+    "path": "device/cpu.png",
+    "name": "CPU (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "cpu"
+    ]
+  },
+  {
+    "path": "device/memory.gif",
+    "name": "Memory / RAM",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "memory"
+    ]
+  },
+  {
+    "path": "device/memory.png",
+    "name": "Memory / RAM (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "memory"
+    ]
+  },
+  {
+    "path": "device/network.gif",
+    "name": "Network",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "network"
+    ]
+  },
+  {
+    "path": "device/network.png",
+    "name": "Network (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "network"
+    ]
+  },
+  {
+    "path": "device/bandwidth.gif",
+    "name": "Bandwidth",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "bandwidth"
+    ]
+  },
+  {
+    "path": "device/bandwidth.png",
+    "name": "Bandwidth (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "bandwidth"
+    ]
+  },
+  {
+    "path": "device/thermometer.gif",
+    "name": "Thermometer",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "thermometer"
+    ]
+  },
+  {
+    "path": "device/thermometer.png",
+    "name": "Thermometer (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "thermometer"
+    ]
+  },
+  {
+    "path": "device/wifi.gif",
+    "name": "Wi-Fi",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "wifi"
+    ]
+  },
+  {
+    "path": "device/wifi.png",
+    "name": "Wi-Fi (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "wifi"
+    ]
+  },
+  {
+    "path": "device/bluetooth.gif",
+    "name": "Bluetooth",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "bluetooth"
+    ]
+  },
+  {
+    "path": "device/bluetooth.png",
+    "name": "Bluetooth (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "bluetooth"
+    ]
+  },
+  {
+    "path": "device/headphones.gif",
+    "name": "Headphones",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "headphones"
+    ]
+  },
+  {
+    "path": "device/headphones.png",
+    "name": "Headphones (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "headphones"
+    ]
+  },
+  {
+    "path": "device/speaker.gif",
+    "name": "Speaker",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "speaker"
+    ]
+  },
+  {
+    "path": "device/speaker.png",
+    "name": "Speaker (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "speaker"
+    ]
+  },
+  {
+    "path": "device/mic.gif",
+    "name": "Microphone",
+    "tags": [
+      "Device and network",
+      "pink",
+      "animated",
+      "mic"
+    ]
+  },
+  {
+    "path": "device/mic.png",
+    "name": "Microphone (still)",
+    "tags": [
+      "Device and network",
+      "pink",
+      "static",
+      "mic"
+    ]
+  },
+  {
+    "path": "apps/siri.gif",
+    "name": "Siri",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "siri"
+    ]
+  },
+  {
+    "path": "apps/siri.png",
+    "name": "Siri (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "siri"
+    ]
+  },
+  {
+    "path": "apps/assistant.gif",
+    "name": "Assistant",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "assistant"
+    ]
+  },
+  {
+    "path": "apps/assistant.png",
+    "name": "Assistant (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "assistant"
+    ]
+  },
+  {
+    "path": "apps/maps.gif",
+    "name": "Maps",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "maps"
+    ]
+  },
+  {
+    "path": "apps/maps.png",
+    "name": "Maps (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "maps"
+    ]
+  },
+  {
+    "path": "apps/calendar.gif",
+    "name": "Calendar",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "calendar"
+    ]
+  },
+  {
+    "path": "apps/calendar.png",
+    "name": "Calendar (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "calendar"
+    ]
+  },
+  {
+    "path": "apps/reminders.gif",
+    "name": "Reminders",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "reminders"
+    ]
+  },
+  {
+    "path": "apps/reminders.png",
+    "name": "Reminders (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "reminders"
+    ]
+  },
+  {
+    "path": "apps/notes.gif",
+    "name": "Notes",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "notes"
+    ]
+  },
+  {
+    "path": "apps/notes.png",
+    "name": "Notes (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "notes"
+    ]
+  },
+  {
+    "path": "apps/clock.gif",
+    "name": "Clock / timer",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "clock"
+    ]
+  },
+  {
+    "path": "apps/clock.png",
+    "name": "Clock / timer (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "clock"
+    ]
+  },
+  {
+    "path": "apps/mail.gif",
+    "name": "Mail",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "mail"
+    ]
+  },
+  {
+    "path": "apps/mail.png",
+    "name": "Mail (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "mail"
+    ]
+  },
+  {
+    "path": "apps/messages.gif",
+    "name": "Messages",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "messages"
+    ]
+  },
+  {
+    "path": "apps/messages.png",
+    "name": "Messages (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "messages"
+    ]
+  },
+  {
+    "path": "apps/telegram.gif",
+    "name": "Telegram",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "telegram"
+    ]
+  },
+  {
+    "path": "apps/telegram.png",
+    "name": "Telegram (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "telegram"
+    ]
+  },
+  {
+    "path": "apps/discord.gif",
+    "name": "Discord",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "discord"
+    ]
+  },
+  {
+    "path": "apps/discord.png",
+    "name": "Discord (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "discord"
+    ]
+  },
+  {
+    "path": "apps/slack.gif",
+    "name": "Slack",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "slack"
+    ]
+  },
+  {
+    "path": "apps/slack.png",
+    "name": "Slack (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "slack"
+    ]
+  },
+  {
+    "path": "apps/browser.gif",
+    "name": "Browser",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "browser"
+    ]
+  },
+  {
+    "path": "apps/browser.png",
+    "name": "Browser (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "browser"
+    ]
+  },
+  {
+    "path": "apps/safari.gif",
+    "name": "Safari",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "safari"
+    ]
+  },
+  {
+    "path": "apps/safari.png",
+    "name": "Safari (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "safari"
+    ]
+  },
+  {
+    "path": "apps/chrome.gif",
+    "name": "Chrome",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "chrome"
+    ]
+  },
+  {
+    "path": "apps/chrome.png",
+    "name": "Chrome (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "chrome"
+    ]
+  },
+  {
+    "path": "apps/firefox.gif",
+    "name": "Firefox",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "firefox"
+    ]
+  },
+  {
+    "path": "apps/firefox.png",
+    "name": "Firefox (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "firefox"
+    ]
+  },
+  {
+    "path": "apps/finder.gif",
+    "name": "Finder",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "finder"
+    ]
+  },
+  {
+    "path": "apps/finder.png",
+    "name": "Finder (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "finder"
+    ]
+  },
+  {
+    "path": "apps/files.gif",
+    "name": "Files",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "files"
+    ]
+  },
+  {
+    "path": "apps/files.png",
+    "name": "Files (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "files"
+    ]
+  },
+  {
+    "path": "apps/terminal.gif",
+    "name": "Terminal",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "terminal"
+    ]
+  },
+  {
+    "path": "apps/terminal.png",
+    "name": "Terminal (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "terminal"
+    ]
+  },
+  {
+    "path": "apps/code.gif",
+    "name": "Code editor",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "code"
+    ]
+  },
+  {
+    "path": "apps/code.png",
+    "name": "Code editor (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "code"
+    ]
+  },
+  {
+    "path": "apps/vscode.gif",
+    "name": "VS Code",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "vscode"
+    ]
+  },
+  {
+    "path": "apps/vscode.png",
+    "name": "VS Code (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "vscode"
+    ]
+  },
+  {
+    "path": "apps/github.gif",
+    "name": "GitHub",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "github"
+    ]
+  },
+  {
+    "path": "apps/github.png",
+    "name": "GitHub (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "github"
+    ]
+  },
+  {
+    "path": "apps/docker.gif",
+    "name": "Docker",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "docker"
+    ]
+  },
+  {
+    "path": "apps/docker.png",
+    "name": "Docker (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "docker"
+    ]
+  },
+  {
+    "path": "apps/music.gif",
+    "name": "Music",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "music"
+    ]
+  },
+  {
+    "path": "apps/music.png",
+    "name": "Music (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "music"
+    ]
+  },
+  {
+    "path": "apps/spotify.gif",
+    "name": "Spotify",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "spotify"
+    ]
+  },
+  {
+    "path": "apps/spotify.png",
+    "name": "Spotify (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "spotify"
+    ]
+  },
+  {
+    "path": "apps/podcasts.gif",
+    "name": "Podcasts",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "podcasts"
+    ]
+  },
+  {
+    "path": "apps/podcasts.png",
+    "name": "Podcasts (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "podcasts"
+    ]
+  },
+  {
+    "path": "apps/camera.gif",
+    "name": "Camera",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "camera"
+    ]
+  },
+  {
+    "path": "apps/camera.png",
+    "name": "Camera (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "camera"
+    ]
+  },
+  {
+    "path": "apps/video.gif",
+    "name": "Video call",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "video"
+    ]
+  },
+  {
+    "path": "apps/video.png",
+    "name": "Video call (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "video"
+    ]
+  },
+  {
+    "path": "apps/zoom.gif",
+    "name": "Zoom",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "zoom"
+    ]
+  },
+  {
+    "path": "apps/zoom.png",
+    "name": "Zoom (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "zoom"
+    ]
+  },
+  {
+    "path": "apps/photos.gif",
+    "name": "Photos",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "photos"
+    ]
+  },
+  {
+    "path": "apps/photos.png",
+    "name": "Photos (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "photos"
+    ]
+  },
+  {
+    "path": "apps/obs.gif",
+    "name": "OBS Studio",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "obs"
+    ]
+  },
+  {
+    "path": "apps/obs.png",
+    "name": "OBS Studio (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "obs"
+    ]
+  },
+  {
+    "path": "apps/youtube.gif",
+    "name": "YouTube",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "youtube"
+    ]
+  },
+  {
+    "path": "apps/youtube.png",
+    "name": "YouTube (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "youtube"
+    ]
+  },
+  {
+    "path": "apps/weather.gif",
+    "name": "Weather",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "weather"
+    ]
+  },
+  {
+    "path": "apps/weather.png",
+    "name": "Weather (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "weather"
+    ]
+  },
+  {
+    "path": "apps/focus.gif",
+    "name": "Focus",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "focus"
+    ]
+  },
+  {
+    "path": "apps/focus.png",
+    "name": "Focus (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "focus"
+    ]
+  },
+  {
+    "path": "apps/lock.gif",
+    "name": "Lock",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "lock"
+    ]
+  },
+  {
+    "path": "apps/lock.png",
+    "name": "Lock (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "lock"
+    ]
+  },
+  {
+    "path": "apps/cloud.gif",
+    "name": "Cloud",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "cloud"
+    ]
+  },
+  {
+    "path": "apps/cloud.png",
+    "name": "Cloud (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "cloud"
+    ]
+  },
+  {
+    "path": "apps/download.gif",
+    "name": "Download",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "download"
+    ]
+  },
+  {
+    "path": "apps/download.png",
+    "name": "Download (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "download"
+    ]
+  },
+  {
+    "path": "apps/upload.gif",
+    "name": "Upload",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "upload"
+    ]
+  },
+  {
+    "path": "apps/upload.png",
+    "name": "Upload (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "upload"
+    ]
+  },
+  {
+    "path": "apps/search.gif",
+    "name": "Search",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "search"
+    ]
+  },
+  {
+    "path": "apps/search.png",
+    "name": "Search (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "search"
+    ]
+  },
+  {
+    "path": "apps/trash.gif",
+    "name": "Trash",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "trash"
+    ]
+  },
+  {
+    "path": "apps/trash.png",
+    "name": "Trash (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "trash"
+    ]
+  },
+  {
+    "path": "apps/calculator.gif",
+    "name": "Calculator",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "calculator"
+    ]
+  },
+  {
+    "path": "apps/calculator.png",
+    "name": "Calculator (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "calculator"
+    ]
+  },
+  {
+    "path": "apps/books.gif",
+    "name": "Books",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "books"
+    ]
+  },
+  {
+    "path": "apps/books.png",
+    "name": "Books (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "books"
+    ]
+  },
+  {
+    "path": "apps/game.gif",
+    "name": "Games",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "game"
+    ]
+  },
+  {
+    "path": "apps/game.png",
+    "name": "Games (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "game"
+    ]
+  },
+  {
+    "path": "apps/smart-home.gif",
+    "name": "Smart Home",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "smart",
+      "home"
+    ]
+  },
+  {
+    "path": "apps/smart-home.png",
+    "name": "Smart Home (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "smart",
+      "home"
+    ]
+  },
+  {
+    "path": "apps/automation.gif",
+    "name": "Automation",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "automation"
+    ]
+  },
+  {
+    "path": "apps/automation.png",
+    "name": "Automation (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "automation"
+    ]
+  },
+  {
+    "path": "apps/tools.gif",
+    "name": "Tools",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "animated",
+      "tools"
+    ]
+  },
+  {
+    "path": "apps/tools.png",
+    "name": "Tools (still)",
+    "tags": [
+      "Apps and utilities",
+      "pink",
+      "static",
+      "tools"
+    ]
+  }
+]
