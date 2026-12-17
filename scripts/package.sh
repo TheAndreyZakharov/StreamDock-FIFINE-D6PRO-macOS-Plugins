@@ -32,6 +32,7 @@ if [[ ${#bundles[@]} -ne 1 || ! -f "${bundles[0]}/manifest.json" ]]; then
 fi
 
 bash "$repo_root/scripts/build.sh" "$plugin_name"
+python3 "$repo_root/scripts/validate.py" "$plugin_name"
 
 mkdir -p "$repo_root/dist"
 archive="$repo_root/dist/$plugin_name-macOS-arm64.zip"

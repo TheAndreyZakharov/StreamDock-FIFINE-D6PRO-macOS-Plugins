@@ -27,6 +27,8 @@ Replace `weather` with a folder name from the table. Restart FIFINE Control Deck
 
 Use `./scripts/build.sh all` to build all ten plugins, `./scripts/package.sh all` to create ten separate archives, or `./scripts/install.sh all` to install the full set. RGB Controller is experimental: one color command was visually confirmed on the attached D6 Pro, while its Control Deck key actions and animations still need physical checks.
 
+`python3 scripts/validate.py all` checks all ten manifests, 41 unique action IDs, 126 × 126 icons, inspector files, and arm64 native entrypoints. Packaging and installation run the same validation for each selected plugin.
+
 To create an independent ZIP archive and SHA-256 file:
 
 ```sh
