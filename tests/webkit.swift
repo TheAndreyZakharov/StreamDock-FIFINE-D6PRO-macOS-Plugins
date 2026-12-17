@@ -27,8 +27,8 @@ import WebKit
             }
             print("WebKit \(plugin) OK")
         }
-        precondition(total == 42)
-        print("42 inspectors and 5 weather actions OK")
+        precondition(total == 43)
+        print("43 inspectors and 5 weather actions OK")
     }
 
     @MainActor static func check(_ file:URL, action:String, isPlugin:Bool) async throws {
@@ -134,6 +134,23 @@ import WebKit
               const retention=document.getElementById('retention');
               retention.value='30';retention.dispatchEvent(new Event('change'));
               if(events.at(-1)?.payload?.days!==30)return 'history retention change missing';
+            }
+            if(action.endsWith('.audio.toggleOutput')){
+              const devices=[{uid:'h',name:'DAC',output:true,isDefaultOutput:true},
+                             {uid:'s',name:'DAC',output:true},
+                             {uid:'mic',name:'Microphone',input:true,output:false}];
+              const update=()=>inbound('sendToPropertyInspector',{action:'toggleOutput',devices});
+              update();
+              const h=document.getElementById('headphonesUID'),s=document.getElementById('speakersUID');
+              if(document.getElementById('toggle').hidden || !document.getElementById('cycles').hidden)return 'Wrong audio controls';
+              if(h.options.length!==3 || s.options.length!==3)return 'Wrong output device list';
+              h.value='h';h.dispatchEvent(new Event('change'));update();
+              if(!s.querySelector('[value="h"]').disabled)return 'Duplicate output allowed';
+              s.value='s';s.dispatchEvent(new Event('change'));
+              if(!events.some(m=>m.payload?.settings?.headphonesUID==='h') ||
+                 !events.some(m=>m.payload?.settings?.speakersUID==='s'))return 'Output role UID not saved';
+              inbound('sendToPropertyInspector',{keyPreview:'data:image/png;base64,placeholder'});
+              if(s.value!=='s'||h.options.length!==3)return 'Preview erased audio devices';
             }
             if(action.endsWith('.spotify.track')){
               document.getElementById('connect').click();

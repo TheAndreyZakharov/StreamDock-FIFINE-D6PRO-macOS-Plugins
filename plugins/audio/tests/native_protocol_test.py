@@ -59,7 +59,7 @@ with socket.socket() as server:
             connection.sendall(('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n'
                                 'Connection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n').encode())
             assert read_frame(connection) == {'event': 'registerPlugin', 'uuid': 'test-plugin'}
-            for action in ('selectInput', 'selectOutput', 'cycleOutput', 'profile', 'lockInput', 'status'):
+            for action in ('selectInput', 'selectOutput', 'cycleOutput', 'toggleOutput', 'profile', 'lockInput', 'status'):
                 context = 'key-' + action
                 write_frame(connection, {
                     'event': 'willAppear', 'context': context,

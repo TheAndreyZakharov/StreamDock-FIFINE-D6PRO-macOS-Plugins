@@ -1,5 +1,9 @@
 # Audio Switcher changes
 
+## 0.7.0 · Development
+
+Add a dedicated two-output switch with explicit headphones and speakers bindings. Animate the active role and confirm routing before reporting success.
+
 ## 0.6.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

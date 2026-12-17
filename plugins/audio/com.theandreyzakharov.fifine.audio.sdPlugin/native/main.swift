@@ -3,7 +3,7 @@ import CoreText
 import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.audio."
-private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "profile", "lockInput", "status"]
+private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "toggleOutput", "profile", "lockInput", "status"]
 
 struct AudioKey {
     var action: String
@@ -16,6 +16,8 @@ struct AudioKey {
         return ["input", "systemOutput"].contains(value) ? value : "output"
     }
     var locked = false
+    var switchRevision = UUID()
+    var switchingTo: String? = nil
 }
 
 final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
@@ -29,6 +31,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     private var contexts: [String: AudioKey] = [:]
     private var inspectorContexts: Set<String> = []
     private var devices: [AudioDeviceInfo] = []
+    private var fixture: [AudioDeviceInfo]?
     private let registry = DeckRuntime.home.appendingPathComponent("Library/Application Support/FIFINEPluginSuite/audio-devices.json")
     private var known: [String: AudioDeviceInfo] = [:]
     private var observer: AudioDeviceObserver?
@@ -43,6 +46,10 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         self.uuid = uuid
         self.registerEvent = registerEvent
         super.init()
+        if DeckRuntime.isolated != nil,
+           let data = try? Data(contentsOf: DeckRuntime.home.appendingPathComponent("audio-fixture.json")) {
+            fixture = try? JSONDecoder().decode([AudioDeviceInfo].self, from: data)
+        }
         if let data = try? Data(contentsOf: registry) {
             known = (try? JSONDecoder().decode([String: AudioDeviceInfo].self, from: data)) ?? [:]
         }
@@ -88,7 +95,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func refresh() {
-        devices = DeckRuntime.isolated == nil ? AudioDevices.list() : []
+        devices = DeckRuntime.isolated == nil ? AudioDevices.list() : (fixture ?? [])
         var changed = false
         for device in devices {
             if let old = known[device.uid], old.name == device.name, old.input == device.input,
@@ -133,7 +140,11 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         case "didReceiveSettings":
             guard var key = contexts[context] else { return }
             let old = key.settings["uid"] as? String
+            let previousPair = OutputPair(key.settings)
             key.settings = payload["settings"] as? [String: Any] ?? [:]
+            if key.action == "toggleOutput", previousPair != OutputPair(key.settings) {
+                key.switchingTo = nil; key.message = ""
+            }
             if key.action == "lockInput", key.locked, old != (key.settings["uid"] as? String) {
                 key.locked = false; key.message = "Lock off after settings change"
                 lockContext = nil; restorePending = false; restoreGeneration += 1
@@ -141,7 +152,10 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             contexts[context] = key
             draw(context)
             sendStatus(context)
-        case "keyUp": if DeckRuntime.isolated == nil { activate(context) }
+        case "keyUp":
+            if contexts[context]?.action == "toggleOutput" {
+                if DeckRuntime.isolated == nil || fixture != nil { toggleOutput(context) }
+            } else if DeckRuntime.isolated == nil { activate(context) }
         case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context)
         case "propertyInspectorDidDisappear": inspectorContexts.remove(context)
         case "sendToPlugin":
@@ -149,7 +163,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             inspectorContexts.insert(context)
             if let settings = payload["settings"] as? [String: Any] {
                 let old = key.settings["uid"] as? String
+                let previousPair = OutputPair(key.settings)
                 key.settings.merge(settings) { _, new in new }
+                if key.action == "toggleOutput", previousPair != OutputPair(key.settings) { key.switchingTo = nil }
                 if key.action == "lockInput", key.locked, (key.settings["uid"] as? String) != old {
                     key.locked = false
                     lockContext = nil
@@ -220,6 +236,62 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                 self.draw(context)
                 self.sendStatus(context)
             }
+        }
+    }
+
+    private func toggleOutput(_ context: String) {
+        guard var key = contexts[context], key.switchingTo == nil else { return }
+        // Read the current route at the time of the press. The last painted
+        // frame may predate a physical disconnect or a macOS route change.
+        devices = DeckRuntime.isolated == nil ? AudioDevices.list() : (fixture ?? [])
+        let destination = OutputPair(key.settings).destination(in:devices)
+        switch destination {
+        case .unconfigured: key.message = "Choose two different outputs"
+        case .unavailable: key.message = "Other output unavailable"
+        case .output(let uid):
+            if selectToggleOutput(uid) {
+                key.message = "Switching…"
+                key.switchingTo = uid
+                key.switchRevision = UUID()
+            } else { key.message = "Device unavailable" }
+        }
+        contexts[context] = key
+        draw(context); sendStatus(context)
+        if key.switchingTo != nil {
+            confirmOutput(context, revision:key.switchRevision, deadline:ProcessInfo.processInfo.systemUptime + 4)
+        }
+        DispatchQueue.main.asyncAfter(deadline:.now() + 8) { [weak self] in
+            self?.draw(context); self?.sendStatus(context)
+        }
+    }
+
+    private func selectToggleOutput(_ uid: String) -> Bool {
+        if DeckRuntime.isolated == nil { return AudioDevices.select(uid:uid,kind:"output") }
+        guard let fixture, fixture.contains(where:{ $0.uid == uid && $0.output }) else { return false }
+        // Offline protocol tests update only the in-memory fixture.
+        self.fixture = fixture.map {
+            AudioDeviceInfo(uid:$0.uid, name:$0.name, input:$0.input, output:$0.output, transport:$0.transport,
+                            isDefaultInput:$0.isDefaultInput, isDefaultOutput:$0.uid == uid,
+                            isDefaultSystemOutput:$0.isDefaultSystemOutput, outputTerminal:$0.outputTerminal)
+        }
+        return true
+    }
+
+    private func confirmOutput(_ context: String, revision: UUID, deadline: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline:.now() + 0.2) { [weak self] in
+            guard let self, var key = self.contexts[context],
+                  key.switchRevision == revision, let uid = key.switchingTo else { return }
+            self.refresh()
+            let active = self.devices.contains { $0.uid == uid && $0.isDefaultOutput }
+            let available = self.devices.contains { $0.uid == uid && $0.output }
+            if !active && available && ProcessInfo.processInfo.systemUptime < deadline {
+                self.confirmOutput(context,revision:revision,deadline:deadline)
+                return
+            }
+            key.switchingTo = nil
+            key.message = active ? "Active" : (available ? "Switch not confirmed" : "Device unavailable")
+            self.contexts[context] = key
+            self.draw(context); self.sendStatus(context)
         }
     }
 
@@ -363,7 +435,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
              "output": device.output, "isDefaultInput": device.isDefaultInput,
              "isDefaultOutput": device.isDefaultOutput,
              "isDefaultSystemOutput": device.isDefaultSystemOutput,
-             "volume": device.output ? (AudioDevices.outputVolume(uid: device.uid) as Any? ?? NSNull()) : NSNull()]
+             "volume": device.output && DeckRuntime.isolated == nil ? (AudioDevices.outputVolume(uid: device.uid) as Any? ?? NSNull()) : NSNull()]
         }
         let live = Set(devices.map(\.uid))
         for device in known.values.filter({ !live.contains($0.uid) }).sorted(by: { $0.name < $1.name }) {
@@ -371,8 +443,13 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                            "output": device.output, "offline": true, "isDefaultInput": false,
                            "isDefaultOutput": false, "isDefaultSystemOutput": false])
         }
+        var payload: [String: Any] = ["action": key.action, "devices": values, "message": key.currentMessage]
+        if key.action == "toggleOutput" {
+            let current = devices.first { $0.isDefaultOutput && $0.output }
+            payload["activeOutputGlyph"] = OutputPair(key.settings).glyph(for:current)?.rawValue ?? ""
+        }
         send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
-              "payload": ["action": key.action, "devices": values, "message": key.currentMessage]])
+              "payload": payload])
     }
 
     private func draw(_ context: String) {
@@ -413,6 +490,17 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             equipment = key.cycleKind == "input" ? .microphone : output(current)
             main = current?.name ?? "NO DEVICE"
             footer = "TAP TO SWITCH"
+        case "toggleOutput":
+            let pair = OutputPair(key.settings)
+            let current = devices.first { $0.isDefaultOutput && $0.output }
+            equipment = pair.glyph(for:current)
+            heading = "AUDIO OUTPUT"
+            main = current?.name ?? "NO OUTPUT"
+            switch pair.destination(in:devices) {
+            case .unconfigured: footer = "SET BOTH OUTPUTS"
+            case .unavailable: footer = "OUTPUT OFFLINE"
+            case .output(let uid): footer = uid == pair.headphones ? "TAP FOR HEADPHONES" : "TAP FOR SPEAKERS"
+            }
         case "lockInput":
             let uid = key.settings["uid"] as? String ?? ""
             heading = "MIC LOCK"

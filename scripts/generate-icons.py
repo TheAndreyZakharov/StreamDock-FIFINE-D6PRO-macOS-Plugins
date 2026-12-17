@@ -235,6 +235,17 @@ def icon(family, symbol, variant=None):
             cycle()
             for x,h in [(52,7),(63,16),(74,11)]:
                 stroke([(x,63-h),(x,63+h)],PAPER,6)
+        elif c == 'toggle':
+            arc(36,64,22,180,360,PAPER,5)
+            rect(13,60,25,80,a,5)
+            rect(47,60,59,80,a,5)
+            rect(77,41,106,81,b,6)
+            circle(91.5,68,8,INK)
+            circle(91.5,52,3,PAPER)
+            stroke([(40,29),(79,29)],a,5)
+            stroke([(72,22),(79,29),(72,36)],a,5)
+            stroke([(84,96),(45,96)],b,5)
+            stroke([(52,89),(45,96),(52,103)],b,5)
         elif c == 'profile':
             for i,position in enumerate([47,79,55]):
                 y=39+i*24
@@ -430,11 +441,13 @@ def entries(folder):
 
 def sheet(rows):
     # Labels belong to the documentation only, never the plugin bitmaps.
-    sheet = Image.new('RGB',(1130,1904),'#080c14')
+    width = max(1130, 62 + 154 * max(len(row)-1 for _,row in rows) + SIZE)
+    sheet = Image.new('RGB',(width,1904),'#080c14')
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',14)
     heading = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',27)
-    draw.text((33,24),'D6 PRO     /     BLACK     /     11 PLUGINS     +     42 ACTIONS',font=heading,fill=PAPER)
+    action_count = sum(len(row)-1 for _,row in rows)
+    draw.text((33,24),f'D6 PRO     /     BLACK     /     {len(rows)} PLUGINS     +     {action_count} ACTIONS',font=heading,fill=PAPER)
     for i,(family,row) in enumerate(rows):
         y=82+i*164
         for j,(label,image) in enumerate(row):
@@ -442,7 +455,7 @@ def sheet(rows):
             sheet.paste(image,(x,y))
             if j==0:
                 draw.line((x+140,y+5,x+140,y+122),width=1,fill='#273542')
-            label=label.replace('Contribution ', '').replace('Codex ', '').replace('GitHub Contributions','GitHub')
+            label=label.replace('Contribution ', '').replace('Codex ', '').replace('GitHub Contributions','GitHub').replace('Headphones ↔ Speakers','Output Toggle')
             draw.text((x+63,y+141),label,font=font,anchor='mm',fill=PALETTE[family][0] if j==0 else '#bcc9d7')
     sheet.save(ROOT/'docs/ICONS.png')
 
@@ -490,7 +503,7 @@ def main():
         if family!='poc':
             rows.append((family,row))
     if args.family=='all':
-        assert len(seen)==54
+        assert len(seen)==55
         if not args.check:
             sheet(rows)
     print(('Verified' if args.check else 'Generated'),len(seen),'unique 126x126 icons and',sum(len(row) for _,row in rows)*7,'collection PNGs')

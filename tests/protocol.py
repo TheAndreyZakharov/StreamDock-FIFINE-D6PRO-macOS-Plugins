@@ -153,5 +153,5 @@ if __name__ == '__main__':
                 print(manifest['Name'], 'OK', flush=True)
         subprocess.run(['python3', str(ROOT / 'plugins/media/tests/native_protocol_test.py')],
                        env=dict(os.environ, FIFINE_ISOLATED_HOME=home), check=True, timeout=30)
-    assert count == 37
+    assert count == 38
     print(f'{count} native actions: registration, 126x126 PNGs, settings, previews and host loss OK')

@@ -1,4 +1,7 @@
 {
+  "No active output": "Нет активного выхода",
+  "Choose two different outputs. The key shows the active output and switches to the other one.": "Выберите два разных устройства вывода. Клавиша показывает активное устройство и переключает на другое.",
+  "Choose a device": "Выберите устройство",
   ". Air quality: CAMS ENSEMBLE / CAMS global via Open-Meteo.": ". Качество воздуха: CAMS ENSEMBLE / CAMS global через Open-Meteo.",
   "0 / 15 tiles connected": "Подключено плиток: 0 из 15",
   "1 FPS": "1 кадров/с",
@@ -205,6 +208,7 @@
   "Grid + total": "Сетка и число",
   "Grid only": "Только сетка",
   "Headphones": "Наушники",
+  "Headphones ↔ Speakers": "Наушники ↔ Колонки",
   "Hide event titles": "Скрывать названия событий",
   "Hide track while paused": "Скрывать трек на паузе",
   "High": "Высокий",
