@@ -1,41 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
+here=$(cd "$(dirname "$0")" && pwd)
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <plugin-name|all>" >&2
   exit 2
 fi
-
-plugin_name=$1
-repo_root=$(cd "$(dirname "$0")/.." && pwd)
-if [[ $plugin_name == all ]]; then
-  for plugin in "$repo_root"/plugins/*; do
-    [[ -d $plugin ]] || continue
-    shopt -s nullglob
-    bundles=("$plugin"/*.sdPlugin)
-    [[ ${#bundles[@]} -eq 1 ]] || continue
-    bash "$0" "$(basename "$plugin")"
-  done
-  exit 0
-fi
-if [[ ! $plugin_name =~ ^[a-z][a-z0-9_]*$ ]]; then
-  echo "Invalid plugin name: $plugin_name" >&2
-  exit 2
-fi
-plugin_dir="$repo_root/plugins/$plugin_name"
-shopt -s nullglob
-bundles=("$plugin_dir"/*.sdPlugin)
-
-if [[ ${#bundles[@]} -ne 1 || ! -f "${bundles[0]}/manifest.json" ]]; then
-  echo "Expected exactly one .sdPlugin bundle in $plugin_dir" >&2
-  exit 1
-fi
-
-bash "$repo_root/scripts/build.sh" "$plugin_name"
-python3 "$repo_root/scripts/validate.py" "$plugin_name"
-
-mkdir -p "$repo_root/dist"
-archive="$repo_root/dist/$plugin_name-macOS-arm64.zip"
-ditto -c -k --sequesterRsrc --keepParent "${bundles[0]}" "$archive"
-shasum -a 256 "$archive" > "$archive.sha256"
-echo "Packaged: $archive"
+bash "$here/build.sh" "$1"
+if [[ $1 != all ]]; then python3 "$here/validate.py" "$1"; fi
+python3 -B "$here/distribute.py" package "$1"
