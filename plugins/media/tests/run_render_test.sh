@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../../.." && pwd)
-test_dir=$(mktemp -d /tmp/fifine-media-test.XXXXXX)
+test_dir=$(mktemp -d "${TMPDIR:-/tmp}"/fifine-media-test.XXXXXX)
 trap 'rm -rf "$test_dir"' EXIT
 python3 - "$test_dir" <<'PY'
 from pathlib import Path

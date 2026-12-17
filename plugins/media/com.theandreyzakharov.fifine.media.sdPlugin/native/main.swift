@@ -20,8 +20,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private let library: URL
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
     private var tiles: [String: CanvasTile] = [:]
     private var groups: [String: CanvasGroup] = [:]
+    private var displayed: [String: Data] = [:]
     private var lastFrame: [String: Int] = [:]
     private var inspectorContexts: Set<String> = []
     private var lastPreview = Date()
@@ -29,7 +31,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
         self.registerEvent = registerEvent
-        library = FileManager.default.homeDirectoryForCurrentUser
+        library = DeckRuntime.home
             .appendingPathComponent("Library/Application Support/FIFINEPluginSuite/media-canvas", isDirectory: true)
         try? FileManager.default.createDirectory(at: library, withIntermediateDirectories: true)
         super.init()
@@ -45,6 +47,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
+        if object["event"] as? String == "setImage", let context = object["context"] as? String {
+            frames.submit(value, context: context, socket: socket)
+            return
+        }
         socket.send(.string(value)) { error in
             if let error { fputs("Media send: \(error)\n", stderr) }
         }
@@ -59,7 +65,9 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error): fputs("Media receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { exit(0) }
             }
         }
     }
@@ -84,6 +92,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         return (col, row)
     }
     private func remove(_ context: String) {
+        displayed.removeValue(forKey: context)
         guard let tile = tiles.removeValue(forKey: context), let current = groups[tile.groupID] else { return }
         current.contexts.removeValue(forKey: context)
         if current.contexts.isEmpty { groups.removeValue(forKey: tile.groupID); lastFrame.removeValue(forKey: tile.groupID) }
@@ -99,7 +108,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             group(id).contexts[context] = (column, row)
         }
         tiles[context] = tile
-        render(id)
+        render(id, only:context)
         if tile.column == nil || tile.row == nil { sendPlaceholder(context) }
         sendStatus(context)
     }
@@ -125,6 +134,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let event = message["event"] as? String,
               let context = message["context"] as? String else { return }
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
         switch event {
         case "willAppear":
             guard message["action"] as? String == actionID else { return }
@@ -141,7 +151,12 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 sdkColumn: tile.sdkColumn, sdkRow: tile.sdkRow)
         case "keyUp":
             guard let tile = tiles[context], let current = groups[tile.groupID] else { return }
-            current.setPlaying(!current.config.playing)
+            switch current.config.press ?? "toggle" {
+            case "next": current.advance()
+            case "previous": current.advance(-1)
+            case "restart": current.restart()
+            default: current.setPlaying(!current.config.playing)
+            }
             render(tile.groupID)
             broadcastStatus(tile.groupID)
         case "sendToPlugin":
@@ -161,20 +176,24 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 if let y = values["offsetY"] as? NSNumber { current.config.offsetY = min(1, max(-1, y.doubleValue)) }
                 if let gap = values["gap"] as? NSNumber { current.config.gap = min(24, max(0, gap.intValue)) }
                 if let speed = values["speed"] as? NSNumber { current.config.speed = min(3, max(0.25, speed.doubleValue)) }
+                if let fps = values["fps"] as? Int { current.config.fps = min(5,max(1,fps)) }
+                if let seconds = values["slideshow"] as? Double { current.config.slideshow = min(3600,max(0,seconds)) }
+                if let press = values["press"] as? String, ["toggle","restart","next","previous"].contains(press) {
+                    current.config.press = press
+                }
                 current.save()
                 render(currentTile.groupID)
                 broadcastStatus(currentTile.groupID)
             }
             if payload["choose"] as? Bool == true { chooseFile(for: currentTile.groupID) }
+            if payload["append"] as? Bool == true { chooseFile(for: currentTile.groupID, append: true) }
+            if let step = payload["advance"] as? Int { current.advance(step); render(currentTile.groupID) }
             if payload["remove"] as? Bool == true {
-                if !current.config.mediaName.isEmpty {
-                    try? FileManager.default.removeItem(at: current.directory.appendingPathComponent(current.config.mediaName))
-                    current.config.mediaName = ""
-                    current.asset = nil
-                    current.video = nil
-                    current.save()
-                    render(currentTile.groupID)
-                    broadcastStatus(currentTile.groupID)
+                do { try current.removeCurrent(); render(currentTile.groupID); broadcastStatus(currentTile.groupID) }
+                catch {
+                    send(["event":"sendToPropertyInspector","context":context,"action":actionID,
+                          "payload":["error":"Could not remove the local media copy"]])
+                    return
                 }
             }
             if payload["restart"] as? Bool == true { current.restart(); render(currentTile.groupID) }
@@ -185,7 +204,8 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
 
-    private func chooseFile(for groupID: String) {
+    private func chooseFile(for groupID: String, append: Bool = false) {
+        guard DeckRuntime.isolated == nil else { return }
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
@@ -199,7 +219,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             do {
-                try current.importFile(url)
+                try current.importFile(url, append: append)
                 self.render(groupID)
                 self.broadcastStatus(groupID)
             } catch {
@@ -214,6 +234,18 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private func tick() {
         for (id, current) in groups {
             guard current.config.playing, !current.contexts.isEmpty else { continue }
+            if let seconds = current.config.slideshow, seconds >= 1, current.playlist.count > 1,
+               current.elapsed >= seconds {
+                current.advance()
+                render(id)
+                broadcastStatus(id)
+                continue
+            }
+            let now = ProcessInfo.processInfo.systemUptime
+            let fps = max(1,min(5,current.config.fps ?? 5))
+            let interval = 1.0 / Double(fps)
+            guard now - current.lastTick >= interval - 0.01 else { continue }
+            current.lastTick = now - current.lastTick > interval * 2 ? now : current.lastTick + interval
             if current.video != nil {
                 current.requestVideoFrame { [weak self] in self?.render(id) }
                 continue
@@ -227,11 +259,13 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             for context in inspectorContexts { sendStatus(context) }
         }
     }
-    private func render(_ id: String) {
+    private func render(_ id: String, only: String? = nil) {
         guard let current = groups[id], let full = current.frame() else { return }
         lastFrame[id] = current.currentIndex()
-        for (context, coordinate) in current.contexts {
+        for (context, coordinate) in current.contexts where only == nil || only == context {
             guard let image = current.tile(full, column: coordinate.column, row: coordinate.row) else { continue }
+            if displayed[context] == image { continue }
+            displayed[context] = image
             send(["event": "setImage", "context": context,
                   "payload": ["target": 0, "image": "data:image/png;base64,\(image.base64EncodedString())"]])
         }
@@ -240,7 +274,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         for (context, tile) in tiles where tile.groupID == id { sendStatus(context) }
     }
     private func sendStatus(_ context: String) {
-        guard let tile = tiles[context] else { return }
+        guard inspectorContexts.contains(context), let tile = tiles[context] else { return }
         let current = group(tile.groupID)
         let positions = current.contexts.values.map { $0.row * 5 + $0.column }
         let duplicate = positions.count != Set(positions).count
@@ -256,6 +290,9 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                           "duration": current.video?.duration ?? 0, "isVideo": current.video != nil,
                           "fit": config.fit, "zoom": config.zoom, "offsetX": config.offsetX,
                           "offsetY": config.offsetY, "gap": config.gap, "speed": config.speed,
+                          "fps": config.fps ?? 5, "press":config.press ?? "toggle",
+                          "slideshow":config.slideshow ?? 0, "items":current.playlist.count,
+                          "index":(current.playlist.firstIndex(of: config.mediaName) ?? -1) + 1,
                           "playing": config.playing]])
     }
 }
@@ -265,7 +302,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else { exit(2) }
 let plugin = MediaPlugin(port: port, uuid: uuid, registerEvent: event)
 RunLoop.main.run()

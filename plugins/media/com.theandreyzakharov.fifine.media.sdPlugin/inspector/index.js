@@ -15,13 +15,18 @@ function renderGrid(positions, duplicate) {
   $('connection').textContent=`${positions.length} / 15 tiles connected${duplicate ? ' — duplicate position' : ''}`;
 }
 function render(payload) {
+  if(payload.error){$('status').textContent=payload.error;return;}
+  $('positionText').textContent='Playlist: '+payload.index+' / '+payload.items;
+  $('next').disabled=$('previous').disabled=payload.items<2;
+  $('remove').disabled=!payload.items;
+  $('append').disabled=payload.items>=32;
   if (Number.isInteger(payload.column) && Number.isInteger(payload.row))
     $('current').textContent=`Tile position: row ${payload.row+1}, column ${payload.column+1}`;
   else $('current').textContent='Tile position unavailable: choose row and column below.';
   renderGrid(payload.positions || [], payload.duplicate);
   $('mediaName').textContent=payload.mediaName ? `${payload.mediaName} · ${payload.width} × ${payload.height}${payload.isVideo ? ` · ${payload.duration.toFixed(1)} s video` : ` · ${payload.frameCount} frame(s)`}` : 'No media selected; test pattern is shown.';
   if (payload.preview) $('preview').src=payload.preview;
-  for (const name of ['fit','zoom','offsetX','offsetY','gap','speed']) {
+  for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) {
     if (payload[name] !== undefined && document.activeElement !== $(name)) $(name).value=String(payload[name]);
   }
   if (payload.error) $('status').textContent=payload.error;
@@ -31,6 +36,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   context=uuid;
   action=JSON.parse(info).action;
   socket=new WebSocket(`ws://127.0.0.1:${port}`);
+  DeckUI.bind(socket, action, context);
   socket.addEventListener('open',()=>{
     socket.send(JSON.stringify({uuid,event}));
     socket.send(JSON.stringify({event:'getSettings',context}));
@@ -55,9 +61,12 @@ for (const name of ['column','row']) $(name).addEventListener('change',()=>{
   settings[key]=$(name).value===''?null:Number($(name).value);
   send({settings:{[key]:settings[key]}});
 });
-for (const name of ['fit','zoom','offsetX','offsetY','gap','speed']) $(name).addEventListener('change',()=>{
-  send({canvasSettings:{[name]:name==='fit'?$(name).value:Number($(name).value)}});
+for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) $(name).addEventListener('change',()=>{
+  send({canvasSettings:{[name]:['fit','press'].includes(name)?$(name).value:Number($(name).value)}});
 });
+$('append').onclick=()=>send({append:true});
+$('previous').onclick=()=>send({advance:-1});
+$('next').onclick=()=>send({advance:1});
 $('choose').addEventListener('click',()=>send({choose:true}));
 $('remove').addEventListener('click',()=>{if (confirm('Remove the stored media from this canvas?')) send({remove:true});});
 for (const name of ['play','pause','restart']) $(name).addEventListener('click',()=>send({[name]:true}));

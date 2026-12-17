@@ -32,6 +32,19 @@ import Foundation
         precondition(first.colorAt(x: 8, y: 15)!.redComponent > 0.9)
         precondition(second.colorAt(x: 8, y: 15)!.redComponent < 0.1)
         precondition(second.colorAt(x: 28, y: 15)!.redComponent > 0.9)
-        print("media tile and GIF render: ok")
+        try group.importFile(png, append:true)
+        precondition(group.playlist.count == 2)
+        group.advance()
+        precondition(group.asset?.frameCount == 1)
+        let restored = CanvasGroup(id:"device:canvas",root:root)
+        precondition(restored.playlist.count == 2 && restored.config.mediaName == group.config.mediaName)
+        try restored.removeCurrent()
+        precondition(restored.playlist.count == 1 && restored.asset?.frameCount == 2)
+        let sentinel = root.appendingPathComponent("keep.txt")
+        try Data("unchanged".utf8).write(to: sentinel)
+        restored.config.mediaName = "../keep.txt"
+        try restored.removeCurrent()
+        precondition(FileManager.default.fileExists(atPath:sentinel.path))
+        print("media: 15-tile geometry, GIF render, playlist, safe removal OK")
     }
 }

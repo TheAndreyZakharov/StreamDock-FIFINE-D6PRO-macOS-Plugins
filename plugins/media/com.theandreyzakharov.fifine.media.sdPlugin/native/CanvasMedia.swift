@@ -13,6 +13,10 @@ struct CanvasConfig: Codable {
     var gap: Int = 0
     var speed: Double = 1
     var playing: Bool = true
+    var playlist: [String]?
+    var slideshow: Double?
+    var fps: Int?
+    var press: String?
 }
 
 final class CanvasAsset {
@@ -27,7 +31,11 @@ final class CanvasAsset {
 
     init?(url: URL) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              CGImageSourceGetCount(source) > 0,
+              (1...1000).contains(CGImageSourceGetCount(source)),
+              let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+              let w = info[kCGImagePropertyPixelWidth as String] as? Int,
+              let h = info[kCGImagePropertyPixelHeight as String] as? Int,
+              (1...8192).contains(w), (1...8192).contains(h), w*h <= 32_000_000,
               let first = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         self.source = source
         frameCount = min(CGImageSourceGetCount(source), 1000)
@@ -95,12 +103,51 @@ final class CanvasGroup {
         if let data = try? Data(contentsOf: settingsURL),
            let saved = try? JSONDecoder().decode(CanvasConfig.self, from: data) { config = saved }
         else { config = CanvasConfig() }
-        if !config.mediaName.isEmpty {
-            let mediaURL = directory.appendingPathComponent(config.mediaName)
-            if ["mp4", "mov", "m4v"].contains(mediaURL.pathExtension.lowercased()) {
-                video = CanvasVideo(url: mediaURL)
-            } else { asset = CanvasAsset(url: mediaURL) }
-        }
+        let names = config.playlist ?? [config.mediaName]
+        config.playlist = Array(names.filter { mediaURL($0) != nil }.prefix(32))
+        if !playlist.contains(config.mediaName) { config.mediaName = playlist.first ?? "" }
+        if !config.mediaName.isEmpty { loadCurrent() }
+    }
+
+    var playlist: [String] { config.playlist ?? [] }
+    var elapsed: TimeInterval { frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0) }
+    var lastTick: TimeInterval = 0
+
+    // Only plugin-owned files, never arbitrary paths from a modified canvas.json.
+    private func mediaURL(_ name: String) -> URL? {
+        let parts = name.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[0] == "media" || UUID(uuidString: String(parts[0])) != nil,
+              ["jpg","jpeg","gif","png","heic","heif","tiff","tif","webp","mp4","mov","m4v"].contains(String(parts[1])) else { return nil }
+        let url = directory.appendingPathComponent(name)
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+              attrs[.type] as? FileAttributeType == .typeRegular else { return nil }
+        return url
+    }
+
+    private func loadCurrent() {
+        video = nil
+        asset = nil
+        guard let file = mediaURL(config.mediaName) else { return }
+        if ["mp4","mov","m4v"].contains(file.pathExtension) { video = CanvasVideo(url: file) }
+        else { asset = CanvasAsset(url: file) }
+        restart()
+    }
+
+    func advance(_ step: Int = 1) {
+        guard let index = playlist.firstIndex(of: config.mediaName), playlist.count > 1 else { return }
+        config.mediaName = playlist[(index + (step < 0 ? -1 : 1) + playlist.count) % playlist.count]
+        loadCurrent()
+        save()
+    }
+
+    func removeCurrent() throws {
+        let old = config.mediaName
+        guard !old.isEmpty else { return }
+        if let file = mediaURL(old) { try FileManager.default.removeItem(at: file) }
+        config.playlist = playlist.filter { $0 != old }
+        config.mediaName = playlist.first ?? ""
+        loadCurrent()
+        save()
     }
 
     func save() {
@@ -109,36 +156,42 @@ final class CanvasGroup {
         }
     }
 
-    func importFile(_ source: URL) throws {
+    func importFile(_ source: URL, append: Bool = false) throws {
         let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
         let bytes = (attributes[.size] as? NSNumber)?.int64Value ?? 0
         let ext = source.pathExtension.lowercased()
         let isVideo = ["mp4", "mov", "m4v"].contains(ext)
-        guard bytes > 0, bytes <= (isVideo ? 500_000_000 : 50_000_000) else {
+        guard attributes[.type] as? FileAttributeType == .typeRegular, (!append || playlist.count < 32),
+              bytes > 0, bytes <= (isVideo ? 500_000_000 : 50_000_000) else {
             throw NSError(domain: "Canvas", code: 1)
         }
-        guard isVideo || ["png", "jpg", "jpeg", "gif", "tif", "tiff", "heic", "heif"].contains(ext) else {
+        guard isVideo || ["png", "jpg", "jpeg", "gif", "tif", "tiff", "heic", "heif", "webp"].contains(ext) else {
             throw NSError(domain: "Canvas", code: 2)
         }
-        let temp = directory.appendingPathComponent("incoming.\(ext)")
-        try? FileManager.default.removeItem(at: temp)
-        try FileManager.default.copyItem(at: source, to: temp)
-        guard isVideo ? CanvasVideo(url: temp) != nil : CanvasAsset(url: temp) != nil else {
-            try? FileManager.default.removeItem(at: temp)
+        let candidate = "media.\(ext)"
+        let targetName = FileManager.default.fileExists(atPath: directory.appendingPathComponent(candidate).path)
+            ? UUID().uuidString + "." + ext : candidate
+        let target = directory.appendingPathComponent(targetName)
+        try FileManager.default.copyItem(at: source, to: target)
+        let newVideo = isVideo ? CanvasVideo(url: target) : nil
+        let newAsset = isVideo ? nil : CanvasAsset(url: target)
+        guard newVideo != nil || newAsset != nil else {
+            try? FileManager.default.removeItem(at: target)
             throw NSError(domain: "Canvas", code: 3)
         }
-        let targetName = "media.\(ext)"
-        let target = directory.appendingPathComponent(targetName)
-        try? FileManager.default.removeItem(at: target)
-        try FileManager.default.moveItem(at: temp, to: target)
-        if !config.mediaName.isEmpty && config.mediaName != targetName {
-            try? FileManager.default.removeItem(at: directory.appendingPathComponent(config.mediaName))
+        if append && !playlist.isEmpty {
+            config.playlist = playlist + [targetName]
+        } else {
+            let previous = mediaURL(config.mediaName)
+            let rest = playlist.filter { $0 != config.mediaName }
+            config.playlist = [targetName] + rest
+            config.mediaName = targetName
+            asset = newAsset
+            video = newVideo
+            started = Date()
+            frozenElapsed = 0
+            if let previous { try? FileManager.default.removeItem(at: previous) }
         }
-        config.mediaName = targetName
-        if isVideo { video = CanvasVideo(url: target); asset = nil }
-        else { asset = CanvasAsset(url: target); video = nil }
-        started = Date()
-        frozenElapsed = 0
         save()
     }
 
@@ -157,6 +210,13 @@ final class CanvasGroup {
         video?.reset()
     }
 
+    // Two 100 ms GIF frames would alias to one frame at a 200 ms sampling
+    // interval. Stretch only loops too short to display at least two samples.
+    private var playbackSpeed: Double {
+        guard let asset, asset.frameCount > 1 else { return config.speed }
+        return min(config.speed, asset.duration * Double(max(1, min(5,config.fps ?? 5))) / 2)
+    }
+
     func frame() -> CGImage? {
         let gap = max(0, min(24, config.gap))
         let width = 630 + 4 * gap
@@ -168,7 +228,7 @@ final class CanvasGroup {
         context.setFillColor(NSColor.black.cgColor)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
-        let mediaImage = asset?.image(elapsed: elapsed, speed: config.speed, playing: config.playing)
+        let mediaImage = asset?.image(elapsed: elapsed, speed: playbackSpeed, playing: config.playing)
             ?? video?.cachedImage
         if let image = mediaImage {
                 let sx = Double(width) / Double(image.width)
@@ -205,7 +265,7 @@ final class CanvasGroup {
 
     func currentIndex() -> Int {
         let elapsed = frozenElapsed + (config.playing ? Date().timeIntervalSince(started) : 0)
-        if let asset { return asset.index(elapsed: elapsed, speed: config.speed) }
+        if let asset { return asset.index(elapsed: elapsed, speed: playbackSpeed) }
         if let video { return video.index(elapsed: elapsed, speed: config.speed) }
         return 0
     }
@@ -214,7 +274,7 @@ final class CanvasGroup {
         guard let video, config.playing else { return }
         let index = currentIndex()
         video.request(index: index) { [weak self] in
-            guard let self, self.video === video, self.currentIndex() == index else { return }
+            guard let self, self.video === video, self.config.playing else { return }
             completed()
         }
     }
