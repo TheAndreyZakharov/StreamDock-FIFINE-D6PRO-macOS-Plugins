@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import SQLite3
 
 @main struct RecorderPeriodTest {
@@ -37,6 +38,12 @@ import SQLite3
         recorder.record(seconds: 3.5, endingAt: tomorrow.addingTimeInterval(1.25), bundle: "com.test.app")
         assert(abs(recorder.totalSeconds(period: "today", now: now) - 122.25) < 0.001)
         assert(abs(recorder.totalSeconds(period: "today", now: tomorrow.addingTimeInterval(2)) - 1.25) < 0.001)
-        print("Activity period, history, and midnight tests passed")
+        let available: [String: Any] = [kCGSessionOnConsoleKey: true, kCGSessionLoginDoneKey: true]
+        assert(ActivityRecorder.sessionAllowsTracking(available))
+        assert(!ActivityRecorder.sessionAllowsTracking(nil))
+        assert(!ActivityRecorder.sessionAllowsTracking(available.merging(["CGSSessionScreenIsLocked": true]) { _, value in value }))
+        assert(!ActivityRecorder.sessionAllowsTracking(available.merging([kCGSessionOnConsoleKey: false]) { _, value in value }))
+        assert(!ActivityRecorder.sessionAllowsTracking(available.merging([kCGSessionLoginDoneKey: false]) { _, value in value }))
+        print("Activity period, history, midnight, and session tests passed")
     }
 }

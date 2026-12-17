@@ -9,8 +9,10 @@ final class ActivityRecorder {
     private let anyInput = CGEventType(rawValue: UInt32.max)!
     private var lastUptime = ProcessInfo.processInfo.systemUptime
     private var paused = false
+    private var wasSessionTrackable = false
     var afkAfter: Double = 300
     var isPaused: Bool { paused }
+    var isSessionTrackable: Bool { wasSessionTrackable }
 
     init(path: String) throws {
         var handle: OpaquePointer?
@@ -33,14 +35,26 @@ final class ActivityRecorder {
         let now = ProcessInfo.processInfo.systemUptime
         let elapsed = now - lastUptime
         lastUptime = now
+        let trackable = Self.sessionAllowsTracking(CGSessionCopyCurrentDictionary() as? [String: Any])
+        let continuous = wasSessionTrackable
+        wasSessionTrackable = trackable
         // Gaps over five seconds are discarded: the process may have slept or been suspended.
-        guard !paused, elapsed > 0, elapsed <= 5 else { return }
+        // Discard the first sample after unlock: it may straddle the locked interval.
+        guard trackable, continuous, !paused, elapsed > 0, elapsed <= 5 else { return }
         let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
         guard idle.isFinite, idle >= 0, idle < 86_400,
               let bundle = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { return }
         let active = elapsed - min(elapsed, max(0, idle - afkAfter))
         guard active > 0 else { return }
         record(seconds: active, endingAt: Date(), bundle: bundle)
+    }
+
+    static func sessionAllowsTracking(_ status: [String: Any]?) -> Bool {
+        guard let status,
+              status[kCGSessionOnConsoleKey] as? Bool == true,
+              status[kCGSessionLoginDoneKey] as? Bool == true else { return false }
+        // This read-only WindowServer key is present on the tested macOS build.
+        return status["CGSSessionScreenIsLocked"] as? Bool != true
     }
 
     // The sample interval may cross midnight; account for both calendar days.

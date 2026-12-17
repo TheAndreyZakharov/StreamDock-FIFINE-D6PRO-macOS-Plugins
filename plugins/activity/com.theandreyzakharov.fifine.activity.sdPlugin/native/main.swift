@@ -188,7 +188,7 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
                           startAngle: phase, endAngle: phase + 0.45, clockwise: false)
             bitmap.strokePath()
             label(bitmap, number, y: 53, size: isControl ? 32 : 22, color: .white)
-            label(bitmap, recorder.isPaused ? "PAUSED" : (isControl ? "TAP TO PAUSE" : "ACTIVE TIME"),
+            label(bitmap, recorder.isPaused ? "PAUSED" : (!recorder.isSessionTrackable ? "SESSION LOCKED" : (isControl ? "TAP TO PAUSE" : "ACTIVE TIME")),
                   y: 9, size: 9, color: tint)
         }
         guard let image = bitmap.makeImage() else { return nil }
