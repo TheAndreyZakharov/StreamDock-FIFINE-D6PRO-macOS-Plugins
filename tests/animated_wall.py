@@ -140,7 +140,9 @@ def exercise(folder, fmt, media, refs, reduced, slow):
             samples=receive_walls(raw,refs,(fmt,hz))
             if reduced and not samples: return []
             assert samples,(fmt,hz,'no complete board')
-            if not reduced: assert len({s[2] for s in samples})>=2,(fmt,hz,'source did not advance')
+            visible={s[2] for s in samples}
+            if not reduced: assert len(visible)>=2,(fmt,hz,'source did not advance')
+            else: assert len(visible)<=1,(fmt,hz,'advanced despite Reduce Motion')
             if not slow: check_phase(samples,([0.02,0.03,0.05,0.04]*6 if fmt=='gif' else [1/60]*60),speed)
             if len(samples)>1:
                 rate=(len(samples)-1)/(samples[-1][0]-samples[0][0])
@@ -148,7 +150,8 @@ def exercise(folder, fmt, media, refs, reduced, slow):
                 print('%s at %d target: %d complete 15-tile walls, %.1f walls/s; receipt skew p50/p95/max %.2f/%.2f/%.2f ms'
                       %(fmt.upper(),hz,len(samples),rate,statistics.median(spans),
                         spans[min(len(spans)-1,int(len(spans)*0.95))],spans[-1]),flush=True)
-                if not slow: assert len(samples)<=hz*duration+3,(fmt,hz,'wall cap')
+                ceiling=min(hz,2) if slow else hz
+                assert len(samples)<=ceiling*duration+3,(fmt,hz,'wall cap')
             return samples
         measure(30,1.65)
         if fmt=='gif':

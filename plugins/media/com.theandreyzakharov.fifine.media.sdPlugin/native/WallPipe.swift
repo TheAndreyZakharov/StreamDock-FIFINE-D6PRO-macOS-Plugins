@@ -27,7 +27,6 @@ final class WallPipe {
     private var waiting: [String:Job] = [:]
     private var order: [String] = []
     private var earliest = 0.0
-    private var armed = false
     private var now: Double { ProcessInfo.processInfo.systemUptime }
     private static let groups = 8, maxMessages = 900.0, maxBytes = 8.0*1024*1024
 
@@ -52,16 +51,6 @@ final class WallPipe {
 
     private func pump() {
         guard active == nil, !order.isEmpty else { return }
-        let delay = earliest-now
-        if delay > 0 {
-            if !armed {
-                armed=true
-                DispatchQueue.main.asyncAfter(deadline:.now()+delay) { [weak self] in
-                    self?.armed=false; self?.pump()
-                }
-            }
-            return
-        }
         let id=order.removeFirst()
         guard let job=waiting.removeValue(forKey:id) else { return }
         active=job
@@ -70,15 +59,24 @@ final class WallPipe {
             DispatchQueue.main.async {
                 guard job.valid else { self.finish(job,.cancelled,nil,0); return }
                 guard let batch, batch.packets.count <= 15 else { self.finish(job,.failed,nil,0); return }
-                let start=self.now
-                let bytes=batch.packets.reduce(0) { $0+$1.utf8.count }
-                // Reserve whole-wall bandwidth, not a per-tile pause. A slow
-                // encode or send earns no catch-up credit.
-                self.earliest = start + max(Double(batch.packets.count)/Self.maxMessages,
-                                            Double(bytes)/Self.maxBytes)
-                self.drain(job,batch,0,start)
+                self.ready(job,batch)
             }
         }
+    }
+
+    private func ready(_ job: Job, _ batch: Batch) {
+        guard job.valid else { finish(job,.cancelled,nil,0); return }
+        let start=now, delay=earliest-start
+        if delay > 0 {
+            // Prepare during the remaining budget window; throttle the first
+            // actual send, not the start of preparation. Still only one batch
+            // is active, and a seek/hide can invalidate it before the callback.
+            DispatchQueue.main.asyncAfter(deadline:.now()+delay) { self.ready(job,batch) }
+            return
+        }
+        let bytes=batch.packets.reduce(0) { $0+$1.utf8.count }
+        earliest=start+max(Double(batch.packets.count)/Self.maxMessages,Double(bytes)/Self.maxBytes)
+        drain(job,batch,0,start)
     }
 
     private func drain(_ job: Job, _ batch: Batch, _ index: Int, _ started: Double) {
