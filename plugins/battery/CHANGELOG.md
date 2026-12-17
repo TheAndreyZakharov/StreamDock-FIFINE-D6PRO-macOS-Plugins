@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.4.5 · Development
+
+Only offer devices with a battery percentage in the inspector. Keep existing assignments during gaps or disconnects.
+
 ## 0.4.4 · Development
 
 Keep the semicircle overview free of the classic battery glyph at startup and during display changes.

@@ -110,6 +110,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             state.settings = payload["settings"] as? [String: Any] ?? [:]
             contexts[context] = state
             draw(context)
+            sendDevices(context)
         case "keyUp":
             guard var state = contexts[context] else { return }
             if state.action == "carousel" {
@@ -257,7 +258,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 bindings[id] = resolved.id
             }
         }
-        let list: [[String: Any]] = known.values.sorted { $0.name < $1.name }.map {
+        let list: [[String: Any]] = known.values.filter(\.hasReading).sorted { $0.name < $1.name }.map {
             ["id": $0.id, "name": $0.name, "level": $0.level as Any? ?? NSNull(),
              "connected": $0.connected, "charging": $0.charging, "stale": $0.stale ?? false,
              "source": $0.source ?? "Saved", "kind": $0.kind ?? "battery",
@@ -297,7 +298,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         var equipment: EquipmentGlyph?
         let ids = state.settings["deviceIds"] as? [String]
         let chosen = state.settings["deviceId"] as? String
-        let available = known.values.sorted { $0.name < $1.name }
+        let available = known.values.filter(\.hasReading).sorted { $0.name < $1.name }
         var seen = Set<String>()
         let selected = ids?.compactMap { DeviceRegistry.resolve($0,in:known) }
             .filter { seen.insert($0.id).inserted } ?? available

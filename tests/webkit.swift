@@ -105,6 +105,48 @@ import WebKit
           } else {
             inbound('didReceiveSettings',{settings:{}});
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
+            if(action.includes('.battery.')){
+              const single=action.endsWith('.device');
+              const menu=document.getElementById('device');
+              const checks=()=>[...document.querySelectorAll('#devices input[type=checkbox]')];
+              const summary=()=>document.getElementById('status').textContent;
+              const saved=()=>events.filter(m=>m.payload?.settings?.deviceIds || m.payload?.settings?.deviceId!==undefined);
+              const mk=(id,level,connected=true)=>({id,level,connected,lastSeen:0,name:'Identical',source:'Fixture'});
+              const samples=[mk('zero',0), mk('live',70), mk('missing',null), mk('out-of-range',101), mk('last',26,false)];
+              inbound('didReceiveSettings',{settings:single?{deviceId:'lost'}:{deviceIds:['zero','lost','live']}});
+              if(!menu.disabled || summary()!=='')return 'battery cold settings are editable';
+              const before=saved().length;
+              inbound('sendToPropertyInspector',{devices:samples});
+              const options=[...menu.options].slice(1).map(x=>x.value);
+              if(options.join(',')!== 'zero,live,last' ||
+                 checks().some(x=>x.value==='missing'||x.value==='out-of-range'))
+                return 'invalid/missing percentages exposed or zero discarded';
+              if(![...menu.options].some(x=>x.text.includes('0%'))||!summary()||saved().length!==before)
+                return 'waiting battery assignment was erased';
+              if(single){
+                if(menu.value!=='')return 'missing device replaced by name';
+              } else {
+                const selected=()=>checks().filter(x=>x.checked).map(x=>x.value);
+                if(selected().join(',')!=='zero,live')return 'saved visible selections lost';
+                const down=checks().find(x=>x.value==='zero').closest('label').querySelectorAll('button')[1];
+                if(down.disabled)return 'hidden assignment prevents reordering visible entries';
+                down.click();
+                if(saved().at(-1)?.payload.settings.deviceIds.join(',')!=='live,lost,zero')
+                  return 'moving a device lost hidden assignment';
+                checks().find(x=>x.value==='live').click();
+                if(saved().at(-1)?.payload.settings.deviceIds.join(',')!=='lost,zero')
+                  return 'unchecking a device lost hidden assignment';
+              }
+              const after=saved().length;
+              inbound('sendToPropertyInspector',{devices:[...samples,mk('restored',82)],bindings:{lost:'restored'}});
+              if(summary()||saved().length!==after)return 'reconnect silently changed saved settings';
+              if(single ? menu.value!=='restored' : !checks().some(x=>x.value==='restored'&&x.checked))
+                return 'authorized alias failed to restore selection';
+              inbound('sendToPropertyInspector',{devices:[mk('missing',null)]});
+              if(menu.options.length!==1||checks().length||!summary()||saved().length!==after)
+                return 'no readings did not preserve assignment';
+            }
+
             if(action.endsWith('.media.tile')){
               const row=document.getElementById('row');
               if(!row.options[1].text.includes('top') || !row.options[3].text.includes('bottom'))return 'ambiguous row choices';

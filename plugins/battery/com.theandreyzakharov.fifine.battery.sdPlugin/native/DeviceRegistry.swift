@@ -12,6 +12,8 @@ struct BatteryDevice: Codable {
     var aliases: [String]?
     var kind: String?
 
+    var hasReading: Bool { level.map { (0...100).contains($0) } ?? false }
+
     func label(limit:Int) -> String {
         guard name.count > limit else { return name }
         for suffix in [" · L"," · R"," · Case"] where name.hasSuffix(suffix) {

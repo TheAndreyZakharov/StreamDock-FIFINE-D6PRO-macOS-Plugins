@@ -234,6 +234,31 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             meta = json.loads((bundle / 'manifest.json').read_text())
             placeholder = next(a for a in meta['Actions'] if a['UUID'] == overview)['States'][0]['Image']
             assert Image.open(bundle / placeholder).convert('RGB').getbbox() is None
+
+            if not real:
+                # Reload with two same-name records: a measured zero is one
+                # selectable row, a missing reading is not.
+                fixture_path = Path(home, 'battery-hid-fixture.json')
+                fixture_path.write_text(json.dumps([
+                    {'id':id,'name':'Fixture headphones','level':level,'charging':False,
+                     'connected':True,'lastSeen':0,'source':'HID'}
+                    for id, level in [('hid:none', None), ('hid:empty', 0)]
+                ]))
+                single = 'com.theandreyzakharov.fifine.battery.device'
+                send_frame(connection, {'event':'didReceiveSettings','context':'key-1','action':single,
+                    'payload':{'settings':{'appearance':{'motion':'off'},'deviceId':'hid:none'}}})
+                send_frame(connection, {'event':'keyUp','context':'key-1','action':single,'payload':{}})
+                send_frame(connection, {'event':'sendToPlugin','context':'key-1','action':single,
+                    'payload':{'request':'devices'}})
+                while True:
+                    reply = receive_frame(connection)
+                    payload = reply.get('payload', {})
+                    if reply['event']=='setSettings' and reply['context']=='key-1':
+                        raise AssertionError('battery refresh changed stored selection')
+                    if reply['context']=='key-1' and any(d['id']=='hid:empty' for d in payload.get('devices', [])):
+                        break
+                measured = {d['id']:d['level'] for d in payload['devices']}
+                assert measured['hid:empty'] == 0 and 'hid:none' not in measured
             print('battery native protocol: ok')
     finally:
         process.terminate()
