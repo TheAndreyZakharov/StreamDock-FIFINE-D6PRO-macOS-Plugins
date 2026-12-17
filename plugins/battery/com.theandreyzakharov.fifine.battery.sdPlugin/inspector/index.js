@@ -13,7 +13,7 @@ let socket;
 let context;
 let action;
 let settings = {};
-let known = [];
+let known = [], bindings = {};
 
 function send(payload) {
   if (socket?.readyState === WebSocket.OPEN) {
@@ -27,10 +27,11 @@ function save(values) {
 }
 
 function render() {
-  const selected = settings.deviceId || '';
+  const resolve=id=>bindings[id] || id;
+  const selected = resolve(settings.deviceId) || '';
   device.replaceChildren(new Option('Select a device', ''));
   devices.replaceChildren();
-  const order = settings.deviceIds ?? known.map(item=>item.id);
+  const order = settings.deviceIds ? [...new Set(settings.deviceIds.map(resolve))] : known.map(item=>item.id);
   const rank = item => order.includes(item.id) ? order.indexOf(item.id) : 999;
   document.getElementById('skipOffline').checked = !!settings.skipOffline;
   document.getElementById('warning').value = settings.warning ?? 15;
@@ -104,6 +105,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
       }
       if (message.event === 'sendToPropertyInspector' && Array.isArray(message.payload?.devices)) {
         known = message.payload.devices;
+        bindings = message.payload.bindings || {};
         render();
       }
     } catch (error) { console.error('Battery inspector error', error); }

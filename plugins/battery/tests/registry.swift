@@ -53,6 +53,20 @@ struct RegistryTests {
         precondition(changed[bridge.id]?.source == "Bluetooth")
         let offline = DeviceRegistry.merge(known:changed,hid:[],power:[])
         precondition(offline.values.allSatisfy { !$0.connected && !$0.charging && $0.stale == true })
+        var long = discovered.first { $0.id.hasSuffix("/case") }!
+        long.name = "Long Device Name · Case"
+        precondition(long.label(limit:8).hasSuffix(" Case") && long.label(limit:15).count == 15)
+        let oldBT = discovered.first { $0.id == "bt:112233445566" }!
+        var oldHID = bridge
+        oldHID.aliases = nil
+        let duplicates = [oldBT.id:oldBT, oldHID.id:oldHID]
+        let joined = DeviceRegistry.merge(known:duplicates,hid:[bridge],power:[])
+        precondition(joined.count == 1)
+        let restored = DeviceRegistry.merge(known:joined,hid:[],power:[],bluetooth:[oldBT])
+        precondition(restored.count == 1)
+        for id in duplicates.keys {
+            precondition(DeviceRegistry.resolve(id,in:restored)?.level == 81)
+        }
         print("Battery provider, component, identity and stale transitions passed.")
     }
 }

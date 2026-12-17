@@ -11,6 +11,15 @@ struct BatteryDevice: Codable {
     var source: String?
     var aliases: [String]?
     var kind: String?
+
+    func label(limit:Int) -> String {
+        guard name.count > limit else { return name }
+        for suffix in [" · L"," · R"," · Case"] where name.hasSuffix(suffix) {
+            let part = " " + suffix.dropFirst(3)
+            return String(name.prefix(max(0,limit-part.count-1))) + "…" + part
+        }
+        return String(name.prefix(limit))
+    }
 }
 
 enum DeviceRegistry {
@@ -47,50 +56,66 @@ enum DeviceRegistry {
         return nil
     }
 
+    static func resolve(_ id: String, in known: [String:BatteryDevice]) -> BatteryDevice? {
+        if let device = known[id] { return device }
+        guard let suffix = id.split(separator:":",maxSplits:1).last,
+              let alias = identifier(String(suffix)) else { return nil }
+        return known.values.first { $0.aliases?.contains(alias) == true }
+    }
+
     // Never use a display name as identity. A source can publish both serial
     // and MAC address. Reuse the saved binding across provider changes.
     static func merge(known: [String: BatteryDevice], hid: [BatteryDevice],
                       power: [BatteryDevice], bluetooth: [BatteryDevice] = []) -> [String: BatteryDevice] {
-        var next = known.mapValues { value in
-            var offline = value
+        func keys(_ source: BatteryDevice) -> [String] {
+            let key = source.id.split(separator:":",maxSplits:1).last.map(String.init)
+            return ([key].compactMap { $0 } + (source.aliases ?? [])).compactMap(identifier)
+        }
+        // Connect all aliases first. A later HID sample can prove that two
+        // earlier, apparently separate serial and MAC records are identical.
+        let sources = bluetooth + hid + power
+        let saved = known.values.sorted { $0.id < $1.id }
+        var groups: [String:Set<String>] = [:]
+        for source in saved + sources {
+            var group = Set(keys(source))
+            for key in keys(source) { group.formUnion(groups[key] ?? []) }
+            for key in group { groups[key] = group }
+        }
+        var ids: [String:String] = [:]
+        for source in saved + sources {
+            guard let key = keys(source).first, ids[key] == nil else { continue }
+            for alias in groups[key] ?? [] { ids[alias] = source.id }
+        }
+        var next: [String:BatteryDevice] = [:]
+        for var offline in saved {
+            guard let key = keys(offline).first, let id = ids[key] else { continue }
+            if let existing = next[id], existing.level != nil,
+               offline.level == nil || existing.lastSeen >= offline.lastSeen { continue }
+            offline.id = id
+            offline.aliases = groups[key]?.sorted()
             offline.connected = false
             offline.charging = false
             offline.stale = true
-            return offline
+            next[id] = offline
         }
-        func keys(_ source: BatteryDevice) -> [String] {
-            let id = source.id.split(separator: ":", maxSplits: 1).last.map(String.init)
-            return ([id].compactMap { $0 } + (source.aliases ?? [])).compactMap(identifier)
-        }
-        var ids: [String: String] = [:]
-        for id in known.keys.sorted() {
-            for key in keys(known[id]!) { ids[key] = id }
-        }
-        // Resolve identities before prioritising levels. Current readings
-        // from Power Sources win ties over HID and the Bluetooth report.
-        let sources = bluetooth + hid + power
-        for source in sources.sorted(by: { keys($0).count > keys($1).count }) {
-            let aliases = keys(source)
-            let id = aliases.compactMap { ids[$0] }.first ?? source.id
-            for key in aliases { ids[key] = id }
-        }
+        // Current Power Sources readings win ties over HID and Bluetooth.
         for var source in sources {
             let aliases = keys(source)
             guard let key = aliases.first, let id = ids[key] else { continue }
             let previous = next[id]
             source.id = id
-            source.aliases = Array(Set((previous?.aliases ?? []) + aliases)).sorted()
+            source.aliases = groups[key]?.sorted()
             source.kind = source.kind ?? previous?.kind ?? kind(source.name)
             if !source.connected || source.level.map({ !(0...100).contains($0) }) ?? true {
                 if previous?.connected == true && (previous?.stale != true || !source.connected) {
                     next[id]?.aliases = source.aliases
                     continue
                 }
-                source.level = known[id]?.level
-                source.lastSeen = known[id]?.lastSeen ?? source.lastSeen
+                source.level = previous?.level
+                source.lastSeen = previous?.lastSeen ?? source.lastSeen
                 source.charging = false
                 source.stale = true
-                if source.level != nil { source.source = known[id]?.source }
+                if source.level != nil { source.source = previous?.source }
             } else { source.stale = false }
             next[id] = source
         }

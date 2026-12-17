@@ -40,6 +40,8 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             known = saved.mapValues { value in
                 var offline = value
                 offline.connected = false
+                offline.stale = true
+                offline.charging = false
                 return offline
             }
         }
@@ -119,13 +121,17 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         case "sendToPlugin":
             guard var state = contexts[context] else { return }
             if let forgotten = payload["forget"] as? String, known[forgotten]?.connected == false {
+                let previous = known
                 known.removeValue(forKey: forgotten)
                 persistDevices()
                 for key in Array(contexts.keys) {
                     guard var bound = contexts[key] else { continue }
-                    if bound.settings["deviceId"] as? String == forgotten { bound.settings.removeValue(forKey: "deviceId") }
+                    if let id = bound.settings["deviceId"] as? String,
+                       DeviceRegistry.resolve(id,in:previous)?.id == forgotten {
+                        bound.settings.removeValue(forKey:"deviceId")
+                    }
                     if let ids = bound.settings["deviceIds"] as? [String] {
-                        bound.settings["deviceIds"] = ids.filter { $0 != forgotten }
+                        bound.settings["deviceIds"] = ids.filter { DeviceRegistry.resolve($0,in:previous)?.id != forgotten }
                     }
                     contexts[key] = bound
                     send(["event": "setSettings", "context": key, "payload": bound.settings])
@@ -223,6 +229,13 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func sendDevices(_ context: String) {
         guard let state = contexts[context] else { return }
+        var bindings: [String:String] = [:]
+        let ids = state.settings["deviceIds"] as? [String] ?? []
+        for id in ids + [state.settings["deviceId"] as? String ?? ""] where !id.isEmpty {
+            if let resolved = DeviceRegistry.resolve(id,in:known), resolved.id != id {
+                bindings[id] = resolved.id
+            }
+        }
         let list: [[String: Any]] = known.values.sorted { $0.name < $1.name }.map {
             ["id": $0.id, "name": $0.name, "level": $0.level as Any? ?? NSNull(),
              "connected": $0.connected, "charging": $0.charging, "stale": $0.stale ?? false,
@@ -230,7 +243,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
              "lastSeen": $0.lastSeen.timeIntervalSince1970]
         }
         send(["event": "sendToPropertyInspector", "context": context,
-              "action": prefix + state.action, "payload": ["devices": list]])
+              "action": prefix + state.action, "payload": ["devices": list, "bindings": bindings]])
     }
 
     private func tick() {
@@ -264,22 +277,24 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         let ids = state.settings["deviceIds"] as? [String]
         let chosen = state.settings["deviceId"] as? String
         let available = known.values.sorted { $0.name < $1.name }
-        let selected = ids?.compactMap { known[$0] } ?? available
+        var seen = Set<String>()
+        let selected = ids?.compactMap { DeviceRegistry.resolve($0,in:known) }
+            .filter { seen.insert($0.id).inserted } ?? available
         let devices = state.settings["skipOffline"] as? Bool == true ? selected.filter(\.connected) : selected
 
         if state.action == "overview" {
             style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
             if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
             for (index, device) in devices.prefix(3).enumerated() {
-                let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(String(device.name.prefix(8)).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
+                let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(device.label(limit:8).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
                 style.label(bitmap, text, y: CGFloat(57 - index * 22), size: 12,
                       color: device.connected ? .white : .gray)
             }
         } else {
             let device: BatteryDevice? = state.action == "carousel"
                 ? (devices.isEmpty ? nil : devices[state.index % devices.count])
-                : chosen.flatMap { known[$0] }
-            let name = device?.name ?? (state.action == "device" ? "SELECT DEVICE" : "NO DEVICES")
+                : chosen.flatMap { DeviceRegistry.resolve($0,in:known) }
+            let name = device?.label(limit:15) ?? (state.action == "device" ? "SELECT DEVICE" : "NO DEVICES")
             let level = device?.level
             equipment = device?.kind.flatMap(EquipmentGlyph.init(rawValue:))
             let connected = device?.connected == true && device?.stale != true
@@ -287,7 +302,7 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             let tint: NSColor = !connected ? .gray : (device?.charging == true ? .systemCyan
                 : (level ?? 0) < warning ? .systemRed : (level ?? 0) < 30 ? .systemOrange
                 : (level ?? 0) < 60 ? .systemYellow : .systemGreen)
-            style.label(bitmap, String(name.prefix(15)).uppercased(), y: 106, size: 11, color: .white)
+            style.label(bitmap, name.uppercased(), y: 106, size: 11, color: .white)
             if connected, let level { charge = CGFloat(level) }
             style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 34,
                   size: 25, color: connected ? .white : .gray)
