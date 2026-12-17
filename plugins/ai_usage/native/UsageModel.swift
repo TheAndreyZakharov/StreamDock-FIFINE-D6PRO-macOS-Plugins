@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 
 struct UsageWindow {
     let usedPercent: Int
@@ -36,6 +37,11 @@ struct UsageSnapshot {
     let short: UsageWindow?
     let long: UsageWindow?
     let updatedAt: Date
+    private let resetCreditCount: Int64?
+
+    func availableResetCredits(now: Date = Date()) -> Int64? {
+        now.timeIntervalSince(updatedAt) <= 300 ? resetCreditCount : nil
+    }
 
     init?(result: [String: Any], now: Date = Date()) {
         accountId = result["accountId"] as? String
@@ -57,6 +63,16 @@ struct UsageSnapshot {
             short = primary; long = secondary
         }
         guard short != nil || long != nil else { return nil }
+        // Account-wide and authoritative. The detail list may be missing
+        // or capped, and a quota window's timestamp is not a reset credit.
+        let summary = result["rateLimitResetCredits"] as? [String: Any]
+        if let raw = summary?["availableCount"] as? NSNumber,
+           CFGetTypeID(raw) != CFBooleanGetTypeID(),
+           let count = Int64(raw.stringValue), count >= 0 {
+            resetCreditCount = count
+        } else {
+            resetCreditCount = nil
+        }
         updatedAt = now
     }
 }

@@ -27,6 +27,23 @@ import Foundation
             precondition(pair?.short?.usedPercent == 10 && pair?.long?.usedPercent == 20)
         }
         precondition(UsageSnapshot(result: ["rateLimits": [:]]) == nil)
-        print("codex usage model: ok")
+        precondition(snapshot.availableResetCredits(now:now) == nil)
+        func read(_ summary: Any) -> UsageSnapshot? {
+            var record = result
+            record["rateLimitResetCredits"] = summary
+            return UsageSnapshot(result:record,now:now)
+        }
+        for count in [0,1,2,3,120] {
+            let current = read(["availableCount":count,"credits":[] as [Any]])
+            precondition(current?.availableResetCredits(now:now) == Int64(count))
+            precondition(current?.availableResetCredits(now:now.addingTimeInterval(301)) == nil)
+        }
+        precondition(read(["availableCount":Int64.max])?.availableResetCredits(now:now) == Int64.max)
+        for invalid in [NSNull(), true, "2", -1, 1.5, UInt64.max] as [Any] {
+            precondition(read(["availableCount":invalid])?.availableResetCredits(now:now) == nil)
+        }
+        precondition(read(NSNull())?.availableResetCredits(now:now) == nil)
+        precondition(read(["credits":[["id":"irrelevant"]]])?.availableResetCredits(now:now) == nil)
+        print("codex usage model: windows and authoritative reset credits OK")
     }
 }

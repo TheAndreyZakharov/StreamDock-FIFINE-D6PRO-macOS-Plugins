@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.6.0 · Development
+
+Replace the rotating corner symbol on Codex limit readouts with a static reset-credit indicator when the existing App Server usage response reports a count. Missing or stale counts stay blank. No reset is redeemed by this plugin.
+
 ## 0.5.0 · Development
 
 Add opt-in nested semicircles for Codex Dual Limits, with color bands for remaining quota, white values and a distinct unavailable state. The default side-by-side rings and other saved layouts are unchanged.

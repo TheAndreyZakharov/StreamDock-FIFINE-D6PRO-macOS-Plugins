@@ -169,6 +169,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                           "longRemaining": snapshot?.long?.remainingPercent as Any? ?? NSNull(),
                           "shortDuration": snapshot?.short?.durationMinutes as Any? ?? NSNull(),
                           "longDuration": snapshot?.long?.durationMinutes as Any? ?? NSNull(),
+                          "resetCreditsAvailable": snapshot?.availableResetCredits() as Any? ?? NSNull(),
                           "updatedAt": snapshot?.updatedAt.timeIntervalSince1970 as Any? ?? NSNull()]])
     }
 
@@ -222,6 +223,35 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.strokePath()
     }
 
+    private func drawResetBadge(_ count: Int64, on canvas: CGContext) {
+        let light = style.background.usingColorSpace(.sRGB).map {
+            0.213 * $0.redComponent + 0.715 * $0.greenComponent + 0.072 * $0.blueComponent > 0.55
+        } ?? false
+        let green = light ? NSColor(srgbRed:0.03,green:0.47,blue:0.22,alpha:1)
+                          : NSColor(srgbRed:0.26,green:0.92,blue:0.53,alpha:1)
+        let red = light ? NSColor(srgbRed:0.70,green:0.10,blue:0.25,alpha:1)
+                        : NSColor(srgbRed:1,green:0.32,blue:0.43,alpha:1)
+        let dot = CGRect(x:8.5, y:109, width:7, height:7)
+        canvas.saveGState()
+        defer { canvas.restoreGState() }
+        if count == 0 {
+            canvas.setStrokeColor(red.cgColor)
+            canvas.setLineWidth(1.7)
+            canvas.strokeEllipse(in: dot.insetBy(dx:0.5,dy:0.5))
+        } else if count <= 2 {
+            canvas.setFillColor(green.cgColor)
+            canvas.fillEllipse(in: dot)
+            if count == 2 { canvas.fillEllipse(in: dot.offsetBy(dx:10,dy:0)) }
+        } else {
+            let label = count > 99 ? "99+" : String(count)
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string:label,
+                attributes:[.font:NSFont.monospacedDigitSystemFont(ofSize:10,weight:.semibold),
+                            .foregroundColor:green]))
+            canvas.textPosition = CGPoint(x:8.5,y:109)
+            CTLineDraw(line,canvas)
+        }
+    }
+
     private func render(_ key: UsageKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let canvas = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
@@ -231,10 +261,13 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let snapshot = self.snapshot
         let short = snapshot?.short, long = snapshot?.long
-        let stale = snapshot.map { Date().timeIntervalSince($0.updatedAt) > 300 } ?? false
+        let now = Date()
+        let stale = snapshot.map { now.timeIntervalSince($0.updatedAt) > 300 } ?? false
+        let resetCredits = snapshot?.availableResetCredits(now:now)
         let semicircles = key.action == "dual" && key.settings["layout"] as? String == "semicircles"
         let title = key.action == "countdown" ? "CODEX RESET" : "CODEX"
-        style.label(canvas, title, y: 108, size: 11, color: .white)
+        if let resetCredits { drawResetBadge(resetCredits,on:canvas) }
+        style.label(canvas, title, y: 108, size: 11, color: .white, maxWidth:resetCredits == nil ? 126 : 70)
         if semicircles {
             func row(_ window: UsageWindow?, fallback: String) -> SemicircleLayout.Row {
                 let reset = window?.resetsAt == nil ? "—" : timeText(window, exact: key.exactTime)
@@ -306,7 +339,9 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         }
         if stale { style.label(canvas, "STALE", y: 4, size: 6, color: .systemOrange) }
         guard let image = canvas.makeImage() else { return nil }
-        return KeyFace(base:image, family:.ai, action:key.action, style:style, compact: semicircles || snapshot != nil)
+        // Keep the large no-data emblem, not the old animated badge next to live limits.
+        return KeyFace(base:image, family:.ai, action:key.action, style:style,
+                       drawsGlyph:snapshot == nil && !semicircles)
     }
 
 
