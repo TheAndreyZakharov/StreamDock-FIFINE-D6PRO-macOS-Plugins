@@ -38,6 +38,10 @@ import SQLite3
         recorder.record(seconds: 3.5, endingAt: tomorrow.addingTimeInterval(1.25), bundle: "com.test.app")
         assert(abs(recorder.totalSeconds(period: "today", now: now) - 122.25) < 0.001)
         assert(abs(recorder.totalSeconds(period: "today", now: tomorrow.addingTimeInterval(2)) - 1.25) < 0.001)
+        assert(recorder.totalSeconds(period: "last7", now: now) == 302.25)
+        assert(recorder.totalSeconds(period: "session", bundle:"com.test.app") == 3.5)
+        recorder.setPaused(true)
+        assert(recorder.totalSeconds(period: "session") == 0)
         let available: [String: Any] = [kCGSessionOnConsoleKey: true, kCGSessionLoginDoneKey: true]
         assert(ActivityRecorder.sessionAllowsTracking(available))
         assert(!ActivityRecorder.sessionAllowsTracking(nil))

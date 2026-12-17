@@ -8,13 +8,13 @@ Run `./scripts/install.sh activity` from the repository root and restart FIFINE 
 
 ## Actions
 
-- **Activity Time** shows active hours and minutes for today, yesterday, this or last week, this or last month, this year, or lifetime. It can cycle Today / Week / Month on press.
+- **Activity Time** shows active hours and minutes for today, yesterday, this or last week, this or last month, this year, the last 7/30 days, the current uninterrupted session or lifetime. It can cycle Today / Week / Month on press.
 - **Application Time** shows the same selected period for one application. The inspector lists recently recorded application bundle IDs. Select an app after it has accumulated activity.
 - **Activity Goal** shows progress toward an optional daily or weekly target chosen in the inspector.
 - **Activity Graph** shows active time over the last seven days.
 - **Activity Control** pauses or resumes recording on a key press. Its inspector sets a global 1–60 minute AFK timeout; the default is five minutes. The most recently loaded Activity Control setting applies if several control keys specify different values.
 
-Tracking runs only while Control Deck and the plugin are running. It does not count samples while the macOS user session is locked or switched out, or until a full sample has passed after unlock. The LCD shows `SESSION LOCKED` for an inactive session. An interval over five seconds between samples is discarded, so sleep or process suspension is not counted. A sample crossing midnight is split between both calendar days. Time past the AFK timeout is excluded; the grace period up to the timeout is included. A missing input reading or foreground app is not recorded. Paused state resets when the plugin restarts. The plugin does not yet include a background agent, categories, or export tools.
+Tracking runs only while Control Deck and the plugin are running. It does not count samples while the macOS user session is locked or switched out, or until a full sample has passed after unlock. The LCD shows `SESSION LOCKED` for an inactive session. An interval over five seconds between samples is discarded, so sleep or process suspension is not counted. A sample crossing midnight is split between both calendar days. Time past the AFK timeout is excluded; the grace period up to the timeout is included. The current session resets on pause, lock, AFK, suspension or restart. The seven-day graph now totals all displayed days. A missing input reading or foreground app is not recorded. Paused state resets when the plugin restarts. The plugin does not yet include a background agent, categories, or export tools.
 
 ## Verification
 

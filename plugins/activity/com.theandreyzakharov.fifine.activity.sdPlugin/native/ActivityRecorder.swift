@@ -10,6 +10,9 @@ final class ActivityRecorder {
     private var lastUptime = ProcessInfo.processInfo.systemUptime
     private var paused = false
     private var wasSessionTrackable = false
+    private var session: [String: Double] = [:]
+    private var lastWall = Date()
+    private(set) var isIdle = false
     var afkAfter: Double = 300
     var isPaused: Bool { paused }
     var isSessionTrackable: Bool { wasSessionTrackable }
@@ -29,10 +32,20 @@ final class ActivityRecorder {
     }
 
     deinit { sqlite3_close(db) }
-    func setPaused(_ value: Bool) { paused = value; lastUptime = ProcessInfo.processInfo.systemUptime }
+    func setPaused(_ value: Bool) {
+        paused = value
+        if value { endSession() }
+        lastUptime = ProcessInfo.processInfo.systemUptime
+        lastWall = Date()
+    }
+
+    private func endSession() { session.removeAll(); isIdle = false }
 
     func sample() {
         let now = ProcessInfo.processInfo.systemUptime
+        let wall = Date()
+        let gap = wall.timeIntervalSince(lastWall)
+        lastWall = wall
         let elapsed = now - lastUptime
         lastUptime = now
         let trackable = Self.sessionAllowsTracking(CGSessionCopyCurrentDictionary() as? [String: Any])
@@ -40,13 +53,15 @@ final class ActivityRecorder {
         wasSessionTrackable = trackable
         // Gaps over five seconds are discarded: the process may have slept or been suspended.
         // Discard the first sample after unlock: it may straddle the locked interval.
-        guard trackable, continuous, !paused, elapsed > 0, elapsed <= 5 else { return }
+        guard trackable, continuous, !paused, elapsed > 0, elapsed <= 5, (0...5).contains(gap) else { endSession(); return }
         let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
         guard idle.isFinite, idle >= 0, idle < 86_400,
-              let bundle = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { return }
-        let active = elapsed - min(elapsed, max(0, idle - afkAfter))
-        guard active > 0 else { return }
-        record(seconds: active, endingAt: Date(), bundle: bundle)
+              let bundle = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { endSession(); return }
+        let active = isIdle ? max(0, min(idle, elapsed)) : elapsed - min(elapsed, max(0, idle - afkAfter))
+        if active > 0 && (!isIdle || idle < afkAfter) {
+            record(seconds: active, endingAt: wall.addingTimeInterval(-max(0,idle-afkAfter)), bundle: bundle)
+        }
+        if idle >= afkAfter { endSession(); isIdle = true } else { isIdle = false }
     }
 
     static func sessionAllowsTracking(_ status: [String: Any]?) -> Bool {
@@ -60,6 +75,7 @@ final class ActivityRecorder {
     // The sample interval may cross midnight; account for both calendar days.
     func record(seconds: Double, endingAt end: Date, bundle: String) {
         guard seconds.isFinite, seconds > 0, !bundle.isEmpty else { return }
+        session[bundle, default: 0] += seconds
         let start = end.addingTimeInterval(-seconds)
         let midnight = Calendar.current.startOfDay(for: end)
         if start < midnight {
@@ -93,6 +109,11 @@ final class ActivityRecorder {
         let start: Date
         let end: Date?
         switch period {
+        case "session": return bundle.map { session[$0] ?? 0 } ?? session.values.reduce(0,+)
+        case "last7", "last30":
+            let today = calendar.startOfDay(for: now)
+            start = calendar.date(byAdding: .day, value: period == "last7" ? -6 : -29, to: today) ?? today
+            end = calendar.date(byAdding: .day, value: 1, to: today)
         case "yesterday":
             let today = calendar.startOfDay(for: now)
             start = calendar.date(byAdding: .day, value: -1, to: today) ?? today
@@ -161,11 +182,14 @@ final class ActivityRecorder {
         return result
     }
 
-    private static func dayString(_ date: Date) -> String {
+    private static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.calendar = Calendar.current
-        formatter.timeZone = .current
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .autoupdatingCurrent
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: date)
-    }
+        return formatter
+    }()
+
+    private static func dayString(_ date: Date) -> String { dayFormatter.string(from: date) }
 }

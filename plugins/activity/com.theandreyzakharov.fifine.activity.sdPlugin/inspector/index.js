@@ -30,6 +30,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   $('timeField').hidden = mode !== 'time';
   $('goalField').hidden = mode !== 'goal';
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  DeckUI.bind(socket, action, context);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({uuid,event}));
     socket.send(JSON.stringify({event:'getSettings',context}));
