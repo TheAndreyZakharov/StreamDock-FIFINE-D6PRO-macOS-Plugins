@@ -17,6 +17,8 @@ enum RGBEffects {
             switch effect {
             case "off": factor = 0
             case "breathe": factor = (1 + sin(Double(phase) * 0.23)) / 2
+            case "wave": factor = 0.55 + 0.45 * cos(Double(index - phase) * 2 * .pi / Double(count))
+            case "pulse": factor = max(0.08, pow((1 + sin(Double(phase) * 0.37)) / 2, 3))
             case "meteor":
                 let distance = (phase - index + count * 100) % count
                 factor = distance < 8 ? max(0, 1 - Double(distance) / 8) : 0

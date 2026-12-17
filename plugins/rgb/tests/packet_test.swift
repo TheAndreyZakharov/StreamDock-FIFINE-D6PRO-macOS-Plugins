@@ -6,6 +6,11 @@ let black = RGBEffects.frame(effect: "off", color: (255, 100, 30), brightness: 1
 assert(black.count == 23 && black.allSatisfy { $0 == (0, 0, 0) })
 let solid = RGBEffects.frame(effect: "solid", color: (255, 100, 30), brightness: 50, phase: 0)
 assert(solid.first! == (128, 50, 15))
+for effect in ["wave", "pulse", "meteor", "circle", "rainbow", "breathe"] {
+    let frames = (0..<20).map { RGBEffects.frame(effect: effect, color: (255,100,40), brightness: 70, phase: $0) }
+    assert(frames.allSatisfy { $0.count == 23 })
+    assert(frames.contains { $0[0] != frames.first![0] })
+}
 let rainbow = RGBEffects.frame(effect: "rainbow", color: (0, 0, 0), brightness: 100, phase: 3)
 assert(rainbow.count == 23 && rainbow[0] != rainbow[1])
 assert(RGBEffects.hex("#12ABef")! == (18, 171, 239))

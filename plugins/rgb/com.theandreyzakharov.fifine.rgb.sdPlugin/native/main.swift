@@ -4,7 +4,7 @@ import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.rgb."
 private let actions: Set<String> = ["toggle", "preset", "effect", "brightness"]
-private let animated: Set<String> = ["rainbow", "breathe", "meteor", "circle"]
+private let animated: Set<String> = ["rainbow", "breathe", "meteor", "circle", "wave", "pulse"]
 
 struct RGBKey {
     var action: String
@@ -17,6 +17,8 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private let hid = RGBHID()
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
+    private var style = KeyStyle()
     private var keys: [String: RGBKey] = [:]
     private var inspectors = Set<String>()
     private var color: (UInt8, UInt8, UInt8) = (0, 180, 255)
@@ -48,6 +50,10 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ value: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: value),
               let text = String(data: data, encoding: .utf8) else { return }
+        if value["event"] as? String == "setImage", let context = value["context"] as? String {
+            frames.submit(text, context: context, socket: socket)
+            return
+        }
         socket.send(.string(text)) { error in
             if let error { fputs("RGB send: \(error)\n", stderr) }
         }
@@ -63,7 +69,9 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error): fputs("RGB receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { exit(0) }
             }
         }
     }
@@ -72,6 +80,13 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let event = message["event"] as? String, let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
+        if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
+            guard let key = keys[context], let image = render(key) else { return }
+            send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+                  "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
+            return
+        }
         switch event {
         case "willAppear":
             guard actions.contains(action) else { return }
@@ -99,7 +114,7 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func press(_ context: String) {
-        guard let key = keys[context] else { return }
+        guard DeckRuntime.isolated == nil, let key = keys[context] else { return }
         switch key.action {
         case "toggle":
             let mode = key.settings["mode"] as? String ?? "toggle"
@@ -118,10 +133,10 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
             brightness = max(0, min(100, (key.settings["brightness"] as? NSNumber)?.intValue ?? 50))
             speed = max(1, min(100, (key.settings["speed"] as? NSNumber)?.intValue ?? 50))
             let selected = key.settings["effect"] as? String ?? "solid"
-            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "off"].contains(selected) ? selected : "solid"
+            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "wave", "pulse", "off"].contains(selected) ? selected : "solid"
         case "effect":
             let chosen = key.settings["effect"] as? String ?? "rainbow"
-            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "off"].contains(chosen) ? chosen : "rainbow"
+            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "wave", "pulse", "off"].contains(chosen) ? chosen : "rainbow"
             if let chosen = RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") { color = chosen }
             speed = max(1, min(100, (key.settings["speed"] as? NSNumber)?.intValue ?? 50))
         case "brightness":
@@ -157,7 +172,8 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         guard ticks % interval == 0 else { return }
         phase += 1
         write()
-        if phase % 3 == 0 { drawAll() }
+        if !active { drawAll(); sendAllStatus() }
+        else if phase % 3 == 0 { drawAll() }
     }
 
     private func sendStatus(_ context: String) {
@@ -175,39 +191,43 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func render(_ key: RGBKey) -> Data? {
+        style = KeyStyle(key.settings)
         guard let cg = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                  bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        cg.setFillColor(NSColor.black.cgColor); cg.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let tint = NSColor(calibratedRed: CGFloat(color.0)/255, green: CGFloat(color.1)/255,
-                           blue: CGFloat(color.2)/255, alpha: 1)
-        for index in 0..<23 {
+        cg.setFillColor(style.background.cgColor); cg.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+        let custom = key.action == "preset" || key.action == "effect"
+        let selected = custom ? RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") ?? color : color
+        let mode = custom ? (key.settings["effect"] as? String ?? (key.action == "preset" ? "solid" : "rainbow")) : effect
+        let level = key.action == "preset" ? (key.settings["brightness"] as? Int ?? 50) : brightness
+        let pixels = RGBEffects.frame(effect: mode, color: selected, brightness: level, phase: phase)
+        let tint = style.accent ?? NSColor.systemCyan
+        for (index, pixel) in pixels.enumerated() {
             let angle = Double(index) * 2 * .pi / 23 - .pi / 2
             let x = 63 + 43 * cos(angle), y = 61 - 43 * sin(angle)
-            let highlighted = !active || !animated.contains(effect) || index == phase % 23
-            cg.setFillColor((highlighted ? tint : tint.withAlphaComponent(0.25)).cgColor)
+            let led = NSColor(srgbRed:CGFloat(pixel.0)/255, green:CGFloat(pixel.1)/255, blue:CGFloat(pixel.2)/255, alpha:1)
+            cg.setFillColor((pixel == (0,0,0) ? NSColor(white:0.18,alpha:1) : led).cgColor)
             cg.fillEllipse(in: CGRect(x: x - 3.5, y: y - 3.5, width: 7, height: 7))
         }
         let title: String
         switch key.action {
-        case "toggle": title = active ? "RGB ON" : "RGB OFF"
+        case "toggle":
+            let mode = key.settings["mode"] as? String ?? "toggle"
+            title = mode == "toggle" ? (active ? "TURN OFF" : "TURN ON") : (mode == "on" ? "ON" : "OFF")
         case "preset": title = String((key.settings["name"] as? String ?? "COLOR").prefix(9)).uppercased()
         case "effect": title = (key.settings["effect"] as? String ?? "rainbow").uppercased()
         default: title = "\(brightness)%"
         }
-        label(cg, title, y: 54, size: title.count > 8 ? 12 : 16, color: .white)
-        label(cg, key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO", y: 9, size: 10, color: tint)
+        style.label(cg, "RGB", y: 108, size: 9, color:tint)
+        style.label(cg, title, y: 54, size: title.count > 8 ? 12 : 16, color: .white)
+        let failed = status.contains("failed") || status.contains("unavailable")
+        let footer = failed ? "HID ERROR" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
+        style.label(cg, footer, y: 9, size: 10, color: failed ? .systemOrange : tint)
         guard let image = cg.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 
-    private func label(_ cg: CGContext, _ text: String, y: CGFloat, size: CGFloat, color: NSColor) {
-        let attr: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: size, weight: .bold), .foregroundColor: color]
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attr))
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        cg.textPosition = CGPoint(x: (126 - width)/2, y: y)
-        CTLineDraw(line, cg)
-    }
+
 }
 
 let arguments = ProcessInfo.processInfo.arguments
@@ -215,7 +235,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else {
     fputs("Missing StreamDock launch arguments\n", stderr); exit(2)
 }
