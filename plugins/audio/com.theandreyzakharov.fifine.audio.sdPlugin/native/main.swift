@@ -8,7 +8,13 @@ private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput"
 struct AudioKey {
     var action: String
     var settings: [String: Any]
-    var message = ""
+    var messageTime = Date.distantPast
+    var message = "" { didSet { messageTime = Date() } }
+    var currentMessage: String { locked || Date().timeIntervalSince(messageTime) < 3 ? message : "" }
+    var cycleKind: String {
+        let value = settings["cycleKind"] as? String ?? ""
+        return ["input", "systemOutput"].contains(value) ? value : "output"
+    }
     var locked = false
 }
 
@@ -17,9 +23,13 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     private let registerEvent: String
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
+    private var style = KeyStyle()
     private var contexts: [String: AudioKey] = [:]
     private var inspectorContexts: Set<String> = []
     private var devices: [AudioDeviceInfo] = []
+    private let registry = DeckRuntime.home.appendingPathComponent("Library/Application Support/FIFINEPluginSuite/audio-devices.json")
+    private var known: [String: AudioDeviceInfo] = [:]
     private var observer: AudioDeviceObserver?
     private var lockContext: String?
     private var restorePending = false
@@ -32,6 +42,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         self.uuid = uuid
         self.registerEvent = registerEvent
         super.init()
+        if let data = try? Data(contentsOf: registry) {
+            known = (try? JSONDecoder().decode([String: AudioDeviceInfo].self, from: data)) ?? [:]
+        }
         refresh()
         observer = AudioDeviceObserver { [weak self] in self?.refresh() }
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
@@ -49,6 +62,10 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
+        if object["event"] as? String == "setImage", let context = object["context"] as? String {
+            frames.submit(value, context: context, socket: socket)
+            return
+        }
         socket.send(.string(value)) { error in
             if let error { fputs("Audio send: \(error)\n", stderr) }
         }
@@ -64,16 +81,31 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error): fputs("Audio receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { exit(0) }
             }
         }
     }
 
     private func refresh() {
         devices = AudioDevices.list()
+        var changed = false
+        for device in devices {
+            if let old = known[device.uid], old.name == device.name, old.input == device.input,
+               old.output == device.output, old.transport == device.transport { continue }
+            known[device.uid] = device
+            changed = true
+        }
+        if changed { persistRegistry() }
         for context in contexts.keys { draw(context) }
         for context in inspectorContexts { sendStatus(context) }
         maybeRestoreInput()
+    }
+
+    private func persistRegistry() {
+        try? FileManager.default.createDirectory(at: registry.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? JSONEncoder().encode(known).write(to: registry, options: .atomic)
     }
 
     private func handle(_ message: [String: Any]) {
@@ -81,6 +113,13 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
+        if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
+            guard let key = contexts[context], let image = render(key) else { return }
+            send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+                  "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
+            return
+        }
         switch event {
         case "willAppear":
             guard actions.contains(action) else { return }
@@ -93,8 +132,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             }
         case "didReceiveSettings":
             guard var key = contexts[context] else { return }
+            let old = key.settings["uid"] as? String
             key.settings = payload["settings"] as? [String: Any] ?? [:]
-            if key.action == "lockInput", key.locked {
+            if key.action == "lockInput", key.locked, old != (key.settings["uid"] as? String) {
                 key.locked = false; key.message = "Lock off after settings change"
                 lockContext = nil; restorePending = false; restoreGeneration += 1
             }
@@ -108,8 +148,9 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             guard var key = contexts[context] else { return }
             inspectorContexts.insert(context)
             if let settings = payload["settings"] as? [String: Any] {
+                let old = key.settings["uid"] as? String
                 key.settings.merge(settings) { _, new in new }
-                if key.action == "lockInput", key.locked {
+                if key.action == "lockInput", key.locked, (key.settings["uid"] as? String) != old {
                     key.locked = false
                     lockContext = nil
                     restorePending = false
@@ -120,13 +161,25 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                 send(["event": "setSettings", "context": context, "payload": key.settings])
                 draw(context)
             }
+            if let uid = payload["forget"] as? String, !devices.contains(where: { $0.uid == uid }) {
+                known.removeValue(forKey: uid)
+                persistRegistry()
+            }
             if payload["refresh"] as? Bool == true { refresh() }
             sendStatus(context)
         default: break
         }
     }
 
+    private func isDefault(_ device: AudioDeviceInfo, _ kind: String) -> Bool {
+        kind == "input" ? device.isDefaultInput : kind == "systemOutput" ? device.isDefaultSystemOutput : device.isDefaultOutput
+    }
+
     private func activate(_ context: String) {
+        guard DeckRuntime.isolated == nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            self?.draw(context); self?.sendStatus(context)
+        }
         guard var key = contexts[context] else { return }
         if key.action == "lockInput" { toggleInputLock(context); return }
         if key.action == "profile" { applyProfile(context); return }
@@ -136,14 +189,14 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         case "selectInput": target = key.settings["uid"] as? String; kind = "input"
         case "selectOutput": target = key.settings["uid"] as? String; kind = "output"
         case "cycleOutput":
+            kind = key.cycleKind
             let selected = (key.settings["uids"] as? [String] ?? []).filter { uid in
-                devices.contains { $0.uid == uid && $0.output }
+                devices.contains { $0.uid == uid && (kind == "input" ? $0.input : $0.output) }
             }
-            let current = devices.first(where: { $0.isDefaultOutput })?.uid
+            let current = devices.first(where: { isDefault($0, kind) })?.uid
             if let index = selected.firstIndex(of: current ?? "") {
                 target = selected.isEmpty ? nil : selected[(index + 1) % selected.count]
             } else { target = selected.first }
-            kind = "output"
         default: refresh(); return
         }
         guard let uid = target, !uid.isEmpty else {
@@ -161,7 +214,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                 self.refresh()
                 guard var latest = self.contexts[context] else { return }
                 let active = self.devices.contains { $0.uid == uid &&
-                    (kind == "input" ? $0.isDefaultInput : $0.isDefaultOutput) }
+                    self.isDefault($0, kind) }
                 latest.message = active ? "Active" : "Switch not confirmed"
                 self.contexts[context] = latest
                 self.draw(context)
@@ -305,15 +358,21 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func sendStatus(_ context: String) {
         guard let key = contexts[context] else { return }
-        let values: [[String: Any]] = devices.map { device in
+        var values: [[String: Any]] = devices.map { device in
             ["uid": device.uid, "name": device.name, "input": device.input,
              "output": device.output, "isDefaultInput": device.isDefaultInput,
              "isDefaultOutput": device.isDefaultOutput,
              "isDefaultSystemOutput": device.isDefaultSystemOutput,
              "volume": device.output ? (AudioDevices.outputVolume(uid: device.uid) as Any? ?? NSNull()) : NSNull()]
         }
+        let live = Set(devices.map(\.uid))
+        for device in known.values.filter({ !live.contains($0.uid) }).sorted(by: { $0.name < $1.name }) {
+            values.append(["uid": device.uid, "name": device.name, "input": device.input,
+                           "output": device.output, "offline": true, "isDefaultInput": false,
+                           "isDefaultOutput": false, "isDefaultSystemOutput": false])
+        }
         send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
-              "payload": ["action": key.action, "devices": values, "message": key.message]])
+              "payload": ["action": key.action, "devices": values, "message": key.currentMessage]])
     }
 
     private func draw(_ context: String) {
@@ -323,12 +382,13 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func render(_ key: AudioKey) -> Data? {
+        style = KeyStyle(key.settings)
         guard let canvas = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        canvas.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let tint = NSColor(calibratedRed: 0.23, green: 0.82, blue: 0.95, alpha: 1)
+        let tint = style.accent ?? NSColor(calibratedRed: 0.23, green: 0.82, blue: 0.95, alpha: 1)
         let heading: String
         let main: String
         let footer: String
@@ -338,45 +398,55 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             let uid = key.settings["uid"] as? String ?? ""
             let device = devices.first { $0.uid == uid }
             heading = input ? "MIC INPUT" : "OUTPUT"
-            main = device?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
+            main = device?.name ?? known[uid]?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
             footer = device == nil ? (uid.isEmpty ? "SELECT DEVICE" : "DEVICE OFFLINE") :
                 ((input ? device!.isDefaultInput : device!.isDefaultOutput) ? "ACTIVE" : "TAP TO SET")
         case "cycleOutput":
-            heading = "OUTPUT CYCLE"
-            main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
+            heading = key.cycleKind == "input" ? "MIC CYCLE" : key.cycleKind == "systemOutput" ? "SOUNDS CYCLE" : "OUTPUT CYCLE"
+            main = devices.first(where: { isDefault($0, key.cycleKind) })?.name ?? "NO DEVICE"
             footer = "TAP TO SWITCH"
         case "lockInput":
             let uid = key.settings["uid"] as? String ?? ""
             heading = "MIC LOCK"
-            main = devices.first(where: { $0.uid == uid })?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
+            main = devices.first(where: { $0.uid == uid })?.name ?? known[uid]?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
             footer = key.locked ? "LOCK ACTIVE" : "TAP TO LOCK"
         case "profile":
             heading = "AUDIO PROFILE"
             main = key.settings["profileName"] as? String ?? "PROFILE"
-            footer = "TAP TO APPLY"
+            let chosen = ["input", "output", "systemOutput"].compactMap { kind -> (String, String)? in
+                guard let uid = key.settings[kind + "UID"] as? String, !uid.isEmpty else { return nil }
+                return (kind, uid)
+            }
+            let matches = !chosen.isEmpty && chosen.allSatisfy { kind, uid in
+                devices.contains { $0.uid == uid && isDefault($0, kind) }
+            }
+            let volumeOK = (key.settings["volume"] as? Int).map { desired in
+                AudioDevices.outputVolume(uid: key.settings["outputUID"] as? String ?? "").map { abs(desired - $0) <= 2 } ?? false
+            } ?? true
+            footer = matches && volumeOK ? "PROFILE ACTIVE" : "TAP TO APPLY"
         default:
             heading = "AUDIO STATUS"
             main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
             footer = "IN: " + (devices.first(where: { $0.isDefaultInput })?.name ?? "NONE")
         }
-        label(canvas, heading, y: 106, size: 11, color: tint)
+        style.label(canvas, heading, y: 106, size: 11, color: tint)
         canvas.setStrokeColor(tint.cgColor); canvas.setLineWidth(2.5)
         canvas.strokeEllipse(in: CGRect(x: 45, y: 64, width: 36, height: 36))
-        label(canvas, key.action == "selectInput" ? "M" : "♪", y: 70, size: 19, color: tint)
-        label(canvas, String(main.prefix(18)), y: 42, size: main.count > 12 ? 11 : 14, color: .white)
-        label(canvas, String((key.message.isEmpty ? footer : key.message).prefix(20)).uppercased(),
-              y: 17, size: 9, color: key.message.contains("unavailable") ? .systemOrange : tint)
+        canvas.setLineCap(.round)
+        for (index, gain) in [3,8,5,10,4].enumerated() {
+            let x = CGFloat(53 + index * 5)
+            canvas.move(to: CGPoint(x:x,y:82-CGFloat(gain)))
+            canvas.addLine(to: CGPoint(x:x,y:82+CGFloat(gain)))
+        }
+        canvas.strokePath()
+        style.label(canvas, String(main.prefix(18)), y: 42, size: main.count > 12 ? 11 : 14, color: .white)
+        style.label(canvas, String((key.currentMessage.isEmpty ? footer : key.currentMessage).prefix(20)).uppercased(),
+              y: 17, size: 9, color: key.currentMessage.contains("unavailable") ? .systemOrange : tint)
         guard let image = canvas.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 
-    private func label(_ canvas: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value,
-            attributes: [.font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color]))
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        canvas.textPosition = CGPoint(x: max(2, (126 - width) / 2), y: y)
-        CTLineDraw(line, canvas)
-    }
+
 }
 
 let arguments = ProcessInfo.processInfo.arguments
@@ -384,7 +454,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else { exit(1) }
 let plugin = AudioPlugin(port: port, uuid: uuid, registerEvent: event)
 withExtendedLifetime(plugin) { RunLoop.main.run() }

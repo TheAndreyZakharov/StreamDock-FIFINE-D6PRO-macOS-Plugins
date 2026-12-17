@@ -13,7 +13,7 @@
   "Description":"Switch and inspect macOS audio devices using CoreAudio.",
   "Icon":"images/status.png",
   "CodePathMac":"bin/audio",
-  "Version":"0.3.0",
+  "Version":"0.4.0",
   "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software":{"MinimumVersion":"2.10"}
 }
