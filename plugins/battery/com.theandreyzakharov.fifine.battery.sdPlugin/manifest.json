@@ -17,7 +17,7 @@
     {
       "Icon": "images/overview.png", "Name": "Battery Overview",
       "States": [{"Image": "images/overview-start.png"}], "Controllers": ["Keypad"],
-      "Tooltip": "Show three battery devices on one key",
+      "Tooltip": "Show selected battery levels on one key",
       "UUID": "com.theandreyzakharov.fifine.battery.overview",
       "PropertyInspectorPath": "inspector/index.html"
     }
@@ -28,7 +28,7 @@
   "Description": "Battery readings from Power Sources, HID and connected Bluetooth devices.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/battery",
-  "Version": "0.4.5",
+  "Version": "0.5.0",
   "OS": [{"Platform": "mac", "MinimumVersion": "14.0"}],
   "Software": {"MinimumVersion": "2.10"}
 }

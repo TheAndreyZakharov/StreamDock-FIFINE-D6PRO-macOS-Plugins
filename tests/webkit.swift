@@ -145,6 +145,26 @@ import WebKit
               inbound('sendToPropertyInspector',{devices:[mk('missing',null)]});
               if(menu.options.length!==1||checks().length||!summary()||saved().length!==after)
                 return 'no readings did not preserve assignment';
+              const overview=action.endsWith('.overview');
+              const layout=document.getElementById('overviewLayout');
+              if(layout.parentElement.hidden===overview)return 'layout control outside Battery Overview';
+              if(overview){
+                for(const mode of ['animated','rings','bars','concentric','semicircles']){
+                  inbound('didReceiveSettings',{settings:{overviewLayout:mode,deviceIds:['lost']}});
+                  if(layout.value!==mode)return 'Battery layout restore failed '+mode;
+                  layout.dispatchEvent(new Event('change'));
+                  if(events.at(-1)?.payload?.settings?.overviewLayout!==mode)return 'Battery layout save failed '+mode;
+                }
+              }
+              const toggle=[...document.querySelectorAll('.deck-panel label')].find(el=>
+                ['Show title','Заголовок'].includes(el.textContent.trim()))?.querySelector('input');
+              if(!toggle?.checked)return 'Battery title must default on';
+              toggle.checked=false;toggle.dispatchEvent(new Event('change'));
+              if(!events.some(m=>m.payload?.settings?.appearance?.showTitle===false))
+                return 'Battery title preference not saved';
+              inbound('didReceiveSettings',{settings:{appearance:{showTitle:false}}});
+              if(toggle.checked)return 'Battery title preference not restored';
+
             }
 
             if(action.endsWith('.media.tile')){

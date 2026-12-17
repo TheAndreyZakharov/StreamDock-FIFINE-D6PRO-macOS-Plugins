@@ -304,40 +304,20 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
             .filter { seen.insert($0.id).inserted } ?? available
         let devices = state.settings["skipOffline"] as? Bool == true ? selected.filter(\.connected) : selected
 
-        let semicircles = state.action == "overview" && state.settings["overviewLayout"] as? String == "semicircles"
+        let layout = state.action == "overview" ? BatteryOverview.layout(state.settings["overviewLayout"]) : .animated
+        let expanded = !style.showTitle
         if state.action == "overview" {
-            let shown = devices.prefix(3)
-            if semicircles {
-                bitmap.saveGState()
-                bitmap.setLineCap(.round)
-                bitmap.setLineWidth(5.5)
-                for (index, device) in shown.enumerated() {
-                    let radius = CGFloat(35 - index * 10)
-                    let center = CGPoint(x:63,y:40)
-                    func arc(_ progress: CGFloat, _ color: NSColor) {
-                        bitmap.setStrokeColor(color.cgColor)
-                        bitmap.addArc(center:center,radius:radius,startAngle:.pi,
-                                      endAngle:.pi * (1 - progress),clockwise:true)
-                        bitmap.strokePath()
-                    }
-                    let progress = CGFloat(device.level ?? 0) / 100
-                    let fresh = device.connected && device.stale != true
-                    let tint = NSColor(hue:0.34 * progress,saturation:0.84,brightness:0.96,alpha:1)
-                    arc(1, style.foreground.withAlphaComponent(0.24))
-                    if progress > 0 { arc(progress, fresh ? tint : .systemGray) }
-                    let text = device.level.map { "\(device.label(limit:10)) \(fresh ? "" : "~")\($0)%" }
-                        ?? "\(device.label(limit:10)) —"
-                    style.label(bitmap,text,y:CGFloat(28 - index * 11),size:9,color:.white)
-                }
-                bitmap.restoreGState()
-            } else {
+            if layout == .animated {
                 style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
-                if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: 57, size: 14, color: .gray) }
-                for (index, device) in shown.enumerated() {
+                if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: expanded ? 61 : 57, size: expanded ? 16 : 14, color: .gray) }
+                for (index, device) in devices.prefix(3).enumerated() {
                     let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(device.label(limit:8).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
-                    style.label(bitmap, text, y: CGFloat(57 - index * 22), size: 12,
-                                color: device.connected ? .white : .gray)
+                    style.label(bitmap, text, y: CGFloat(expanded ? 64 - index*25 : 57 - index*22),
+                                size: expanded ? 14 : 12, color: device.connected ? .white : .gray)
                 }
+            } else {
+                if !devices.isEmpty { style.label(bitmap, "BATTERIES", y: 108, size: 11, color: .white) }
+                layout.draw(bitmap,devices:devices,style:style)
             }
         } else {
             let device: BatteryDevice? = state.action == "carousel"
@@ -353,17 +333,18 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 : (level ?? 0) < 60 ? .systemYellow : .systemGreen)
             style.label(bitmap, name.uppercased(), y: 106, size: 11, color: .white)
             if connected, let level { charge = CGFloat(level) }
-            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: 34,
-                  size: 25, color: connected ? .white : .gray)
+            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: expanded ? 41 : 34,
+                  size: expanded ? 30 : 25, color: connected ? .white : .gray)
             let footer = !connected ? (level.map { "LAST \($0)%" } ?? (device?.connected == true ? "NO LEVEL" : "OFFLINE"))
                 : (device?.charging == true ? "CHARGING" : (level ?? 100) < warning ? "LOW BATTERY" : "CONNECTED")
-            style.label(bitmap, footer, y: 9, size: 9, color: tint)
+            style.label(bitmap, footer, y: expanded ? 11 : 9, size: expanded ? 10 : 9, color: tint)
             if state.action == "carousel", !devices.isEmpty {
-                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", x: 18, y: 80, size: 7, color: .systemCyan)
+                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", x: 18, y: expanded ? 88 : 80, size: expanded ? 8 : 7, color: .systemCyan)
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment, drawsGlyph: !semicircles)
+        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment, drawsGlyph: layout == .animated,
+                       glyphTransform: expanded ? CGAffineTransform(a:1.15,b:0,c:0,d:1.15,tx:0,ty:9) : .identity)
     }
 
 

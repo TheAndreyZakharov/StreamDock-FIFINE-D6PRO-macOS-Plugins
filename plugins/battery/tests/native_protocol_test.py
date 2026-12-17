@@ -181,7 +181,14 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             # Region of the classic glyph (Core Graphics y79–100).
             classic_glyph = (44, 26, 82, 46)
             assert pixels(default['payload']['image']).crop(classic_glyph).getbbox() is not None
-            assert pixels(rings['payload']['image']).crop(classic_glyph).getbbox() is None
+            ring_pixels = pixels(rings['payload']['image'])
+            # The old glyph intersects the new arc's bounds. Only radius-45
+            # track pixels, not a second silhouette, may occupy this area.
+            if not real:
+                for y in range(26,46):
+                    for x in range(44,82):
+                        if any(ring_pixels.getpixel((x,y))):
+                            assert abs(((x+0.5-63)**2 + (125.5-y-52)**2)**0.5 - 45) <= 4
             assert pixels(rings['payload']['image']).crop((0,47,126,86)).getbbox() is not None
             assert pixels(rings['payload']['image']).crop((0,88,126,126)).getbbox() is not None
 
@@ -259,6 +266,72 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
                         break
                 measured = {d['id']:d['level'] for d in payload['devices']}
                 assert measured['hid:empty'] == 0 and 'hid:none' not in measured
+                fixture_path.write_text(json.dumps([
+                    {'id':f'hid:fixture{i}','name':name,'level':level,'charging':False,
+                     'connected':True,'lastSeen':0,'source':'HID','kind':kind}
+                    for i,(name,level,kind) in enumerate([('5H',58,'mouse'),('7D',29,'keyboard'),
+                                                          ('Headset',80,'headphones'),('Speaker',0,'speaker')])
+                ]))
+                send_frame(connection, {'event':'keyUp','context':'key-1','action':single,'payload':{}})
+
+                def receive_matching(context, field=None, event=None):
+                    while True:
+                        reply=receive_frame(connection)
+                        if reply['context']==context and (event is None or reply['event']==event):
+                            if field is None or field in reply.get('payload',{}):
+                                return reply['payload']
+                def compare_frames(action, context, settings):
+                    send_frame(connection, {'event':'willAppear','context':context,'action':action,
+                                           'payload':{'settings':settings}})
+                    first=receive_matching(context,'image','setImage')['image']
+                    send_frame(connection, {'event':'sendToPlugin','context':context,'action':action,
+                                           'payload':{'requestPreview':True}})
+                    assert receive_matching(context,'keyPreview')['keyPreview']==first
+                    send_frame(connection, {'event':'willDisappear','context':context,'action':action})
+                    return pixels(first)
+                def save(frame, name):
+                    if target:=os.environ.get('FIFINE_BATTERY_FRAMES'):
+                        dest=Path(target)
+                        dest.mkdir(parents=True,exist_ok=True)
+                        frame.save(dest / f'{name}.png')
+
+                modes=('rings','bars','concentric','semicircles')
+                for n in range(1,5):
+                    selections=[f'hid:fixture{i}' for i in range(n)]
+                    for mode in modes:
+                        frames=[]
+                        for visible in (True,False):
+                            tag=f'{mode}-{n}-{"on" if visible else "off"}'
+                            appearance={'motion':'off'}
+                            if not visible:
+                                appearance['showTitle']=False
+                            im=compare_frames(overview,tag,{'overviewLayout':mode,'deviceIds':selections,
+                                                           'appearance':appearance})
+                            assert im.size==(126,126) and im.getbbox() is not None
+                            # Preset progress and 0% markers aren't replaced by
+                            # brand accents; all rows retain the bright Battery ink.
+                            green=sum(g>160 and g>r*1.4 and g>b*1.4 for r,g,b in im.getdata())
+                            if n>=3: assert green>10
+                            if n==4:
+                                assert any(r>190 and g<100 and b<100 for r,g,b in im.getdata()), tag
+                            save(im,tag)
+                            frames.append(im)
+                        assert frames[0].crop((0,27,126,110)).tobytes()!=frames[1].crop((0,27,126,110)).tobytes(),mode
+
+                for action in (single,single.replace('.device','.carousel'),overview):
+                    for filled in (True,False):
+                        im=[]
+                        for visible in (True,False):
+                            tag=f'{action.rsplit(".",1)[-1]}-{filled}-{visible}'
+                            appearance={'motion':'off'}
+                            if not visible: appearance['showTitle']=False
+                            selected='hid:fixture0' if filled else 'unavailable'
+                            frame=compare_frames(action,tag,{'deviceId':selected,'deviceIds':[selected],
+                                                             'appearance':appearance})
+                            assert frame.size==(126,126)
+                            save(frame,tag)
+                            im.append(frame)
+                        assert im[0].crop((0,30,126,126)).tobytes()!=im[1].crop((0,30,126,126)).tobytes(),tag
             print('battery native protocol: ok')
     finally:
         process.terminate()

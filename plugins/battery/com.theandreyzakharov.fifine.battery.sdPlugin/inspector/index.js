@@ -91,7 +91,7 @@ function render() {
     devices.append(row);
   }
   device.value = visible.has(selected) ? selected : '';
-  overviewLayout.value = settings.overviewLayout === 'semicircles' ? 'semicircles' : 'animated';
+  overviewLayout.value = ['rings','bars','concentric','semicircles'].includes(settings.overviewLayout) ? settings.overviewLayout : 'animated';
   auto.checked = settings.autoRotate === true;
   interval.value = String(settings.interval || 10);
   const hiddenBinding = singleMode ? selected && !visible.has(selected) : order.some(id => !visible.has(id));

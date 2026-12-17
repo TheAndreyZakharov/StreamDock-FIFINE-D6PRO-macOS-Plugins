@@ -21,6 +21,7 @@ struct KeyFace {
     var liveCell: CGRect?
     var ring: [NSColor]?
     var drawsGlyph = true
+    var glyphTransform = CGAffineTransform.identity
     var drawsEqualizer = true
 
     var motionMode: String { drawsGlyph ? style.motion : "off" }
@@ -85,6 +86,7 @@ struct KeyFace {
             return
         }
         c.translateBy(x:63,y:82)
+        c.concatenate(glyphTransform)
         if compact {
             c.translateBy(x:0,y:7)
             c.scaleBy(x:0.64,y:0.64)
