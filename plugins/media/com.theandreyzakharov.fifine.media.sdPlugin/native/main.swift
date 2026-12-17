@@ -292,7 +292,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         let config = current.config
         send(["event": "sendToPropertyInspector", "context": context, "action": actionID,
               "payload": ["column": tile.column as Any? ?? NSNull(), "row": tile.row as Any? ?? NSNull(),
-                          "connected": current.contexts.count, "duplicate": duplicate,
+                          "connected": Set(positions).count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
                           "mediaName": config.mediaName, "frameCount": current.asset?.frameCount ?? current.video?.frameCount ?? 0,
                           "width": current.asset?.width ?? current.video?.width ?? 0,

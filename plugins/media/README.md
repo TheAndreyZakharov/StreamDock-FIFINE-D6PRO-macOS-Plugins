@@ -15,3 +15,9 @@ This version supports still images, GIFs, and videos without sound. The physical
 ## Verification
 
 `bash plugins/media/tests/run_render_test.sh` checks row orientation, cropping, gap size, persisted media, a two-frame optimized GIF, and MP4 extraction and restart when FFmpeg is installed for the test fixture. `python3 plugins/media/tests/native_protocol_test.py` checks the WebSocket registration and 15 distinct PNG key images. A test tile was visually inspected. A full page in FIFINE Control Deck, the physical LCDs, and maximum practical animation frame rate still need direct verification.
+
+## Check a complete wall
+
+The inspector counts **unique positions**, not just callbacks. It lists missing key numbers and highlights duplicate assignments with a red multiplicity badge. **Ready** requires all 15 positions exactly once. Use the manual column/row selectors to resolve a collision without changing the media.
+
+After building, run **python3 -B tests/media_wall.py**. It opens the actual local plugin against a loopback host, joins all 15 positions out of order and verifies every decoded LCD pixel against an asymmetric source. It checks the complete preview, zero spacing and a 13-pixel gap, then deliberately duplicates a position. This verifies host rendering, not USB transfer timing or physical bezels.

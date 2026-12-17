@@ -83,6 +83,15 @@ import WebKit
           } else {
             inbound('didReceiveSettings',{settings:{}});
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
+            if(action.endsWith('.media.tile')){
+              const slots=Array.from({length:15},(_,i)=>i);
+              const summary=()=>document.getElementById('connection').textContent;
+              inbound('sendToPropertyInspector',{positions:[...slots.slice(0,14),0],duplicate:true});
+              if(!summary().includes('14 / 15') || !summary().includes('Duplicate: 1') ||
+                 !summary().includes('Missing: 15') || summary().includes('Ready'))return 'tile collision mismatch';
+              inbound('sendToPropertyInspector',{positions:slots});
+              if(!summary().includes('Ready'))return 'complete layout not recognized';
+            }
             if(action.endsWith('.spotify.track')){
               document.getElementById('connect').click();
               if(!events.some(m=>m.payload?.settings?.enabled===true))return 'Spotify enable missing';

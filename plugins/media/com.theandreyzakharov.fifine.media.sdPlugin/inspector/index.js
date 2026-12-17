@@ -6,13 +6,26 @@ function send(payload) {
 }
 function renderGrid(positions, duplicate) {
   $('grid').replaceChildren();
-  for (let index=0; index<15; index++) {
+  const cells=Array(15).fill(0), missing=[], repeated=[];
+  for(const position of positions)
+    if(Number.isInteger(position) && position>=0 && position<15) cells[position]++;
+  cells.forEach((count,index)=>{
     const cell=document.createElement('span');
     cell.textContent=String(index+1);
-    if (positions.includes(index)) cell.classList.add('present');
+    if(count>1) {
+      repeated.push(index+1);
+      cell.classList.add('duplicate');
+      cell.textContent+=' ×'+count;
+    } else if(count===1) cell.classList.add('present');
+    else missing.push(index+1);
     $('grid').append(cell);
-  }
-  $('connection').textContent=`${positions.length} / 15 tiles connected${duplicate ? ' — duplicate position' : ''}`;
+  });
+  const details=[(15-missing.length)+' / 15 positions'];
+  if(missing.length) details.push('Missing: '+missing.join(', '));
+  if(repeated.length) details.push('Duplicate: '+repeated.join(', '));
+  else if(duplicate) details.push('Duplicate detected');
+  if(!missing.length && !repeated.length && !duplicate) details.push('Ready');
+  $('connection').textContent=details.join(' · ');
 }
 function render(payload) {
   if(payload.error){$('status').textContent=payload.error;return;}
