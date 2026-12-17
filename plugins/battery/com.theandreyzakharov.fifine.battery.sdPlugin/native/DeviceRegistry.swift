@@ -196,3 +196,48 @@ enum BluetoothReport {
         return parse(data)
     }
 }
+
+// Apple's pmset uses the all-sources query for accps. The usual
+// IOPSCopyPowerSourcesInfo query does not include accessory sources.
+enum AccessoryPower {
+    static func parse(_ data: Data, now: Date = Date()) -> [BatteryDevice] {
+        guard data.count <= 1_000_000, let text = String(data:data,encoding:.utf8) else { return [] }
+        // pmset emits one XML plist per source, not a single plist array.
+        var remaining = text[...]
+        var result: [BatteryDevice] = []
+        while let start = remaining.range(of:"<?xml"),
+              let end = remaining[start.upperBound...].range(of:"</plist>") {
+            let plist = Data(remaining[start.lowerBound..<end.upperBound].utf8)
+            remaining = remaining[end.upperBound...]
+            guard let fields = (try? PropertyListSerialization.propertyList(from:plist,format:nil)) as? [String:Any],
+                  fields["Type"] as? String == "Accessory Source",
+                  (fields["Transport Type"] as? String)?.lowercased().contains("bluetooth") == true,
+                  fields["Is Present"] as? Bool != false,
+                  let name = fields["Name"] as? String, !name.isEmpty else { continue }
+            let aliases = ["Accessory Identifier","Hardware Serial Number","Bluetooth Address"]
+                .compactMap { DeviceRegistry.identifier(fields[$0]) }
+            guard let id = aliases.first else { continue }
+            let level = DeviceRegistry.capacity(current:fields["Current Capacity"] as? Int,
+                                                maximum:fields["Max Capacity"] as? Int)
+            result.append(BatteryDevice(id:"bt:" + id, name:name, level:level,
+                charging:fields["Is Charging"] as? Bool == true, connected:true, lastSeen:now,
+                stale:level == nil, source:"Power Sources", aliases:aliases, kind:DeviceRegistry.kind(name)))
+        }
+        return result
+    }
+
+    static func connected() -> [BatteryDevice] {
+        let task = Process(), pipe = Pipe()
+        task.executableURL = URL(fileURLWithPath:"/usr/bin/pmset")
+        task.arguments = ["-g","accps","-xml"]
+        task.standardOutput = pipe
+        task.standardError = FileHandle.nullDevice
+        do { try task.run() } catch { return [] }
+        let timeout = DispatchWorkItem { if task.isRunning { task.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline:.now()+5,execute:timeout)
+        defer { timeout.cancel() }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        task.waitUntilExit()
+        return task.terminationStatus == 0 ? parse(data) : []
+    }
+}

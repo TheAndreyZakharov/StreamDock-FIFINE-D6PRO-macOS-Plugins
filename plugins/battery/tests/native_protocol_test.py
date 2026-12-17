@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
 """Exercise the compiled Battery plugin against a minimal local WebSocket host."""
+import argparse
 import base64
 import hashlib
 import json
 import os
+import plistlib
 import socket
 import struct
 import subprocess
 import tempfile
 from pathlib import Path
 
-bundle = Path(__file__).resolve().parents[1] / 'com.theandreyzakharov.fifine.battery.sdPlugin'
+parser = argparse.ArgumentParser()
+parser.add_argument('--read-only-mac-accessories', action='store_true',
+                    help='use the Mac accessory report as an isolated fixture, without changing macOS settings')
+parser.add_argument('--installed', action='store_true',
+                    help='start the installed bundle on only this mock socket, never Control Deck')
+args = parser.parse_args()
+directory = (Path.home() / 'Library/Application Support/HotSpot/StreamDock/plugins'
+             if args.installed else Path(__file__).resolve().parents[1])
+bundle = directory / 'com.theandreyzakharov.fifine.battery.sdPlugin'
 binary = bundle / 'bin/battery'
 
 
@@ -47,13 +57,14 @@ def send_frame(connection, object):
 
 
 with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socket() as server:
-    support = Path(home, 'Library/Application Support/FIFINEPluginSuite')
-    support.mkdir(parents=True)
+    real = args.read_only_mac_accessories
     device_id = 'bt:aabbccddeeff'
-    (support / 'battery-devices.json').write_text(json.dumps({device_id: {
-        'id': device_id, 'name': 'Fixture headphones', 'level': 63, 'charging': False,
-        'connected': True, 'lastSeen': 0, 'source': 'Bluetooth'
-    }}))
+    fixture = plistlib.dumps({'Name': 'Fixture headphones', 'Type': 'Accessory Source',
+        'Transport Type': 'Bluetooth LE', 'Accessory Identifier': 'AA:BB:CC:DD:EE:FF',
+        'Current Capacity': 63, 'Max Capacity': 100})
+    if real:
+        fixture = subprocess.check_output(['/usr/bin/pmset', '-g', 'accps', '-xml'], timeout=5)
+    Path(home, 'battery-accessory-fixture.xml').write_bytes(fixture)
     server.bind(('127.0.0.1', 0))
     server.listen(1)
     server.settimeout(8)
@@ -81,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             send_frame(connection, {
                 'event': 'willAppear', 'context': 'key-1',
                 'action': 'com.theandreyzakharov.fifine.battery.device',
-                'payload': {'settings': {}}
+                'payload': {'settings': {'appearance': {'motion': 'off'}}}
             })
             image = receive_frame(connection)
             assert image['event'] == 'setImage'
@@ -95,20 +106,37 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             result = receive_frame(connection)
             assert result['event'] == 'sendToPropertyInspector'
             devices = result['payload']['devices']
-            assert len(devices) == 1 and devices[0]['id'] == device_id
-            assert devices[0]['level'] == 63 and devices[0]['connected'] is False
-            if result['payload']['devices']:
-                selected = result['payload']['devices'][0]['id']
+            if real:
+                assert all(any(d.get('kind') == kind and d.get('level') is not None and d.get('connected')
+                           for d in devices) for kind in ('keyboard','mouse'))
+                for d in devices:
+                    if d.get('kind') in ('keyboard','mouse'):
+                        print(d['kind'], d.get('level'))
+            else:
+                assert len(devices) == 1 and devices[0]['id'] == device_id
+                assert devices[0]['level'] == 63 and devices[0]['connected'] is True
+            for device in devices:
+                selected = device['id']
                 send_frame(connection, {
                     'event': 'sendToPlugin', 'context': 'key-1',
                     'action': 'com.theandreyzakharov.fifine.battery.device',
                     'payload': {'settings': {'deviceId': selected}}
                 })
-                saved = receive_frame(connection)
+                for _ in range(60):
+                    saved = receive_frame(connection)
+                    if saved['event'] == 'setSettings':
+                        break
                 assert saved['event'] == 'setSettings'
                 assert saved['payload']['deviceId'] == selected
                 updated = receive_frame(connection)
                 assert updated['event'] == 'setImage'
+                send_frame(connection, {'event':'sendToPlugin','context':'key-1',
+                    'action':'com.theandreyzakharov.fifine.battery.device','payload':{'requestPreview':True}})
+                for _ in range(60):
+                    preview = receive_frame(connection)
+                    if 'keyPreview' in preview.get('payload', {}):
+                        break
+                assert base64.b64decode(preview['payload']['keyPreview'].split(',',1)[1]).startswith(b'\x89PNG')
                 if path := os.environ.get('BATTERY_PREVIEW_PATH'):
                     Path(path).write_bytes(base64.b64decode(updated['payload']['image'].split(',', 1)[1]))
             print('battery native protocol: ok')

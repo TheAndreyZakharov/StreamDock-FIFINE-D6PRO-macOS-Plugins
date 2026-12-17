@@ -47,6 +47,18 @@ struct RegistryTests {
           "device_not_connected":{"Hidden":{"device_address":"12:34:56:78:90:AB","device_batteryLevel":"99%"}}}]}
         """.utf8))
         precondition(alternate.compactMap(\.level).sorted() == [21,42,52])
+        let accessory: [String:Any] = ["Type":"Accessory Source","Transport Type":"Bluetooth LE",
+            "Accessory Identifier":"11:22:33:44:55:66","Name":"Fixture Keyboard",
+            "Current Capacity":9,"Max Capacity":10,"Is Charging":true]
+        func xml(_ fields: [String:Any]) -> Data {
+            try! PropertyListSerialization.data(fromPropertyList:fields,format:.xml,options:0)
+        }
+        let accessoryReport = xml(["Type":"InternalBattery","Transport Type":"Internal"]) + xml(accessory)
+            + xml(accessory.merging(["Is Present":false]) { _,right in right })
+        let accessories = AccessoryPower.parse(accessoryReport)
+        precondition(accessories.count == 1 && accessories.first?.level == 90 && accessories.first?.charging == true)
+        let merged = DeviceRegistry.merge(known:[:],hid:[],power:accessories,bluetooth:discovered)
+        precondition(merged.count == discovered.count && merged["bt:112233445566"]?.level == 90)
         var bridge = hid
         bridge.id = "hid:SERIAL"
         bridge.aliases = ["serial", "11:22:33:44:55:66"]

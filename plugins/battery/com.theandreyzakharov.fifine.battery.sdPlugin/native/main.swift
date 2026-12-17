@@ -215,13 +215,20 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func refreshDevices() {
-        guard !contexts.isEmpty, !scanning, DeckRuntime.isolated == nil else { return }
+        guard !contexts.isEmpty, !scanning else { return }
+        if DeckRuntime.isolated != nil {
+            guard let fixture = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("battery-accessory-fixture.xml"))
+            else { return }
+            known = DeviceRegistry.merge(known:known,hid:[],power:AccessoryPower.parse(fixture))
+            lastScan = Date()
+            return
+        }
         scanning = true
         lastScan = Date()
         DispatchQueue.global(qos:.utility).async { [weak self] in
             guard let self else { return }
             let bluetooth = BluetoothReport.connected()
-            let hid = self.hidDevices(), power = self.powerSources()
+            let hid = self.hidDevices(), power = self.powerSources() + AccessoryPower.connected()
             DispatchQueue.main.async {
                 self.scanning = false
                 self.known = DeviceRegistry.merge(known:self.known, hid:hid, power:power, bluetooth:bluetooth)

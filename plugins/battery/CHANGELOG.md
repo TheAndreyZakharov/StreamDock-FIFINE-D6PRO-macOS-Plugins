@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.4.2 · Development
+
+Read Bluetooth accessory percentages from the same macOS power-source report as `pmset -g accps`, including BLE mice and keyboards absent from HID battery reports.
+
 ## 0.4.1 · Development
 
 Recognize more Bluetooth report layouts and discover batteries whose device identity is published by a parent HID service.
