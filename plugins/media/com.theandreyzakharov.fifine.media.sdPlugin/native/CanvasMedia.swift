@@ -3,10 +3,10 @@ import CoreText
 import CryptoKit
 import Foundation
 import ImageIO
-import UniformTypeIdentifiers
 
 struct CanvasConfig: Codable {
     var mediaName: String = ""
+    var mediaDisplayNames: [String:String]?
     var fit: String = "fill"
     var zoom: Double = 1
     var offsetX: Double = 0
@@ -197,6 +197,7 @@ final class CanvasGroup {
         guard !old.isEmpty else { return }
         if let file = mediaURL(old) { try FileManager.default.removeItem(at: file) }
         config.playlist = playlist.filter { $0 != old }
+        config.mediaDisplayNames?.removeValue(forKey:old)
         config.mediaName = playlist.first ?? ""
         loadCurrent()
         save()
@@ -208,39 +209,37 @@ final class CanvasGroup {
         }
     }
 
-    private static let videoExtensions: Set<String> = ["mp4","mov","m4v"]
-    private static let imageExtensions: Set<String> = ["png","jpg","jpeg","gif","tif","tiff","heic","heif","webp"]
-    static var importTypes: [UTType] {
-        (imageExtensions.union(videoExtensions)).sorted().compactMap { UTType(filenameExtension:$0) }
-    }
-
-    func importFile(_ source: URL, append: Bool = false) throws {
+    func importFile(_ source: URL, append: Bool = false, staged: Bool = false) throws {
         let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
         let bytes = (attributes[.size] as? NSNumber)?.int64Value ?? 0
         let ext = source.pathExtension.lowercased()
-        let isVideo = Self.videoExtensions.contains(ext)
+        let isVideo = MediaImport.videos.contains(ext)
         guard attributes[.type] as? FileAttributeType == .typeRegular, (!append || playlist.count < 32),
-              bytes > 0, bytes <= (isVideo ? 500_000_000 : 50_000_000) else {
+              bytes > 0, bytes <= MediaImport.sizeLimit(ext) else {
             throw NSError(domain: "Canvas", code: 1)
         }
-        guard isVideo || Self.imageExtensions.contains(ext) else {
+        guard isVideo || MediaImport.images.contains(ext) else {
             throw NSError(domain: "Canvas", code: 2)
         }
         let candidate = "media.\(ext)"
         let targetName = FileManager.default.fileExists(atPath: directory.appendingPathComponent(candidate).path)
             ? UUID().uuidString + "." + ext : candidate
         let target = directory.appendingPathComponent(targetName)
-        try FileManager.default.copyItem(at: source, to: target)
+        if staged { try FileManager.default.moveItem(at:source,to:target) }
+        else { try FileManager.default.copyItem(at:source,to:target) }
         let newVideo = isVideo ? CanvasVideo(url: target) : nil
         let newAsset = isVideo ? nil : CanvasAsset(url: target)
         guard newVideo != nil || newAsset != nil else {
             try? FileManager.default.removeItem(at: target)
             throw NSError(domain: "Canvas", code: 3)
         }
+        var displayNames = config.mediaDisplayNames ?? [:]
+        displayNames[targetName] = source.lastPathComponent
         if append && !playlist.isEmpty {
             config.playlist = playlist + [targetName]
         } else {
             let previous = mediaURL(config.mediaName)
+            displayNames.removeValue(forKey:config.mediaName)
             let rest = playlist.filter { $0 != config.mediaName }
             config.playlist = [targetName] + rest
             config.mediaName = targetName
@@ -249,6 +248,7 @@ final class CanvasGroup {
             restart()
             if let previous { try? FileManager.default.removeItem(at: previous) }
         }
+        config.mediaDisplayNames = displayNames
         save()
     }
 

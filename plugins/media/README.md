@@ -16,6 +16,8 @@ A single worker prepares all tiles before the first individual SDK send. The sen
 
 This version supports still images, GIFs, and videos without sound. The physical gap size still requires calibration. Canvas IDs distinguish pages because the available action event does not expose a reliable page identifier. The plugin does not take over page navigation; use Control Deck's normal page controls to leave the canvas.
 
+The **Choose Image, GIF, or Video** and **Add to playlist** buttons open the same system dialog in the foreground **FIFINE Media Picker** app. It starts in Downloads. Only the chosen file is copied into the canvas library; cancel does not alter the canvas or ask for folder-level access. Click the button again to bring an existing picker forward.
+
 ## Verification
 
 `bash plugins/media/tests/run_render_test.sh` checks row orientation, cropping, gap size, persisted media, a two-frame optimized GIF, and MP4 extraction and restart when FFmpeg is installed for the test fixture. `python3 plugins/media/tests/native_protocol_test.py` checks the WebSocket registration and 15 distinct PNG key images. `python3 -B plugins/media/tests/picker_protocol.py` uses synthetic picker responses and the actual native plugin to check selection, cancellation, errors and playlist append; it does not verify the live Downloads view. A test tile was visually inspected. A full page in FIFINE Control Deck, the physical LCDs, and maximum practical animation frame rate still need direct verification.

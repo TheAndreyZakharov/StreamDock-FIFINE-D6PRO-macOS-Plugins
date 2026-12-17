@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.5.3 · Development
+
+Open the media picker in a dedicated foreground app, so the panel can take keyboard and mouse focus in front of Control Deck. Repeated requests raise the existing picker; cancel leaves the canvas unchanged.
+
 ## 0.5.2 · Development
 
 Give the native media chooser an explicit Downloads starting location and filter it to supported formats. Prevent stacked chooser windows without changing the canvas on cancel.

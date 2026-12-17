@@ -21,10 +21,16 @@ for x in (5, 25):
 frames[0].save(folder / 'moving.gif', save_all=True, append_images=frames[1:], duration=[100, 150], loop=0, optimize=True)
 PY
 swiftc -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
+  "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/helper/PickerTransfer.swift" \
   "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/native/CanvasMedia.swift" \
   "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/native/CanvasVideo.swift" \
   "$root/plugins/media/tests/render_test.swift" -o "$test_dir/render-test"
 "$test_dir/render-test" "$test_dir/stripes.png" "$test_dir/moving.gif"
+swiftc -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
+  "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/helper/PickerTransfer.swift" \
+  "$root/plugins/media/tests/picker_transfer.swift" -o "$test_dir/picker-transfer"
+"$test_dir/picker-transfer"
+
 swiftc -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
   "$root/plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/native/WallPipe.swift" \
   "$root/plugins/media/tests/pipe_test.swift" -o "$test_dir/pipe-test"

@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as temp:
         pick('fixture.png')
         image = Image.open(io.BytesIO(png(wait(sock,context,'setImage')['image']))).convert('RGB')
         assert image.getpixel((40,40)) == (20,60,150)
-        inspect(items=1,mediaName='media.png',width=630,height=378,importError='')
+        inspect(items=1,mediaName='media.png',mediaDisplayName='fixture.png',width=630,height=378,importError='')
         committed = (group/'canvas.json').read_bytes()
 
         # Unsupported, invalid, and unreadable paths don't hide the old media
@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as temp:
             raise AssertionError('The image from the second playlist item was not rendered')
         # Wait for a fresh status even if the original accompanied a prior wall.
         emit(sock,action,context,'sendToPlugin',refresh=True)
-        inspect(items=2,mediaName='media.jpg',importError='')
+        inspect(items=2,mediaName='media.jpg',mediaDisplayName='another.jpg',importError='')
 
     run(bundle,manifest,temp,check)
 print('Media picker: choose, cancel, rejected file, recovery, add to playlist and rendered tile OK.')

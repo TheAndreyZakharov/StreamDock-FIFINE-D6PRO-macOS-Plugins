@@ -38,7 +38,7 @@ function render(payload) {
     $('current').textContent=`Tile position: row ${payload.row+1}, column ${payload.column+1}`;
   else $('current').textContent='Tile position unavailable: choose row and column below.';
   renderGrid(payload.positions || [], payload.duplicate, payload.ready, payload.unpositioned);
-  $('mediaName').textContent=payload.mediaName ? `${payload.mediaName} · ${payload.width} × ${payload.height}${payload.isVideo ? ` · ${payload.duration.toFixed(1)} s video` : ` · ${payload.frameCount} frame(s)`}` : 'No media selected; test pattern is shown.';
+  $('mediaName').textContent=payload.mediaName ? `${payload.mediaDisplayName || payload.mediaName} · ${payload.width} × ${payload.height}${payload.isVideo ? ` · ${payload.duration.toFixed(1)} s video` : ` · ${payload.frameCount} frame(s)`}` : 'No media selected; test pattern is shown.';
   if (payload.preview) $('preview').src=payload.preview;
   for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) {
     if (payload[name] !== undefined && document.activeElement !== $(name)) $(name).value=String(payload[name]);

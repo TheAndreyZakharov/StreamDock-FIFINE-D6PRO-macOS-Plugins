@@ -42,7 +42,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     }
     private var inspectorContexts: Set<String> = []
     private var lastPreview = 0.0
-    private var picker: NSOpenPanel?
+    private var picker: PickerJob?
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -80,7 +80,12 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     // failure first (notably a TCP reset with a large preview outstanding).
     // Persisted changes finish on main; don't run AppKit/CFNetwork process-exit
     // destructors concurrently with the PNG encoder after the SDK host is gone.
-    private func hostEnded() { DispatchQueue.main.async { Darwin._exit(0) } }
+    private func hostEnded() {
+        DispatchQueue.main.async { [weak self] in
+            self?.picker?.abandon()
+            Darwin._exit(0)
+        }
+    }
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
                     didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) { hostEnded() }
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
@@ -270,8 +275,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func chooseFile(for groupID: String, append: Bool = false) {
-        guard picker == nil else { return }
-        if DeckRuntime.isolated != nil {
+        if let picker { picker.raise(); return }
+        let testGUI = DeckRuntime.isolated != nil &&
+            ProcessInfo.processInfo.environment["FIFINE_MEDIA_TEST_PICKER_UI"] == "1"
+        if DeckRuntime.isolated != nil && !testGUI {
             // Exercised only with a disposable library and synthetic picker responses.
             let fixture = DeckRuntime.home.appendingPathComponent("media-picker-fixture.json")
             guard let data = try? Data(contentsOf:fixture),
@@ -284,41 +291,31 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             return
         }
 
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = CanvasGroup.importTypes
-        panel.title = "Open Media for FIFINE"
-        panel.prompt = "Open"
-        panel.message = "Choose one image, GIF, or video for the whole canvas."
-        // Use the system-provided Downloads URL without enumerating or making
-        // an access request. AppKit grants access to the file the person opens.
-        panel.directoryURL = FileManager.default.urls(for:.downloadsDirectory,in:.userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser
-        picker = panel
-        let app = NSApplication.shared
-        app.setActivationPolicy(.accessory)
-        app.activate()
-        panel.begin { [weak self] result in
+        guard let requestedGroup = groups[groupID] else { return }
+        let app = URL(fileURLWithPath:CommandLine.arguments[0]).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("helper/FIFINE Media Picker.app",isDirectory:true)
+        guard let job = try? PickerJob() else {
+            finishPicking(nil,for:groupID,append:append,failed:true)
+            return
+        }
+        picker = job
+        job.open(at:app) { [weak self, weak requestedGroup] result, file in
             guard let self else { return }
             self.picker = nil
-            self.finishPicking(result == .OK ? panel.url : nil, for:groupID, append:append)
+            guard let requestedGroup, self.groups[groupID] === requestedGroup else { return }
+            self.finishPicking(file,for:groupID,append:append,staged:true,failed:result == .failed)
         }
     }
 
-    private func finishPicking(_ url: URL?, for groupID: String, append: Bool) {
+    private func finishPicking(_ url: URL?, for groupID: String, append: Bool, staged: Bool = false, failed: Bool = false) {
         guard let current = groups[groupID] else { return }
         current.importError = nil
-        guard let url else { broadcastStatus(groupID); return }
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
         do {
-            try current.importFile(url, append:append)
+            if failed { throw CocoaError(.fileReadUnknown) }
+            guard let url else { broadcastStatus(groupID); return }
+            try current.importFile(url,append:append,staged:staged)
             changed(groupID)
         } catch {
-            // Keep visible through periodic preview/status updates; another
-            // choice or Cancel clears the message without replacing the media.
             current.importError = "Could not load this image, GIF, or video"
             broadcastStatus(groupID)
         }
@@ -481,7 +478,8 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
               "payload": ["column": tile.column as Any? ?? NSNull(), "row": tile.row as Any? ?? NSNull(),
                           "connected": Set(positions).count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
-                          "mediaName": config.mediaName, "importError": current.importError ?? "",
+                          "mediaName": config.mediaName, "mediaDisplayName": config.mediaDisplayNames?[config.mediaName] ?? config.mediaName,
+                          "importError": current.importError ?? "",
                           "frameCount": current.asset?.frameCount ?? 0,
                           "width": current.asset?.width ?? current.video?.width ?? 0,
                           "height": current.asset?.height ?? current.video?.height ?? 0,
