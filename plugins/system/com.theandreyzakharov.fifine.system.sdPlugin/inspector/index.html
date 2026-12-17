@@ -27,11 +27,23 @@
       <option value="idleCPU">Idle CPU</option>
       <option value="cores">Active cores</option>
       <option value="gpu">GPU utilization (where available)</option>
+      <option value="cpuTemp">CPU temperature · average (°C, optional HID)</option>
+      <option value="cpuPeak">CPU temperature · hottest (°C, optional HID)</option>
+      <option value="gpuTemp">GPU temperature · average (°C, optional HID)</option>
+      <option value="gpuPeak">GPU temperature · hottest (°C, optional HID)</option>
+      <option value="ramActive">Active RAM (GiB)</option>
+      <option value="ramInactive">Inactive RAM (GiB)</option>
+      <option value="ramPurgeable">Purgeable RAM (GiB)</option>
+      <option value="ramAvailable">Estimated available RAM (GiB)</option>
       <option value="ramFree">Free RAM (GiB)</option>
       <option value="ramTotal">Total RAM (GiB)</option>
       <option value="ramWired">Wired memory (GiB)</option>
       <option value="compressed">Compressed memory (GiB)</option>
       <option value="swap">Swap used (GiB)</option>
+      <option value="swapFree">Free swap (GiB)</option>
+      <option value="swapTotal">Total swap (GiB)</option>
+      <option value="diskOccupied">Disk used (GiB)</option>
+      <option value="charging">Battery charging</option>
       <option value="diskTotal">Disk size (GiB)</option>
       <option value="load5">Load average · 5 min</option>
       <option value="load15">Load average · 15 min</option>
@@ -54,6 +66,7 @@
   <label hidden id="history">Graph samples <input type="number" id="samples" min="5" max="60" value="60"></label>
   <label for="interface">Network interface</label><select id="interface"><option value="">Automatic (en0 when available)</option></select>
   <p>Network speed uses this interface's counters. CPU, RAM and disk values are collected once for all active keys. Unsupported values show N/A.</p>
+  <p>CPU/GPU temperatures opt into a read-only, isolated sensor probe. Some Macs expose no compatible sensors. Thermal state and battery temperature are separate readings.</p>
   <p id="status" role="status"></p>
   <script src="deck.js"></script><script src="index.js"></script>
 </body>

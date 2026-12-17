@@ -5,7 +5,18 @@ import Foundation
 private let prefix = "com.theandreyzakharov.fifine.system."
 private let actionNames: Set<String> = ["metric", "overview", "graph", "carousel"]
 private let metricNames = ["cpu", "ram", "ramUsed", "diskFree", "diskUsed", "download", "upload", "load", "uptime",
-    "userCPU", "kernelCPU", "idleCPU", "cores", "gpu", "ramFree", "ramTotal", "ramWired", "compressed", "swap", "diskTotal", "load5", "load15", "thermal", "lowPower", "charge", "temperature", "cycles", "voltage", "current", "power", "health"]
+    "userCPU", "kernelCPU", "idleCPU", "cores", "gpu", "ramFree", "ramTotal", "ramWired", "compressed", "swap", "diskTotal", "load5", "load15", "thermal", "lowPower", "charge", "temperature", "cycles", "voltage", "current", "power", "health",
+    "charging", "cpuTemp", "cpuPeak", "gpuTemp", "gpuPeak", "ramActive", "ramInactive",
+    "ramAvailable", "ramPurgeable", "swapFree", "swapTotal", "diskOccupied"]
+
+private let labels = [
+    "temperature":"BATTERY TEMP", "cpuTemp":"CPU AVG", "gpuTemp":"GPU AVG",
+    "cpuPeak":"CPU MAX", "gpuPeak":"GPU MAX", "ramAvailable":"EST AVAIL",
+    "ramActive":"ACTIVE RAM", "ramInactive":"INACTIVE RAM", "ramPurgeable":"PURGEABLE",
+    "swapFree":"SWAP FREE", "swapTotal":"SWAP TOTAL", "diskOccupied":"DISK",
+    "diskFree":"FREE", "download":"DOWN", "upload":"UP", "voltage":"BATT VOLT",
+    "power":"BATT POWER", "current":"BATT AMPS", "thermal":"THERMAL", "charging":"CHARGING"
+]
 
 struct SystemKey {
     var action: String
@@ -16,6 +27,24 @@ struct SystemKey {
 
 final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private let collector = MetricsCollector()
+    private var nextSensors = Date.distantPast
+    private var probing = false
+
+    private func refreshSensors() {
+        let requested = contexts.values.contains { state in
+            if state.action == "overview" || state.action == "carousel" {
+                return !TemperatureProbe.metrics.isDisjoint(with:state.settings["metrics"] as? [String] ?? [])
+            }
+            return TemperatureProbe.metrics.contains(metric(state))
+        }
+        guard requested, !probing, Date() >= nextSensors, DeckRuntime.isolated == nil else { return }
+        probing = true
+        nextSensors = Date().addingTimeInterval(6)
+        TemperatureProbe.request { [weak self] values in
+            self?.probing = false
+            self?.collector.acceptTemperatures(values)
+        }
+    }
     private let uuid: String
     private let registerEvent: String
     private var session: URLSession!
@@ -36,6 +65,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         receive()
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             guard self?.contexts.isEmpty == false else { return }
+            self?.refreshSensors()
             self?.collector.collect()
             self?.drawAll()
         }
@@ -158,6 +188,9 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         case "userCPU", "kernelCPU", "idleCPU", "gpu", "health", "charge":
             return ("\(Int(value.rounded()))%", name.uppercased(), style.accent ?? .systemCyan)
         case "cores", "cycles": return (String(Int(value)), name.uppercased(), .systemCyan)
+        case "charging": return (value > 0 ? "YES" : "NO", "BATTERY", .systemGreen)
+        case "cpuTemp", "gpuTemp", "cpuPeak", "gpuPeak":
+            return (String(format:"%.1f°C", value), "HID SENSOR", .systemOrange)
         case "lowPower": return (value > 0 ? "ON" : "OFF", "LOW POWER", .systemGreen)
         case "thermal":
             let names = ["NOMINAL", "FAIR", "SERIOUS", "CRITICAL"]
@@ -165,7 +198,8 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         case "voltage", "current", "power", "temperature":
             let unit = ["voltage": "V", "current": "A", "power": "W", "temperature": "°C"][name]!
             return (String(format: "%.2f", value), "BATTERY " + unit, .systemOrange)
-        case "ramTotal", "ramWired", "ramFree", "compressed", "swap", "diskTotal":
+        case "ramTotal", "ramWired", "ramFree", "compressed", "swap", "diskTotal",
+             "ramAvailable", "ramActive", "ramInactive", "ramPurgeable", "swapFree", "swapTotal", "diskOccupied":
             return (String(format: "%.2f", value), "GiB", .systemPurple)
         case "cpu": return ("\(Int(value.rounded()))%", "CPU", style.accent ?? .systemCyan)
         case "ram": return ("\(Int(value.rounded()))%", "RAM", .systemPurple)
@@ -201,8 +235,13 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 .filter { metricNames.contains($0) }
             for (index, name) in names.prefix(4).enumerated() {
                 let (value, unit, tint) = display(name, collector.latest.values[key(name, state)])
-                let heading = ["cpu": "CPU", "ram": "RAM", "diskFree": "FREE", "download": "DOWN"][name] ?? name.uppercased()
-                let suffix = name == "diskFree" ? " GiB" : (["download", "upload", "voltage", "power", "temperature", "current"].contains(name) ? " \(unit.replacingOccurrences(of: "BATTERY ", with: ""))" : "")
+                let heading = labels[name] ?? name.uppercased()
+                let suffix: String
+                if unit.hasPrefix("GiB") { suffix = " GiB" }
+                else if unit.hasPrefix("BATTERY ") { suffix = " " + unit.dropFirst(8) }
+                else if ["download","upload"].contains(name) { suffix = " " + unit }
+                else if name == "uptime" && !unit.isEmpty { suffix = " h" }
+                else { suffix = "" }
                 let row = "\(heading)  \(value)\(suffix)"
                 style.label(image, row, y: CGFloat(61 - index * 17), size: 11, color: tint)
             }
@@ -212,7 +251,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
             let value = collector.latest.values[metricKey]
             let (number, unit, defaultTint) = display(name, value)
             let tint = style.accent ?? defaultTint
-            style.label(image, name.uppercased(), y: 107, size: 11, color: tint)
+            style.label(image, labels[name] ?? name.uppercased(), y: 107, size: 11, color: tint)
             if state.action == "graph" {
                 let span = max(5, min(60, state.settings["samples"] as? Int ?? 60))
                 let points = Array((collector.history[metricKey] ?? []).suffix(span))
@@ -235,7 +274,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                    let value { gauge = CGFloat(value) }
                 style.label(image, number, y: 34, size: number.count > 5 ? 21 : 26, color: .white)
             }
-            let subtitle = name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
+            let subtitle = value == nil ? (TemperatureProbe.metrics.contains(name) ? "NO HID SENSOR" : "UNAVAILABLE") : name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
             style.label(image, subtitle.isEmpty || subtitle == name.uppercased() ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : subtitle,
                   y: 9, size: 9, color: tint)
         }
@@ -247,6 +286,14 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
 }
 
 let arguments = ProcessInfo.processInfo.arguments
+if arguments.dropFirst() == ["--temperatures"] {
+    guard DeckRuntime.isolated == nil else { exit(1) }
+    alarm(3)
+    if let data = try? JSONEncoder().encode(TemperatureProbe.read()) {
+        FileHandle.standardOutput.write(data)
+    }
+    exit(0)
+}
 func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]

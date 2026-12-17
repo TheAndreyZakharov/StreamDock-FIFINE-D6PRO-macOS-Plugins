@@ -4,6 +4,28 @@ import IOKit
 
 // IORegistry values are optional, vendor-specific capabilities, not a promise of
 // temperature or power telemetry for every Mac. Never turn a missing value into zero.
+enum TemperatureValues {
+    // Only product names explicitly representing CPU/GPU die temperature.
+    // Do not promote an enclosure, battery or anonymous SoC reading.
+    static func summarize(_ readings: [(String, Double)]) -> [String: Double] {
+        var groups: [String:[Double]] = [:]
+        for (name, value) in readings where value.isFinite && value > 0 && value <= 125 {
+            let text = name.lowercased()
+            if text.hasPrefix("pacc mtr temp") || text.hasPrefix("eacc mtr temp") {
+                groups["cpu",default:[]].append(value)
+            } else if text.hasPrefix("gpu mtr temp") {
+                groups["gpu",default:[]].append(value)
+            }
+        }
+        var result: [String:Double] = [:]
+        for (group, values) in groups {
+            result[group + "Temp"] = values.reduce(0,+) / Double(values.count)
+            result[group + "Peak"] = values.max()
+        }
+        return result
+    }
+}
+
 enum HardwareMetrics {
     static func read() -> [String: Double] {
         var result: [String: Double] = [:]
@@ -26,6 +48,7 @@ enum HardwareMetrics {
             IORegistryEntryCreateCFProperty(battery, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber
         }
         if let temp = number("Temperature")?.doubleValue, (1...9000).contains(temp) { result["temperature"] = temp / 100 }
+        if let charging = number("IsCharging") { result["charging"] = charging.boolValue ? 1 : 0 }
         if let count = number("CycleCount")?.doubleValue, count >= 0 { result["cycles"] = count }
         if let capacity = number("CurrentCapacity")?.doubleValue, let max = number("MaxCapacity")?.doubleValue,
            max > 0, (0...max).contains(capacity) { result["charge"] = capacity * 100 / max }
@@ -57,6 +80,13 @@ final class MetricsCollector {
 
     private var hardware: [String: Double] = [:]
     private var nextHardware = Date.distantPast
+    private var sensorValues: [String:Double] = [:]
+    private var sensorExpiry = Date.distantPast
+
+    func acceptTemperatures(_ values: [String:Double]) {
+        sensorValues = values
+        sensorExpiry = Date().addingTimeInterval(10)
+    }
 
     func collect() {
         if Date() >= nextHardware {
@@ -64,6 +94,7 @@ final class MetricsCollector {
             nextHardware = Date().addingTimeInterval(6)
         }
         var values = hardware
+        if Date() < sensorExpiry { values.merge(sensorValues) { _, new in new } }
         values["cores"] = Double(ProcessInfo.processInfo.activeProcessorCount)
         var cpu = host_cpu_load_info()
         var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info>.size / MemoryLayout<integer_t>.size)
@@ -100,6 +131,11 @@ final class MetricsCollector {
             // The free page count already includes speculative pages.
             let available = (Double(vm.free_count) + Double(vm.inactive_count)) * page
             values["ramTotal"] = total / 1_073_741_824
+            let gib = page / 1_073_741_824
+            values["ramAvailable"] = min(total, available) / 1_073_741_824
+            values["ramActive"] = Double(vm.active_count) * gib
+            values["ramInactive"] = Double(vm.inactive_count) * gib
+            values["ramPurgeable"] = Double(vm.purgeable_count) * gib
             values["ramFree"] = Double(vm.free_count) * page / 1_073_741_824
             values["ramWired"] = Double(vm.wire_count) * page / 1_073_741_824
             values["compressed"] = Double(vm.compressor_page_count) * page / 1_073_741_824
@@ -110,10 +146,14 @@ final class MetricsCollector {
         var swap = xsw_usage()
         var length = MemoryLayout<xsw_usage>.size
         if sysctlbyname("vm.swapusage", &swap, &length, nil, 0) == 0 {
+            values["swapFree"] = Double(swap.xsu_avail) / 1_073_741_824
+            values["swapTotal"] = Double(swap.xsu_total) / 1_073_741_824
             values["swap"] = Double(swap.xsu_used) / 1_073_741_824
         }
         if let disk = try? FileManager.default.attributesOfFileSystem(forPath: "/"),
-           let total = disk[.systemSize] as? NSNumber, let free = disk[.systemFreeSize] as? NSNumber {
+           let total = disk[.systemSize] as? NSNumber, let free = disk[.systemFreeSize] as? NSNumber,
+           total.doubleValue > 0, (0...total.doubleValue).contains(free.doubleValue) {
+            values["diskOccupied"] = (total.doubleValue - free.doubleValue) / 1_073_741_824
             values["diskTotal"] = total.doubleValue / 1_073_741_824
             values["diskFree"] = free.doubleValue / 1_073_741_824
             values["diskUsed"] = max(0, 100 * (total.doubleValue - free.doubleValue) / total.doubleValue)
