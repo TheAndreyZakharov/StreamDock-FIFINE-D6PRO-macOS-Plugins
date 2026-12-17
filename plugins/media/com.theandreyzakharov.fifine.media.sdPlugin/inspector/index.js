@@ -47,8 +47,8 @@ function render(payload) {
   if(Number.isFinite(payload.sendSpanMs)) $('transport').textContent=
     'Completed batches: '+payload.sentGroups+' · Replaced before send: '+payload.droppedGroups+
     ' · Last host send span: '+payload.sendSpanMs.toFixed(1)+' ms';
-  $('status').textContent=!payload.playing?'Paused':payload.motionSuppressed?'Motion disabled by macOS':
-    payload.heldForTiles?'Waiting for 15 unique positions':'Playing';
+  $('status').textContent=payload.importError || (!payload.playing?'Paused':payload.motionSuppressed?'Motion disabled by macOS':
+    payload.heldForTiles?'Waiting for 15 unique positions':'Playing');
 }
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   context=uuid;

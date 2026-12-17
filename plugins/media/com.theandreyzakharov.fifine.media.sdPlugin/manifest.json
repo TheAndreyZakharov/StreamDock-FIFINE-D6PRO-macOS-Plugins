@@ -8,7 +8,7 @@
   "Description": "One synchronized image, GIF, or video across FIFINE D6 Pro keys.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/media",
-  "Version": "0.5.1",
+  "Version": "0.5.2",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }

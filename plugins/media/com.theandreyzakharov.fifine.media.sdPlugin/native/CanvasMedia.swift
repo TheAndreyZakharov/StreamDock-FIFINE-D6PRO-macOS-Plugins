@@ -3,6 +3,7 @@ import CoreText
 import CryptoKit
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 
 struct CanvasConfig: Codable {
     var mediaName: String = ""
@@ -131,6 +132,7 @@ final class CanvasGroup {
     var video: CanvasVideo?
     var contexts: [String: (column: Int, row: Int)] = [:]
     var unpositioned = Set<String>()
+    var importError: String?
     var clock = CanvasClock()
     var nextTick = 0.0
     var retryAt: Double?
@@ -206,16 +208,22 @@ final class CanvasGroup {
         }
     }
 
+    private static let videoExtensions: Set<String> = ["mp4","mov","m4v"]
+    private static let imageExtensions: Set<String> = ["png","jpg","jpeg","gif","tif","tiff","heic","heif","webp"]
+    static var importTypes: [UTType] {
+        (imageExtensions.union(videoExtensions)).sorted().compactMap { UTType(filenameExtension:$0) }
+    }
+
     func importFile(_ source: URL, append: Bool = false) throws {
         let attributes = try FileManager.default.attributesOfItem(atPath: source.path)
         let bytes = (attributes[.size] as? NSNumber)?.int64Value ?? 0
         let ext = source.pathExtension.lowercased()
-        let isVideo = ["mp4", "mov", "m4v"].contains(ext)
+        let isVideo = Self.videoExtensions.contains(ext)
         guard attributes[.type] as? FileAttributeType == .typeRegular, (!append || playlist.count < 32),
               bytes > 0, bytes <= (isVideo ? 500_000_000 : 50_000_000) else {
             throw NSError(domain: "Canvas", code: 1)
         }
-        guard isVideo || ["png", "jpg", "jpeg", "gif", "tif", "tiff", "heic", "heif", "webp"].contains(ext) else {
+        guard isVideo || Self.imageExtensions.contains(ext) else {
             throw NSError(domain: "Canvas", code: 2)
         }
         let candidate = "media.\(ext)"

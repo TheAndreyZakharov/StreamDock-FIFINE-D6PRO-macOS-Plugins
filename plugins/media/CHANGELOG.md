@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.5.2 · Development
+
+Give the native media chooser an explicit Downloads starting location and filter it to supported formats. Prevent stacked chooser windows without changing the canvas on cancel.
+
 ## 0.5.1 · Development
 
 Normalize FIFINE Control Deck's bottom-origin automatic rows to match the top-to-bottom Inspector grid and shared canvas crops. Manual row numbers already use the physical top-to-bottom order.

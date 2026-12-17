@@ -42,6 +42,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     }
     private var inspectorContexts: Set<String> = []
     private var lastPreview = 0.0
+    private var picker: NSOpenPanel?
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -269,28 +270,57 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func chooseFile(for groupID: String, append: Bool = false) {
-        guard DeckRuntime.isolated == nil else { return }
+        guard picker == nil else { return }
+        if DeckRuntime.isolated != nil {
+            // Exercised only with a disposable library and synthetic picker responses.
+            let fixture = DeckRuntime.home.appendingPathComponent("media-picker-fixture.json")
+            guard let data = try? Data(contentsOf:fixture),
+                  let response = try? JSONDecoder().decode([String:String].self,from:data) else { return }
+            let url = response["filename"].flatMap { name -> URL? in
+                guard name == URL(fileURLWithPath:name).lastPathComponent, !name.isEmpty else { return nil }
+                return DeckRuntime.home.appendingPathComponent(name)
+            }
+            finishPicking(url, for:groupID, append:append)
+            return
+        }
+
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.message = "Choose one image, GIF, or video for the whole canvas"
-        NSApplication.shared.setActivationPolicy(.accessory)
-        NSApplication.shared.activate(ignoringOtherApps: true)
+        panel.allowedContentTypes = CanvasGroup.importTypes
+        panel.title = "Open Media for FIFINE"
+        panel.prompt = "Open"
+        panel.message = "Choose one image, GIF, or video for the whole canvas."
+        // Use the system-provided Downloads URL without enumerating or making
+        // an access request. AppKit grants access to the file the person opens.
+        panel.directoryURL = FileManager.default.urls(for:.downloadsDirectory,in:.userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser
+        picker = panel
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        app.activate()
         panel.begin { [weak self] result in
-            guard let self, result == .OK, let url = panel.url,
-                  let current = self.groups[groupID] else { return }
-            let access = url.startAccessingSecurityScopedResource()
-            defer { if access { url.stopAccessingSecurityScopedResource() } }
-            do {
-                try current.importFile(url, append: append)
-                self.changed(groupID)
-            } catch {
-                for context in current.contexts.keys {
-                    self.send(["event": "sendToPropertyInspector", "context": context,
-                               "action": actionID, "payload": ["error": "Could not load this image, GIF, or video"]])
-                }
-            }
+            guard let self else { return }
+            self.picker = nil
+            self.finishPicking(result == .OK ? panel.url : nil, for:groupID, append:append)
+        }
+    }
+
+    private func finishPicking(_ url: URL?, for groupID: String, append: Bool) {
+        guard let current = groups[groupID] else { return }
+        current.importError = nil
+        guard let url else { broadcastStatus(groupID); return }
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        do {
+            try current.importFile(url, append:append)
+            changed(groupID)
+        } catch {
+            // Keep visible through periodic preview/status updates; another
+            // choice or Cancel clears the message without replacing the media.
+            current.importError = "Could not load this image, GIF, or video"
+            broadcastStatus(groupID)
         }
     }
 
@@ -451,7 +481,8 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
               "payload": ["column": tile.column as Any? ?? NSNull(), "row": tile.row as Any? ?? NSNull(),
                           "connected": Set(positions).count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
-                          "mediaName": config.mediaName, "frameCount": current.asset?.frameCount ?? 0,
+                          "mediaName": config.mediaName, "importError": current.importError ?? "",
+                          "frameCount": current.asset?.frameCount ?? 0,
                           "width": current.asset?.width ?? current.video?.width ?? 0,
                           "height": current.asset?.height ?? current.video?.height ?? 0,
                           "duration": current.video?.duration ?? 0, "isVideo": current.video != nil,
