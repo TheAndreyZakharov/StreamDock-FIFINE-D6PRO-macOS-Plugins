@@ -184,6 +184,12 @@ import WebKit
             const choice=document.getElementById('deck-language');
             choice.value='ru';choice.dispatchEvent(new Event('change'));
             if(!tabs.textContent.includes('Основное'))return 'Russian toggle failed';
+            if(action.endsWith('.media.tile') && !document.querySelector('label:has(#waitForAll)').textContent.includes('Ждать'))
+              return 'missing Russian synchronization controls';
+            if(action.endsWith('.activity.control') && document.getElementById('hist-csv').textContent!=='Экспорт CSV')
+              return 'missing Russian history controls';
+            choice.value='en';choice.dispatchEvent(new Event('change'));
+            if(!tabs.textContent.includes('General'))return 'English round trip failed';
             tabs.querySelector('[data-tab=General]').click();
           }
           return errors.join(';');

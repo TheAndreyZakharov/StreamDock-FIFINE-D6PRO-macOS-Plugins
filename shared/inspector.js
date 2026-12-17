@@ -26,78 +26,7 @@ const DeckUI = (() => {
   }
   const motionModes = [['Adaptive','auto'],['Smooth','fluid'],['Adaptive 30 Hz','adaptive30'],
     ['Experimental 60 Hz','experimental60'],['Slow','slow'],['Off','off']];
-  const local = {
-    'Adaptive 30 Hz':'Адаптивное · 30 Гц', 'Experimental 60 Hz':'Экспериментальное · 60 Гц',
-    'Setup icon motion':'Движение иконки настройки',
-    'Portable action profile':'Переносимый профиль действия', 'Export saved profile':'Экспорт сохранённого профиля',
-    'Apply action profile':'Применить профиль действия','Profile ready to copy':'Профиль готов к копированию',
-    'Profile sent to key':'Профиль отправлен на кнопку','Invalid or incompatible profile':'Неверный или несовместимый профиль',
-    'Appearance and supported display options for this action only. Accounts, device bindings, locations, media, access and custom titles stay local.':
-    'Оформление и поддерживаемые параметры этого действия. Аккаунты, привязки, местоположения, медиа, доступ и подписи остаются локальными.',
-    'Icon palette':'Палитра иконки', 'Setup icon palette':'Палитра схемы', 'Smooth':'Плавное', 'Custom':'Своя',
-    'Multicolor':'Разноцветная', 'White':'Белая', 'Blue':'Синяя', 'Lilac':'Сиреневая', 'Pink':'Розовая',
-    'Red':'Красная', 'Green':'Зелёная', 'Output icons':'Значки выходов', 'Headphones':'Наушники',
-    'Speakers':'Колонки', 'Display':'Монитор', 'Other':'Другое',
-    'Grid only':'Только сетка', 'Grid + total':'Сетка и число', 'GitHub mark + total':'Логотип и число',
-    'All contributions':'Все вклады', 'Commits only · 7 weeks':'Только коммиты · 7 недель',
-    'Start weeks on Sunday':'Начинать с воскресенья', 'Count':'Подсчёт',
-    'Connect Spotify':'Подключить Spotify', 'Cover, track and artist':'Обложка, трек и исполнитель',
-    'Cover only':'Только обложка', 'Track and artist only':'Трек и исполнитель',
-    'Hide track while paused':'Скрывать трек на паузе', 'Retry access':'Повторить запрос',
-    'Icon motion':'Движение иконки', 'Adaptive':'Адаптивное', 'Slow':'Медленно', 'Off':'Выключено',
-    General:'Основное', Appearance:'Вид', Advanced:'Ещё', About:'О плагине',
-    Language:'Язык', System:'Система', Theme:'Тема', Background:'Фон', Text:'Текст',
-    Accent:'Акцент', 'Text scale':'Размер текста', 'Stroke width':'Толщина линии',
-    'Use original title if empty':'Пусто — исходный заголовок', 'Show title':'Заголовок',
-    'Reset appearance':'Сбросить вид', 'Actual size':'Реальный размер', 'Zoom':'Увеличить',
-    'Refresh preview':'Обновить', 'Key preview':'Предпросмотр', Documentation:'Документация',
-    'Local build • Ad hoc • Not notarized':'Локальная сборка • Ad hoc • Без нотариализации',
-    'Appearance JSON':'JSON оформления', 'Apply colors and type':'Импортировать оформление',
-    'Invalid appearance':'Неверный формат оформления', 'Style saved':'Оформление сохранено',
-    'Keep semantic colors for warnings and status.':'Предупреждения и состояния сохраняют свои цвета.',
-    'Inactive key':'Кнопка не активна', 'Device':'Устройство', 'Period':'Период', 'Application':'Приложение',
-    'Today':'Сегодня', 'Yesterday':'Вчера', 'Tomorrow':'Завтра', 'This week':'Эта неделя',
-    'Last week':'Прошлая неделя', 'This month':'Этот месяц', 'Last month':'Прошлый месяц',
-    'This year':'Этот год', Lifetime:'Всё время', 'Current session':'Текущая сессия',
-    'On press':'Нажатие', 'No action':'Без действия', 'Goal period':'Период цели',
-    'Daily':'День', 'Weekly':'Неделя', 'Target (minutes)':'Цель (минуты)', 'AFK timeout (minutes)':'AFK (минуты)',
-    'City':'Город','Saved places':'Сохранённые места','Default':'По умолчанию',
-    'Low battery threshold (%)':'Низкий заряд (%)','Skip offline devices':'Пропускать недоступные устройства',
-    'Allow Calendar Access':'Разрешить доступ к календарю','Allow Reminders Access':'Разрешить доступ к напоминаниям',
-    'Calendar sources':'Календари','Reminder lists':'Списки напоминаний','Include all-day events':'Включать события на весь день',
-    'Include finished events today':'Учитывать прошедшие события за сегодня','Include meetings in progress':'Учитывать текущие встречи',
-    'Include overdue tasks':'Включать просроченные задачи','Hide event titles':'Скрывать названия событий',
-    'Battery Device':'Батарея устройства', 'Battery Carousel':'Карусель батарей', 'Battery Overview':'Обзор батарей',
-    'Activity Time':'Активное время', 'Application Time':'Время в приложении', 'Activity Goal':'Цель активности',
-    'Activity Graph':'График активности','Activity Control':'Управление учётом времени','Audio Switcher':'Аудиоустройства',
-    'AI Usage Monitor':'Лимиты ИИ','RGB Controller':'RGB-подсветка','Media Canvas':'Медиа-холст',
-    'Calendar Today':'Календарь на сегодня','Calendar Tomorrow':'Календарь на завтра','Next Event':'Следующее событие',
-    'Reminders Due':'Задачи к сроку','Calendar Overview':'Обзор календаря',
-    'Contribution Graph':'График вкладов','Contribution Count':'Число вкладов','Contribution Streak':'Серия дней',
-    'GitHub Overview':'Обзор GitHub','System Metric':'Показатель системы','System Overview':'Обзор системы',
-    'Metric Graph':'График показателя','Metric Carousel':'Карусель показателей','Current Weather':'Погода сейчас',
-    'Weather Metric':'Показатель погоды','Weather Overview':'Обзор погоды','Weather Carousel':'Карусель погоды',
-    'Forecast':'Прогноз','Temperature unit':'Единицы температуры','Forecast day':'День прогноза',
-    'Last 7 days':'Последние 7 дней','Last 30 days':'Последние 30 дней',
-    'Refresh Devices':'Обновить устройства','Output device':'Устройство вывода','Profile name':'Имя профиля',
-    'Set output volume':'Установить громкость','Restore delay':'Задержка восстановления','System sounds device':'Устройство системных звуков',
-    'Layout':'Размещение','Dual rings':'Два кольца','Concentric rings':'Вложенные кольца','Horizontal bars':'Полосы',
-    'Previous':'Назад','Next':'Далее','Add to playlist':'В плейлист','Remove current':'Удалить текущий файл',
-    'Choose Image, GIF, or Video':'Выбрать изображение, GIF или видео','Canvas preview':'Просмотр холста',
-    'Frame cap':'Частота кадров','Fit mode':'Масштабирование','Playback speed':'Скорость воспроизведения',
-    'Disconnect':'Отключить','Graph weeks':'Недель на графике','Start with longest streak':'Показать самую длинную серию',
-    'Enable':'Включить','Disable':'Отключить','Preset name':'Имя пресета','Effect speed':'Скорость эффекта',
-    'Press action':'При нажатии','Preset brightness':'Яркость пресета','Brightness action':'Режим яркости',
-    'Refresh':'Обновить', 'Search':'Найти', 'Select':'Выбрать', 'Search results':'Результаты поиска',
-    'Temperature':'Температура', 'Metric':'Показатель', 'Interface':'Интерфейс', 'Automatic':'Автоматически',
-    'Window':'Окно', 'Short window':'Короткое окно', 'Long window':'Длинное окно',
-    'Refresh Limits':'Обновить лимиты', 'Codex executable':'Программа Codex', 'Choose Codex Executable':'Выбрать Codex',
-    'Microphone':'Микрофон', 'Output':'Выход', 'System sounds':'Звуки системы',
-    'Speed':'Скорость', 'Effect':'Эффект', 'Color':'Цвет', 'Brightness':'Яркость',
-    'Automatic rotation':'Автопереключение', 'Offline':'Не в сети', 'Forget':'Забыть', 'Connect GitHub':'Подключить GitHub',
-    'Allow Calendar':'Разрешить календари', 'Allow Reminders':'Разрешить напоминания',
-    'Play':'Пуск', 'Pause':'Пауза', 'Restart':'Сначала', 'Remove':'Удалить', 'Choose File':'Выбрать файл'
-  };
+  const local = about.russianLabels;
   const safeStyle = value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     const clean = {};
@@ -207,19 +136,37 @@ const DeckUI = (() => {
     language.id='deck-language';
     for(const [label,value] of [['System','auto'],['English','en'],['Русский','ru']]) language.add(new Option(label,value));
     language.value=lang;
-    const originals = new WeakMap();
+    const originals = new WeakMap(), initialOptions=new WeakSet(document.querySelectorAll('option'));
     function translate() {
       document.documentElement.lang = ru() ? 'ru' : 'en';
       for (const field of document.querySelectorAll('button,label,option,h2,h3,a,p,span')) {
+        // Never reinterpret user-supplied names as translatable status text.
+        if(field.closest('#devices,#eventSources,#reminderSources,#knownApps,#places,#results,#mediaName,#icons'))continue;
+        if(field.tagName==='OPTION' && !initialOptions.has(field) && !field.closest('.deck-panel') &&
+           field.parentElement?.id!=='metric')continue;
+        if(field.tagName==='OPTION' && field.value && ['device','bundle','uid','inputUID','outputUID','systemUID','interface']
+           .includes(field.parentElement?.id))continue;
         for (const node of field.childNodes) {
-          if (node.nodeType !== Node.TEXT_NODE) continue;
-          const original = originals.get(node) || node.textContent.trim();
-          if (!Object.hasOwnProperty.call(local, original)) continue;
-          originals.set(node, original);
-          node.textContent = t(original);
+          if (node.nodeType!==Node.TEXT_NODE) continue;
+          const raw=node.textContent, trimmed=raw.trim(), cached=originals.get(node);
+          const original=cached?.rendered===trimmed?cached.source:trimmed;
+          if (!Object.hasOwnProperty.call(local,original)) continue;
+          const rendered=t(original);
+          originals.set(node,{source:original,rendered});
+          if(trimmed!==rendered){
+            if(field.tagName==='OPTION' && !field.hasAttribute('value'))field.value=original;
+            node.textContent=raw.replace(trimmed,()=>rendered);
+          }
         }
       }
     }
+    let scheduledTranslation=false;
+    const observer=new MutationObserver(()=>{
+      if(scheduledTranslation)return;
+      scheduledTranslation=true;queueMicrotask(()=>{scheduledTranslation=false;translate();});
+    });
+    observer.observe(general,{subtree:true,childList:true,characterData:true});
+    socket.addEventListener('close',()=>observer.disconnect());
     language.onchange=()=>{lang=language.value;try{localStorage.setItem('fifine.ui.language',lang);}catch{}translate();};
     if (!media) {
       const panel=panels.Appearance;
