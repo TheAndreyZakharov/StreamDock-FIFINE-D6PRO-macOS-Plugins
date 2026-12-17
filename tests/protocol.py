@@ -99,6 +99,12 @@ def test(sock, manifest):
             emit(sock, action, context, 'sendToPlugin', requestPreview=True)
             preview = wait(sock, context, 'sendToPropertyInspector', 'keyPreview')
             assert original != png(preview['keyPreview']), f'{action}: appearance ignored'
+        if action.endswith('.spotify.track'):
+            for layout in ('cover','text','combined'):
+                emit(sock, action, context, 'keyUp')
+                saved = wait(sock, context, 'setSettings')
+                assert saved == dict(settings, layout=layout)
+                png(wait(sock, context, 'setImage')['image'])
         if action.endswith(('.carousel', '.dual', '.single', '.control', '.count', '.streak', '.tile')):
             emit(sock, action, context, 'keyDown')
             emit(sock, action, context, 'keyUp')
@@ -147,5 +153,5 @@ if __name__ == '__main__':
                 print(manifest['Name'], 'OK', flush=True)
         subprocess.run(['python3', str(ROOT / 'plugins/media/tests/native_protocol_test.py')],
                        env=dict(os.environ, FIFINE_ISOLATED_HOME=home), check=True, timeout=30)
-    assert count == 36
+    assert count == 37
     print(f'{count} native actions: registration, 126x126 PNGs, settings, previews and host loss OK')

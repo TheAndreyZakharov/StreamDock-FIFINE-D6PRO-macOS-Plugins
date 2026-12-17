@@ -1,0 +1,200 @@
+import AppKit
+import ImageIO
+
+struct Playback: Equatable {
+    let state: String
+    var id = ""
+    var title = ""
+    var artist = ""
+    var artwork: URL?
+
+    var hasTrack: Bool { state == "playing" || state == "paused" }
+
+    var description: String {
+        switch state {
+        case "playing": return "Playing"
+        case "paused","pausedHidden": return "Paused"
+        case "disabled": return "Connect Spotify"
+        case "denied": return "Access denied"
+        case "closed": return "Open Spotify"
+        case "stopped": return "Nothing playing"
+        case "loading", "changed": return "Reading…"
+        default: return "Unavailable"
+        }
+    }
+
+    static func decode(_ data: Data) -> Playback {
+        guard let fields = try? JSONDecoder().decode([String:String].self,from:data),
+              let state = fields["state"] else { return Playback(state:"unavailable") }
+        guard state == "playing" || state == "paused" else { return Playback(state:state) }
+        func clean(_ key: String) -> String {
+            String((fields[key] ?? "").split(whereSeparator:\.isWhitespace).joined(separator:" ").prefix(300))
+        }
+        let id = clean("id"), title = clean("title")
+        guard !title.isEmpty, !id.isEmpty else { return Playback(state:"unavailable") }
+        return Playback(state:state,id:id,title:title,artist:clean("artist"),
+                        artwork:Artwork.allowed(fields["artwork"] ?? ""))
+    }
+
+    static func read() -> Playback {
+        guard DeckRuntime.isolated == nil else { return Playback(state:"disabled") }
+        let helper = URL(fileURLWithPath:ProcessInfo.processInfo.arguments[0]).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("helper/FIFINE Spotify Helper.app/Contents/MacOS/SpotifyHelper")
+        let task = Process(), pipe = Pipe()
+        task.executableURL = helper
+        task.standardOutput = pipe
+        task.standardError = FileHandle.nullDevice
+        do { try task.run() } catch { return Playback(state:"unavailable") }
+        // Allow the first, user-initiated Automation confirmation to complete.
+        let timeout = DispatchWorkItem { if task.isRunning { task.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline:.now()+30,execute:timeout)
+        defer { timeout.cancel() }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        task.waitUntilExit()
+        return task.terminationStatus == 0 ? decode(data) : Playback(state:"unavailable")
+    }
+}
+
+final class Artwork: NSObject, URLSessionTaskDelegate {
+    static func allowed(_ raw: String) -> URL? {
+        guard raw.count <= 2048, let url = URL(string:raw), url.scheme == "https",
+              let host = url.host?.lowercased(),
+              ["i.scdn.co","mosaic.scdn.co","image-cdn-ak.spotifycdn.com","image-cdn-fa.spotifycdn.com"].contains(host),
+              url.port == nil, url.user == nil, url.password == nil else { return nil }
+        return url
+    }
+
+    func urlSession(_ session:URLSession, task:URLSessionTask,
+                    willPerformHTTPRedirection response:HTTPURLResponse, newRequest request:URLRequest,
+                    completionHandler:@escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+
+    static func thumbnail(_ data: Data) -> CGImage? {
+        guard data.count <= 3_000_000,
+              let source = CGImageSourceCreateWithData(data as CFData,nil), CGImageSourceGetCount(source) == 1,
+              let props = CGImageSourceCopyPropertiesAtIndex(source,0,nil) as? [CFString:Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int, let h = props[kCGImagePropertyPixelHeight] as? Int,
+              (1...4096).contains(w), (1...4096).contains(h) else { return nil }
+        let options: [CFString:Any] = [kCGImageSourceCreateThumbnailFromImageAlways:true,
+            kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:210]
+        return CGImageSourceCreateThumbnailAtIndex(source,0,options as CFDictionary)
+    }
+
+    static func load(_ url:URL) async -> CGImage? {
+        guard DeckRuntime.isolated == nil, allowed(url.absoluteString) == url else { return nil }
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.urlCache = nil
+        config.urlCredentialStorage = nil
+        config.timeoutIntervalForResource = 8
+        let session = URLSession(configuration:config,delegate:Artwork(),delegateQueue:nil)
+        defer { session.invalidateAndCancel() }
+        do {
+            let (bytes, response) = try await session.bytes(from:url)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  ["image/jpeg","image/png","image/webp"].contains(response.mimeType ?? ""),
+                  response.expectedContentLength <= 3_000_000 else { return nil }
+            var data = Data()
+            for try await byte in bytes {
+                guard !Task.isCancelled, data.count < 3_000_000 else { return nil }
+                data.append(byte)
+            }
+            return thumbnail(data)
+        } catch { return nil }
+    }
+}
+
+// Only the artwork for the current track may appear, even if an older request
+// finishes after cancellation. A failed request backs off without hiding text.
+final class CoverSlot {
+    private(set) var image: CGImage?
+    private var target: URL?
+    private var id = ""
+    private var generation = 0
+    private var task: Task<Void,Never>?
+    private var retry = Date.distantPast
+
+    func update(_ playback:Playback, wanted:Bool,
+                loader:@escaping (URL) async -> CGImage? = Artwork.load,
+                redraw:@escaping () -> Void) {
+        let url = wanted ? playback.artwork : nil
+        if id != playback.id || target != url {
+            generation += 1
+            task?.cancel()
+            task = nil
+            image = nil
+            id = playback.id
+            target = url
+            retry = .distantPast
+        }
+        guard let url, image == nil, task == nil, Date() >= retry else { return }
+        let revision = generation
+        task = Task { @MainActor [weak self] in
+            let cover = await loader(url)
+            guard let self, revision == self.generation else { return }
+            self.task = nil
+            self.image = cover
+            self.retry = Date().addingTimeInterval(45)
+            redraw()
+        }
+    }
+}
+
+struct TrackKey {
+    var settings: [String:Any]
+    static let modes = ["combined","cover","text"]
+    var mode: String {
+        let saved = settings["layout"] as? String ?? "combined"
+        return Self.modes.contains(saved) ? saved : "combined"
+    }
+    var enabled: Bool { settings["enabled"] as? Bool == true }
+
+    func visible(_ playback:Playback) -> Playback {
+        guard enabled else { return Playback(state:"disabled") }
+        if playback.state == "paused", settings["hidePaused"] as? Bool == true { return Playback(state:"pausedHidden") }
+        return playback
+    }
+
+    func render(_ playback: Playback, cover: CGImage?) -> KeyFace? {
+        let style = KeyStyle(settings)
+        let track = visible(playback)
+        guard let canvas = CGContext(data:nil,width:126,height:126,bitsPerComponent:8,bytesPerRow:0,
+                                    space:CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        canvas.setFillColor(style.background.cgColor)
+        canvas.fill(CGRect(x:0,y:0,width:126,height:126))
+        style.label(canvas,"Spotify",y:110,size:11,color:.white)
+        var layout = "text"
+        if !track.hasTrack {
+            style.label(canvas,track.state == "pausedHidden" ? "Paused" : track.description,y:34,size:15,color:.white)
+            let detail = ["denied":"MACOS AUTOMATION", "disabled":"OPEN SETTINGS",
+                          "closed":"DESKTOP PLAYER", "unavailable":"RETRY IN SETTINGS"][track.state] ?? ""
+            style.label(canvas,detail,y:12,size:10,color:.white)
+        } else {
+            if let cover, mode != "text" {
+                layout = mode
+                let side: CGFloat = mode == "cover" ? 98 : 66
+                let center: CGFloat = mode == "cover" ? 55 : 73
+                let fit = side / CGFloat(max(cover.width,cover.height))
+                let w = CGFloat(cover.width)*fit, h = CGFloat(cover.height)*fit
+                let rect = CGRect(x:63-w/2,y:center-h/2,width:w,height:h)
+                canvas.saveGState()
+                canvas.addPath(CGPath(roundedRect:rect,cornerWidth:4,cornerHeight:4,transform:nil))
+                canvas.clip()
+                canvas.interpolationQuality = .high
+                canvas.draw(cover,in:rect)
+                canvas.restoreGState()
+            }
+            // Keep long titles at a readable size and ellipsize at a grapheme
+            // boundary rather than shrinking an entire track name to seven pixels.
+            if layout != "cover" {
+                let compact = layout == "combined"
+                style.label(canvas,track.title,y:compact ? 24:37,size:compact ? 14:18,color:.white,minimum:12)
+                style.label(canvas,track.artist,y:compact ? 7:12,size:compact ? 12:14,color:.white,minimum:10)
+            }
+        }
+        guard let base = canvas.makeImage() else { return nil }
+        return KeyFace(base:base,family:.spotify,action:layout,style:style,paused:track.state == "paused")
+    }
+}

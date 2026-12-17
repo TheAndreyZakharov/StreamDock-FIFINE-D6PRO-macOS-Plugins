@@ -12,6 +12,7 @@ sources = {
     'github': 'GitHub GraphQL • Keychain',
     'media': 'ImageIO • AVFoundation',
     'rgb': 'D6 Pro HID • Experimental',
+    'spotify': 'Spotify desktop • Automation • HTTPS artwork',
     'system': 'Mach • IOKit • getifaddrs',
     'weather': 'Open-Meteo • HTTPS',
 }

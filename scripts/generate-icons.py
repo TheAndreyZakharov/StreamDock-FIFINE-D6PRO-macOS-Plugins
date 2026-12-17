@@ -25,6 +25,7 @@ PALETTE = {
     'github': ('#5fdb82', '#b1ef7d'),
     'media': ('#ff81ba', '#b2a0ff'),
     'rgb': ('#a17bff', '#6bffdc'),
+    'spotify': ('#35e78f', '#affb77'),
     'system': ('#65a8ff', '#51ead7'),
     'weather': ('#ffc869', '#8ad9ff'),
     'poc': ('#90ccff', '#e1abff'),
@@ -143,7 +144,19 @@ def icon(family, symbol):
             stroke([(x,26),(x,39)],PAPER,6)
 
     c = symbol
-    if family == 'activity':
+    if family == 'spotify':
+        if c == 'plugin':
+            ring(63,63,37,a,7)
+            for i,h in enumerate([7,14,21,14,7]):
+                x = 41+i*11
+                stroke([(x,63-h),(x,63+h)],PAPER if i%2 else b,6)
+        elif c == 'track':
+            rect(24,27,102,99,a,12,6)
+            circle(61,63,23,PAPER)
+            circle(61,63,14,INK)
+            circle(61,63,5,b)
+            stroke([(87,37),(87,51),(78,66)],b,5)
+    elif family == 'activity':
         if c == 'plugin':
             arc(63,63,35,-90,206,a,9)
             arc(63,63,22,-90,164,b,9)
@@ -411,11 +424,11 @@ def entries(folder):
 
 def sheet(rows):
     # Labels belong to the documentation only, never the plugin bitmaps.
-    sheet = Image.new('RGB',(1130,1740),'#080c14')
+    sheet = Image.new('RGB',(1130,1904),'#080c14')
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',14)
     heading = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',27)
-    draw.text((33,24),'D6 PRO     /     BLACK     /     10 PLUGINS     +     41 ACTIONS',font=heading,fill=PAPER)
+    draw.text((33,24),'D6 PRO     /     BLACK     /     11 PLUGINS     +     42 ACTIONS',font=heading,fill=PAPER)
     for i,(family,row) in enumerate(rows):
         y=82+i*164
         for j,(label,image) in enumerate(row):
@@ -455,7 +468,7 @@ def main():
         if family!='poc':
             rows.append((family,row))
     if args.family=='all':
-        assert len(seen)==52
+        assert len(seen)==54
         if not args.check:
             sheet(rows)
     print(('Verified' if args.check else 'Generated'),len(seen),'unique 126x126 icons')

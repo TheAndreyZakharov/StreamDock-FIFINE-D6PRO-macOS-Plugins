@@ -9,7 +9,7 @@ enum EquipmentGlyph: String {
 }
 
 struct KeyFace {
-    enum Family { case activity, ai, audio, battery, calendar, github, media, rgb, system }
+    enum Family { case activity, ai, audio, battery, calendar, github, media, rgb, spotify, system }
     let base: CGImage
     let family: Family
     let action: String
@@ -336,6 +336,36 @@ struct KeyFace {
                 let point = p(43*sin(phi),43*cos(phi))
                 dot(point.x,point.y,4.8,white.withAlphaComponent(0.24*fade))
                 dot(point.x,point.y,2,white.withAlphaComponent(0.67*fade))
+            }
+        case .spotify:
+            let a = tint(0x33E482), b = color(0xACF388)
+            if action == "text" {
+                arc(0,0,18,0,2 * .pi,a.withAlphaComponent(0.28),w)
+                arc(0,0,18,t,t+3.8,a,w)
+                if paused {
+                    for x: CGFloat in [-4,4] { line([p(x,-6),p(x,6)],white,4) }
+                } else {
+                    for i in -1...1 {
+                        let x = CGFloat(i)*6
+                        let h = 3+3*(1+cos(2*t+CGFloat(i)*1.6))
+                        line([p(x,-h),p(x,h)],i == 0 ? white:b,3)
+                    }
+                }
+            } else {
+                // Flank the original cover. Never move, crop or paint over it.
+                let full = action == "cover"
+                let y: CGFloat = full ? -27 : -9
+                for sign: CGFloat in [-1,1] {
+                    let bars = full ? 1 : 3
+                    for i in 0..<bars {
+                        let x = sign*(full ? 56 : 40+CGFloat(i)*7)
+                        let length: CGFloat = full ? 27 : 10
+                        let h = 5+length*(0.5+0.5*cos(t*2+CGFloat(i)*1.35))
+                        if paused {
+                            line([p(x,y-6),p(x,y+6)],a.withAlphaComponent(0.7+0.3*pulse),3)
+                        } else { line([p(x,y-h),p(x,y+h)],i == 1 ? b:a,3) }
+                    }
+                }
             }
         case .system:
             let a = tint(0x69AFFF), b = color(0x50E9CE)

@@ -62,7 +62,7 @@ struct KeyStyle {
     }
 
     func label(_ canvas: CGContext, _ raw: String, x: CGFloat = 63, y: CGFloat,
-               size: CGFloat, color: NSColor) {
+               size: CGFloat, color: NSColor, minimum: CGFloat = 7) {
         let heading = y >= 100 && !["OFFLINE", "PARTIAL", "STALE"].contains(raw)
         if heading && !showTitle { return }
         let text = (heading && !title.isEmpty ? title : raw).replacingOccurrences(of: "\n", with: " ")
@@ -85,9 +85,9 @@ struct KeyStyle {
         var line = make(font)
         var width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         if width > available {
-            line = make(max(7, font * (available - 1) / width))
+            line = make(max(minimum, font * (available - 1) / width))
             let ellipsis = CTLineCreateWithAttributedString(NSAttributedString(string: "…",
-                attributes: [.font: NSFont.systemFont(ofSize: 7), .foregroundColor: ink]))
+                attributes: [.font: NSFont.systemFont(ofSize: minimum), .foregroundColor: ink]))
             line = CTLineCreateTruncatedLine(line, Double(available), .end, ellipsis) ?? line
             width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         }

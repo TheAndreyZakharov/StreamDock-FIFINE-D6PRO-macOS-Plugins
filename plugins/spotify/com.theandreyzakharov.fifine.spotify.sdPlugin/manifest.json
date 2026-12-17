@@ -1,0 +1,14 @@
+{
+  "Actions": [
+    {"Icon":"images/track.png","Name":"Now Playing","States":[{"Image":"images/track.png"}],"Controllers":["Keypad"],"Tooltip":"Spotify artwork, track and artist. Press to change layout.","UUID":"com.theandreyzakharov.fifine.spotify.track","PropertyInspectorPath":"inspector/index.html"}
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "Spotify Now Playing",
+  "Description": "Read the local Spotify desktop player and show cover art or metadata.",
+  "Icon": "images/plugin.png",
+  "CodePathMac": "bin/spotify",
+  "Version": "0.1.0",
+  "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
+  "Software": {"MinimumVersion":"2.10"}
+}

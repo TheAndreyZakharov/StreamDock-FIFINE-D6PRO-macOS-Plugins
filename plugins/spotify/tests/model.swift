@@ -1,0 +1,61 @@
+import AppKit
+
+@main struct NowPlayingTests {
+    @MainActor static func main() async throws {
+        func parse(_ json:String) -> Playback { Playback.decode(Data(json.utf8)) }
+        let a = parse(#"{"state":"playing","title":"Песня\nс очень длинным названием","artist":"Artist 🎶","id":"One","artwork":"https://i.scdn.co/image/abc"}"#)
+        precondition(a.title == "Песня с очень длинным названием" && a.artwork != nil)
+        for state in ["stopped","closed","denied","changed","unavailable"] {
+            let item = parse("{\"state\":\"\(state)\",\"id\":\"hidden\",\"title\":\"old\"}")
+            precondition(item.title.isEmpty && item.artwork == nil && !item.hasTrack)
+        }
+        for url in ["file:///tmp/example","http://i.scdn.co/a","https://i.scdn.co.invalid/a",
+                    "https://i.scdn.co@localhost/","https://i.scdn.co:1234/a"] {
+            precondition(Artwork.allowed(url) == nil)
+        }
+        let ctx = CGContext(data:nil,width:36,height:36,bitsPerComponent:8,bytesPerRow:0,
+                            space:CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(NSColor.red.cgColor)
+        ctx.fill(CGRect(x:0,y:0,width:36,height:36))
+        let image = ctx.makeImage()!
+        let data = NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])!
+        precondition(Artwork.thumbnail(data)?.width == 36)
+        precondition(Artwork.thumbnail(Data([1,2,3])) == nil)
+        let b = Playback(state:"paused",id:"Next",title:"Next song",artist:"Singer")
+        var images = Set<Data>()
+        for layout in TrackKey.modes {
+            let key = TrackKey(settings:["layout":layout,"enabled":true])
+            let face = key.render(a,cover:image)!
+            precondition(face.png(0) != face.png(0.9))
+            images.insert(face.png(0)!)
+            let fallback = key.render(a,cover:nil)!
+            let pixels = NSBitmapImageRep(cgImage:face.base)
+            if layout != "text" {
+                precondition(face.png(0) != fallback.png(0))
+                precondition(pixels.colorAt(x:63,y:60)!.redComponent > 0.9)
+            } else { precondition(face.png(0) == fallback.png(0)) }
+            precondition(key.render(b,cover:nil)?.png(0) != fallback.png(0))
+        }
+        precondition(images.count == 3)
+        precondition(!TrackKey(settings:[:]).visible(a).hasTrack)
+        precondition(!TrackKey(settings:["enabled":true,"hidePaused":true]).visible(b).hasTrack)
+
+        let slot = CoverSlot()
+        var callbacks = 0
+        slot.update(a,wanted:true,loader:{ _ in
+            try? await Task.sleep(nanoseconds:60_000_000)
+            return image
+        }) { callbacks += 1 }
+        await Task.yield()
+        slot.update(b,wanted:true) { callbacks += 1 }
+        try await Task.sleep(nanoseconds:80_000_000)
+        precondition(slot.image == nil && callbacks == 0)
+        slot.update(a,wanted:true,loader:{ _ in image }) { callbacks += 1 }
+        try await Task.sleep(nanoseconds:40_000_000)
+        precondition(slot.image != nil && callbacks == 1)
+        slot.update(a,wanted:false) { callbacks += 1 }
+        precondition(slot.image == nil)
+        print("Spotify: playback, privacy, cover validation, stale cancellation and all three key layouts passed.")
+    }
+}

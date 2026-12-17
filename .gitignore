@@ -15,3 +15,5 @@ plugins/ai_usage/*.sdPlugin/bin/aiusage
 plugins/rgb/*.sdPlugin/bin/rgb
 plugins/*/*.sdPlugin/inspector/deck.js
 plugins/*/*.sdPlugin/bin/*.dSYM/
+plugins/spotify/*.sdPlugin/bin/spotify
+plugins/spotify/*.sdPlugin/helper/*.app/

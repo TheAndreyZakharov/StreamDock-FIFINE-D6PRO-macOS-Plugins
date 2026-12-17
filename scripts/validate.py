@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the ten installable macOS plugin bundles before packaging."""
+"""Validate the installable macOS plugin bundles before packaging."""
 import json
 import plistlib
 from html.parser import HTMLParser
@@ -11,7 +11,7 @@ from pathlib import Path
 
 EXPECTED = {
     'activity', 'ai_usage', 'audio', 'battery', 'calendar',
-    'github', 'media', 'rgb', 'system', 'weather',
+    'github', 'media', 'rgb', 'spotify', 'system', 'weather',
 }
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -108,7 +108,7 @@ def check_bundle(bundle, name, seen, errors):
     elif 'CodePathMac' in manifest:
         minimum = next((o['MinimumVersion'] for o in manifest['OS'] if o['Platform'] == 'mac'), '')
         signed(bundle / code, minimum, errors)
-        if name in ('calendar', 'github'):
+        if name in ('calendar', 'github', 'spotify'):
             helpers = list((bundle / 'helper').glob('*.app'))
             if len(helpers) != 1:
                 errors.append(f'{name}: expected one helper app')

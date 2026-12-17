@@ -13,7 +13,7 @@ python3 - "$target" <<'PY'
 import sys
 from pathlib import Path
 root = Path(sys.argv[1])
-assert len(list(root.glob('*.sdPlugin'))) == 10
+assert len(list(root.glob('*.sdPlugin'))) == 11
 assert not list(root.rglob('*.swift'))
 assert not list(root.rglob('*.dSYM'))
 PY

@@ -111,4 +111,4 @@ if __name__=='__main__':
                 run(bundle,manifest,home,test)
     if args.preview:
         preview_gif(args.preview)
-    print('36 native black LCD states, bounded animation and hidden-key cleanup OK')
+    print('37 native black LCD states, bounded animation and hidden-key cleanup OK')

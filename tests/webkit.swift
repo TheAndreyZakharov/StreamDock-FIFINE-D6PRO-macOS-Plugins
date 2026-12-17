@@ -27,8 +27,8 @@ import WebKit
             }
             print("WebKit \(plugin) OK")
         }
-        precondition(total == 41)
-        print("41 inspectors and 5 weather actions OK")
+        precondition(total == 42)
+        print("42 inspectors and 5 weather actions OK")
     }
 
     @MainActor static func check(_ file:URL, action:String, isPlugin:Bool) async throws {
@@ -83,6 +83,13 @@ import WebKit
           } else {
             inbound('didReceiveSettings',{settings:{}});
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
+            if(action.endsWith('.spotify.track')){
+              document.getElementById('connect').click();
+              if(!events.some(m=>m.payload?.settings?.enabled===true))return 'Spotify enable missing';
+              const menu=document.getElementById('layout');
+              menu.value='text';menu.dispatchEvent(new Event('change'));
+              if(!events.some(m=>m.payload?.settings?.layout==='text'))return 'Spotify layout missing';
+            }
             const tabs=document.getElementById('deck-tabs');
             if(!tabs)return 'no tabs';
             if(!action.endsWith('.media.tile')){
