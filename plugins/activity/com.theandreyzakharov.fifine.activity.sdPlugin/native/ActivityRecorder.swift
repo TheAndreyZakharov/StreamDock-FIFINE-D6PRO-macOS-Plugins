@@ -5,7 +5,8 @@ import SQLite3
 
 // Local accounting core. No key contents or window titles are read.
 final class ActivityRecorder {
-    private let db: OpaquePointer
+    let db: OpaquePointer
+    private var prunedOn = ""
     private let anyInput = CGEventType(rawValue: UInt32.max)!
     private var lastUptime = ProcessInfo.processInfo.systemUptime
     private var paused = false
@@ -24,7 +25,11 @@ final class ActivityRecorder {
             throw NSError(domain: "ActivityRecorder", code: 1)
         }
         db = handle
-        let schema = "CREATE TABLE IF NOT EXISTS activity (day TEXT NOT NULL, bundle TEXT NOT NULL, seconds REAL NOT NULL, PRIMARY KEY(day, bundle));"
+        sqlite3_busy_timeout(db,500)
+        let schema = """
+        CREATE TABLE IF NOT EXISTS activity (day TEXT NOT NULL, bundle TEXT NOT NULL, seconds REAL NOT NULL, PRIMARY KEY(day,bundle));
+        CREATE TABLE IF NOT EXISTS activity_options (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
+        """
         guard sqlite3_exec(db, schema, nil, nil, nil) == SQLITE_OK else {
             sqlite3_close(db)
             throw NSError(domain: "ActivityRecorder", code: 2)
@@ -40,6 +45,16 @@ final class ActivityRecorder {
     }
 
     private func endSession() { session.removeAll(); isIdle = false }
+    func resetSession(_ bundle:String? = nil) {
+        if let bundle { session.removeValue(forKey:bundle) } else { endSession() }
+        lastUptime=ProcessInfo.processInfo.systemUptime; lastWall=Date()
+    }
+
+    func maintainHistory(at time:Date=Date()) {
+        let day=Self.dayString(time)
+        guard prunedOn != day else { return }
+        do { try pruneHistory(days:retentionDays,at:time); prunedOn=day } catch {}
+    }
 
     func sample() {
         let now = ProcessInfo.processInfo.systemUptime
@@ -191,5 +206,9 @@ final class ActivityRecorder {
         return formatter
     }()
 
-    private static func dayString(_ date: Date) -> String { dayFormatter.string(from: date) }
+    static func dayString(_ date: Date) -> String { dayFormatter.string(from: date) }
+    static func validDay(_ day:String) -> Bool {
+        guard day.utf8.count==10, let date=dayFormatter.date(from:day) else { return false }
+        return dayFormatter.string(from:date)==day
+    }
 }

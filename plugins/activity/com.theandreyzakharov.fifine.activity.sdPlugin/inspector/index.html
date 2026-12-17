@@ -6,5 +6,15 @@
 <div id="periodField" hidden><label for="period">Period</label><select id="period"><option value="today">Today</option><option value="session">Current session</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="lastWeek">Last week</option><option value="month">This month</option><option value="lastMonth">Last month</option><option value="year">This year</option><option value="lifetime">Lifetime</option></select></div>
 <div id="timeField" hidden><label for="onPress">On press</label><select id="onPress"><option value="none">No action</option><option value="switch">Switch Today / Week / Month</option></select></div>
 <div id="goalField" hidden><label for="goalPeriod">Goal period</label><select id="goalPeriod"><option value="today">Daily</option><option value="week">Weekly</option></select><label for="targetMinutes">Target (minutes)</label><input id="targetMinutes" type="number" min="15" max="10080" value="480"></div>
-<div id="control" hidden><label for="afk">AFK timeout (minutes)</label><input id="afk" type="number" min="1" max="60" value="5"></div>
+<div id="control" hidden><label for="afk">AFK timeout (minutes)</label><input id="afk" type="number" min="1" max="60" value="5">
+<h3>Local activity history</h3>
+<label>Keep history<select id="retention"><option value="0">Forever</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">365 days</option></select></label>
+<p>Backups contain daily totals and application bundle IDs. Nothing is uploaded.</p>
+<button id="hist-json">Export JSON backup</button> <button id="hist-csv">Export CSV</button>
+<button id="hist-import">Merge JSON backup</button> <button id="hist-newSession">Start new session</button>
+<label for="historyApp">Application bundle ID</label><input id="historyApp" list="knownApps" maxlength="255"><datalist id="knownApps"></datalist>
+<label for="historyDay">Record date</label><input type="date" id="historyDay">
+<button id="hist-removeDay">Remove selected day</button> <button id="hist-removeApp">Remove app history</button>
+<button id="hist-clear">Clear all history</button>
+<p id="historyResult" role="status" aria-live="polite"></p></div>
 <p>Only local time and application bundle IDs are stored. Activity Control pauses or resumes tracking for all keys. Tracking runs while FIFINE Control Deck and this plugin are open.</p><p id="status" role="status"></p><script src="deck.js"></script><script src="index.js"></script></body></html>

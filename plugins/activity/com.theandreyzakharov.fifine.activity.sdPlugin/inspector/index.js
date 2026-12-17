@@ -40,11 +40,21 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
     try {
       const message = JSON.parse(data);
       if (message.event === 'didReceiveSettings') {settings = message.payload?.settings || {}; render();}
-      if (message.event === 'sendToPropertyInspector') {bundles = message.payload?.bundles || []; render();}
+      if (message.event === 'sendToPropertyInspector') {
+        if(Array.isArray(message.payload?.bundles)){
+          bundles=message.payload.bundles; render();
+          $('knownApps').replaceChildren(...bundles.map(id=>new Option('',id)));
+        }
+        if(Number.isInteger(message.payload?.retention)) $('retention').value=String(message.payload.retention);
+        if(typeof message.payload?.historyResult==='string') $('historyResult').textContent=message.payload.historyResult;
+      }
     } catch (error) {console.error('Activity inspector error', error);}
   });
   render();
 }
+for(const op of ['json','csv','import','newSession','removeDay','removeApp','clear'])
+  $('hist-'+op).onclick=()=>send({historyAction:op,bundle:$('historyApp').value.trim(),day:$('historyDay').value});
+$('retention').onchange=()=>send({historyAction:'retention',days:Number($('retention').value)});
 bundle.addEventListener('change', () => {settings.bundle = bundle.value; send({settings:{bundle:bundle.value}});});
 for (const field of ['period','onPress','goalPeriod']) $(field).addEventListener('change', () => {
   settings[field] = $(field).value; send({settings:{[field]:settings[field]}});

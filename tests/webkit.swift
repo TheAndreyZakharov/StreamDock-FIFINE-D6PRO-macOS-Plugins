@@ -124,6 +124,17 @@ import WebKit
               }
               if(!events.some(m=>m.payload?.canvasSettings?.waitForAll===false))return 'barrier did not save';
             }
+            if(action.endsWith('.activity.control')){
+              document.getElementById('historyApp').value='com.example.fixture';
+              document.getElementById('historyDay').value='2026-06-15';
+              document.getElementById('hist-removeDay').click();
+              const command=events.at(-1)?.payload;
+              if(command?.historyAction!=='removeDay'||command?.bundle!=='com.example.fixture'||
+                 command?.day!=='2026-06-15')return 'wrong history selection';
+              const retention=document.getElementById('retention');
+              retention.value='30';retention.dispatchEvent(new Event('change'));
+              if(events.at(-1)?.payload?.days!==30)return 'history retention change missing';
+            }
             if(action.endsWith('.spotify.track')){
               document.getElementById('connect').click();
               if(!events.some(m=>m.payload?.settings?.enabled===true))return 'Spotify enable missing';

@@ -48,6 +48,32 @@ import SQLite3
         assert(!ActivityRecorder.sessionAllowsTracking(available.merging(["CGSSessionScreenIsLocked": true]) { _, value in value }))
         assert(!ActivityRecorder.sessionAllowsTracking(available.merging([kCGSessionOnConsoleKey: false]) { _, value in value }))
         assert(!ActivityRecorder.sessionAllowsTracking(available.merging([kCGSessionLoginDoneKey: false]) { _, value in value }))
-        print("Activity period, history, midnight, and session tests passed")
+        let original=try recorder.exportHistory(csv:false)
+        let csv=try recorder.exportHistory(csv:true)
+        assert(String(decoding:csv,as:UTF8.self).contains("day,bundle,seconds"))
+        let target=URL(fileURLWithPath:path).deletingPathExtension().appendingPathExtension("copy.sqlite3").path
+        defer {try? FileManager.default.removeItem(atPath:target)}
+        let second=try ActivityRecorder(path:target)
+        let imported=try second.importHistory(original,at:now)
+        let again=try second.importHistory(original,at:now)
+        assert(imported==4 && again==0)
+        let firstTotal=second.totalSeconds(period:"lifetime",now:now)
+        let damaged=try JSONSerialization.data(withJSONObject:[
+            "format":"fifine.activity-days","version":1,"rows":[
+                ["day":ActivityRecorder.dayString(today),"bundle":"com.new","seconds":10],
+                ["day":"2026-99-99","bundle":"com.bad","seconds":-1]]])
+        do {_ = try second.importHistory(damaged);assertionFailure("bad backup imported")} catch {}
+        assert(second.totalSeconds(period:"lifetime",now:now)==firstTotal)
+        try second.setRetention(7,at:now)
+        assert(second.retentionDays==7 && second.totalSeconds(period:"lifetime",now:now)<firstTotal)
+        let stillSkipped=try second.importHistory(original,at:now)
+        assert(stillSkipped==0)
+        try second.removeHistory(bundle:"com.test.app",day:ActivityRecorder.dayString(today))
+        assert(second.totalSeconds(period:"today",now:now)==0)
+        try second.removeHistory(bundle:"com.test.app")
+        assert(second.totalSeconds(period:"lifetime",now:now)==0)
+        _=try second.importHistory(original,at:now);try second.removeHistory(bundle:nil)
+        assert(second.totalSeconds(period:"lifetime",now:now)==0 && second.retentionDays==7)
+        print("Activity periods, sessions, atomic backup merge, CSV, retention and selective erasure passed")
     }
 }

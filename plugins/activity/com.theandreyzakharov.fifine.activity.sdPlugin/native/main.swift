@@ -1,6 +1,7 @@
 import AppKit
 import CoreText
 import Foundation
+import UniformTypeIdentifiers
 
 private let prefix = "com.theandreyzakharov.fifine.activity."
 private let actions: Set<String> = ["time", "application", "goal", "graph", "control"]
@@ -37,7 +38,8 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         receive()
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             guard let self else { return }
-            self.recorder.sample()
+            self.recorder.maintainHistory()
+            if DeckRuntime.isolated == nil { self.recorder.sample() }
             self.drawAll()
         }
     }
@@ -117,6 +119,9 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             }
         case "sendToPlugin":
             guard var key = contexts[context] else { return }
+            if key.action=="control", let op=payload["historyAction"] as? String {
+                history(op,payload,context); return
+            }
             if let settings = payload["settings"] as? [String: Any] {
                 key.settings.merge(settings) { _, new in new }
                 contexts[context] = key
@@ -128,9 +133,74 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             }
             send(["event": "sendToPropertyInspector", "context": context,
                   "action": prefix + key.action,
-                  "payload": ["bundles": recorder.recentBundles(), "paused": recorder.isPaused]])
+                  "payload": ["bundles": ["control","application"].contains(key.action) ? recorder.recentBundles() : [],
+                              "paused": recorder.isPaused, "retention":recorder.retentionDays]])
         default: break
         }
+    }
+
+    private func history(_ action:String,_ payload:[String:Any],_ context:String) {
+        let result:(String)->Void = { [weak self] message in
+            guard let self,self.contexts[context]?.action=="control" else {return}
+            self.send(["event":"sendToPropertyInspector","context":context,"action":prefix+"control",
+                       "payload":["historyResult":message,"retention":self.recorder.retentionDays,
+                                  "bundles":self.recorder.recentBundles(),"paused":self.recorder.isPaused]])
+            self.drawAll()
+        }
+        // Tests never open a live picker or act on the user's database. Core
+        // backup/retention behavior is verified on disposable SQLite fixtures.
+        guard DeckRuntime.isolated == nil else { result("History controls are inactive in isolated mode.");return }
+        func confirm(_ question:String)->Bool {
+            NSApplication.shared.setActivationPolicy(.accessory); NSApplication.shared.activate(ignoringOtherApps:true)
+            let alert=NSAlert();alert.alertStyle = .warning;alert.messageText=question
+            alert.informativeText="Only this Mac’s local Activity Tracker records are affected."
+            alert.addButton(withTitle:"Cancel");alert.addButton(withTitle:"Continue")
+            return alert.runModal() == .alertSecondButtonReturn
+        }
+        do {
+            switch action {
+            case "newSession":recorder.resetSession();result("Started a new activity session.")
+            case "retention":
+                guard let n=payload["days"] as? Int, ActivityRecorder.retentionOptions.contains(n) else {return}
+                let old=recorder.retentionDays
+                if n>0 && (old==0 || n<old) && !confirm("Keep only the last \(n) days? Older records will be permanently deleted.") {
+                    result("No changes.");return
+                }
+                try recorder.setRetention(n);result("Retention updated.")
+            case "removeDay","removeApp","clear":
+                let bundle=payload["bundle"] as? String ?? "", day=payload["day"] as? String ?? ""
+                guard action=="clear" || (!bundle.isEmpty && bundle.utf8.count<=255) else { result("Choose an application first.");return }
+                if action=="removeDay",!ActivityRecorder.validDay(day) {result("Choose a valid date first.");return}
+                let scope=action=="clear" ? "all activity history" : action=="removeApp" ? "history for "+bundle : day+" for "+bundle
+                guard confirm("Permanently delete "+scope+"?") else {result("No changes.");return}
+                try recorder.removeHistory(bundle:action=="clear" ? nil : bundle,day:action=="removeDay" ? day : nil)
+                result("Selected history removed.")
+            case "json","csv":
+                let csv=action=="csv", panel=NSSavePanel()
+                panel.nameFieldStringValue=csv ? "activity-days.csv" : "activity-days.json"
+                panel.allowedContentTypes=csv ? [.commaSeparatedText] : [.json]
+                NSApplication.shared.setActivationPolicy(.accessory);NSApplication.shared.activate(ignoringOtherApps:true)
+                panel.begin { [weak self] response in
+                    guard let self,response == .OK,let url=panel.url,self.contexts[context]?.action=="control" else {return}
+                    do {try self.recorder.exportHistory(csv:csv).write(to:url,options:.atomic);result("Local export saved.")}
+                    catch {result(error.localizedDescription)}
+                }
+            case "import":
+                let panel=NSOpenPanel();panel.allowedContentTypes=[.json];panel.allowsMultipleSelection=false
+                panel.message="Merge missing daily application records. Existing records will not be replaced."
+                NSApplication.shared.setActivationPolicy(.accessory);NSApplication.shared.activate(ignoringOtherApps:true)
+                panel.begin { [weak self] response in
+                    guard let self,response == .OK,let url=panel.url,self.contexts[context]?.action=="control" else {return}
+                    do {
+                        let v=try url.resourceValues(forKeys:[.isRegularFileKey,.fileSizeKey])
+                        guard v.isRegularFile==true,let size=v.fileSize,size<=16*1024*1024 else {throw HistoryError.tooLarge}
+                        let count=try self.recorder.importHistory(Data(contentsOf:url,options:.mappedIfSafe))
+                        result("Merged \(count) missing daily records.")
+                    } catch {result(error.localizedDescription)}
+                }
+            default:break
+            }
+        } catch {result(error.localizedDescription)}
     }
 
     private func drawAll() { for context in contexts.keys { draw(context) } }
