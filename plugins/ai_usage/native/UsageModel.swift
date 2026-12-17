@@ -28,6 +28,7 @@ struct UsageWindow {
 }
 
 struct UsageSnapshot {
+    let accountId: String?
     let limitId: String
     let limitName: String
     let planType: String?
@@ -36,6 +37,7 @@ struct UsageSnapshot {
     let updatedAt: Date
 
     init?(result: [String: Any], now: Date = Date()) {
+        accountId = result["accountId"] as? String
         let groups = result["rateLimitsByLimitId"] as? [String: [String: Any]] ?? [:]
         let selected: (String, [String: Any])
         if let codex = groups["codex"] { selected = ("codex", codex) }

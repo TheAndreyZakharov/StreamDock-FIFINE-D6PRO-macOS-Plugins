@@ -13,6 +13,8 @@ final class CodexUsageClient {
     private var buffer = Data()
     private var nextID = 3
     private var pendingRateLimitID: Int?
+    private var pendingAccountID: Int?
+    private var accountKey: String?
     private var reconnectDelay = 2.0
     private var reconnectScheduled = false
 
@@ -53,6 +55,11 @@ final class CodexUsageClient {
     func refresh() {
         guard process?.isRunning == true else { connect(); return }
         guard pendingRateLimitID == nil else { return }
+        if pendingAccountID == nil {
+            nextID += 1
+            pendingAccountID = nextID
+            send(["id": nextID, "method": "account/read", "params": ["refreshToken": false]])
+        }
         nextID += 1
         pendingRateLimitID = nextID
         send(["id": nextID, "method": "account/rateLimits/read",
@@ -117,20 +124,36 @@ final class CodexUsageClient {
         if id == 1 {
             guard message["result"] != nil else { status = "Codex protocol error"; onUpdate?(); return }
             send(["method": "initialized"])
+            pendingAccountID = 2
             send(["id": 2, "method": "account/read", "params": ["refreshToken": false]])
             refresh()
-        } else if id == 2 {
-            accountPresent = (message["result"] as? [String: Any])?["account"] is [String: Any]
-            if !accountPresent { status = "Sign in to Codex CLI"; onUpdate?() }
+        } else if id == pendingAccountID {
+            pendingAccountID = nil
+            let result = message["result"] as? [String: Any]
+            let account = result?["account"] as? [String: Any]
+            accountPresent = account?["type"] as? String == "chatgpt"
+            let identity = (result?["userId"] as? String) ?? (account?["email"] as? String)
+            if !accountPresent || (accountKey != nil && identity != accountKey) {
+                snapshot = nil
+            }
+            accountKey = accountPresent ? identity : nil
+            if !accountPresent { status = "Sign in to Codex CLI" }
+            else if snapshot == nil { status = "Loading usage" }
+            onUpdate?()
+            if accountPresent && snapshot == nil && pendingRateLimitID == nil { refresh() }
         } else if id == pendingRateLimitID {
             pendingRateLimitID = nil
             if let result = message["result"] as? [String: Any],
-               let parsed = UsageSnapshot(result: result) {
+               let parsed = UsageSnapshot(result: result), accountPresent {
+                if let previous = snapshot?.accountId, let current = parsed.accountId,
+                   previous != current { snapshot = nil }
                 snapshot = parsed
                 status = "Connected"
                 reconnectDelay = 2
             } else {
-                status = accountPresent ? "Usage unavailable" : "Sign in to Codex CLI"
+                if !accountPresent { snapshot = nil }
+                status = pendingAccountID != nil ? "Loading account" :
+                    (accountPresent ? "Usage unavailable" : "Sign in to Codex CLI")
             }
             onUpdate?()
         }
@@ -143,6 +166,10 @@ final class CodexUsageClient {
         output = nil
         process = nil
         pendingRateLimitID = nil
+        pendingAccountID = nil
+        accountPresent = false
+        accountKey = nil
+        snapshot = nil
         status = "Codex disconnected"
         onUpdate?()
         scheduleReconnect()
