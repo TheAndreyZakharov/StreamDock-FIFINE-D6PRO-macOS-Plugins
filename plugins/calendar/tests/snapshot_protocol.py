@@ -1,4 +1,5 @@
 """Pass synthetic EventKit snapshots through the native plugin, not a user's calendars."""
+import argparse
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 import json
@@ -9,7 +10,7 @@ from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tests"))
-from PIL import Image
+from PIL import Image, ImageChops
 from protocol import emit, handshake, png, receive, run, wait
 
 bundle = next((ROOT / "plugins/calendar").glob("*.sdPlugin"))
@@ -74,7 +75,145 @@ def check(sock, manifest):
     assert keep_work[0] > 120 and keep_work[1] == 0, f"unselected source color must disappear: {keep_work}"
     assert disabled == (0,0), f"border must be toggleable: {disabled}"
 
-with tempfile.TemporaryDirectory(dir=ROOT / "dist") as home:
-    (Path(home) / "calendar-fixture.json").write_text(json.dumps(data))
-    run(bundle, manifest, home, check)
-print("Calendar native: selected counts, first-event privacy, source-colored borders and partial timeout rendered; no user account accessed")
+def decode(value):
+    return Image.open(BytesIO(png(value))).convert("RGB")
+
+
+def picture(sock, action, key):
+    emit(sock, action, key, "sendToPlugin", requestPreview=True)
+    return decode(wait(sock, key, "sendToPropertyInspector", "keyPreview")["keyPreview"])
+
+
+def lit(frame, box):
+    return sum(min(pixel) >= 215 for pixel in frame.crop(box).getdata())
+
+
+def title_check(sock, manifest, fixture, capture, variants):
+    handshake(sock)
+    actions = {a["UUID"].rsplit(".", 1)[1]: a["UUID"] for a in manifest["Actions"]}
+    anchor_action = actions["overview"]
+    anchor_settings = {"appearance": {"motion":"off", "title":"UNCHANGED"}}
+    emit(sock, anchor_action, "anchor", "willAppear", settings=anchor_settings)
+    status = wait(sock, "anchor", "sendToPropertyInspector", "eventsState")
+    assert status["error"] == bool(fixture.get("error"))
+    assert status["eventsState"] == fixture.get("eventsState", "unknown")
+    assert not any(k in status for k in ("events", "reminders", "completedReminders"))
+    anchor = picture(sock, anchor_action, "anchor")
+
+    for name, variant, settings in variants:
+        action = actions[name]
+        key = name + "-" + variant
+        appearance = {"motion":"off", "size":120}
+        settings = dict(settings, appearance=appearance)
+        emit(sock, action, key, "willAppear", settings=settings)
+        on = decode(wait(sock, key, "setImage")["image"])
+        emit(sock, action, key, "didReceiveSettings", settings=dict(settings, appearance=dict(appearance, showTitle=True)))
+        explicit = decode(wait(sock, key, "setImage")["image"])
+        assert not ImageChops.difference(on, explicit).getbbox(), ("legacy default not ON", key)
+        assert lit(on, (24, 8, 102, 24)) > 28, ("heading absent", key)
+
+        custom = dict(appearance, showTitle=True, title="CUSTOM HEADING")
+        emit(sock, action, key, "didReceiveSettings", settings=dict(settings, appearance=custom))
+        titled = decode(wait(sock, key, "setImage")["image"])
+        assert ImageChops.difference(titled.crop((15,8,111,24)), on.crop((15,8,111,24))).getbbox(), key
+
+        disabled = dict(custom, showTitle=False)
+        saved = dict(settings, appearance=disabled)
+        emit(sock, action, key, "sendToPlugin", settings={"appearance":disabled})
+        assert wait(sock, key, "setSettings") == saved
+        off = decode(wait(sock, key, "setImage")["image"])
+        assert off.size == (126, 126)
+        assert all(off.getpixel(p) == (0,0,0) for p in ((0,0),(125,0),(0,125),(125,125)))
+        body = (12, 43, 114, 101)
+        assert ImageChops.difference(off.crop(body), on.crop(body)).getbbox(), ("nothing reflowed", key)
+        assert lit(off, (12, 43, 114, 82)) > 35, ("missing enlarged data", key)
+        assert lit(off, (12, 102, 114, 115)) > 10, ("status/label cut off", key)
+        # Neither the edit nor a reconnect may clear the per-key setting.
+        assert not ImageChops.difference(off, picture(sock, action, key)).getbbox(), key
+        assert not ImageChops.difference(anchor, picture(sock, anchor_action, "anchor")).getbbox(), key
+        emit(sock, action, key, "willDisappear")
+        emit(sock, action, key, "willAppear", settings=saved)
+        restored = decode(wait(sock, key, "setImage")["image"])
+        assert not ImageChops.difference(off, restored).getbbox(), ("not restored", key)
+        emit(sock, action, key, "didReceiveSettings", settings=dict(saved, appearance=dict(disabled, title="OTHER")))
+        without = decode(wait(sock, key, "setImage")["image"])
+        assert not ImageChops.difference(off, without).getbbox(), ("custom title leaked", key)
+
+        if key in {"tomorrow-schedule", "next-both"}:
+            privacy = {"showFirstTitle":False} if name == "tomorrow" else {"privateTitle":True}
+            emit(sock, action, key, "didReceiveSettings", settings=dict(saved, **privacy))
+            private = decode(wait(sock, key, "setImage")["image"])
+            delta = ImageChops.difference(off, private).getbbox()
+            assert delta and delta[1] >= 61 and delta[3] <= 94, ("privacy no longer separate", key, delta)
+
+        if key in {"today-split", "tomorrow-split", "overview-days", "overview-week", "overview-custom"}:
+            assert lit(off,(83,50,109,66)) > 15 and lit(off,(83,75,109,93)) > 15, ("number column clipped",key)
+        if key == "tomorrow-count":
+            border = [(4, y) for y in range(35, 91)] + [(121,y) for y in range(35,91)]
+            assert any(max(off.getpixel(p))>100 for p in border)
+            assert all(off.getpixel(p) == on.getpixel(p) for p in border), "source colors changed"
+        if capture:
+            on.save(capture / f"calendar-{key}-on.png")
+            off.save(capture / f"calendar-{key}-off.png")
+        emit(sock, action, key, "willDisappear")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--capture", type=Path)
+    args = parser.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True,exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="fifine-calendar-") as home:
+        (Path(home) / "calendar-fixture.json").write_text(json.dumps(data))
+        run(bundle, manifest, home, check)
+    # Known synthetic appointments and tasks. Keep the first timed appointment
+    # well clear of a countdown second boundary during the short SDK checks.
+    today = now.replace(hour=12,minute=0,second=30,microsecond=0)
+    next_event = (now+timedelta(days=1,minutes=5,seconds=30))
+    ready = dict(data, remindersState="ready", reminderSources=[dict(data["reminderSources"][0],color="#3344ff")])
+    ready["events"] = [
+        {"id":"today","source":"fixture-work","title":"Today's Example","start":stamp(today),
+         "end":stamp(today+timedelta(minutes=30)),"allDay":False},
+        *data["events"],
+        {"id":"long","source":"fixture-study","title":"Fixture longest private name",
+         "start":stamp(next_event),"end":stamp(next_event+timedelta(hours=1)),"allDay":False},
+        {"id":"allDay","source":"fixture-study","title":"All-day fixture","start":stamp(tomorrow.replace(hour=0)),
+         "end":stamp(tomorrow.replace(hour=0)+timedelta(days=1)),"allDay":True}
+    ]
+    ready["reminders"] = [{"id":"today","source":"fixture-list","due":stamp(today)},
+                          {"id":"future","source":"fixture-list","due":stamp(tomorrow)}]
+    ready["completedReminders"] = [{"id":"done","source":"fixture-list","completed":stamp(today)}]
+    variants = [
+        ("today","count",{"todayMode":"total"}),
+        ("today","split",{"todayMode":"total","todayDisplay":"split"}),
+        ("today","progress",{"todayDisplay":"progress"}),
+        ("tomorrow","count",{"allDay":True}),
+        ("tomorrow","split",{"tomorrowDisplay":"split"}),
+        ("tomorrow","schedule",{"tomorrowDisplay":"schedule","showFirstTitle":True}),
+        ("next","both",{"eventSources":["fixture-study"]}),
+        ("next","countdown",{"nextDisplay":"countdown","privateTitle":True}),
+        ("next","none",{"eventSources":[]}),
+        ("reminders","count",{"reminderMode":"all"}),
+        ("reminders","next",{"reminderMode":"next"}),
+        ("reminders","done",{"reminderMode":"completed"}),
+        ("overview","days",{}),
+        ("overview","week",{"overviewMode":"week"}),
+        ("overview","deadline",{"overviewMode":"deadline"}),
+        ("overview","custom",{"overviewMode":"custom","customDate":tomorrow.strftime("%Y-%m-%d")}),
+    ]
+    for fixture, checks in (
+        (ready,variants),
+        (data,[("tomorrow","partial",{"showFirstTitle":True}),("reminders","timeout",{})]),
+        ({"error":True},[("overview","helper-error",{})]),
+        ({"eventsState":"denied","remindersState":"denied"},[("today","denied",{})]),
+    ):
+        with tempfile.TemporaryDirectory(prefix="fifine-calendar-title-") as home:
+            (Path(home) / "calendar-fixture.json").write_text(json.dumps(fixture))
+            run(bundle, manifest, home, lambda sock,m:title_check(sock,m,fixture,args.capture,checks))
+    print("Calendar native: 5 action title reflows, mixed sources, privacy, partial/error states and previews; no EventKit account accessed.")
+
+
+if __name__ == "__main__":
+    main()

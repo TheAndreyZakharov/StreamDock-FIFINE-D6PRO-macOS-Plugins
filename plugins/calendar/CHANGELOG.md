@@ -1,5 +1,9 @@
 # Calendar changes
 
+## 0.5.0 · Development
+
+Reflow counts, schedules, reminder views and status when the per-key title is hidden. Keep title privacy and source-colored borders independent.
+
 ## 0.4.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

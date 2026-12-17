@@ -251,6 +251,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+        let expanded = !style.showTitle
         let accent = style.accent ?? NSColor(srgbRed: 1, green: 0.48, blue: 0.44, alpha: 1)
         let now = Date()
         let model = CalendarStats(snapshot: snapshot, settings: key.settings, now: now, calendar: .current)
@@ -265,11 +266,29 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         let todayOngoing = key.settings["includeOngoing"] as? Bool != false
         let todayMode = key.settings["todayMode"] as? String ?? (key.settings["includePast"] as? Bool == true ? "total" : "remaining")
 
-        func label(_ text: String, _ y: CGFloat, _ size: CGFloat, _ color: NSColor = .white) {
-            style.label(bitmap, text, y: y, size: size, color: color)
+        func expandedLabel(_ text: String, x: CGFloat = 63, y: CGFloat, size: CGFloat,
+                           color: NSColor = .white, width: CGFloat = 108) {
+            // Fit the entire status or value before the shared label's
+            // truncation step, with a margin for rounded font metrics.
+            let available = min(width, min(x, 126 - x) * 2 - (x == 63 ? 10 : 17)) - 4
+            let ink = text.replacingOccurrences(of: "\n", with: " ")
+            let font = NSFont.monospacedDigitSystemFont(ofSize: size * style.scale, weight: .semibold)
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: ink, attributes: [.font: font]))
+            let measured = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+            let fitted = measured > available ? size * available / measured : size
+            style.label(bitmap, text, x: x, y: y, size: fitted, color: color, maxWidth: width)
         }
-        func footer(_ text: String) { label(text, 9, 9, accent) }
-        func count(_ value: Int) { label(String(value), 37, 28) }
+        func label(_ text: String, _ y: CGFloat, _ size: CGFloat, _ color: NSColor = .white,
+                   off: (y: CGFloat, size: CGFloat)? = nil) {
+            if expanded {
+                let placement = off ?? (y, size)
+                expandedLabel(text, y: placement.0, size: placement.1, color: color)
+            } else {
+                style.label(bitmap, text, y: y, size: size, color: color)
+            }
+        }
+        func footer(_ text: String) { label(text, 9, 9, accent, off: (13, 11)) }
+        func count(_ value: Int) { label(String(value), 37, 28, off: (47, 37)) }
         func daysLabel(_ value: Date, date: Bool = false) -> String {
             let fmt = DateFormatter()
             fmt.dateFormat = date ? "EEE HH:mm" : "HH:mm"
@@ -282,19 +301,32 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         func unavailable(_ forEvents: Bool, _ forTasks: Bool) {
             let relevant = [(forEvents, "eventsState"), (forTasks, "remindersState")].filter { $0.0 }.map { snapshot[$0.1] as? String ?? "denied" }
-            if relevant.contains("timeout") { label("TIMED OUT", 37, 15); footer("PRESS TO RETRY") }
-            else if relevant.contains("failed") { label("UNAVAILABLE", 37, 13); footer("PRESS TO RETRY") }
-            else { label("ALLOW", 37, 22); footer("OPEN SETTINGS") }
+            if relevant.contains("timeout") { label("TIMED OUT", 37, 15, off: (51, 21)); footer("PRESS TO RETRY") }
+            else if relevant.contains("failed") { label("UNAVAILABLE", 37, 13, off: (51, 20)); footer("PRESS TO RETRY") }
+            else { label("ALLOW", 37, 22, off: (48, 29)); footer("OPEN SETTINGS") }
         }
         func dailyCounts(_ day: DateInterval?, eventMode: String = "total", pastDue: Bool = false) -> (Int?, Int?) {
             let e = useEvents && model.eventsReady ? model.events(in: day, mode: eventMode, includeOngoing: todayOngoing).count : nil
             let t = useTasks && model.remindersReady ? model.tasks(in: day, overdue: pastDue).count : nil
             return (e, t)
         }
+        func expandedRow(_ title: String, _ value: String, y: CGFloat) {
+            // Give the number an independent column so a long label never
+            // pushes it off the key, even at the 120% text setting.
+            expandedLabel(title, x: 44, y: y + 3, size: 11, width: 68)
+            expandedLabel(value, x: 94, y: y, size: 22, width: 43)
+        }
         func showCounts(_ pair: (Int?, Int?), split: Bool) {
             if split && useEvents && useTasks {
-                label("EVENTS  " + (pair.0.map(String.init) ?? "—"), 56, 15)
-                label("TASKS   " + (pair.1.map(String.init) ?? "—"), 34, 15)
+                let events = pair.0.map(String.init) ?? "—"
+                let tasks = pair.1.map(String.init) ?? "—"
+                if expanded {
+                    expandedRow("EVENTS", events, y: 61)
+                    expandedRow("TASKS", tasks, y: 34)
+                } else {
+                    label("EVENTS  " + events, 56, 15)
+                    label("TASKS   " + tasks, 34, 15)
+                }
             } else {
                 count((pair.0 ?? 0) + (pair.1 ?? 0))
             }
@@ -304,11 +336,11 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             return model.eventsReady ? "EVENTS ONLY" : "TASKS ONLY"
         }
 
-        label(key.action.uppercased(), 105, 11, accent)
+        if !expanded { label(key.action.uppercased(), 105, 11, accent) }
         if snapshot.isEmpty {
-            label("LOADING", 40, 14)
+            label("LOADING", 40, 14, off: (53, 21))
         } else if snapshot["error"] as? Bool == true {
-            label("HELPER ERROR", 40, 12)
+            label("HELPER ERROR", 40, 12, off: (52, 19))
             footer("PRESS TO RETRY")
         } else {
             switch key.action {
@@ -325,13 +357,16 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                     borderTasks = model.tasks(in: model.today) + model.completed
                     let done = model.completedToday
                     let total = done + model.tasks(in: model.today).count
-                    label("\(done)/\(total)", 39, 25)
+                    label("\(done)/\(total)", 39, 25, off: (52, 32))
                     footer("TODAY TASKS DONE")
                     if total > 0 {
+                        let track = CGRect(x: expanded ? 10 : 13, y: expanded ? 32 : 26,
+                                           width: expanded ? 106 : 100, height: expanded ? 6 : 4)
                         bitmap.setFillColor(accent.withAlphaComponent(0.22).cgColor)
-                        bitmap.fill(CGRect(x: 13, y: 26, width: 100, height: 4))
+                        bitmap.fill(track)
                         bitmap.setFillColor(accent.cgColor)
-                        bitmap.fill(CGRect(x: 13, y: 26, width: 100 * CGFloat(done) / CGFloat(total), height: 4))
+                        bitmap.fill(CGRect(x: track.minX, y: track.minY,
+                                           width: track.width * CGFloat(done) / CGFloat(total), height: track.height))
                     }
                 } else {
                     showCounts(pair, split: !eventOnly && display == "split")
@@ -351,16 +386,16 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 if useEvents { borderEvents = model.events(in: model.tomorrow) }
                 if useTasks && display != "schedule" { borderTasks = model.tasks(in: model.tomorrow) }
                 if display == "schedule", model.eventsReady, useEvents {
-                    label(first.map { daysLabel($0.start) } ?? "—", 60, 20)
-                    if titleOn, let first { label(String(first.title.prefix(18)), 42, 9) }
-                    if let last = model.lastMeeting(in: model.tomorrow) { label("LAST " + daysLabel(last.start), 26, 10, accent) }
+                    label(first.map { daysLabel($0.start) } ?? "—", 60, 20, off: (62, 24))
+                    if titleOn, let first { label(String(first.title.prefix(18)), 42, 9, off: (43, 11)) }
+                    if let last = model.lastMeeting(in: model.tomorrow) { label("LAST " + daysLabel(last.start), 26, 10, accent, off: (28, 12)) }
                     footer(first == nil ? "NO TIMED EVENTS" : "BUSY " + duration(model.busyMinutes(in: model.tomorrow)))
                 } else {
                     showCounts(pair, split: display == "split")
-                    if titleOn, let first { label(String(first.title.prefix(19)), 23, 9) }
+                    if titleOn, let first { label(String(first.title.prefix(19)), 23, 9, off: (26, 10)) }
                     if let first, firstOn {
-                        if partial { label("PARTIAL", 89, 8, accent) }
-                        footer("FIRST " + daysLabel(first.start))
+                        if partial && !expanded { label("PARTIAL", 89, 8, accent) }
+                        footer("FIRST " + daysLabel(first.start) + (partial && expanded ? " · PARTIAL" : ""))
                     } else if partial { footer(partialFooter()) }
                     else { footer((pair.0 ?? 0) + (pair.1 ?? 0) == 0 ? (useEvents && useTasks ? "FREE DAY" : (useEvents ? "NO EVENTS" : "NO TASKS")) : "TOMORROW") }
                 }
@@ -368,7 +403,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 guard model.eventsReady else { unavailable(true, false); break }
                 let horizon = min(max(key.settings["nextDays"] as? Int ?? 14, 1), 30)
                 guard let result = model.nextEvent(includeOngoing: nextOngoing, days: horizon) else {
-                    label("—", 39, 25); footer("NONE IN \(horizon)D"); break
+                    label("—", 39, 25, off: (49, 32)); footer("NONE IN \(horizon)D"); break
                 }
                 let event = result.event
                 let instant = result.ongoing ? event.end : event.start
@@ -376,13 +411,13 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 let minutes = Int(ceil(max(0, instant.timeIntervalSince(now)) / 60))
                 let mode = key.settings["nextDisplay"] as? String ?? "both"
                 if event.allDay {
-                    label("ALL DAY", 55, 17)
+                    label("ALL DAY", 55, 17, off: (62, 22))
                 } else if mode == "countdown" {
-                    label(duration(minutes), 54, 19)
+                    label(duration(minutes), 54, 19, off: (61, 23))
                 } else {
-                    label(daysLabel(instant, date: !Calendar.current.isDate(instant, inSameDayAs: now)), 54, 17)
+                    label(daysLabel(instant, date: !Calendar.current.isDate(instant, inSameDayAs: now)), 54, 17, off: (61, 21))
                 }
-                if key.settings["privateTitle"] as? Bool != true { label(String(event.title.prefix(18)), 31, 10) }
+                if key.settings["privateTitle"] as? Bool != true { label(String(event.title.prefix(18)), 31, 10, off: (34, 13)) }
                 if event.allDay { footer(daysLabel(instant, date: true).components(separatedBy: " ").first ?? "ALL DAY") }
                 else if mode == "time" { footer(result.ongoing ? "ENDS" : "STARTS") }
                 else { footer((result.ongoing ? "ENDS IN " : "IN ") + duration(minutes)) }
@@ -390,8 +425,8 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 let mode = key.settings["reminderMode"] as? String ?? "today"
                 if mode == "completed" {
                     if model.completedReady { borderTasks = model.completed; count(model.completedToday); footer("COMPLETED TODAY") }
-                    else if snapshot["completedState"] as? String == "timeout" { label("TIMED OUT", 37, 15); footer("PRESS TO RETRY") }
-                    else if snapshot["remindersAuthorized"] as? Bool == true { label("UNAVAILABLE", 37, 13); footer("PRESS TO RETRY") }
+                    else if snapshot["completedState"] as? String == "timeout" { label("TIMED OUT", 37, 15, off: (51, 21)); footer("PRESS TO RETRY") }
+                    else if snapshot["remindersAuthorized"] as? Bool == true { label("UNAVAILABLE", 37, 13, off: (51, 20)); footer("PRESS TO RETRY") }
                     else { unavailable(false, true) }
                     break
                 }
@@ -403,9 +438,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 case "next":
                     if let task = model.nextTask, let due = task.due {
                         borderTasks = [task]
-                        label(task.dueAllDay ? "ALL DAY" : daysLabel(due, date: true), 42, 16)
+                        label(task.dueAllDay ? "ALL DAY" : daysLabel(due, date: true), 42, 16, off: (50, 21))
                         footer("NEXT DEADLINE")
-                    } else { label("—", 42, 24); footer("NO NEXT DEADLINE") }
+                    } else { label("—", 42, 24, off: (49, 32)); footer("NO NEXT DEADLINE") }
                 default: borderTasks = model.tasks(in: model.today, overdue: overdue); count(borderTasks.count); footer("\(model.overdue.count) OVERDUE")
                 }
             default:
@@ -416,8 +451,15 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                     let tomorrow = dailyCounts(model.tomorrow)
                     if useEvents { borderEvents = model.events(in: model.today, mode: todayMode, includeOngoing: todayOngoing) + model.events(in: model.tomorrow) }
                     if useTasks { borderTasks = model.tasks(in: model.today, overdue: overdue) + model.tasks(in: model.tomorrow) }
-                    label("TODAY  \((today.0 ?? 0) + (today.1 ?? 0))", 60, 16)
-                    label("TOMORROW  \((tomorrow.0 ?? 0) + (tomorrow.1 ?? 0))", 37, 14)
+                    let todayTotal = (today.0 ?? 0) + (today.1 ?? 0)
+                    let tomorrowTotal = (tomorrow.0 ?? 0) + (tomorrow.1 ?? 0)
+                    if expanded {
+                        expandedRow("TODAY", String(todayTotal), y: 61)
+                        expandedRow("TOMORROW", String(tomorrowTotal), y: 34)
+                    } else {
+                        label("TODAY  \(todayTotal)", 60, 16)
+                        label("TOMORROW  \(tomorrowTotal)", 37, 14)
+                    }
                     if partial { footer(partialFooter()) }
                     else if useEvents, let first = model.firstMeeting(in: model.tomorrow) { footer("FIRST " + daysLabel(first.start)) }
                     else { footer("EVENTS / TASKS") }
@@ -425,11 +467,11 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                     guard model.remindersReady, useTasks else { unavailable(false, true); break }
                     if let task = model.nextTask, let due = task.due {
                         borderTasks = [task]
-                        label(daysLabel(due, date: true), 43, 17); footer(task.dueAllDay ? "DATE ONLY" : "NEXT DEADLINE")
-                    } else { label("—", 43, 24); footer("NO NEXT DEADLINE") }
+                        label(daysLabel(due, date: true), 43, 17, off: (50, 22)); footer(task.dueAllDay ? "DATE ONLY" : "NEXT DEADLINE")
+                    } else { label("—", 43, 24, off: (49, 32)); footer("NO NEXT DEADLINE") }
                 } else {
                     let interval = mode == "custom" ? model.customDay(key.settings["customDate"] as? String) : model.week(mode == "nextWeek" ? 1 : 0)
-                    guard let interval else { label("CHOOSE DATE", 40, 13); footer("OPEN SETTINGS"); break }
+                    guard let interval else { label("CHOOSE DATE", 40, 13, off: (52, 20)); footer("OPEN SETTINGS"); break }
                     if useEvents { borderEvents = model.events(in: interval, mode: mode == "weekLeft" ? "remaining" : "total") }
                     let e = useEvents && model.eventsReady ? borderEvents.count : nil
                     let t: Int?
@@ -446,7 +488,10 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             drawSourceBorder(bitmap, model.sourceSegments(events: borderEvents, tasks: borderTasks))
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.calendar, action:key.action, style:style)
+        // Shift the icon into the vacated title area; leave the new larger
+        // text and the existing source-colored frame on their own rows.
+        let glyph = expanded ? CGAffineTransform(a: 0.90, b: 0, c: 0, d: 0.90, tx: 0, ty: 17) : .identity
+        return KeyFace(base: image, family: .calendar, action: key.action, style: style, glyphTransform: glyph)
     }
 
 

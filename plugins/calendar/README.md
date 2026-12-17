@@ -10,6 +10,8 @@ Calendar and Reminders permission requests are **separate** and begin only when 
 
 ## Actions
 
+When a key’s **Appearance → Show title** is off, counts, times and labels use the reclaimed space. It is on by default and saved per key. This is separate from the meeting-title privacy controls and does not change source colors or permissions.
+
 - **Today:** remaining, total, current or elapsed events; events, reminders, or separate counts. Task progress uses completed reminders, not elapsed meetings. Incomplete reminders due today may optionally include older overdue tasks.
 - **Tomorrow:** overlapping events and due reminders. The first/last timed meeting starts tomorrow (not an all-day event at midnight or a carry-over meeting). Schedule view shows their times and total non-overlapping busy time. Titles are off until opted in. A missing provider never appears as a free day.
 - **Next Event:** looks 1–30 calendar days ahead from today. Optionally prefer a meeting now and show its end/countdown. The clock can show time or countdown, with a calendar-colored border and a privacy switch for titles.
