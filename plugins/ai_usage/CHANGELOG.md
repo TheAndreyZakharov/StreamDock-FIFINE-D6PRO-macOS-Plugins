@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.5.0 · Development
+
+Add opt-in nested semicircles for Codex Dual Limits, with color bands for remaining quota, white values and a distinct unavailable state. The default side-by-side rings and other saved layouts are unchanged.
+
 ## 0.4.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

@@ -24,6 +24,23 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private var inspectorContexts: Set<String> = []
     private var client: CodexUsageClient!
 
+    #if FIFINE_CODEX_LAYOUT_TEST
+    private let fixture: UsageSnapshot? = {
+        guard DeckRuntime.isolated != nil,
+              let raw = ProcessInfo.processInfo.environment["FIFINE_CODEX_LAYOUT_FIXTURE"],
+              raw.utf8.count <= 8_192,
+              let result = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] else { return nil }
+        return UsageSnapshot(result: result)
+    }()
+    #endif
+
+    private var snapshot: UsageSnapshot? {
+        #if FIFINE_CODEX_LAYOUT_TEST
+        if DeckRuntime.isolated != nil { return fixture }
+        #endif
+        return client.snapshot
+    }
+
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
         self.registerEvent = registerEvent
@@ -144,7 +161,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func sendStatus(_ context: String) {
         guard let key = contexts[context] else { return }
-        let snapshot = client.snapshot
+        let snapshot = self.snapshot
         send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
               "payload": ["status": client.status, "accountPresent": client.accountPresent,
                           "executable": client.executable ?? "", "limitId": snapshot?.limitId ?? "",
@@ -162,7 +179,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func window(_ key: UsageKey) -> UsageWindow? {
         let choice = key.settings["window"] as? String ?? "short"
-        return choice == "long" ? client.snapshot?.long : client.snapshot?.short
+        return choice == "long" ? snapshot?.long : snapshot?.short
     }
 
     private func durationLabel(_ window: UsageWindow?) -> String {
@@ -212,11 +229,24 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let short = client.snapshot?.short, long = client.snapshot?.long
-        let stale = client.snapshot.map { Date().timeIntervalSince($0.updatedAt) > 300 } ?? false
+        let snapshot = self.snapshot
+        let short = snapshot?.short, long = snapshot?.long
+        let stale = snapshot.map { Date().timeIntervalSince($0.updatedAt) > 300 } ?? false
+        let semicircles = key.action == "dual" && key.settings["layout"] as? String == "semicircles"
         let title = key.action == "countdown" ? "CODEX RESET" : "CODEX"
         style.label(canvas, title, y: 108, size: 11, color: .white)
-        if client.snapshot == nil {
+        if semicircles {
+            func row(_ window: UsageWindow?, fallback: String) -> SemicircleLayout.Row {
+                let reset = window?.resetsAt == nil ? "—" : timeText(window, exact: key.exactTime)
+                return .init(period: window?.durationMinutes == nil ? fallback : durationLabel(window),
+                             remaining: window?.remainingPercent, reset: reset == "RESET DUE" ? "DUE" : reset)
+            }
+            SemicircleLayout.draw(canvas, short: row(short, fallback: "SHORT"),
+                                  long: row(long, fallback: "LONG"), style: style)
+            if snapshot == nil {
+                style.label(canvas, String(client.status.prefix(22)).uppercased(), y: 3, size: 7, color: .white)
+            }
+        } else if snapshot == nil {
             style.label(canvas, "N/A", y: 36, size: 25, color: .gray)
             style.label(canvas, String(client.status.prefix(19)).uppercased(), y: 17, size: 9, color: .gray)
         } else if key.action == "dual", key.settings["layout"] as? String == "bars" {
@@ -276,7 +306,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         }
         if stale { style.label(canvas, "STALE", y: 4, size: 6, color: .systemOrange) }
         guard let image = canvas.makeImage() else { return nil }
-        return KeyFace(base:image, family:.ai, action:key.action, style:style, compact: client.snapshot != nil)
+        return KeyFace(base:image, family:.ai, action:key.action, style:style, compact: semicircles || snapshot != nil)
     }
 
 

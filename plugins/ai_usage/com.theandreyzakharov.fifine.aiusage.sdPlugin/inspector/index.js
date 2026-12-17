@@ -4,11 +4,13 @@ let socket,context,action,settings={};
 function send(payload){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));}
 function render(payload){
   $('status').textContent=payload.status||'Unavailable';
-  $('values').textContent=`${payload.shortDuration??'?'}m: ${payload.shortRemaining??'N/A'}% remaining · ${payload.longDuration??'?'}m: ${payload.longRemaining??'N/A'}% remaining`;
+  const format=(duration,remaining)=>`${duration==null?'?':duration+'m'}: ${remaining==null?'N/A':remaining+'% remaining'}`;
+  $('values').textContent=`${format(payload.shortDuration,payload.shortRemaining)} · ${format(payload.longDuration,payload.longRemaining)}`;
   $('updated').textContent=payload.updatedAt?`Last update: ${new Date(payload.updatedAt*1000).toLocaleTimeString()}`:'No usage snapshot yet';
   $('executable').textContent=payload.executable||'Codex CLI not found';
   $('layoutRow').hidden=!action.endsWith('.dual');
-  $('layout').value=settings.layout||'rings';
+  const layout=$('layout');
+  layout.value=[...layout.options].some(option=>option.value===settings.layout)?settings.layout:'rings';
   $('windowRow').hidden=!(action.endsWith('.single')||action.endsWith('.countdown'));
   $('window').value=settings.window||'short';
 }
