@@ -13,3 +13,4 @@ swiftc "${swift_flags[@]}" -D FIFINE_SPOTIFY_EQUALIZER_TEST \
   -o "$test_dir/bin/spotify"
 sign_local "$test_dir/bin/spotify"
 python3 -B "$plugin/tests/equalizer_protocol.py" "$test_dir"
+python3 -B "$root/plugins/media/tests/reflow_protocol.py" --spotify-fixture "$test_dir"

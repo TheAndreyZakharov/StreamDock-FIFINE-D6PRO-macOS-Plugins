@@ -1,5 +1,7 @@
 # Spotify Now Playing
 
+In **Appearance**, turn off **Show title** to give the album cover or track text more space. This does not alter the selected layout or equalizer.
+
 Build `./scripts/build.sh spotify` and install the standalone bundle via `./scripts/install.sh spotify` when ready. Restart Control Deck and add **Now Playing**. Open Spotify for Mac, then choose **Connect Spotify** on that key. Approve the macOS Automation request from **FIFINE Spotify Helper** only if you want to share the current playback details. After a denial, open System Settings → Privacy & Security → Automation and enable Spotify under **FIFINE Spotify Helper**, then choose **Retry access**. Permission for Control Deck or for Terminal is not required. An ad-hoc source rebuild can require approval again; builders can set `SPOTIFY_HELPER_SIGN_IDENTITY` to use a consistent macOS code signing identity.
 
 - **Cover, track and artist** keeps the artwork intact above two white text lines. Long titles use an ellipsis rather than microscopic type.

@@ -172,23 +172,31 @@ struct TrackKey {
         canvas.setFillColor(style.background.cgColor)
         canvas.fill(CGRect(x:0,y:0,width:126,height:126))
         style.label(canvas,"Spotify",y:110,size:11,color:.white)
+        let expanded = !style.showTitle
         var layout = track.hasTrack || track.state == "pausedHidden" ? "text" : "idle"
         if !track.hasTrack {
-            style.label(canvas,track.state == "pausedHidden" ? "Paused" : track.description,y:34,size:15,color:.white)
+            style.label(canvas,track.state == "pausedHidden" ? "Paused" : track.description,
+                        y:expanded ? 35 : 34,size:expanded ? 20 : 15,color:.white)
             let detail = ["denied":"MACOS AUTOMATION", "disabled":"OPEN SETTINGS",
                           "closed":"DESKTOP PLAYER", "unavailable":"RETRY IN SETTINGS"][track.state] ?? ""
-            style.label(canvas,detail,y:12,size:10,color:.white)
+            style.label(canvas,detail,y:expanded ? 10 : 12,size:expanded ? 12 : 10,color:.white)
         } else {
             if let cover, mode != "text" {
                 layout = mode
-                let side: CGFloat = mode == "cover" ? 98 : 66
-                let center: CGFloat = mode == "cover" ? 55 : 73
+                // With the title hidden, center the large cover. Keep side
+                // gutters for optional level bars; without them it can fill
+                // all 126 px at its original aspect ratio.
+                let full = mode == "cover"
+                let side: CGFloat = expanded ? (full ? (equalizer ? 104 : 126) : 78) : (full ? 98 : 66)
+                let center: CGFloat = expanded ? (full ? 63 : 78) : (full ? 55 : 73)
                 let fit = side / CGFloat(max(cover.width,cover.height))
                 let w = CGFloat(cover.width)*fit, h = CGFloat(cover.height)*fit
                 let rect = CGRect(x:63-w/2,y:center-h/2,width:w,height:h)
                 canvas.saveGState()
-                canvas.addPath(CGPath(roundedRect:rect,cornerWidth:4,cornerHeight:4,transform:nil))
-                canvas.clip()
+                if !(expanded && full && !equalizer) {
+                    canvas.addPath(CGPath(roundedRect:rect,cornerWidth:4,cornerHeight:4,transform:nil))
+                    canvas.clip()
+                }
                 canvas.interpolationQuality = .high
                 canvas.draw(cover,in:rect)
                 canvas.restoreGState()
@@ -197,16 +205,26 @@ struct TrackKey {
             // boundary rather than shrinking an entire track name to seven pixels.
             if layout != "cover" {
                 let compact = layout == "combined"
-                style.label(canvas,track.title,y:compact ? 24:37,size:compact ? 14:18,color:.white,minimum:12)
-                style.label(canvas,track.artist,y:compact ? 7:12,size:compact ? 12:14,color:.white,minimum:10)
+                style.label(canvas,track.title,y:expanded ? (compact ? 22 : 38) : (compact ? 24 : 37),
+                            size:expanded ? (compact ? 16 : 22) : (compact ? 14 : 18),
+                            color:.white,minimum:expanded ? 14 : 12)
+                style.label(canvas,track.artist,y:expanded ? (compact ? 6 : 13) : (compact ? 7 : 12),
+                            size:expanded ? (compact ? 13 : 16) : (compact ? 12 : 14),
+                            color:.white,minimum:expanded ? 11 : 10)
             }
         }
         guard let base = canvas.makeImage() else { return nil }
+        // Move the live indicator with the art/text, not over the art.
+        let glyphTransform: CGAffineTransform
+        if !expanded { glyphTransform = .identity }
+        else if layout == "combined" { glyphTransform = CGAffineTransform(a:1.07,b:0,c:0,d:1,tx:0,ty:5) }
+        else if layout == "cover" { glyphTransform = CGAffineTransform(translationX:0,y:8) }
+        else { glyphTransform = CGAffineTransform(a:1.17,b:0,c:0,d:1.17,tx:0,ty:5) }
         // On the cover layouts, the bars are the entire animated overlay.
         // Text and idle still have their own ring or record; keep those.
         return KeyFace(base:base,family:.spotify,action:layout,style:style,
                        paused:track.state == "paused" || track.state == "pausedHidden",
                        drawsGlyph:equalizer || layout == "text" || layout == "idle",
-                       drawsEqualizer:equalizer)
+                       glyphTransform:glyphTransform,drawsEqualizer:equalizer)
     }
 }

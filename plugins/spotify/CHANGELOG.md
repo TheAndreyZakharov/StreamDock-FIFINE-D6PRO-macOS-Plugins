@@ -1,5 +1,9 @@
 # Spotify Now Playing changes
 
+## 0.2.3 · Development
+
+Use the space from a hidden heading for centered album art or larger track and artist text. Leave the equalizer choice unchanged.
+
 ## 0.2.2 · Development
 
 Add a per-key equalizer animation switch. Turning it off removes the level bars without changing the album art, text, playback, or other appearance options.
