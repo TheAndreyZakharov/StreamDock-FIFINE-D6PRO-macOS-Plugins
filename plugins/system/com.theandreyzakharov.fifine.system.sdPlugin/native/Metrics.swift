@@ -1,5 +1,45 @@
 import Darwin
 import Foundation
+import IOKit
+
+// IORegistry values are optional, vendor-specific capabilities, not a promise of
+// temperature or power telemetry for every Mac. Never turn a missing value into zero.
+enum HardwareMetrics {
+    static func read() -> [String: Double] {
+        var result: [String: Double] = [:]
+        let process = ProcessInfo.processInfo
+        result["thermal"] = Double(process.thermalState.rawValue)
+        result["lowPower"] = process.isLowPowerModeEnabled ? 1 : 0
+        let gpu = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOAccelerator"))
+        if gpu != 0 {
+            defer { IOObjectRelease(gpu) }
+            if let stats = IORegistryEntryCreateCFProperty(gpu, "PerformanceStatistics" as CFString,
+                                                           kCFAllocatorDefault, 0)?.takeRetainedValue() as? [String: Any],
+               let percent = (stats["Device Utilization %"] as? NSNumber)?.doubleValue, (0...100).contains(percent) {
+                result["gpu"] = percent
+            }
+        }
+        let battery = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
+        guard battery != 0 else { return result }
+        defer { IOObjectRelease(battery) }
+        func number(_ key: String) -> NSNumber? {
+            IORegistryEntryCreateCFProperty(battery, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber
+        }
+        if let temp = number("Temperature")?.doubleValue, (1...9000).contains(temp) { result["temperature"] = temp / 100 }
+        if let count = number("CycleCount")?.doubleValue, count >= 0 { result["cycles"] = count }
+        if let capacity = number("CurrentCapacity")?.doubleValue, let max = number("MaxCapacity")?.doubleValue,
+           max > 0, (0...max).contains(capacity) { result["charge"] = capacity * 100 / max }
+        if let max = number("AppleRawMaxCapacity")?.doubleValue, let design = number("DesignCapacity")?.doubleValue,
+           max > 0, design > 0, max <= 1.25 * design { result["health"] = max * 100 / design }
+        if let mv = number("Voltage")?.doubleValue, (1...50000).contains(mv) { result["voltage"] = mv / 1000 }
+        if let ma = number("Amperage")?.int32Value, (-30000...30000).contains(ma) {
+            let current = Double(ma) / 1000
+            result["current"] = current
+            if let voltage = result["voltage"] { result["power"] = voltage * current }
+        }
+        return result
+    }
+}
 
 struct MetricSample {
     var values: [String: Double]
@@ -7,18 +47,29 @@ struct MetricSample {
 }
 
 final class MetricsCollector {
+    private let host = mach_host_self()
+    deinit { mach_port_deallocate(mach_task_self_, host) }
+
     private var previousCPU: [UInt32]?
     private var previousNetwork: [String: (received: UInt32, sent: UInt32, time: Date)] = [:]
     private(set) var latest = MetricSample(values: [:], interfaces: [])
     private(set) var history: [String: [Double]] = [:]
 
+    private var hardware: [String: Double] = [:]
+    private var nextHardware = Date.distantPast
+
     func collect() {
-        var values: [String: Double] = [:]
+        if Date() >= nextHardware {
+            hardware = HardwareMetrics.read()
+            nextHardware = Date().addingTimeInterval(6)
+        }
+        var values = hardware
+        values["cores"] = Double(ProcessInfo.processInfo.activeProcessorCount)
         var cpu = host_cpu_load_info()
         var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info>.size / MemoryLayout<integer_t>.size)
         let cpuStatus = withUnsafeMutablePointer(to: &cpu) { pointer in
             pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, $0, &count)
+                host_statistics(host, HOST_CPU_LOAD_INFO, $0, &count)
             }
         }
         if cpuStatus == KERN_SUCCESS {
@@ -26,7 +77,12 @@ final class MetricsCollector {
             if let old = previousCPU {
                 let changes = zip(ticks, old).map { Double($0 &- $1) }
                 let total = changes.reduce(0, +)
-                if total > 0 { values["cpu"] = 100 * (changes[0] + changes[1] + changes[3]) / total }
+                if total > 0 {
+                    values["cpu"] = 100 * (changes[0] + changes[1] + changes[3]) / total
+                    values["userCPU"] = 100 * (changes[0] + changes[3]) / total
+                    values["kernelCPU"] = 100 * changes[1] / total
+                    values["idleCPU"] = 100 * changes[2] / total
+                }
             }
             previousCPU = ticks
         }
@@ -35,24 +91,38 @@ final class MetricsCollector {
         var vmCount = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.size / MemoryLayout<integer_t>.size)
         let vmStatus = withUnsafeMutablePointer(to: &vm) { pointer in
             pointer.withMemoryRebound(to: integer_t.self, capacity: Int(vmCount)) {
-                host_statistics64(mach_host_self(), HOST_VM_INFO64, $0, &vmCount)
+                host_statistics64(host, HOST_VM_INFO64, $0, &vmCount)
             }
         }
         if vmStatus == KERN_SUCCESS {
             let total = Double(ProcessInfo.processInfo.physicalMemory)
             let page = Double(vm_kernel_page_size)
-            let available = Double(vm.free_count + vm.inactive_count + vm.speculative_count) * page
+            // The free page count already includes speculative pages.
+            let available = (Double(vm.free_count) + Double(vm.inactive_count)) * page
+            values["ramTotal"] = total / 1_073_741_824
+            values["ramFree"] = Double(vm.free_count) * page / 1_073_741_824
+            values["ramWired"] = Double(vm.wire_count) * page / 1_073_741_824
+            values["compressed"] = Double(vm.compressor_page_count) * page / 1_073_741_824
             values["ram"] = min(100, max(0, 100 * (total - available) / total))
             values["ramUsed"] = max(0, (total - available) / 1_073_741_824)
         }
 
+        var swap = xsw_usage()
+        var length = MemoryLayout<xsw_usage>.size
+        if sysctlbyname("vm.swapusage", &swap, &length, nil, 0) == 0 {
+            values["swap"] = Double(swap.xsu_used) / 1_073_741_824
+        }
         if let disk = try? FileManager.default.attributesOfFileSystem(forPath: "/"),
            let total = disk[.systemSize] as? NSNumber, let free = disk[.systemFreeSize] as? NSNumber {
+            values["diskTotal"] = total.doubleValue / 1_073_741_824
             values["diskFree"] = free.doubleValue / 1_073_741_824
             values["diskUsed"] = max(0, 100 * (total.doubleValue - free.doubleValue) / total.doubleValue)
         }
         var loads = [Double](repeating: 0, count: 3)
-        if getloadavg(&loads, 3) > 0 { values["load"] = loads[0] }
+        let countLoads = getloadavg(&loads, 3)
+        for (index, key) in ["load", "load5", "load15"].enumerated() where index < countLoads {
+            values[key] = loads[index]
+        }
         values["uptime"] = ProcessInfo.processInfo.systemUptime / 3600
 
         var interfaces: [String] = []
@@ -69,7 +139,7 @@ final class MetricsCollector {
                     interfaces.append(name)
                     if let old = previousNetwork[name] {
                         let elapsed = now.timeIntervalSince(old.time)
-                        if elapsed > 0, counters.ifi_ibytes >= old.received, counters.ifi_obytes >= old.sent {
+                        if elapsed > 0, elapsed < 10, counters.ifi_ibytes >= old.received, counters.ifi_obytes >= old.sent {
                             values["download.\(name)"] = Double(counters.ifi_ibytes - old.received) / elapsed
                             values["upload.\(name)"] = Double(counters.ifi_obytes - old.sent) / elapsed
                         }
@@ -79,6 +149,8 @@ final class MetricsCollector {
                 cursor = item.pointee.ifa_next
             }
         }
+        previousNetwork = previousNetwork.filter { interfaces.contains($0.key) }
+        history = history.filter { values[$0.key] != nil }
         latest = MetricSample(values: values, interfaces: interfaces.sorted())
         for (key, value) in values {
             history[key, default: []].append(value)

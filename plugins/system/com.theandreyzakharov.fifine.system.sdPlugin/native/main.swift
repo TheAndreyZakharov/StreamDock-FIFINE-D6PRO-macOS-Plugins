@@ -4,7 +4,8 @@ import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.system."
 private let actionNames: Set<String> = ["metric", "overview", "graph", "carousel"]
-private let metricNames = ["cpu", "ram", "ramUsed", "diskFree", "diskUsed", "download", "upload", "load", "uptime"]
+private let metricNames = ["cpu", "ram", "ramUsed", "diskFree", "diskUsed", "download", "upload", "load", "uptime",
+    "userCPU", "kernelCPU", "idleCPU", "cores", "gpu", "ramFree", "ramTotal", "ramWired", "compressed", "swap", "diskTotal", "load5", "load15", "thermal", "lowPower", "charge", "temperature", "cycles", "voltage", "current", "power", "health"]
 
 struct SystemKey {
     var action: String
@@ -19,6 +20,8 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private let registerEvent: String
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
+    private var style = KeyStyle()
     private var contexts: [String: SystemKey] = [:]
     private var phase: CGFloat = 0
 
@@ -32,6 +35,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         socket.resume()
         receive()
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            guard self?.contexts.isEmpty == false else { return }
             self?.collector.collect()
             self?.drawAll()
         }
@@ -46,6 +50,10 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
+        if object["event"] as? String == "setImage", let context = object["context"] as? String {
+            frames.submit(value, context: context, socket: socket)
+            return
+        }
         socket.send(.string(value)) { error in
             if let error { fputs("System send: \(error)\n", stderr) }
         }
@@ -61,7 +69,9 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error): fputs("System receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { exit(0) }
             }
         }
     }
@@ -71,6 +81,13 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
+        if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
+            guard let key = contexts[context], let image = render(key) else { return }
+            send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+                  "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
+            return
+        }
         switch event {
         case "willAppear":
             guard actionNames.contains(action) else { return }
@@ -132,7 +149,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func interface(_ state: SystemKey) -> String {
         let requested = state.settings["interface"] as? String ?? ""
-        if collector.latest.interfaces.contains(requested) { return requested }
+        if !requested.isEmpty { return requested }
         return collector.latest.interfaces.contains("en0") ? "en0" : (collector.latest.interfaces.first ?? "")
     }
 
@@ -143,16 +160,28 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private func display(_ name: String, _ value: Double?) -> (String, String, NSColor) {
         guard let value, value.isFinite else { return ("N/A", "", .gray) }
         switch name {
-        case "cpu": return ("\(Int(value.rounded()))%", "CPU", .systemCyan)
+        case "userCPU", "kernelCPU", "idleCPU", "gpu", "health", "charge":
+            return ("\(Int(value.rounded()))%", name.uppercased(), style.accent ?? .systemCyan)
+        case "cores", "cycles": return (String(Int(value)), name.uppercased(), .systemCyan)
+        case "lowPower": return (value > 0 ? "ON" : "OFF", "LOW POWER", .systemGreen)
+        case "thermal":
+            let names = ["NOMINAL", "FAIR", "SERIOUS", "CRITICAL"]
+            return (names.indices.contains(Int(value)) ? names[Int(value)] : "N/A", "THERMAL STATE", value >= 2 ? .systemRed : .systemGreen)
+        case "voltage", "current", "power", "temperature":
+            let unit = ["voltage": "V", "current": "A", "power": "W", "temperature": "°C"][name]!
+            return (String(format: "%.2f", value), "BATTERY " + unit, .systemOrange)
+        case "ramTotal", "ramWired", "ramFree", "compressed", "swap", "diskTotal":
+            return (String(format: "%.2f", value), "GiB", .systemPurple)
+        case "cpu": return ("\(Int(value.rounded()))%", "CPU", style.accent ?? .systemCyan)
         case "ram": return ("\(Int(value.rounded()))%", "RAM", .systemPurple)
-        case "ramUsed": return (String(format: "%.1f", value), "GB RAM", .systemPurple)
-        case "diskFree": return (String(format: "%.0f", value), "GB FREE", .systemGreen)
+        case "ramUsed": return (String(format: "%.1f", value), "GiB RAM", .systemPurple)
+        case "diskFree": return (String(format: "%.0f", value), "GiB FREE", .systemGreen)
         case "diskUsed": return ("\(Int(value.rounded()))%", "SSD USED", .systemGreen)
         case "download", "upload":
             let mb = value / 1_048_576
-            return mb >= 1 ? (String(format: "%.1f", mb), "MB/s", .systemBlue)
-                : (String(format: "%.0f", value / 1024), "KB/s", .systemBlue)
-        case "load": return (String(format: "%.2f", value), "LOAD", .systemOrange)
+            return mb >= 1 ? (String(format: "%.1f", mb), "MiB/s", .systemBlue)
+                : (String(format: "%.0f", value / 1024), "KiB/s", .systemBlue)
+        case "load", "load5", "load15": return (String(format: "%.2f", value), "LOAD", .systemOrange)
         case "uptime": return (String(format: "%.1f", value), "HOURS UP", .systemYellow)
         default: return ("N/A", "", .gray)
         }
@@ -165,69 +194,67 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func render(_ state: SystemKey) -> Data? {
+        style = KeyStyle(state.settings)
         guard let image = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                     bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        image.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        image.setFillColor(style.background.cgColor)
         image.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         if state.action == "overview" {
-            label(image, "SYSTEM", y: 107, size: 12, color: .white)
-            for (index, name) in ["cpu", "ram", "diskFree", "download"].enumerated() {
+            style.label(image, "SYSTEM", y: 107, size: 12, color: .white)
+            let names = (state.settings["metrics"] as? [String] ?? ["cpu", "ram", "diskFree", "download"])
+                .filter { metricNames.contains($0) }
+            for (index, name) in names.prefix(4).enumerated() {
                 let (value, unit, tint) = display(name, collector.latest.values[key(name, state)])
                 let heading = ["cpu": "CPU", "ram": "RAM", "diskFree": "FREE", "download": "DOWN"][name] ?? name.uppercased()
-                let suffix = name == "diskFree" ? " GB" : (name == "download" ? " \(unit)" : "")
+                let suffix = name == "diskFree" ? " GiB" : (["download", "upload", "voltage", "power", "temperature", "current"].contains(name) ? " \(unit.replacingOccurrences(of: "BATTERY ", with: ""))" : "")
                 let row = "\(heading)  \(value)\(suffix)"
-                label(image, row, y: CGFloat(83 - index * 21), size: 11, color: tint)
+                style.label(image, row, y: CGFloat(83 - index * 21), size: 11, color: tint)
             }
         } else {
             let name = metric(state)
             let metricKey = key(name, state)
             let value = collector.latest.values[metricKey]
-            let (number, unit, tint) = display(name, value)
-            label(image, name.uppercased(), y: 107, size: 11, color: tint)
+            let (number, unit, defaultTint) = display(name, value)
+            let tint = style.accent ?? defaultTint
+            style.label(image, name.uppercased(), y: 107, size: 11, color: tint)
             if state.action == "graph" {
-                let points = collector.history[metricKey] ?? []
-                let maximum = ["cpu", "ram", "diskUsed"].contains(name) ? 100 : max(1, (points.max() ?? 1) * 1.2)
+                let span = max(5, min(60, state.settings["samples"] as? Int ?? 60))
+                let points = Array((collector.history[metricKey] ?? []).suffix(span))
+                let minimum = min(0, points.min() ?? 0)
+                let maximum = ["cpu", "gpu", "ram", "diskUsed"].contains(name) ? 100 : max(1, (points.max() ?? 1) * 1.2)
                 if points.count > 1 {
                     image.setStrokeColor(tint.cgColor)
                     image.setLineWidth(2)
                     for (index, point) in points.enumerated() {
                         let x = CGFloat(12 + 102 * Double(index) / Double(max(1, points.count - 1)))
-                        let y = CGFloat(20 + 65 * min(1, max(0, point / maximum)))
+                        let y = CGFloat(20 + 65 * min(1, max(0, (point - minimum) / (maximum - minimum))))
                         if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
                         else { image.addLine(to: CGPoint(x: x, y: y)) }
                     }
                     image.strokePath()
                 }
-                label(image, number, y: 77, size: 22, color: .white)
+                style.label(image, number, y: 77, size: 22, color: .white)
             } else {
                 image.setStrokeColor(NSColor(white: 0.18, alpha: 1).cgColor)
-                image.setLineWidth(3)
+                image.setLineWidth(style.stroke)
                 image.strokeEllipse(in: CGRect(x: 27, y: 26, width: 72, height: 72))
                 image.setStrokeColor(tint.cgColor)
                 image.setLineCap(.round)
-                image.setLineWidth(3)
+                image.setLineWidth(style.stroke)
                 image.addArc(center: CGPoint(x: 63, y: 62), radius: 36,
                              startAngle: phase, endAngle: phase + 0.45, clockwise: false)
                 image.strokePath()
-                label(image, number, y: 53, size: number.count > 5 ? 23 : 29, color: .white)
+                style.label(image, number, y: 53, size: number.count > 5 ? 23 : 29, color: .white)
             }
-            label(image, unit.isEmpty ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : unit,
+            style.label(image, unit.isEmpty ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : unit,
                   y: 9, size: 9, color: tint)
         }
         guard let cgImage = image.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:])
     }
 
-    private func label(_ context: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color
-        ]
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: attributes))
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        context.textPosition = CGPoint(x: (126 - width) / 2, y: y)
-        CTLineDraw(line, context)
-    }
+
 }
 
 let arguments = ProcessInfo.processInfo.arguments
@@ -235,7 +262,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else {
     fputs("Missing StreamDock launch arguments\n", stderr)
     exit(2)

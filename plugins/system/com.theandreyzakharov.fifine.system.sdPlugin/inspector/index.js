@@ -30,6 +30,8 @@ function render() {
   metric.value = settings.metric || 'cpu';
   network.replaceChildren(new Option('Automatic (en0 when available)', ''));
   for (const name of interfaces) network.add(new Option(name, name));
+  if(settings.interface&&!interfaces.includes(settings.interface))network.add(new Option(settings.interface+' (offline)',settings.interface));
+  document.getElementById('samples').value=String(settings.samples || 60);
   network.value = settings.interface || '';
   auto.checked = settings.autoRotate === true;
   interval.value = String(settings.interval || 6);
@@ -44,6 +46,7 @@ function render() {
     check.addEventListener('change', () => {
       const next = new Set(settings.metrics || ['cpu', 'ram', 'diskFree', 'download']);
       if (check.checked) next.add(id); else next.delete(id);
+      if (!next.size || (action.endsWith('.overview') && next.size>4)) {check.checked=!check.checked;return;}
       save({ metrics: Array.from(next) });
     });
     row.append(check, document.createTextNode(` ${label}`));
@@ -57,8 +60,11 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   const mode = action.split('.').pop();
   title.textContent = { metric: 'System Metric', overview: 'System Overview', graph: 'Metric Graph', carousel: 'Metric Carousel' }[mode] || 'System Monitor';
   single.hidden = mode === 'overview' || mode === 'carousel';
-  carousel.hidden = mode !== 'carousel';
+  carousel.hidden = !['overview','carousel'].includes(mode);
+  document.getElementById('rotation').hidden=mode!=='carousel';
+  document.getElementById('history').hidden=mode!=='graph';
   socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  DeckUI.bind(socket, action, context);
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({ uuid, event }));
     socket.send(JSON.stringify({ event: 'getSettings', context }));
@@ -80,6 +86,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   render();
 }
 
+document.getElementById('samples').onchange=e=>save({samples:Math.max(5,Math.min(60,Math.round(Number(e.target.value)||60)))});
 metric.addEventListener('change', () => save({ metric: metric.value }));
 network.addEventListener('change', () => save({ interface: network.value }));
 auto.addEventListener('change', () => save({ autoRotate: auto.checked }));

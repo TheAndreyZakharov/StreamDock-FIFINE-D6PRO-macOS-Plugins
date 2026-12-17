@@ -1,6 +1,6 @@
 # System Monitor for FIFINE Control Deck
 
-System Monitor renders live macOS metrics on black LCD key images. It has four actions: **System Metric**, **System Overview**, **Metric Graph**, and **Metric Carousel**. A thin accent animates around the number; the graph keeps up to 60 samples in memory. All keys share one native Swift collector.
+System Monitor renders live macOS metrics on black LCD key images. It has four actions: **System Metric**, **System Overview**, **Metric Graph**, and **Metric Carousel**. An accent animates around the number; the graph keeps up to 60 samples in memory. All keys share one native Swift collector.
 
 ## Install
 
@@ -8,16 +8,16 @@ Run `./scripts/install.sh system` from the repository root, then restart FIFINE 
 
 ## Actions and settings
 
-- **System Metric:** choose CPU usage, approximate RAM usage or used GB, free GB or used percentage on the root volume, download/upload speed, 1-minute load average, or uptime.
-- **System Overview:** see CPU, RAM, root volume free space, and download speed on one key.
-- **Metric Graph:** choose a metric and view its recent samples with its current value.
+- **System Metric:** choose CPU user/kernel/idle, active core count, GPU load, system thermal state, Low Power Mode, free/used/total/wired/compressed memory, swap, root volume capacity, network throughput, load averages, uptime or battery telemetry.
+- **System Overview:** choose up to four metrics, in selection order.
+- **Metric Graph:** choose a metric and view 5–60 recent samples with its current value.
 - **Metric Carousel:** choose several metrics and step through them with the key. Optional automatic rotation takes 3–60 seconds per page.
 
-For network values, select an `en*` interface in the inspector. Automatic selection uses `en0` if present, otherwise the first `en*` interface. The speed is the change in that interface's byte counters between collections, not an Internet speed test. It can be zero on a disconnected interface. Counters are checked for resets, and temporarily unavailable readings show `N/A`.
+For network values, select an `en*` interface in the inspector. Automatic selection uses `en0` if present, otherwise the first `en*` interface. The speed is the change in that interface's byte counters between collections, not an Internet speed test. Binary units are GiB and KiB/s or MiB/s. If the selected interface goes away, no other interface is silently substituted. It can be zero on a disconnected interface. Counters are checked for resets, and temporarily unavailable readings show `N/A`.
 
-CPU comes from Mach host CPU ticks. RAM comes from Mach VM page counts and is an **approximation** based on free, inactive, and speculative pages; it will not exactly match Activity Monitor's memory pressure. Root volume capacity comes from Foundation, load average from `getloadavg`, uptime from `ProcessInfo`, and network counters from `getifaddrs`. Collection runs every two seconds without privileged helpers, root access, external APIs, or private system APIs.
+CPU comes from Mach host CPU ticks. RAM comes from Mach VM page counts and is an **approximation** based on free and inactive pages (speculative pages already count as free); it will not exactly match Activity Monitor's memory pressure. Root volume capacity comes from Foundation, load average from `getloadavg`, uptime from `ProcessInfo`, and network counters from `getifaddrs`. Collection runs every two seconds without privileged helpers, root access, external APIs, or private system APIs.
 
-Hardware temperatures, GPU load, detailed process statistics, storage I/O, every-core CPU data, and other metrics in the development plan are not implemented in this version. The root volume reading does not describe every attached disk. Network interface selection is explicit because a reliable automatic active-interface result was unavailable in the tested environment.
+The read-only [IOKit registry API](https://developer.apple.com/documentation/iokit/1514293-ioregistryentrycreatecfproperty/) is queried at six-second intervals while active. Optional properties include IOAccelerator utilization and AppleSmartBattery temperature, charge, cycle count, estimated health (raw/design capacity), voltage, current and signed battery watts (V × A). These vendor keys vary across hardware and OS releases. Missing values stay N/A. System thermal state is not a Celsius reading; battery power is not SoC power. CPU/GPU die sensors, fan RPM, process metrics and extra volumes remain open.
 
 ## Verification
 
