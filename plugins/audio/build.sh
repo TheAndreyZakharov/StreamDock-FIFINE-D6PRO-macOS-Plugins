@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 bundle="$(cd "$(dirname "$0")" && pwd)/com.theandreyzakharov.fifine.audio.sdPlugin"
+source "$(dirname "$0")/../../scripts/swift.sh"
 mkdir -p "$bundle/bin"
-swiftc -O -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
-  "$(dirname "$0")/native/AudioDevices.swift" "$bundle/native/main.swift" -o "$bundle/bin/audio"
+swiftc "${swift_flags[@]}" \
+  "$(dirname "$0")/native/AudioDevices.swift" "$(dirname "$0")/../../shared/DeckRuntime.swift" "$bundle/native/main.swift" -o "$bundle/bin/audio"
+sign_local "$bundle/bin/audio"
 echo "Built: $bundle/bin/audio"

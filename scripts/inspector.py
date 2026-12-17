@@ -1,0 +1,28 @@
+"""Embed the common inspector in each independently installable bundle."""
+import json
+import sys
+from pathlib import Path
+
+sources = {
+    'activity': 'Core Graphics • NSWorkspace • SQLite',
+    'aiusage': 'Codex CLI • Local App Server',
+    'audio': 'CoreAudio • System defaults',
+    'battery': 'IOKit • Power Sources • HID',
+    'calendar': 'EventKit • Calendar / Reminders permission',
+    'github': 'GitHub GraphQL • Keychain',
+    'media': 'ImageIO • AVFoundation',
+    'rgb': 'D6 Pro HID • Experimental',
+    'system': 'Mach • IOKit • getifaddrs',
+    'weather': 'Open-Meteo • HTTPS',
+}
+bundle = Path(sys.argv[1])
+name = bundle.stem.split('.')[-1]
+manifest = json.loads((bundle / 'manifest.json').read_text())
+metadata = {
+    'name': manifest['Name'], 'version': manifest['Version'],
+    'description': manifest['Description'], 'source': sources[name],
+    'minimum': manifest['OS'][0]['MinimumVersion'],
+    'folder': 'ai_usage' if name == 'aiusage' else name,
+}
+script = (Path(__file__).resolve().parents[1] / 'shared/inspector.js').read_text()
+(bundle / 'inspector/deck.js').write_text(script.replace('/* METADATA */ null', json.dumps(metadata)))

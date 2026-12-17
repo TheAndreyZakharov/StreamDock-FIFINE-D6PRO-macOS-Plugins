@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Validate the ten installable macOS plugin bundles before packaging."""
 import json
+import plistlib
+from html.parser import HTMLParser
 import re
 import struct
 import subprocess
@@ -27,17 +29,71 @@ def image(bundle: Path, relative: str, errors: list[str]) -> None:
         errors.append(f'{bundle.name}: expected 126x126 PNG {relative}')
 
 
+class Page(HTMLParser):
+    def __init__(self, path, errors):
+        super().__init__()
+        self.path, self.errors = path, errors
+        self.feed(path.read_text())
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        key = {'script': 'src', 'link': 'href'}.get(tag)
+        target = dict(attrs).get(key)
+        if target:
+            file = (self.path.parent / target).resolve()
+            if self.path.parents[1].resolve() not in file.parents or not file.is_file():
+                self.errors.append(f'{self.path}: missing or external asset {target}')
+
+
+def signed(path, minimum, errors):
+    executable = path
+    if path.suffix == '.app':
+        try:
+            data = plistlib.loads((path / 'Contents/Info.plist').read_bytes())
+            executable = path / 'Contents/MacOS' / data['CFBundleExecutable']
+        except (OSError, KeyError, plistlib.InvalidFileException) as exc:
+            errors.append(f'{path}: missing helper manifest: {exc}')
+            return
+    if not executable.is_file() or not executable.stat().st_mode & 0o111:
+        errors.append(f'{executable}: missing executable')
+        return
+    checks = [
+        (['lipo', '-archs', str(executable)], r'\barm64\b'),
+        (['otool', '-arch', 'arm64', '-l', str(executable)], r'\bminos\s+' + re.escape(minimum) + r'\b'),
+        (['codesign', '--verify', '--strict', str(path)], ''),
+    ]
+    for command, pattern in checks:
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode or not re.search(pattern, result.stdout):
+            errors.append(f'{path}: {command[0]} failed (expected signed arm64 macOS {minimum}) {result.stderr.strip()}')
+
+
 def validate(name: str, seen: set[str], errors: list[str]) -> None:
     bundles = list((ROOT / 'plugins' / name).glob('*.sdPlugin'))
     if len(bundles) != 1:
         errors.append(f'{name}: expected one .sdPlugin bundle')
         return
     bundle = bundles[0]
+    check_bundle(bundle, name, seen, errors)
+
+
+def check_bundle(bundle, name, seen, errors):
+    expected = f"com.theandreyzakharov.fifine.{name.replace('_', '')}.sdPlugin"
+    if bundle.name != expected or bundle.is_symlink() or any(p.is_symlink() for p in bundle.rglob('*')):
+        errors.append(f'{name}: unexpected bundle name or symlink')
+        return
     try:
         manifest = json.loads((bundle / 'manifest.json').read_text())
     except (OSError, ValueError) as exc:
         errors.append(f'{name}: invalid manifest: {exc}')
         return
+    def safe(value):
+        return isinstance(value, str) and value and not Path(value).is_absolute() and '..' not in Path(value).parts
+
+    for key in ['CodePath', 'CodePathMac', 'Icon']:
+        if key in manifest and not safe(manifest[key]):
+            errors.append(f'{name}: unsafe {key} path')
+            return
     if manifest.get('Author') != 'TheAndreyZakharov':
         errors.append(f'{name}: incorrect Author')
     if not re.fullmatch(r'\d+\.\d+\.\d+', str(manifest.get('Version', ''))):
@@ -50,13 +106,17 @@ def validate(name: str, seen: set[str], errors: list[str]) -> None:
     if not code or not (bundle / code).is_file():
         errors.append(f'{name}: missing CodePathMac or CodePath target')
     elif 'CodePathMac' in manifest:
-        path = bundle / code
-        if not path.stat().st_mode & 0o111:
-            errors.append(f'{name}: native entrypoint is not executable')
-        result = subprocess.run(['lipo', '-archs', str(path)], capture_output=True, text=True)
-        if result.returncode != 0 or 'arm64' not in result.stdout.split():
-            errors.append(f'{name}: native entrypoint lacks arm64')
-    if manifest.get('Icon'):
+        minimum = next((o['MinimumVersion'] for o in manifest['OS'] if o['Platform'] == 'mac'), '')
+        signed(bundle / code, minimum, errors)
+        if name in ('calendar', 'github'):
+            helpers = list((bundle / 'helper').glob('*.app'))
+            if len(helpers) != 1:
+                errors.append(f'{name}: expected one helper app')
+            else:
+                signed(helpers[0], minimum, errors)
+    else:
+        Page(bundle / code, errors)
+    if 'Icon' in manifest:
         image(bundle, manifest['Icon'], errors)
     else:
         errors.append(f'{name}: plugin icon missing')
@@ -64,26 +124,40 @@ def validate(name: str, seen: set[str], errors: list[str]) -> None:
     if not isinstance(actions, list) or not actions:
         errors.append(f'{name}: actions missing')
         return
+    pages = set()
     for action in actions:
         uuid = action.get('UUID', '')
-        if not uuid.startswith('com.theandreyzakharov.fifine.') or uuid in seen:
+        if not uuid.startswith(bundle.stem + '.') or uuid in seen:
             errors.append(f'{name}: duplicate or invalid action UUID {uuid}')
         seen.add(uuid)
         if not action.get('Name'):
             errors.append(f'{name}: unnamed action {uuid}')
+        if not safe(action.get('Icon')) or not safe(action.get('PropertyInspectorPath')):
+            errors.append(f'{name}: invalid action path for {uuid}')
+            continue
         if action.get('Icon'):
             image(bundle, action['Icon'], errors)
         else:
             errors.append(f'{name}: missing action icon {uuid}')
+        if not action.get('States') or not all(state.get('Image') for state in action['States']):
+            errors.append(f'{name}: missing state image for {uuid}')
         for state in action.get('States', []):
-            if state.get('Image'):
+            if not safe(state.get('Image')):
+                errors.append(f'{name}: invalid state image path {uuid}')
+            else:
                 image(bundle, state['Image'], errors)
         inspector = action.get('PropertyInspectorPath')
         if not inspector or not (bundle / inspector).is_file():
             errors.append(f'{name}: missing inspector for {uuid}')
+        elif inspector not in pages:
+            pages.add(inspector)
+            Page(bundle / inspector, errors)
 
 
 def main() -> int:
+    if sys.argv[1:] == ['--names']:
+        print(' '.join(sorted(EXPECTED)))
+        return 0
     if len(sys.argv) != 2 or (sys.argv[1] != 'all' and sys.argv[1] not in EXPECTED):
         print('Usage: scripts/validate.py <plugin-name|all>', file=sys.stderr)
         return 2

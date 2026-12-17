@@ -12,6 +12,6 @@
   "Icon": "images/count.png",
   "CodePathMac": "bin/github",
   "Version": "0.1.0",
-  "OS": [{"Platform":"mac","MinimumVersion":"11.0"}],
+  "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }

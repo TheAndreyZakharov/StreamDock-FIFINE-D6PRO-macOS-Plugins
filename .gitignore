@@ -13,3 +13,5 @@ plugins/media/*.sdPlugin/bin/media
 plugins/audio/*.sdPlugin/bin/audio
 plugins/ai_usage/*.sdPlugin/bin/aiusage
 plugins/rgb/*.sdPlugin/bin/rgb
+plugins/*/*.sdPlugin/inspector/deck.js
+plugins/*/*.sdPlugin/bin/*.dSYM/

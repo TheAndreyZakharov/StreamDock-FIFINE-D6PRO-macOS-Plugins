@@ -12,6 +12,6 @@
   "Icon":"images/effect.png",
   "CodePathMac":"bin/rgb",
   "Version":"0.2.0",
-  "OS":[{"Platform":"mac","MinimumVersion":"11.0"}],
+  "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software":{"MinimumVersion":"2.10"}
 }

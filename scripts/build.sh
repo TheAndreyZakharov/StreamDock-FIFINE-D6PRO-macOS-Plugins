@@ -7,14 +7,19 @@ if [[ $# -ne 1 ]]; then
 fi
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
+if [[ $(uname -s) != Darwin || $(uname -m) != arm64 ]]; then
+  echo "Build on Apple Silicon macOS" >&2
+  exit 1
+fi
+for tool in python3 swiftc codesign lipo; do
+  command -v "$tool" >/dev/null || { echo "Missing dependency: $tool" >&2; exit 1; }
+done
 if [[ $1 == all ]]; then
-  for plugin in "$repo_root"/plugins/*; do
-    [[ -d $plugin ]] || continue
-    shopt -s nullglob
-    bundles=("$plugin"/*.sdPlugin)
-    [[ ${#bundles[@]} -eq 1 ]] || continue
-    bash "$0" "$(basename "$plugin")"
+  plugins=$(python3 "$repo_root/scripts/validate.py" --names)
+  for plugin in $plugins; do
+    bash "$0" "$plugin"
   done
+  python3 "$repo_root/scripts/validate.py" all
   exit 0
 fi
 
@@ -30,6 +35,7 @@ if [[ ${#bundles[@]} -ne 1 || ! -f ${bundles[0]}/manifest.json ]]; then
   echo "Expected exactly one .sdPlugin bundle in $plugin_dir" >&2
   exit 1
 fi
+python3 -B "$repo_root/scripts/inspector.py" "${bundles[0]}"
 if [[ -f $plugin_dir/build.sh ]]; then
   bash "$plugin_dir/build.sh"
 else

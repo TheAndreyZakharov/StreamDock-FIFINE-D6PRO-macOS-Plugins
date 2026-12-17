@@ -2,8 +2,10 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 bundle="$root/com.theandreyzakharov.fifine.aiusage.sdPlugin"
+source "$(dirname "$0")/../../scripts/swift.sh"
 mkdir -p "$bundle/bin"
-swiftc -O -module-cache-path "${TMPDIR:-/tmp}/fifine-swift-modules" \
+swiftc "${swift_flags[@]}" \
   "$root/native/UsageModel.swift" "$root/native/CodexUsageClient.swift" \
-  "$bundle/native/main.swift" -o "$bundle/bin/aiusage"
+  "$(dirname "$0")/../../shared/DeckRuntime.swift" "$bundle/native/main.swift" -o "$bundle/bin/aiusage"
+sign_local "$bundle/bin/aiusage"
 echo "Built: $bundle/bin/aiusage"
