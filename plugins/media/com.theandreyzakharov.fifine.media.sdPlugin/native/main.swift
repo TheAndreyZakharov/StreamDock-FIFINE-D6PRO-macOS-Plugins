@@ -173,7 +173,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             g.contexts.removeValue(forKey:context); g.unpositioned.insert(context)
         }
         tiles[context]=tile
-        if tile.column == nil { drawGuide(context) }
+        if tile.column == nil { drawGuide(context,playing:g.config.playing) }
         let moved = old?.groupID != id || old?.column != tile.column || old?.row != tile.row
         if moved || appeared { changed(id,guideOnly:context) }
         else if g.asset == nil && g.video == nil, let c=tile.column, let r=tile.row {
@@ -186,17 +186,28 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let bitmap = CGContext(data:nil,width:126,height:126,bitsPerComponent:8,bytesPerRow:0,
                                      space:CGColorSpaceCreateDeviceRGB(),
                                      bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
-        let style = KeyStyle(playing ? tiles[context]?.settings ?? [:] : ["appearance":["motion":"off"]])
+        var settings = tiles[context]?.settings ?? [:]
+        if !playing {
+            var appearance = settings["appearance"] as? [String:Any] ?? [:]
+            appearance["motion"] = "off"
+            settings["appearance"] = appearance
+        }
+        let style = KeyStyle(settings)
+        let expanded = !style.showTitle
         let pink = NSColor(srgbRed:1,green:0.5,blue:0.73,alpha:1)
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x:0,y:0,width:126,height:126))
         style.label(bitmap, "MEDIA", y:107, size:11, color:pink)
-        style.label(bitmap, index.map { String(format:"%02d",$0+1) } ?? "—", y:34, size:25, color:.white)
-        style.label(bitmap, index == nil ? "SET POSITION" : "ADD MEDIA", y:12, size:10, color:pink)
+        style.label(bitmap, index.map { String(format:"%02d",$0+1) } ?? "—",
+                    y:expanded ? 28 : 34,size:expanded ? 34 : 25,color:.white)
+        style.label(bitmap,index == nil ? "SET POSITION" : "ADD MEDIA",
+                    y:expanded ? 8 : 12,size:expanded ? 12 : 10,color:pink)
         guard let base = bitmap.makeImage() else { return }
         guides.insert(context)
         motion.show(KeyFace(base:base,family:.media,action:"tile",style:style,
-                            value:index.map { CGFloat($0) }),on:context)
+                            value:index.map { CGFloat($0) },
+                            glyphTransform:expanded ? CGAffineTransform(a:1.35,b:0,c:0,d:1.35,tx:0,ty:7) : .identity),
+                    on:context)
     }
 
     private func handle(_ message: [String: Any]) {

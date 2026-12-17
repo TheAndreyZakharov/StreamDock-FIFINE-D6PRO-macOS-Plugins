@@ -76,6 +76,8 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
         $('canvasId').value=settings.canvasId || 'default';
         $('column').value=settings.manualColumn ?? '';
         $('row').value=settings.manualRow ?? '';
+        $('showTitle').checked=settings.appearance?.showTitle!==false;
+        $('showTitle').disabled=false;
       }
       if (message.event==='sendToPropertyInspector'){
         if(message.payload?.uploadAck) receiveUploadAck(message.payload.uploadAck);
@@ -93,6 +95,11 @@ for (const name of ['column','row']) $(name).addEventListener('change',()=>{
 for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) $(name).addEventListener('change',()=>{
   send({canvasSettings:{[name]:['fit','press'].includes(name)?$(name).value:Number($(name).value)}});
 });
+$('showTitle').onchange=()=>{
+  const showTitle=$('showTitle').checked;
+  settings.appearance={...settings.appearance,showTitle};
+  send({settings:{appearance:settings.appearance}});
+};
 $('waitForAll').onchange=()=>send({canvasSettings:{waitForAll:$('waitForAll').checked}});
 $('append').onclick=()=>openLocalFile('append');
 $('previous').onclick=()=>send({advance:-1});

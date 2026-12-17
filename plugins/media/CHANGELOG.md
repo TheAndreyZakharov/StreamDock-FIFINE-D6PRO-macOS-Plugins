@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.5.5 · Development
+
+Let each tile hide its setup heading and enlarge the guide. Uploaded canvas frames are never affected.
+
 ## 0.5.4 · Development
 
 Drop files directly into the Property Inspector. Transfer one acknowledged file slice at a time over the existing SDK connection, with progress, cancel and playlist append. No picker app or separate listener.
