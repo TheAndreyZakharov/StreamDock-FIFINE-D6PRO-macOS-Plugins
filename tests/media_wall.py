@@ -43,6 +43,11 @@ def test_wall(home, gap):
             x, y = column*(126+gap), row*(126+gap)
             board.paste(image,address)
             expected.paste(source.crop((x,y,x+126,y+126)),address)
+        # Some hosts reuse a context in a fresh LCD appearance without a hide
+        # first. A paused still also needs to repaint the newly attached key.
+        emit(sock,action,'lcd-2','willAppear',settings={'canvasId':'wall'},coordinates={'column':2,'row':0})
+        repainted=Image.open(io.BytesIO(png(wait(sock,'lcd-2','setImage')['image']))).convert('RGB')
+        assert not ImageChops.difference(repainted,expected.crop((252,0,378,126))).getbbox()
         difference = ImageChops.difference(board,expected)
         assert not difference.getbbox(), (gap,difference.getbbox(),difference.getextrema())
         emit(sock,action,'lcd-0','sendToPlugin',refresh=True)

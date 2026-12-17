@@ -138,7 +138,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         } else if notify { changed(g.id) }
     }
 
-    private func put(_ context: String, device: String, settings: [String:Any], sdkColumn: Int?, sdkRow: Int?) {
+    private func put(_ context: String, device: String, settings: [String:Any], sdkColumn: Int?, sdkRow: Int?, appeared:Bool=false) {
         let id = groupID(device:device,settings:settings)
         let old = tiles[context]
         if let old, old.groupID != id {
@@ -157,7 +157,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         tiles[context]=tile
         if tile.column == nil { drawGuide(context) }
         let moved = old?.groupID != id || old?.column != tile.column || old?.row != tile.row
-        if moved { changed(id,guideOnly:context) }
+        if moved || appeared { changed(id,guideOnly:context) }
         else if g.asset == nil && g.video == nil, let c=tile.column, let r=tile.row {
             drawGuide(context,index:r*5+c,playing:g.config.playing)
         }
@@ -198,7 +198,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             let settings = payload["settings"] as? [String: Any] ?? [:]
             let coordinates = payload["coordinates"] as? [String: Any] ?? [:]
             put(context, device: message["device"] as? String ?? "unknown", settings: settings,
-                sdkColumn: coordinates["column"] as? Int, sdkRow: coordinates["row"] as? Int)
+                sdkColumn: coordinates["column"] as? Int, sdkRow: coordinates["row"] as? Int, appeared:true)
         case "willDisappear": remove(context)
         case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context); schedule()
         case "propertyInspectorDidDisappear": inspectorContexts.remove(context); statuses.forget(context); schedule()
