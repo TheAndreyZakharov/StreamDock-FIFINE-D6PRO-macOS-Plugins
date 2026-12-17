@@ -108,23 +108,14 @@ def check_bundle(bundle, name, seen, errors):
     elif 'CodePathMac' in manifest:
         minimum = next((o['MinimumVersion'] for o in manifest['OS'] if o['Platform'] == 'mac'), '')
         signed(bundle / code, minimum, errors)
-        if name in ('calendar', 'github', 'media', 'spotify'):
+        if name in ('calendar', 'github', 'spotify'):
             helpers = list((bundle / 'helper').glob('*.app'))
             if len(helpers) != 1:
                 errors.append(f'{name}: expected one helper app')
             else:
-                helper = helpers[0]
-                signed(helper, minimum, errors)
-                if name == 'media':
-                    try:
-                        info = plistlib.loads((helper / 'Contents/Info.plist').read_bytes())
-                        if (helper.name != 'FIFINE Media Picker.app'
-                                or info.get('CFBundleIdentifier') != 'com.theandreyzakharov.fifine.media-picker'
-                                or info.get('CFBundleExecutable') != 'MediaPicker'
-                                or info.get('CFBundleShortVersionString') != manifest.get('Version')):
-                            errors.append(f'{name}: invalid media picker name, identity, executable or version')
-                    except (OSError, plistlib.InvalidFileException):
-                        errors.append(f'{name}: invalid media picker manifest')
+                signed(helpers[0], minimum, errors)
+        if name == 'media' and any((bundle / 'helper').glob('*.app')):
+            errors.append(f'{name}: Media Canvas must not contain a picker helper')
     else:
         Page(bundle / code, errors)
     if 'Icon' in manifest:

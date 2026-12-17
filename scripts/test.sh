@@ -40,7 +40,7 @@ bash plugins/calendar/tests/run_stats.sh
 python3 -B plugins/calendar/tests/snapshot_protocol.py
 python3 tests/protocol.py
 python3 -B tests/media_wall.py
-python3 -B plugins/media/tests/picker_protocol.py
+python3 -B plugins/media/tests/upload_protocol.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" tests/motion-policy.swift -o "$TMPDIR/motion-policy"
 python3 -B tests/motion.py $("$TMPDIR/motion-policy")
 python3 -B tests/animated_wall.py $("$TMPDIR/motion-policy")

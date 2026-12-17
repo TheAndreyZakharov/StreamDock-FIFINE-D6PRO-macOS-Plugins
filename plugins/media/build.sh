@@ -2,18 +2,15 @@
 set -euo pipefail
 bundle="$(cd "$(dirname "$0")" && pwd)/com.theandreyzakharov.fifine.media.sdPlugin"
 source "$(dirname "$0")/../../scripts/swift.sh"
-app="$bundle/helper/FIFINE Media Picker.app"
-mkdir -p "$bundle/bin" "$app/Contents/MacOS"
-cp "$bundle/helper/Info.plist" "$app/Contents/Info.plist"
-swiftc "${swift_flags[@]}" "$bundle/helper/PickerTransfer.swift" "$bundle/helper/main.swift" \
-  -o "$app/Contents/MacOS/MediaPicker"
-if [[ -d "$app/Contents/MacOS/MediaPicker.dSYM" ]]; then
-  symbols=$(mktemp -d "${TMPDIR:-/tmp}/fifine-MediaPicker.XXXXXX")
-  mv "$app/Contents/MacOS/MediaPicker.dSYM" "$symbols/"
+mkdir -p "$bundle/bin"
+# Remove retired output left by an older source checkout.
+if [[ -L "$bundle/helper" ]]; then
+  echo "Unexpected symlink: $bundle/helper" >&2
+  exit 1
 fi
-sign_local "$app"
+rm -rf -- "$bundle/helper/FIFINE Media Picker.app"
 swiftc "${swift_flags[@]}" \
   "$bundle/native/WallPipe.swift" "$bundle/native/CanvasMedia.swift" "$bundle/native/CanvasVideo.swift" "$(dirname "$0")/../../shared/DeckRuntime.swift" "$(dirname "$0")/../../shared/KeyMotion.swift" \
-   "$bundle/helper/PickerTransfer.swift" "$bundle/native/PickerJob.swift" "$bundle/native/main.swift" -o "$bundle/bin/media"
+   "$bundle/native/MediaUpload.swift" "$bundle/native/main.swift" -o "$bundle/bin/media"
 sign_local "$bundle/bin/media"
 echo "Built: $bundle/bin/media"

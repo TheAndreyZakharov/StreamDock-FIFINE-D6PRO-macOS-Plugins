@@ -132,7 +132,6 @@ final class CanvasGroup {
     var video: CanvasVideo?
     var contexts: [String: (column: Int, row: Int)] = [:]
     var unpositioned = Set<String>()
-    var importError: String?
     var clock = CanvasClock()
     var nextTick = 0.0
     var retryAt: Double?
@@ -215,7 +214,7 @@ final class CanvasGroup {
         let ext = source.pathExtension.lowercased()
         let isVideo = MediaImport.videos.contains(ext)
         guard attributes[.type] as? FileAttributeType == .typeRegular, (!append || playlist.count < 32),
-              bytes > 0, bytes <= MediaImport.sizeLimit(ext) else {
+              bytes > 0, bytes <= Int64(MediaImport.sizeLimit(ext)) else {
             throw NSError(domain: "Canvas", code: 1)
         }
         guard isVideo || MediaImport.images.contains(ext) else {
@@ -233,23 +232,33 @@ final class CanvasGroup {
             try? FileManager.default.removeItem(at: target)
             throw NSError(domain: "Canvas", code: 3)
         }
-        var displayNames = config.mediaDisplayNames ?? [:]
+        var next = config
+        var displayNames = next.mediaDisplayNames ?? [:]
         displayNames[targetName] = source.lastPathComponent
-        if append && !playlist.isEmpty {
-            config.playlist = playlist + [targetName]
-        } else {
-            let previous = mediaURL(config.mediaName)
+        let replacing = !append || playlist.isEmpty
+        let previous = replacing ? mediaURL(config.mediaName) : nil
+        if replacing {
             displayNames.removeValue(forKey:config.mediaName)
-            let rest = playlist.filter { $0 != config.mediaName }
-            config.playlist = [targetName] + rest
-            config.mediaName = targetName
+            next.playlist = [targetName] + playlist.filter { $0 != config.mediaName }
+            next.mediaName = targetName
+        } else {
+            next.playlist = playlist + [targetName]
+        }
+        next.mediaDisplayNames = displayNames
+        do {
+            // Commit the new library index before swapping out the old item.
+            try JSONEncoder().encode(next).write(to:directory.appendingPathComponent("canvas.json"),options:.atomic)
+        } catch {
+            try? FileManager.default.removeItem(at:target)
+            throw error
+        }
+        config = next
+        if replacing {
             asset = newAsset
             video = newVideo
             restart()
-            if let previous { try? FileManager.default.removeItem(at: previous) }
+            if let previous { try? FileManager.default.removeItem(at:previous) }
         }
-        config.mediaDisplayNames = displayNames
-        save()
     }
 
     func setPlaying(_ value: Bool) {

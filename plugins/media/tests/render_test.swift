@@ -49,19 +49,18 @@ import Foundation
         restored.config.mediaName = "../keep.txt"
         try restored.removeCurrent()
         precondition(FileManager.default.fileExists(atPath:sentinel.path))
-        // The helper reads the original, the plugin consumes a temporary copy,
-        // and a re-opened canvas uses its managed library after staging is gone.
-        let transfer = try PickerTransfer.create()
-        defer { try? FileManager.default.removeItem(at:transfer) }
-        guard case .selected(let originalName) = try PickerTransfer.stage(gif,folder:transfer),
-              let staged = PickerTransfer.file(name:originalName,folder:transfer) else {
-            preconditionFailure("The selected media was not staged")
-        }
-        let newGroup = CanvasGroup(id:"device:picker",root:root)
+        let gifData = try Data(contentsOf:gif)
+        let newGroup = CanvasGroup(id:"device:drop",root:root)
+        var upload: MediaUpload? = try MediaUpload(id:UUID().uuidString,context:"test",groupID:newGroup.id,
+                                                  group:newGroup,append:false,name:gif.lastPathComponent,
+                                                  size:gifData.count)
+        let staged = upload!.file
+        try upload!.write(encoded:gifData.base64EncodedString(),position:0)
+        try upload!.finish()
         try newGroup.importFile(staged,staged:true)
-        precondition(!FileManager.default.fileExists(atPath:staged.path))
-        try FileManager.default.removeItem(at:transfer)
-        let loaded = CanvasGroup(id:"device:picker",root:root)
+        upload = nil
+        precondition(!FileManager.default.fileExists(atPath:staged.deletingLastPathComponent().path))
+        let loaded = CanvasGroup(id:"device:drop",root:root)
         precondition(loaded.config.mediaName == "media.gif")
         precondition(loaded.config.mediaDisplayNames?["media.gif"] == gif.lastPathComponent)
         precondition(loaded.asset?.frameCount == 2 && FileManager.default.fileExists(atPath:gif.path))

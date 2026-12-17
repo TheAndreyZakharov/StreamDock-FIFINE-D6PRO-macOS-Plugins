@@ -1,4 +1,9 @@
 {
+  "When dropping a file": "При перетаскивании файла",
+  "Replace current media": "Заменить текущее медиа",
+  "Drop an image, GIF, or video here": "Перетащите сюда изображение, GIF или видео",
+  "Drag a file from Finder.": "Перетащите файл из Finder.",
+  "Cancel transfer": "Отменить передачу",
   "No active output": "Нет активного выхода",
   "Choose two different outputs. The key shows the active output and switches to the other one.": "Выберите два разных устройства вывода. Клавиша показывает активное устройство и переключает на другое.",
   "Choose a device": "Выберите устройство",

@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.5.4 · Development
+
+Drop files directly into the Property Inspector. Transfer one acknowledged file slice at a time over the existing SDK connection, with progress, cancel and playlist append. No picker app or separate listener.
+
 ## 0.5.3 · Development
 
 Open the media picker in a dedicated foreground app, so the panel can take keyboard and mouse focus in front of Control Deck. Repeated requests raise the existing picker; cancel leaves the canvas unchanged.

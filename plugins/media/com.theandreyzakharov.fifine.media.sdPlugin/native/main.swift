@@ -42,7 +42,8 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     }
     private var inspectorContexts: Set<String> = []
     private var lastPreview = 0.0
-    private var picker: PickerJob?
+    private var upload: MediaUpload?
+    private var uploadTimer: Timer?
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -54,6 +55,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         frames.onFailure = { [weak self] in self?.hostEnded() }; statuses.onFailure=frames.onFailure
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
+        socket.maximumMessageSize = 256 * 1024
         socket.resume()
         receive()
         accessibilityObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -82,7 +84,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     // destructors concurrently with the PNG encoder after the SDK host is gone.
     private func hostEnded() {
         DispatchQueue.main.async { [weak self] in
-            self?.picker?.abandon()
+            self?.clearUpload()
             Darwin._exit(0)
         }
     }
@@ -94,7 +96,8 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
-        if object["event"] as? String == "sendToPropertyInspector", let key=object["context"] as? String {
+        if object["event"] as? String == "sendToPropertyInspector", let key=object["context"] as? String,
+           (object["payload"] as? [String:Any])?["uploadAck"] == nil {
             statuses.submit(value,context:key,socket:socket); return
         }
         socket.send(.string(value)) { [weak self] error in if error != nil { self?.hostEnded() } }
@@ -144,6 +147,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         return (col, row)
     }
     private func remove(_ context: String, notify: Bool = true) {
+        if upload?.context == context { clearUpload() }
         motion.forget(context); guides.remove(context); inspectorContexts.remove(context); statuses.forget(context)
         guard let tile = tiles.removeValue(forKey:context), let g = groups[tile.groupID] else { return }
         g.contexts.removeValue(forKey:context); g.unpositioned.remove(context)
@@ -215,7 +219,9 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 automaticColumn: coordinates["column"] as? Int, automaticRow: physicalRow(fromDeckRow:coordinates["row"]), appeared:true)
         case "willDisappear": remove(context)
         case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context); schedule()
-        case "propertyInspectorDidDisappear": inspectorContexts.remove(context); statuses.forget(context); schedule()
+        case "propertyInspectorDidDisappear":
+            if upload?.context == context { clearUpload() }
+            inspectorContexts.remove(context); statuses.forget(context); schedule()
         case "didReceiveSettings":
             guard let tile = tiles[context] else { return }
             put(context, device: tile.device, settings: payload["settings"] as? [String: Any] ?? [:],
@@ -231,7 +237,13 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             changed(tile.groupID)
         case "sendToPlugin":
             guard var tile = tiles[context] else { return }
-            inspectorContexts.insert(context); schedule()
+            inspectorContexts.insert(context)
+            if let request = payload["mediaUpload"] as? [String:Any] {
+                // Keep the existing wall timer alive between upload chunks.
+                handleUpload(request,context:context,tile:tile)
+                return
+            }
+            schedule()
             if let settings = payload["settings"] as? [String: Any] {
                 tile.settings.merge(settings) { _, new in new }
                 send(["event": "setSettings", "context": context, "payload": tile.settings])
@@ -255,8 +267,6 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 current.save()
                 changed(currentTile.groupID)
             }
-            if payload["choose"] as? Bool == true { chooseFile(for: currentTile.groupID) }
-            if payload["append"] as? Bool == true { chooseFile(for: currentTile.groupID, append: true) }
             if let step = payload["advance"] as? Int { current.advance(step); changed(currentTile.groupID) }
             if payload["remove"] as? Bool == true {
                 do { try current.removeCurrent(); changed(currentTile.groupID) }
@@ -274,50 +284,76 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
 
-    private func chooseFile(for groupID: String, append: Bool = false) {
-        if let picker { picker.raise(); return }
-        let testGUI = DeckRuntime.isolated != nil &&
-            ProcessInfo.processInfo.environment["FIFINE_MEDIA_TEST_PICKER_UI"] == "1"
-        if DeckRuntime.isolated != nil && !testGUI {
-            // Exercised only with a disposable library and synthetic picker responses.
-            let fixture = DeckRuntime.home.appendingPathComponent("media-picker-fixture.json")
-            guard let data = try? Data(contentsOf:fixture),
-                  let response = try? JSONDecoder().decode([String:String].self,from:data) else { return }
-            let url = response["filename"].flatMap { name -> URL? in
-                guard name == URL(fileURLWithPath:name).lastPathComponent, !name.isEmpty else { return nil }
-                return DeckRuntime.home.appendingPathComponent(name)
-            }
-            finishPicking(url, for:groupID, append:append)
-            return
-        }
-
-        guard let requestedGroup = groups[groupID] else { return }
-        let app = URL(fileURLWithPath:CommandLine.arguments[0]).deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("helper/FIFINE Media Picker.app",isDirectory:true)
-        guard let job = try? PickerJob() else {
-            finishPicking(nil,for:groupID,append:append,failed:true)
-            return
-        }
-        picker = job
-        job.open(at:app) { [weak self, weak requestedGroup] result, file in
-            guard let self else { return }
-            self.picker = nil
-            guard let requestedGroup, self.groups[groupID] === requestedGroup else { return }
-            self.finishPicking(file,for:groupID,append:append,staged:true,failed:result == .failed)
-        }
+    private func clearUpload() {
+        uploadTimer?.invalidate()
+        uploadTimer = nil
+        upload = nil
     }
 
-    private func finishPicking(_ url: URL?, for groupID: String, append: Bool, staged: Bool = false, failed: Bool = false) {
-        guard let current = groups[groupID] else { return }
-        current.importError = nil
-        do {
-            if failed { throw CocoaError(.fileReadUnknown) }
-            guard let url else { broadcastStatus(groupID); return }
-            try current.importFile(url,append:append,staged:staged)
-            changed(groupID)
-        } catch {
-            current.importError = "Could not load this image, GIF, or video"
-            broadcastStatus(groupID)
+    private func uploadAck(_ context: String, id: String, request: Int,
+                           offset: Int? = nil, completed: Bool = false, error: String? = nil) {
+        var ack: [String:Any] = ["id":id,"request":request,"completed":completed]
+        if let offset { ack["offset"] = offset }
+        if let error { ack["error"] = error }
+        send(["event":"sendToPropertyInspector","context":context,"action":actionID,"payload":["uploadAck":ack]])
+    }
+
+    private func handleUpload(_ message: [String:Any], context: String, tile: CanvasTile) {
+        guard let id = message["id"] as? String, UUID(uuidString:id) != nil,
+              let request = MediaUpload.integer(message["request"]), request > 0,
+              let command = message["type"] as? String else { return }
+        func ack(_ offset: Int? = nil, completed: Bool = false, error: String? = nil) {
+            uploadAck(context,id:id,request:request,offset:offset,completed:completed,error:error)
+        }
+        if command == "begin" {
+            guard upload == nil else { ack(error:"Another file is being loaded"); return }
+            guard let group = groups[tile.groupID], let name = message["name"] as? String,
+                  let size = MediaUpload.integer(message["size"]), let mode = message["mode"] as? String,
+                  ["replace","append"].contains(mode) else { ack(error:"Unsupported file or size"); return }
+            let append = mode == "append"
+            if append && group.playlist.count >= 32 { ack(error:"The playlist is full"); return }
+            do {
+                upload = try MediaUpload(id:id,context:context,groupID:tile.groupID,group:group,
+                                         append:append,name:name,size:size)
+                uploadTimer = Timer.scheduledTimer(withTimeInterval:2,repeats:true) { [weak self] _ in
+                    guard let self, let active = self.upload,
+                          self.now - active.updated >= MediaUpload.timeout else { return }
+                    self.clearUpload()
+                }
+                ack(0)
+            } catch { ack(error:"Unsupported file or size") }
+            return
+        }
+        guard let active = upload, active.id == id, active.context == context,
+              active.groupID == tile.groupID, active.group === groups[tile.groupID] else {
+            ack(error:"This upload is no longer active")
+            return
+        }
+        if command == "cancel" { clearUpload(); ack(); return }
+        if command == "chunk" {
+            do {
+                guard let offset = MediaUpload.integer(message["offset"]), let chunk = message["data"] as? String
+                else { throw UploadError.invalidChunk }
+                try active.write(encoded:chunk,position:offset)
+                ack(active.offset)
+            } catch {
+                clearUpload()
+                ack(error:"File transfer interrupted. Try again.")
+            }
+            return
+        }
+        if command == "finish" {
+            do {
+                try active.finish()
+                try active.group.importFile(active.file,append:active.append,staged:true)
+                clearUpload()
+                ack(active.offset,completed:true)
+                changed(active.groupID)
+                sendStatus(context)
+            } catch {
+                clearUpload()
+                ack(error:"Could not load this image, GIF, or video")
+            }
         }
     }
 
@@ -479,7 +515,6 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                           "connected": Set(positions).count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
                           "mediaName": config.mediaName, "mediaDisplayName": config.mediaDisplayNames?[config.mediaName] ?? config.mediaName,
-                          "importError": current.importError ?? "",
                           "frameCount": current.asset?.frameCount ?? 0,
                           "width": current.asset?.width ?? current.video?.width ?? 0,
                           "height": current.asset?.height ?? current.video?.height ?? 0,

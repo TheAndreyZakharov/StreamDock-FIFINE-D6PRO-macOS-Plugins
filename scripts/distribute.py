@@ -40,7 +40,7 @@ def stage(folder, name):
         entry = manifest['CodePathMac']
         (dest / 'bin').mkdir()
         shutil.copy2(source / entry, dest / entry)
-    for helper in (source / 'helper').glob('*.app'):
+    for helper in (() if name == 'media' else (source / 'helper').glob('*.app')):
         shutil.copytree(helper, dest / 'helper' / helper.name,
                         ignore=shutil.ignore_patterns('*.dSYM', '.DS_Store'))
     return dest
