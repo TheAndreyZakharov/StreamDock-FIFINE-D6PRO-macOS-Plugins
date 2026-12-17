@@ -26,6 +26,8 @@ swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/battery/*.sdPlu
   plugins/battery/tests/registry.swift -o "$TMPDIR/registry"
 "$TMPDIR/registry"
 python3 tests/protocol.py
+swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" tests/motion-policy.swift -o "$TMPDIR/motion-policy"
+python3 -B tests/motion.py $("$TMPDIR/motion-policy")
 swiftc -parse-as-library -module-cache-path "$TMPDIR/fifine-swift-modules" tests/webkit.swift -o "$TMPDIR/webkit"
 "$TMPDIR/webkit"
 echo "Offline suite passed."

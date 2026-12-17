@@ -65,7 +65,7 @@ def png(value):
     return data
 
 
-def test(sock, manifest):
+def handshake(sock):
     sock.settimeout(10)
     handshake = bytearray()
     while not handshake.endswith(b'\r\n\r\n'):
@@ -78,6 +78,11 @@ def test(sock, manifest):
     sock.sendall(('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
                   f'Sec-WebSocket-Accept: {accept}\r\n\r\n').encode())
     assert receive(sock) == {'event': 'registerPlugin', 'uuid': 'test-plugin'}
+
+
+
+def test(sock, manifest):
+    handshake(sock)
     for index, entry in enumerate(manifest['Actions']):
         context = f'key-{index}'
         action = entry['UUID']
@@ -111,7 +116,7 @@ def test(sock, manifest):
                 sock.settimeout(10)
 
 
-def run(bundle, manifest, home):
+def run(bundle, manifest, home, check=test):
     with socket.socket() as server:
         server.bind(('127.0.0.1', 0))
         server.listen(1)
@@ -123,7 +128,7 @@ def run(bundle, manifest, home):
         try:
             conn, _ = server.accept()
             with conn:
-                test(conn, manifest)
+                check(conn, manifest)
             assert process.wait(timeout=8) == 0, 'plugin did not exit after disconnect'
         finally:
             if process.poll() is None:

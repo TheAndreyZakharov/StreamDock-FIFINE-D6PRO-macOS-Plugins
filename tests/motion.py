@@ -1,0 +1,114 @@
+"""Measure the actual PNG stream, never a mock renderer or a USB transfer rate."""
+import argparse
+import io
+import json
+import os
+from pathlib import Path
+import select
+import tempfile
+import time
+
+from PIL import Image
+from protocol import ROOT, run, emit, receive, png, handshake
+
+
+def collect(sock, seconds):
+    start = time.monotonic()
+    deadline = start + seconds
+    stream = []
+    while select.select([sock], [], [], max(0, deadline - time.monotonic()))[0]:
+        event = receive(sock)
+        if time.monotonic() >= deadline:
+            break
+        if event['event'] == 'setImage':
+            stream.append((time.monotonic()-start, event['context'], png(event['payload']['image'])))
+    return stream
+
+
+def test(sock, manifest):
+    handshake(sock)
+    group = manifest['Actions'][0]['UUID'].split('.')[-2]
+    # Only unconfigured or local, isolated states are eligible for visual examples.
+    chosen = dict(activity='control',audio='selectInput',media='tile',rgb='effect',system='metric')
+    for entry in manifest['Actions']:
+        action = entry['UUID']
+        key = action.rsplit('.',1)[1]
+        settings = {}
+        preview = args.preview and chosen.get(group)==key
+        if group=='system' and key=='metric':
+            settings['metric']='cores'
+        emit(sock, action, key, 'willAppear', settings=settings, coordinates={'row':1,'column':2})
+        duration = 4.1 if preview else (1.1 if args.slow else 0.55)
+        stream = [(t, data) for t, context, data in collect(sock,duration) if context==key]
+        assert stream, 'No frame: ' + action
+        frame = Image.open(io.BytesIO(stream[0][1])).convert('RGB')
+        assert all(frame.getpixel(pt)==(0,0,0) for pt in ((0,0),(0,125),(125,0),(125,125))), action
+        if not args.reduced:
+            assert len(set(data for t,data in stream)) >= 2, 'No motion: ' + action
+        elif group=='audio' and key=='selectInput':
+            assert len(set(data for _,data in stream))==1, 'Motion while reduced'
+        assert len(stream) <= duration*10+5, (action,len(stream))
+        if preview:
+            recordings[group]=stream
+        emit(sock,action,key,'willDisappear')
+    collect(sock,0.12)
+    assert not collect(sock,0.25), 'Late frame after hide: '+group
+    if group=='audio':
+        action=next(a['UUID'] for a in manifest['Actions'] if a['UUID'].endswith('.selectInput'))
+        for i in range(15):
+            emit(sock,action,str(i),'willAppear',settings={})
+        collect(sock,0.25)
+        stream=collect(sock,2.1)
+        recipients={key for _,key,_ in stream}
+        assert len(stream)<=69, ('15-key budget exceeded',len(stream))
+        if not args.reduced:
+            assert len(recipients)==15, 'Starved key'
+        for i in range(15):
+            emit(sock,action,str(i),'willDisappear')
+        collect(sock,0.16)
+        assert not collect(sock,0.24)
+        emit(sock,action,'still','willAppear',settings={'appearance':{'motion':'off'}})
+        assert len(collect(sock,0.45))==1
+        emit(sock,action,'still','willDisappear')
+        emit(sock,action,'gentle','willAppear',settings={'appearance':{'motion':'slow'}})
+        total = len(collect(sock,1.2))
+        assert 1 <= total <= 4
+        if not args.reduced:
+            assert total >= 2
+        emit(sock,action,'gentle','willDisappear')
+        print('15 visible keys: %d updates / 2.1s, motion off and disappear OK'%len(stream))
+    print('LCD frames:',group,len(manifest['Actions']),'OK',flush=True)
+
+
+def preview_gif(destination):
+    # Presentation-only layout of actual captured setImage PNGs; no invented key values.
+    weather=Path(os.environ['FIFINE_TEST_WEATHER_FRAMES'])
+    recordings['weather']=[(i/10,(weather/f'{i}.png').read_bytes()) for i in range(40)]
+    board = []
+    order = ['activity','audio','system','weather','rgb','media']
+    for index in range(40):
+        frame=Image.new('RGB',(414,279),(18,20,22))
+        for offset,key in enumerate(order):
+            samples=recordings[key]
+            data=min(samples,key=lambda pair:abs(pair[0]-index/10))[1]
+            tile=Image.open(io.BytesIO(data)).convert('RGB')
+            frame.paste(tile,(9+135*(offset%3),9+135*(offset//3)))
+        board.append(frame.resize((828,558),getattr(Image,'Resampling',Image).LANCZOS))
+    board[0].save(destination,save_all=True,append_images=board[1:],duration=100,loop=0)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--preview',type=Path)
+    parser.add_argument('--slow',action='store_true',help='Low Power Mode sampling window')
+    parser.add_argument('--reduced',action='store_true',help='Do not require motion with Reduce Motion on')
+    args=parser.parse_args()
+    recordings={}
+    with tempfile.TemporaryDirectory() as home:
+        for bundle in sorted((ROOT/'plugins').glob('*/*.sdPlugin')):
+            manifest=json.loads((bundle/'manifest.json').read_text())
+            if 'CodePathMac' in manifest:
+                run(bundle,manifest,home,test)
+    if args.preview:
+        preview_gif(args.preview)
+    print('36 native black LCD states, bounded animation and hidden-key cleanup OK')

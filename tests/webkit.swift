@@ -63,7 +63,23 @@ import WebKit
             inbound('willAppear',{settings:{}});
             inbound('sendToPlugin',{requestPreview:true});
             if(!events.some(m=>m.payload?.keyPreview?.startsWith('data:image/png;base64,')))return 'missing weather preview';
+            const images=()=>events.filter(m=>m.event==='setImage').map(m=>m.payload.image);
+            const before=images().at(-1);
+            const key=instances.get(context);
+            key.sentAt=-10000;
+            const nativeClock=performance.now.bind(performance);
+            Object.defineProperty(performance,'now',{value:()=>1100,configurable:true});
+            clock();
+            if(!reduced?.matches && before===images().at(-1))return 'weather motion absent';
+            const corners=ctx.getImageData(0,0,1,1).data;
+            if(corners[0] || corners[1] || corners[2])return 'not black';
+            inbound('didReceiveSettings',{settings:{appearance:{motion:'off'}}});
+            if(animation!=null)return 'disabled animation still polling';
             inbound('willDisappear',{});
+            const count=images().length;
+            clock();
+            if(images().length!==count || instances.size || animation!=null)return 'animation survived hidden key';
+            Object.defineProperty(performance,'now',{value:nativeClock,configurable:true});
           } else {
             inbound('didReceiveSettings',{settings:{}});
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
@@ -75,6 +91,9 @@ import WebKit
               menu.value='Nord';menu.dispatchEvent(new Event('change'));
               if(!events.some(m=>m.payload?.settings?.appearance?.theme==='Nord'))return 'theme did not save';
               if(!events.some(m=>m.payload?.requestPreview))return 'no preview request';
+              const movement=document.getElementById('deck-motion');
+              movement.value='off';movement.dispatchEvent(new Event('change'));
+              if(!events.some(m=>m.payload?.settings?.appearance?.motion==='off'))return 'motion did not save';
             }
             tabs.querySelector('[data-tab=Advanced]').click();
             const choice=document.getElementById('deck-language');
@@ -87,6 +106,27 @@ import WebKit
         """
         do {
             let result = try await view.evaluateJavaScript(script) as? String
+            if isPlugin && action.hasSuffix(".current"),
+               let directory=ProcessInfo.processInfo.environment["FIFINE_TEST_WEATHER_FRAMES"] {
+                let capture = """
+                (() => {
+                  handle({event:'willAppear',context:'capture',action:'\(action)',payload:{settings:{}}});
+                  const shots=[];
+                  for(let n=0;n<40;n++){
+                    phase=n*2*Math.PI/40;
+                    draw('capture');
+                    shots.push(events.at(-1).payload.image.split(',')[1]);
+                  }
+                  handle({event:'willDisappear',context:'capture',action:'\(action)'});
+                  return shots;
+                })()
+                """
+                let images = try await view.evaluateJavaScript(capture) as! [String]
+                for (i,bytes) in images.enumerated() {
+                    let file = URL(fileURLWithPath:directory).appendingPathComponent("\(i).png")
+                    try Data(base64Encoded:bytes)!.write(to:file)
+                }
+            }
             if result != "" { throw NSError(domain: action, code: 1, userInfo:[NSLocalizedDescriptionKey:result ?? "No result"]) }
         } catch {
             fputs("\(action) \(file.lastPathComponent): \((error as NSError).userInfo)\n", stderr)
