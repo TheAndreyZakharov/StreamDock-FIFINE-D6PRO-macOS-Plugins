@@ -16,6 +16,7 @@ final class FrameQueue {
     private var sending = Set<String>()
     private var next: [String: String] = [:]
 
+    var onFailure: (() -> Void)?
     var inFlightCount: Int { sending.count }
     func isBusy(_ context: String) -> Bool { sending.contains(context) }
     func forget(_ context: String) { next.removeValue(forKey: context) }
@@ -26,6 +27,7 @@ final class FrameQueue {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.sending.remove(context)
+                if error != nil { self.next.removeValue(forKey:context); self.onFailure?(); return }
                 if let replacement = self.next.removeValue(forKey: context), error == nil {
                     self.submit(replacement, context: context, socket: socket)
                 }

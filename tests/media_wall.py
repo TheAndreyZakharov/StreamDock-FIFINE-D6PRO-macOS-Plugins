@@ -3,6 +3,8 @@ import base64
 import hashlib
 import io
 import json
+import socket
+import struct
 from pathlib import Path
 import tempfile
 
@@ -56,8 +58,13 @@ def test_wall(home, gap):
             status = wait(sock,'lcd-0','sendToPropertyInspector','positions')
             if status['duplicate']: break
         assert status['duplicate'] and status['connected']==14
-        for index in range(15):
-            emit(sock,action,'lcd-'+str(index),'willDisappear')
+        if gap:
+            # Abrupt host crash with another large preview outstanding: no
+            # willDisappear and no WebSocket close handshake to help the plugin.
+            emit(sock,action,'lcd-0','sendToPlugin',refresh=True)
+            sock.setsockopt(socket.SOL_SOCKET,socket.SO_LINGER,struct.pack('ii',1,0))
+        else:
+            for index in range(15): emit(sock,action,'lcd-'+str(index),'willDisappear')
 
     run(bundle,manifest,home,check)
     print(f'Media Canvas 15 keys: {630*378} LCD pixels, {gap}px gaps, preview and duplicate check passed.')

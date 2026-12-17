@@ -35,7 +35,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
     }
     private lazy var wall = WallPipe { [weak self] body, done in
         guard let self else { done(false); return }
-        self.socket.send(.string(body)) { error in DispatchQueue.main.async { done(error == nil) } }
+        self.socket.send(.string(body)) { [weak self] error in
+            if error != nil { self?.hostEnded() }
+            DispatchQueue.main.async { done(error == nil) }
+        }
     }
     private var inspectorContexts: Set<String> = []
     private var lastPreview = 0.0
@@ -47,6 +50,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             .appendingPathComponent("Library/Application Support/FIFINEPluginSuite/media-canvas", isDirectory: true)
         try? FileManager.default.createDirectory(at: library, withIntermediateDirectories: true)
         super.init()
+        frames.onFailure = { [weak self] in self?.hostEnded() }; statuses.onFailure=frames.onFailure
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
@@ -71,15 +75,23 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
 
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
                     didOpenWithProtocol protocol: String?) { send(["event": registerEvent, "uuid": uuid]) }
+    // URLSession can report send failure, task completion, close, or receive
+    // failure first (notably a TCP reset with a large preview outstanding).
+    // Persisted changes finish on main; don't run AppKit/CFNetwork process-exit
+    // destructors concurrently with the PNG encoder after the SDK host is gone.
+    private func hostEnded() { DispatchQueue.main.async { Darwin._exit(0) } }
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                    didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) { hostEnded() }
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if task === socket { hostEnded() }
+    }
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
         if object["event"] as? String == "sendToPropertyInspector", let key=object["context"] as? String {
             statuses.submit(value,context:key,socket:socket); return
         }
-        socket.send(.string(value)) { error in
-            if let error { fputs("Media send: \(error)\n", stderr) }
-        }
+        socket.send(.string(value)) { [weak self] error in if error != nil { self?.hostEnded() } }
     }
     private func receive() {
         socket.receive { [weak self] result in
@@ -93,7 +105,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 self.receive()
             case .failure:
                 // The host owns our lifetime; do not leave timers or HID writes running.
-                DispatchQueue.main.async { exit(0) }
+                self.hostEnded()
             }
         }
     }
