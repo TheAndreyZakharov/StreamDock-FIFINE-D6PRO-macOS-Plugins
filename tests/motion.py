@@ -95,6 +95,29 @@ def test(sock, manifest):
         collect(sock,0.18)
         assert not collect(sock,0.24)
         print('15 visible smooth keys:',len(fluid),'updates / 2.1s')
+        for mode,hz in [('adaptive30',30),('experimental60',60)]:
+            settings={'appearance':{'motion':mode}}
+            emit(sock,action,'fast','willAppear',settings=settings)
+            collect(sock,0.18)
+            shots=collect(sock,1.25)
+            assert len(shots)<=hz*1.25+2, (mode,len(shots),'per-key ceiling')
+            if not args.reduced and not args.slow:
+                assert len(shots)>=hz*0.60, (mode,len(shots),'new mode not active')
+            if args.reduced: assert not shots
+            if args.slow: assert len(shots)<=4
+            print('%s: %.1f host images/s over 1.25s'%(mode,len(shots)/1.25),flush=True)
+            emit(sock,action,'fast','willDisappear')
+            for i in range(15):
+                emit(sock,action,str(i),'willAppear',settings=settings)
+            collect(sock,0.25)
+            busy=collect(sock,2.1)
+            ceiling=10 if args.slow else 60
+            assert len(busy)<=ceiling*2.1+4,(mode,len(busy),'aggregate')
+            if not args.reduced: assert len({key for _,key,_ in busy})==15,(mode,'starvation')
+            for i in range(15): emit(sock,action,str(i),'willDisappear')
+            collect(sock,0.16)
+            assert not collect(sock,0.2),(mode,'hidden frames')
+            print('%s: %d actual PNGs across 15 keys in 2.1s'%(mode,len(busy)),flush=True)
         emit(sock,action,'still','willAppear',settings={'appearance':{'motion':'off'}})
         assert len(collect(sock,0.45))==1
         emit(sock,action,'still','willDisappear')

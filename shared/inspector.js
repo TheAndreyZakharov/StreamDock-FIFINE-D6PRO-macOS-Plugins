@@ -24,7 +24,11 @@ const DeckUI = (() => {
     menu.options[0].disabled=true;
     for(const id of Object.keys(palettes)) menu.add(new Option(id[0].toUpperCase()+id.slice(1),id));
   }
+  const motionModes = [['Adaptive','auto'],['Smooth','fluid'],['Adaptive 30 Hz','adaptive30'],
+    ['Experimental 60 Hz','experimental60'],['Slow','slow'],['Off','off']];
   const local = {
+    'Adaptive 30 Hz':'Адаптивное · 30 Гц', 'Experimental 60 Hz':'Экспериментальное · 60 Гц',
+    'Setup icon motion':'Движение иконки настройки',
     'Icon palette':'Палитра иконки', 'Setup icon palette':'Палитра схемы', 'Smooth':'Плавное', 'Custom':'Своя',
     'Multicolor':'Разноцветная', 'White':'Белая', 'Blue':'Синяя', 'Lilac':'Сиреневая', 'Pink':'Розовая',
     'Red':'Красная', 'Green':'Зелёная', 'Output icons':'Значки выходов', 'Headphones':'Наушники',
@@ -97,7 +101,7 @@ const DeckUI = (() => {
     }
     if (typeof value.theme==='string' && themes[value.theme] && Object.hasOwnProperty.call(themes,value.theme)) clean.theme = value.theme;
     if (Object.hasOwnProperty.call(palettes,value.palette)) applyPalette(clean,value.palette);
-    if (['auto','fluid','slow','off'].includes(value.motion)) clean.motion=value.motion;
+    if (motionModes.some(([,id])=>id===value.motion)) clean.motion=value.motion;
     if (typeof value.title === 'string') clean.title = value.title.slice(0,20);
     if (typeof value.showTitle === 'boolean') clean.showTitle = value.showTitle;
     for (const [field,min,max] of [['size',75,120],['stroke',2,8]]) {
@@ -217,7 +221,7 @@ const DeckUI = (() => {
       paletteChoices(field(panel,'palette','Icon palette','select'));
       const motion=field(panel,'motion','Icon motion','select');
       motion.id='deck-motion';
-      for(const [name,id] of [['Adaptive','auto'],['Smooth','fluid'],['Slow','slow'],['Off','off']]) motion.add(new Option(name,id));
+      for(const [name,id] of motionModes) motion.add(new Option(name,id));
       const colors=el('div','',panel);colors.className='deck-row';
       for(const [key,label] of [['background','Background'],['foreground','Text'],['accent','Accent']]) field(colors,key,label,'color');
       Object.assign(field(panel,'size','Text scale','range'),{min:75,max:120,step:5});
@@ -268,12 +272,17 @@ const DeckUI = (() => {
       const menu=el('select','',line);
       paletteChoices(menu);
       menu.value='multicolor';
+      const motion=el('select','',el('label','Setup icon motion',advanced));
+      motion.id='deck-motion';
+      for (const [name,id] of motionModes) motion.add(new Option(name,id));
+      motion.onchange=()=>{style.motion=motion.value;send({settings:{appearance:style}});};
       menu.onchange=()=>{applyPalette(style,menu.value);send({settings:{appearance:style}});};
       socket.addEventListener('message',event=>{
         let msg;try{msg=JSON.parse(event.data);}catch{return;}
         if(msg.event!=='didReceiveSettings')return;
         try{style=safeStyle(msg.payload?.settings?.appearance||{});}catch{style={};}
         menu.value=style.palette || (style.accent?'':'multicolor');
+        motion.value=style.motion || 'auto';
       });
     }
     el('h3',about.name+' · '+about.version,details);

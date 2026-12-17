@@ -16,6 +16,7 @@ final class FrameQueue {
     private var sending = Set<String>()
     private var next: [String: String] = [:]
 
+    var inFlightCount: Int { sending.count }
     func isBusy(_ context: String) -> Bool { sending.contains(context) }
     func forget(_ context: String) { next.removeValue(forKey: context) }
 

@@ -66,7 +66,7 @@ import WebKit
             const images=()=>events.filter(m=>m.event==='setImage').map(m=>m.payload.image);
             const before=images().at(-1);
             const key=instances.get(context);
-            key.sentAt=-10000;
+            key.due=-10000; nextTick=0; lastTick=1000;
             const nativeClock=performance.now.bind(performance);
             Object.defineProperty(performance,'now',{value:()=>1100,configurable:true});
             clock();
@@ -74,17 +74,33 @@ import WebKit
             const corners=ctx.getImageData(0,0,1,1).data;
             if(corners[0] || corners[1] || corners[2])return 'not black';
             inbound('didReceiveSettings',{settings:{appearance:{motion:'fluid',accent:'#ff0000'}}});
-            if(!reduced?.matches && !smooth)return 'smooth weather mode not active';
+            if(!reduced?.matches && refreshHz!==15)return 'smooth weather mode not active';
             const pixels=ctx.getImageData(0,0,126,70).data;
             let red=0;
             for(let n=0;n<pixels.length;n+=4)if(pixels[n]>150 && pixels[n+1]<30 && pixels[n+2]<30)red++;
             if(red<100)return 'weather glyph ignores accent';
+            for(const [mode,hz] of [['adaptive30',30],['experimental60',60]]){
+              inbound('didReceiveSettings',{settings:{appearance:{motion:mode}}});
+              if(!reduced?.matches && refreshHz!==hz)return 'wrong weather timer '+mode;
+            }
+            ws.bufferedAmount=1024*1024; key.due=0; nextTick=0;
+            const n=images().length; clock();
+            if(images().length!==n)return 'ignores backpressure';
+            ws.bufferedAmount=0;
             inbound('didReceiveSettings',{settings:{appearance:{motion:'off'}}});
             if(animation!=null)return 'disabled animation still polling';
             inbound('willDisappear',{});
             const count=images().length;
             clock();
             if(images().length!==count || instances.size || animation!=null)return 'animation survived hidden key';
+            const old=ws;
+            connectElgatoStreamDeckSocket(1234,context,'register','{}',JSON.stringify({action}));
+            ws.dispatchEvent(new Event('open'));
+            inbound('willAppear',{settings:{appearance:{motion:'off'}}});
+            old.dispatchEvent(new Event('close'));
+            old.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({event:'willDisappear',context,action})}));
+            if(!instances.has(context))return 'stale socket erased new key';
+            inbound('willDisappear',{});
             Object.defineProperty(performance,'now',{value:nativeClock,configurable:true});
           } else {
             inbound('didReceiveSettings',{settings:{}});
@@ -113,9 +129,11 @@ import WebKit
               menu.value='Nord';menu.dispatchEvent(new Event('change'));
               if(!events.some(m=>m.payload?.settings?.appearance?.theme==='Nord'))return 'theme did not save';
               if(!events.some(m=>m.payload?.requestPreview))return 'no preview request';
-              const movement=document.getElementById('deck-motion');
-              movement.value='off';movement.dispatchEvent(new Event('change'));
-              if(!events.some(m=>m.payload?.settings?.appearance?.motion==='off'))return 'motion did not save';
+            }
+            const movement=document.getElementById('deck-motion');
+            for(const mode of ['adaptive30','experimental60','off']){
+              movement.value=mode;movement.dispatchEvent(new Event('change'));
+              if(!events.some(m=>m.payload?.settings?.appearance?.motion===mode))return 'motion did not save: '+mode;
             }
             const palette=document.getElementById('deck-palette');
             if(!palette || palette.options.length!==8)return 'palette menu missing';

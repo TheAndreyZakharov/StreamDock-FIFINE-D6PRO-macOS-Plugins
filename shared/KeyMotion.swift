@@ -418,12 +418,13 @@ final class KeyMotion {
     private var order: [String] = []
     private var cursor = 0
     private var clock: Timer?
-    private var last: [String:Double] = [:]
+    private var due: [String: Double] = [:]
     private var previous: [String:Data] = [:]
     private var presentationTime = 0.0
     private var lastTick = ProcessInfo.processInfo.systemUptime
     private var reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     private var accessibilityObserver: NSObjectProtocol?
+    private var systemObservers: [NSObjectProtocol] = []
 
     init(_ frames: FrameQueue, _ socket: URLSessionWebSocketTask) {
         self.frames = frames
@@ -433,21 +434,24 @@ final class KeyMotion {
             object:nil, queue:.main) { [weak self] _ in
                 guard let self else { return }
                 self.reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-                self.order = self.reduceMotion ? [] : self.faces.compactMap {
-                    $0.value.style.motion == "off" ? nil : $0.key
-                }
                 self.schedule()
             }
+        for name in [ProcessInfo.thermalStateDidChangeNotification, .NSProcessInfoPowerStateDidChange] {
+            systemObservers.append(NotificationCenter.default.addObserver(forName:name, object:nil, queue:.main) {
+                [weak self] _ in self?.schedule()
+            })
+        }
     }
 
     deinit {
         clock?.invalidate()
         if let accessibilityObserver { NSWorkspace.shared.notificationCenter.removeObserver(accessibilityObserver) }
+        for observer in systemObservers { NotificationCenter.default.removeObserver(observer) }
     }
 
     func forget(_ context: String) {
         faces.removeValue(forKey:context)
-        last.removeValue(forKey:context)
+        due.removeValue(forKey:context)
         previous.removeValue(forKey:context)
         order.removeAll { $0 == context }
         frames.forget(context)
@@ -458,47 +462,67 @@ final class KeyMotion {
         let old = faces.updateValue(face,forKey:context)
         if old?.style.motion != face.style.motion {
             order.removeAll { $0 == context }
-            if face.style.motion != "off" && !reduceMotion { order.append(context) }
+            if face.style.motion != "off" { order.append(context) }
+            due.removeValue(forKey:context)
         }
         send(context, face, at:ProcessInfo.processInfo.systemUptime, force:true)
         schedule()
     }
 
-    private func schedule() {
-        let interval = order.contains { faces[$0]?.style.motion == "fluid" } ? 1.0/15.0 : 0.1
-        if let existing = clock, abs(existing.timeInterval - interval) > 0.001 {
-            existing.invalidate(); clock = nil
-        }
-        if order.isEmpty { clock?.invalidate(); clock=nil }
-        else if clock == nil {
-            clock = Timer.scheduledTimer(withTimeInterval:interval,repeats:true) { [weak self] _ in self?.tick() }
-            clock?.tolerance = 0.008
+    static func target(_ mode: String) -> Int {
+        switch mode {
+        case "off": return 0
+        case "slow": return 2
+        case "fluid": return 15
+        case "adaptive30": return 30
+        case "experimental60": return 60
+        default: return 10
         }
     }
 
+    private var quiet: Bool {
+        ProcessInfo.processInfo.isLowPowerModeEnabled || ProcessInfo.processInfo.thermalState == .serious
+    }
+
+    private func schedule() {
+        let peak = order.compactMap { faces[$0].map { Self.target($0.style.motion) } }.max() ?? 0
+        let hz = quiet ? min(peak, 10) : peak
+        guard hz > 0, !reduceMotion, ProcessInfo.processInfo.thermalState != .critical else {
+            clock?.invalidate(); clock = nil; return
+        }
+        let interval = 1 / Double(hz)
+        if let existing = clock, abs(existing.timeInterval - interval) < 0.0001 { return }
+        clock?.invalidate()
+        lastTick = ProcessInfo.processInfo.systemUptime
+        clock = Timer.scheduledTimer(withTimeInterval:interval,repeats:true) { [weak self] _ in self?.tick() }
+        clock?.tolerance = min(0.004, interval / 15)
+    }
+
     private func tick() {
-        guard !order.isEmpty else { return }
-        let now = ProcessInfo.processInfo.systemUptime
-        let power = ProcessInfo.processInfo.isLowPowerModeEnabled
-        let thermal = ProcessInfo.processInfo.thermalState
-        guard thermal != .critical else { return }
-        let quiet = power || thermal == .serious
-        // Smooth: two slots at 15 Hz. Adaptive: three slots at 10 Hz.
-        // Both share the same aggregate limit across all visible LCDs.
-        let slots = (clock?.timeInterval ?? 0.1) < 0.09 ? 2 : 3
-        let count = min(order.count,quiet ? 1 : slots)
-        // Slow the motif under fan-out rather than skipping large visual steps.
-        // A blocked run loop does not cause a burst or a jump on wake.
-        let speed = min(quiet ? 0.25 : 1, Double(count) / Double(order.count))
+        guard !order.isEmpty, !reduceMotion, ProcessInfo.processInfo.thermalState != .critical,
+              let interval = clock?.timeInterval else { return }
+        let now = ProcessInfo.processInfo.systemUptime, constrained = quiet
+        // A late tick never earns extra slots. The 60-update ceiling applies per
+        // plugin process only when a 30/60 key opts in; otherwise it stays at 30.
+        let budget = constrained ? 10 : (interval <= 1.0/29.0 ? 60 : 30)
+        let slots = min(3, max(1, Int((Double(budget) * interval).rounded())))
+        let count = min(slots, order.count)
+        let speed = min(constrained ? 0.25 : 1, Double(count) / Double(order.count))
         presentationTime += max(0,min(0.2,now-lastTick))*speed
-        lastTick=now
-        for _ in 0..<count {
-            let context=order[cursor % order.count]
+        lastTick = now
+        var used = 0
+        for _ in 0..<order.count {
+            if used >= count || frames.inFlightCount >= 4 { break }
+            let context = order[cursor % order.count]
             cursor = (cursor+1) % order.count
             guard let face = faces[context], !frames.isBusy(context) else { continue }
-            let minTime = quiet || face.style.motion == "slow" ? 0.48 : (face.style.motion == "fluid" ? 0.05 : 0.080)
-            guard now - (last[context] ?? 0) >= minTime else { continue }
+            let hz = min(constrained ? 2 : 60, Self.target(face.style.motion))
+            guard hz > 0 else { continue }
+            let period = 1 / Double(hz), next = due[context] ?? now
+            guard next <= now + min(0.001,period/16) else { continue }
+            due[context] = max(now + period * 0.5, next + period)
             send(context,face,at:now,force:false)
+            used += 1
         }
     }
 
@@ -506,7 +530,8 @@ final class KeyMotion {
         let still = face.style.motion == "off" || reduceMotion || ProcessInfo.processInfo.thermalState == .critical
         let t = still ? 0 : presentationTime * (face.style.motion == "slow" ? 0.3 : 1)
         guard let data=face.png(t), force || previous[context] != data else { return }
-        previous[context]=data; last[context]=now
+        previous[context]=data
+        if force { due[context] = now + 1 / Double(max(1, Self.target(face.style.motion))) }
         let payload:[String:Any] = ["target":0,"image":"data:image/png;base64,"+data.base64EncodedString()]
         let message:[String:Any] = ["event":"setImage","context":context,"payload":payload]
         guard let json=try? JSONSerialization.data(withJSONObject:message),

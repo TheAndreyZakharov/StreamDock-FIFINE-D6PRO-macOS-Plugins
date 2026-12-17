@@ -45,36 +45,47 @@ canvas.width = canvas.height = 126;
 const ctx = canvas.getContext('2d');
 let socket;
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-let animation, smooth=false, offset=0, phase=0, lastTick=0;
+let animation, refreshHz=0, offset=0, phase=0, lastTick=0, nextTick=0;
 const elapsed = () => globalThis.performance?.now?.() ?? Date.now();
+const rates=new Map([['off',0],['slow',2],['auto',10],['fluid',15],['adaptive30',30],['experimental60',60]]);
+const motionRate = mode => rates.get(mode) ?? 10;
 function moving(state) {
-  return state.settings.appearance?.motion!=='off' && !reduced?.matches;
+  return motionRate(state.settings.appearance?.motion)>0 && !reduced?.matches;
 }
 function clock() {
   const visible=Array.from(instances.entries()).filter(([,s])=>moving(s));
   if(!visible.length) { stopMotion(); return; }
-  if(socket?.readyState!==WebSocket.OPEN || socket.bufferedAmount>65536) return;
-  const now=elapsed();
+  const now=elapsed(), interval=1000/refreshHz;
+  if(!refreshHz || now+1<nextTick) return;
+  nextTick=Math.max(now+interval/2,nextTick+interval);
   const delta=Math.max(0,Math.min(200,now-lastTick));
   lastTick=now;
-  const slots=smooth?2:3;
+  if(socket?.readyState!==WebSocket.OPEN || socket.bufferedAmount>65536) return;
+  const slots=Math.min(3, Math.max(1, Math.floor((refreshHz>=30?60:30)/refreshHz)));
   phase=(phase+delta*Math.PI/2000*Math.min(1,slots/visible.length))%(8*Math.PI);
-  // Limit the entire Weather process, not each individual key, to 30 updates/s.
-  for(let i=0;i<Math.min(slots,visible.length);i++) {
-    const [id,s]=visible[offset++%visible.length];
-    if(now-(s.sentAt??0) >= (s.settings.appearance.motion==='slow'?480:s.settings.appearance.motion==='fluid'?50:80)) draw(id,true);
+  let used=0;
+  for(let i=0;i<visible.length && used<slots;i++) {
+    if(socket.bufferedAmount>65536) break;
+    const [id,s]=visible[offset%visible.length];
+    offset=(offset+1)%visible.length;
+    const period=1000/motionRate(s.settings.appearance.motion), due=s.due??now;
+    if(now+1<due) continue;
+    s.due=Math.max(now+period/2,due+period);
+    draw(id,true); used++;
   }
 }
 function stopMotion() {
   if(animation!=null) clearInterval(animation);
-  animation=null;
+  animation=null; refreshHz=0; nextTick=0;
 }
 function animate() {
-  const faster=[...instances.values()].some(s=>moving(s)&&s.settings.appearance.motion==='fluid');
-  if(faster!==smooth){stopMotion();smooth=faster;}
-  if(animation==null && socket?.readyState===WebSocket.OPEN && [...instances.values()].some(moving))
-    animation=setInterval(clock,smooth?67:100);
-  else if(![...instances.values()].some(moving)) stopMotion();
+  const hz=Array.from(instances.values()).reduce((max,s)=>moving(s)?Math.max(max,motionRate(s.settings.appearance.motion)):max,0);
+  if(hz!==refreshHz) stopMotion();
+  if(!hz || socket?.readyState!==WebSocket.OPEN) return;
+  if(animation==null){
+    refreshHz=hz; lastTick=elapsed(); nextTick=lastTick+1000/hz;
+    animation=setInterval(clock,1000/hz);
+  }
 }
 reduced?.addEventListener?.('change',()=>{ animate(); for(const id of instances.keys()) draw(id); });
 
@@ -93,7 +104,7 @@ function draw(context, animated = false) {
   if (!state) return;
   if(!animated) animate();
   WeatherRenderer.render(ctx,state,framePhase(state));
-  state.sentAt=elapsed();
+  if(!animated) state.due=elapsed()+1000/Math.max(1,motionRate(state.settings.appearance.motion));
   const image=canvas.toDataURL('image/png');
   if (animated && state.lastImage===image) return;
   state.lastImage=image;
@@ -370,15 +381,23 @@ function handle(message) {
 }
 
 function connectElgatoStreamDeckSocket(port, uuid, event) {
-  socket = new WebSocket(`ws://127.0.0.1:${port}`);
-  socket.addEventListener('close', () => {
+  // Replacement can register before the old socket's close event arrives.
+  // Discard old keys now and ignore every listener from that previous session.
+  stopMotion();
+  for(const item of searches.values()) item.abort();
+  searches.clear(); instances.clear();
+  const previous=socket, current=new WebSocket(`ws://127.0.0.1:${port}`);
+  socket=current;
+  previous?.close?.();
+  current.addEventListener('close', () => {
+    if(socket!==current) return;
     stopMotion();
     for(const item of searches.values()) item.abort();
-    searches.clear();
-    instances.clear();
+    searches.clear(); instances.clear();
   });
-  socket.addEventListener('open', () => socket.send(JSON.stringify({ uuid, event })));
-  socket.addEventListener('message', ({ data }) => {
+  current.addEventListener('open', () => { if(socket===current) current.send(JSON.stringify({uuid,event})); });
+  current.addEventListener('message', ({ data }) => {
+    if(socket!==current) return;
     try { handle(JSON.parse(data)); } catch (error) { console.error('Weather message error', error); }
   });
 }
