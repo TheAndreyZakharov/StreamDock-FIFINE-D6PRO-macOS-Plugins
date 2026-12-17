@@ -54,7 +54,13 @@ Apple's [Core Graphics documentation](https://developer.apple.com/documentation/
 
 `research/activity-recorder.swift` is an early SQLite accounting prototype. It rejects missing activity or app data, discards gaps over five seconds to avoid counting sleep/suspension, applies a five-minute AFK threshold, and writes per-day/per-bundle active seconds locally. It has passed Swift typechecking, but is not yet wired to a Control Deck action or validated over a real session.
 
-The Activity Tracker plugin now builds three native actions using this collector. A local WebSocket host confirmed registration, generated PNGs for each action, and saved settings. The rendered Activity Time image was inspected. A separate 2.2-second real-session harness wrote 2.208 active seconds to a temporary SQLite database and attributed them to `com.apple.Safari`. The plugin was installed, but the Computer Use native pipe failed during the attempted app verification, so its key image and physical LCD remain unverified.
+The initial Activity Tracker build had three native actions using this collector. A local WebSocket host confirmed registration, generated PNGs for each action, and saved settings. The rendered Activity Time image was inspected. A separate 2.2-second real-session harness wrote 2.208 active seconds to a temporary SQLite database and attributed them to `com.apple.Safari`. The plugin was installed, but the Computer Use native pipe failed during the attempted app verification, so its key image and physical LCD remain unverified.
+
+Activity Tracker 0.2.1 now builds five actions, including a daily/weekly goal and seven-day graph. The SQLite period test covers today, yesterday, lifetime, seven-day history, and splitting a sample across midnight; the local WebSocket test covers all five PNG outputs. The Control Deck process observed below still runs Activity Tracker 0.1.0, because it was restarted before the newer build was installed. Another application restart is required to verify 0.2.1 in the app.
+
+## Control Deck runtime after restart (2026-12-17)
+
+FIFINE Control Deck restarted at 11:54:45 local time. Its process arguments show the connected `D6` and `D6-Pro`, application version 2.10, and nine running native plugin processes: Battery, System, Activity, Calendar, GitHub, Media, Audio, AI Usage, and RGB. Weather uses an embedded HTML runtime and therefore has no separate native process. The RGB process reports plugin version 0.2.0, confirming that Control Deck loaded the installed bundle. A `codex app-server --stdio` child process also runs under the loaded AI Usage Monitor. The running Activity process reports 0.1.0, predating the installed 0.2.1 update. Process evidence confirms loading, not rendering or physical button behavior. Native Computer Use still fails with `Sky Computer Use native pipe startup failed`, so the app interface cannot currently be inspected by that tool.
 
 ## Calendar EventKit permission probe
 
