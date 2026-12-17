@@ -33,6 +33,10 @@ import SQLite3
         assert(history.count == 7)
         assert(history[6].1 == 120 && history[5].1 == 180)
         assert(history.map(\.1).reduce(0, +) == 300)
-        print("Activity period and history tests passed")
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
+        recorder.record(seconds: 3.5, endingAt: tomorrow.addingTimeInterval(1.25), bundle: "com.test.app")
+        assert(abs(recorder.totalSeconds(period: "today", now: now) - 122.25) < 0.001)
+        assert(abs(recorder.totalSeconds(period: "today", now: tomorrow.addingTimeInterval(2)) - 1.25) < 0.001)
+        print("Activity period, history, and midnight tests passed")
     }
 }

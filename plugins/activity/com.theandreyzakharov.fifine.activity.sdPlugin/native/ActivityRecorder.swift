@@ -40,7 +40,24 @@ final class ActivityRecorder {
               let bundle = NSWorkspace.shared.frontmostApplication?.bundleIdentifier else { return }
         let active = elapsed - min(elapsed, max(0, idle - afkAfter))
         guard active > 0 else { return }
-        let day = Self.dayString(Date())
+        record(seconds: active, endingAt: Date(), bundle: bundle)
+    }
+
+    // The sample interval may cross midnight; account for both calendar days.
+    func record(seconds: Double, endingAt end: Date, bundle: String) {
+        guard seconds.isFinite, seconds > 0, !bundle.isEmpty else { return }
+        let start = end.addingTimeInterval(-seconds)
+        let midnight = Calendar.current.startOfDay(for: end)
+        if start < midnight {
+            insert(seconds: midnight.timeIntervalSince(start), day: Self.dayString(start), bundle: bundle)
+            let remainder = end.timeIntervalSince(midnight)
+            if remainder > 0 { insert(seconds: remainder, day: Self.dayString(end), bundle: bundle) }
+        } else {
+            insert(seconds: seconds, day: Self.dayString(end), bundle: bundle)
+        }
+    }
+
+    private func insert(seconds: Double, day: String, bundle: String) {
         let sql = "INSERT INTO activity(day,bundle,seconds) VALUES(?,?,?) ON CONFLICT(day,bundle) DO UPDATE SET seconds=seconds+excluded.seconds"
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return }
@@ -49,7 +66,7 @@ final class ActivityRecorder {
         let bundleText = bundle as NSString
         sqlite3_bind_text(statement, 1, dayText.utf8String, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
         sqlite3_bind_text(statement, 2, bundleText.utf8String, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
-        sqlite3_bind_double(statement, 3, active)
+        sqlite3_bind_double(statement, 3, seconds)
         _ = sqlite3_step(statement)
     }
 
