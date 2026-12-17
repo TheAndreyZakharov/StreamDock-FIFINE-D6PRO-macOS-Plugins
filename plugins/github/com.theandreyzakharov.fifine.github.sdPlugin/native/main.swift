@@ -4,7 +4,7 @@ import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.github."
 private let actions: Set<String> = ["count", "graph", "streak", "overview"]
-private let periods = ["today", "week", "month", "year", "last365", "lifetime"]
+private let periods = ["today", "week", "month", "year", "last365", "lifetime", "yesterday", "last7", "last30"]
 
 struct GitHubKey {
     var action: String
@@ -18,9 +18,22 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     private let helper: URL
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
+    private let frames = FrameQueue()
+    private var style = KeyStyle()
     private var contexts: [String: GitHubKey] = [:]
     private var snapshot: [String: Any] = [:]
     private var refreshing = false
+    private var pending: String?
+    private var cachedDays: [String: Int] = [:]
+    private var cachedLongest: Int?
+    private let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .autoupdatingCurrent
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
     private var phase: CGFloat = 0
 
     init(port: String, uuid: String, registerEvent: String) {
@@ -33,8 +46,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
         receive()
-        refresh()
-        Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { [weak self] _ in self?.refresh() }
+        Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { [weak self] _ in if self?.contexts.isEmpty == false { self?.refresh() } }
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.phase += 0.2
@@ -47,6 +59,10 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     private func send(_ object: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let value = String(data: data, encoding: .utf8) else { return }
+        if object["event"] as? String == "setImage", let context = object["context"] as? String {
+            frames.submit(value, context: context, socket: socket)
+            return
+        }
         socket.send(.string(value)) { error in
             if let error { fputs("GitHub send: \(error)\n", stderr) }
         }
@@ -61,7 +77,9 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                     DispatchQueue.main.async { self.handle(object) }
                 }
                 self.receive()
-            case .failure(let error): fputs("GitHub receive: \(error)\n", stderr)
+            case .failure:
+                // The host owns our lifetime; do not leave timers or HID writes running.
+                DispatchQueue.main.async { exit(0) }
             }
         }
     }
@@ -70,9 +88,17 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
               let context = message["context"] as? String else { return }
         let action = (message["action"] as? String)?.replacingOccurrences(of: prefix, with: "") ?? ""
         let payload = message["payload"] as? [String: Any] ?? [:]
+        if event == "willDisappear" { frames.forget(context) }
+        if event == "sendToPlugin", payload["requestPreview"] as? Bool == true {
+            guard let key = contexts[context], let image = render(key) else { return }
+            send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+                  "payload": ["keyPreview": "data:image/png;base64,\(image.base64EncodedString())"]])
+            return
+        }
         switch event {
         case "willAppear":
             guard actions.contains(action) else { return }
+            if contexts.isEmpty { refresh() }
             contexts[context] = GitHubKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
             draw(context)
         case "willDisappear": contexts.removeValue(forKey: context)
@@ -97,6 +123,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                 draw(context)
             }
             if payload["connect"] as? Bool == true { refresh(argument: "--setup") }
+            else if payload["disconnect"] as? Bool == true { refresh(argument: "--disconnect") }
             else if payload["refresh"] as? Bool == true { refresh() }
             sendStatus(context)
         default: break
@@ -104,12 +131,13 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func runHelper(_ argument: String) -> [String: Any]? {
+        guard DeckRuntime.isolated == nil else { return nil }
         let process = Process()
         process.executableURL = helper
         process.arguments = [argument]
         let pipe = Pipe()
         process.standardOutput = pipe
-        process.standardError = Pipe()
+        process.standardError = FileHandle.nullDevice
         do {
             try process.run()
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
@@ -120,17 +148,26 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func refresh(argument: String = "--snapshot") {
-        guard !refreshing else { return }
+        guard !refreshing else {
+            if argument != "--snapshot" { pending = argument }
+            return
+        }
         refreshing = true
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
-            if argument == "--setup" { _ = self.runHelper(argument) }
-            let result = self.runHelper("--snapshot")
+            let operation = argument == "--snapshot" ? nil : self.runHelper(argument)
+            let state = operation?["status"] as? String ?? ""
+            let result: [String: Any]? = ["keychainError", "cacheError"].contains(state)
+                ? ["status": "error", "error": "Could not update local GitHub credentials or cache"]
+                : self.runHelper("--snapshot")
             DispatchQueue.main.async {
-                if let result { self.snapshot = result }
+                self.snapshot = result ?? ["status": "error", "error": "GitHub helper unavailable"]
+                self.cachedDays = self.days()
+                self.cachedLongest = nil
                 self.refreshing = false
                 self.drawAll()
                 for context in self.contexts.keys { self.sendStatus(context) }
+                if let next = self.pending { self.pending = nil; self.refresh(argument: next) }
             }
         }
     }
@@ -156,36 +193,36 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         return result
     }
-    private func day(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar.current
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: date)
-    }
+    private func day(_ date: Date) -> String { formatter.string(from: date) }
+
     private func count(_ period: String, days: [String: Int]) -> Int? {
         if period == "lifetime" { return snapshot["lifetimeTotal"] as? Int }
         let local = Calendar.current
-        let today = Date()
-        guard days[day(today)] != nil else { return nil }
-        return days.reduce(0) { result, item in
-            let matches: Bool
-            switch period {
-            case "today": matches = item.key == day(today)
-            case "week": matches = local.isDate(DateFormatter.isoDay(item.key) ?? .distantPast, equalTo: today, toGranularity: .weekOfYear)
-            case "month": matches = item.key.prefix(7) == day(today).prefix(7)
-            case "year": matches = item.key.prefix(4) == day(today).prefix(4)
-            case "last365": matches = item.key >= day(local.date(byAdding: .day, value: -364, to: today)!)
-            default: matches = false
-            }
-            return result + (matches ? item.value : 0)
+        let today = local.startOfDay(for: Date())
+        let end = day(today)
+        let start: Date?
+        switch period {
+        case "today": return days[end]
+        case "yesterday": return local.date(byAdding: .day, value: -1, to: today).flatMap { days[day($0)] }
+        case "week": start = local.dateInterval(of: .weekOfYear, for: today)?.start
+        case "month": start = local.dateInterval(of: .month, for: today)?.start
+        case "year": start = local.dateInterval(of: .year, for: today)?.start
+        case "last7", "last30", "last365":
+            start = local.date(byAdding: .day, value: period == "last7" ? -6 : period == "last30" ? -29 : -364, to: today)
+        default: return nil
         }
+        guard let start, days[end] != nil else { return nil }
+        let first = day(start)
+        // Never present a truncated period as a complete count.
+        if snapshot["complete"] as? Bool != true && days[first] == nil { return nil }
+        return days.reduce(0) { ($1.key >= first && $1.key <= end) ? $0 + $1.value : $0 }
     }
     private func streak(_ days: [String: Int], longest: Bool) -> Int {
         let local = Calendar.current
         let today = local.startOfDay(for: Date())
         if longest {
-            let dates = days.filter { $0.value > 0 }.keys.compactMap(DateFormatter.isoDay).sorted()
+            if let cachedLongest { return cachedLongest }
+            let dates = days.filter { $0.value > 0 }.keys.compactMap(formatter.date(from:)).sorted()
             var best = 0, run = 0
             var previous: Date?
             for date in dates {
@@ -193,6 +230,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                 best = max(best, run)
                 previous = date
             }
+            cachedLongest = best
             return best
         }
         var date = today
@@ -206,42 +244,46 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func render(_ key: GitHubKey) -> Data? {
+        style = KeyStyle(key.settings)
         guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        bitmap.setFillColor(NSColor(calibratedRed: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor)
+        bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let tint = NSColor(calibratedRed: 0.38, green: 0.82, blue: 0.52, alpha: 1)
+        let tint = style.accent ?? NSColor(calibratedRed: 0.38, green: 0.82, blue: 0.52, alpha: 1)
         let state = snapshot["status"] as? String ?? "loading"
-        label(bitmap, state == "offline" ? "OFFLINE" : state == "partial" ? "PARTIAL" : "GITHUB",
+        style.label(bitmap, state == "offline" ? "OFFLINE" : state == "partial" ? "PARTIAL" : "GITHUB",
               y: 106, size: 11, color: tint)
         if state == "needsAuth" || state == "loading" || state == "error" {
-            label(bitmap, state == "needsAuth" ? "CONNECT" : state == "loading" ? "LOADING" : "ERROR",
+            style.label(bitmap, state == "needsAuth" ? "CONNECT" : state == "loading" ? "LOADING" : "ERROR",
                   y: 54, size: 19, color: .white)
-            label(bitmap, state == "needsAuth" ? "OPEN SETTINGS" : state.uppercased(), y: 9, size: 9, color: tint)
+            style.label(bitmap, state == "needsAuth" ? "OPEN SETTINGS" : state.uppercased(), y: 9, size: 9, color: tint)
         } else {
-            let values = days()
+            let values = cachedDays
             if key.action == "graph" {
                 let local = Calendar.current
                 let now = local.startOfDay(for: Date())
-                for offset in 0..<56 {
-                    let date = local.date(byAdding: .day, value: offset - 55, to: now)!
-                    let value = values[day(date), default: 0]
+                let requested = key.settings["weeks"] as? Int ?? 8
+                let weeks = [4, 8, 12].contains(requested) ? requested : 8
+                let step = 104 / weeks
+                for offset in 0..<(weeks * 7) {
+                    let date = local.date(byAdding: .day, value: offset - weeks * 7 + 1, to: now)!
+                    guard let value = values[day(date)] else { continue }
                     let column = offset / 7, row = offset % 7
                     let color = value == 0 ? NSColor(white: 0.18, alpha: 1)
                         : tint.withAlphaComponent(min(1, 0.38 + CGFloat(value) / 15))
                     bitmap.setFillColor(color.cgColor)
-                    bitmap.fill(CGRect(x: 12 + column * 13, y: 19 + row * 11, width: 9, height: 8))
+                    bitmap.fill(CGRect(x: 12 + column * step, y: 87 - row * 11, width: step - 2, height: 8))
                 }
-                label(bitmap, "8 WEEKS", y: 9, size: 9, color: tint)
+                style.label(bitmap, "\(weeks) WEEKS", y: 9, size: 9, color: tint)
             } else if key.action == "streak" {
-                let longest = key.index % 2 == 1
+                let longest = (key.settings["longest"] as? Bool == true) != (key.index % 2 == 1)
                 let available = longest ? snapshot["complete"] as? Bool == true : values[day(Date())] != nil
-                label(bitmap, available ? "\(streak(values, longest: longest))" : "—", y: 54, size: 32, color: .white)
-                label(bitmap, longest ? "LONGEST DAYS" : "CURRENT DAYS", y: 9, size: 9, color: tint)
+                style.label(bitmap, available ? "\(streak(values, longest: longest))" : "—", y: 54, size: 32, color: .white)
+                style.label(bitmap, longest ? "LONGEST DAYS" : "CURRENT DAYS", y: 9, size: 9, color: tint)
             } else if key.action == "overview" {
                 for (index, period) in ["today", "week", "year"].enumerated() {
-                    label(bitmap, "\(period.uppercased())  \(count(period, days: values).map(String.init) ?? "—")",
+                    style.label(bitmap, "\(period.uppercased())  \(count(period, days: values).map(String.init) ?? "—")",
                           y: CGFloat(78 - index * 26), size: 13, color: .white)
                 }
             } else {
@@ -249,14 +291,14 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                 let initial = periods.firstIndex(of: configured) ?? 4
                 let period = periods[(initial + key.index) % periods.count]
                 let value = count(period, days: values)
-                label(bitmap, value.map(String.init) ?? "—", y: 54, size: 28, color: .white)
-                label(bitmap, period == "lifetime" && value == nil ? "LIFETIME PARTIAL" : period.uppercased(),
+                style.label(bitmap, value.map(String.init) ?? "—", y: 54, size: 28, color: .white)
+                style.label(bitmap, period == "lifetime" && value == nil ? "LIFETIME PARTIAL" : period.uppercased(),
                       y: 9, size: 9, color: tint)
             }
         }
         if key.action != "graph" && state != "needsAuth" && state != "loading" && state != "error" {
             bitmap.setStrokeColor(NSColor(white: 0.18, alpha: 1).cgColor)
-            bitmap.setLineWidth(3)
+            bitmap.setLineWidth(style.stroke)
             bitmap.strokeEllipse(in: CGRect(x: 24, y: 25, width: 78, height: 78))
             bitmap.setStrokeColor(tint.cgColor)
             bitmap.setLineCap(.round)
@@ -267,25 +309,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let image = bitmap.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
-    private func label(_ context: CGContext, _ value: String, y: CGFloat, size: CGFloat, color: NSColor) {
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color
-        ]
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: value, attributes: attributes))
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        context.textPosition = CGPoint(x: (126 - width) / 2, y: y)
-        CTLineDraw(line, context)
-    }
-}
 
-private extension DateFormatter {
-    static func isoDay(_ value: String) -> Date? {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar.current
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: value)
-    }
 }
 
 let arguments = ProcessInfo.processInfo.arguments
@@ -293,7 +317,7 @@ func argument(_ name: String) -> String? {
     guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
     return arguments[index + 1]
 }
-guard let port = argument("-port"), let uuid = argument("-pluginUUID"),
+guard let port = argument("-port"), let number = UInt16(port), number > 0, let uuid = argument("-pluginUUID"),
       let event = argument("-registerEvent") else { exit(2) }
 let plugin = GitHubPlugin(port: port, uuid: uuid, registerEvent: event)
 RunLoop.main.run()

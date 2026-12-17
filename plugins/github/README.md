@@ -1,6 +1,6 @@
 # GitHub Contributions for FIFINE Control Deck
 
-GitHub Contributions uses the official GraphQL API to display a contribution count, an eight-week graph, current or longest streak, and a three-period overview. Its live key images use a black background and green accents. A single helper fetches and caches the data for all active keys.
+GitHub Contributions uses the official GraphQL API to display a contribution count, a selectable 4/8/12-week graph, current or longest streak, and a three-period overview. Its live key images use a black background and green accents. A single helper fetches and caches the data for all active keys.
 
 ## Install and connect
 
@@ -10,14 +10,14 @@ In a GitHub action's Property Inspector, click **Connect GitHub**. A local macOS
 
 ## Actions
 
-- **Contribution Count:** today, current week, month, year, last 365 days, or lifetime. Press to cycle periods.
-- **Contribution Graph:** the last eight weeks of daily counts.
+- **Contribution Count:** today, yesterday, current week, month, year, last 7/30/365 days, or lifetime. Press to cycle periods.
+- **Contribution Graph:** 4, 8 or 12 weeks of daily counts.
 - **Contribution Streak:** current or longest consecutive contribution days. Press to toggle.
 - **GitHub Overview:** today's, this week's, and this year's counts.
 
-The helper reads the authenticated account's creation year and fetches one GraphQL calendar per calendar year. It caches historical years and refreshes the current year every ten minutes. A lifetime number appears only when every year has loaded; partial history is labelled `PARTIAL` and lifetime shows a dash. Cached days remain available offline with an `OFFLINE` label. The cache contains contribution counts, not the token. Contributions include more than commits, so the count is never labelled “commits.”
+The helper reads the authenticated account's creation year and fetches one GraphQL calendar per calendar year. It caches historical years and refreshes the current year every ten minutes. A lifetime number appears only when every year has loaded; partial history is labelled `PARTIAL` and lifetime shows a dash. Cached days are only available offline when a random ID saved with this token in Keychain matches the cache. Reconnect older credentials once to enable this protection. HTTP 401/403 does not show prior data; rate limits and incomplete years cannot produce a complete lifetime total. The cache contains contribution counts, not the token. Contributions include more than commits, so the count is never labelled “commits.”
 
-The first version supports one authenticated account and a fixed eight-week graph. More metrics and account switching remain in the development plan. A changed ad-hoc helper signature may trigger a macOS Keychain prompt after an update; this still needs verification on the user's machine.
+Use **Disconnect** and confirm in the native prompt to delete the plugin’s Keychain item and cache. This does not revoke the token on GitHub. Only one authenticated account is active at a time. A changed ad-hoc helper signature may trigger a macOS Keychain prompt after an update; this still needs verification on the user's machine.
 
 ## Verification
 

@@ -20,27 +20,32 @@ struct ContributionCache: Codable {
     let login: String
     let createdAt: String
     var years: [String: YearCache]
+    var scope: String?
 }
 
 enum GitHubFailure: Error {
-    case network, invalidResponse, api(String)
+    case network, invalidResponse, authorization, rateLimited, api(String)
 }
 
 final class GitHubClient {
     private let token: String
+    private let scope: String?
+    static var defaultCache: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/FIFINEPluginSuite/github-contributions.json")
+    }
     private let endpoint: URL
     private let session: URLSession
     private let cacheURL: URL
 
-    init(token: String, endpoint: URL = githubEndpoint, session: URLSession = .shared, cacheURL: URL? = nil) {
+    init(token: String, endpoint: URL = githubEndpoint, session: URLSession = .shared, cacheURL: URL? = nil, scope: String? = nil) {
+        self.scope = scope
         self.token = token
         self.endpoint = endpoint
         self.session = session
         if let cacheURL { self.cacheURL = cacheURL; return }
-        let support = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/FIFINEPluginSuite", isDirectory: true)
-        try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        self.cacheURL = support.appendingPathComponent("github-contributions.json")
+        self.cacheURL = Self.defaultCache
+        try? FileManager.default.createDirectory(at: self.cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
     }
 
     private func query(_ text: String, variables: [String: String] = [:]) throws -> [String: Any] {
@@ -62,12 +67,19 @@ final class GitHubClient {
         }.resume()
         guard semaphore.wait(timeout: .now() + 22) == .success,
               let http = response as? HTTPURLResponse, let data = responseData else { throw GitHubFailure.network }
+        if http.statusCode == 401 { throw GitHubFailure.authorization }
+        if http.statusCode == 429 || (http.statusCode == 403 && http.value(forHTTPHeaderField: "X-RateLimit-Remaining") == "0") {
+            throw GitHubFailure.rateLimited
+        }
+        if http.statusCode == 403 { throw GitHubFailure.authorization }
+        if http.statusCode >= 500 { throw GitHubFailure.network }
         guard http.statusCode == 200,
               let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw GitHubFailure.api("HTTP error")
         }
         if let errors = object["errors"] as? [[String: Any]], !errors.isEmpty {
-            throw GitHubFailure.api(errors.compactMap { $0["message"] as? String }.joined(separator: "; "))
+            if errors.contains(where: { $0["type"] as? String == "RATE_LIMITED" }) { throw GitHubFailure.rateLimited }
+            throw GitHubFailure.api("GraphQL request failed")
         }
         guard let result = object["data"] as? [String: Any] else { throw GitHubFailure.invalidResponse }
         return result
@@ -76,7 +88,7 @@ final class GitHubClient {
     private func loadCache(login: String) -> ContributionCache? {
         guard let data = try? Data(contentsOf: cacheURL),
               let cache = try? JSONDecoder().decode(ContributionCache.self, from: data),
-              cache.login == login else { return nil }
+              cache.scope == scope, cache.login == login else { return nil }
         return cache
     }
 
@@ -114,17 +126,20 @@ final class GitHubClient {
                   let created = viewer["createdAt"] as? String,
                   let firstYear = Int(created.prefix(4)) else { throw GitHubFailure.invalidResponse }
             let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
-            var cache = loadCache(login: login) ?? ContributionCache(login: login, createdAt: created, years: [:])
+            guard (2007...currentYear).contains(firstYear) else { throw GitHubFailure.invalidResponse }
+            var cache = loadCache(login: login) ?? ContributionCache(login: login, createdAt: created, years: [:], scope: scope)
             var statusError: String?
-            for year in firstYear...currentYear {
+            for year in (firstYear...currentYear).reversed() {
                 let key = String(year)
                 let stale = cache.years[key].map { Date().timeIntervalSince($0.updatedAt) > (year == currentYear ? 600 : 2_592_000) } ?? true
                 if stale {
                     do { cache.years[key] = try fetchYear(year); save(cache) }
-                    catch { statusError = "Some contribution years could not be loaded" }
+                    catch GitHubFailure.authorization { throw GitHubFailure.authorization }
+                    catch GitHubFailure.rateLimited { statusError = "GitHub rate limited"; break }
+                    catch { statusError = "Some contribution years could not be loaded"; break }
                 }
             }
-            let complete = (firstYear...currentYear).allSatisfy { cache.years[String($0)] != nil }
+            let complete = statusError == nil && (firstYear...currentYear).allSatisfy { cache.years[String($0)] != nil }
             let days = cache.years.values.flatMap(\.days).sorted { $0.date < $1.date }
             return [
                 "status": complete ? "ready" : "partial",
@@ -132,18 +147,23 @@ final class GitHubClient {
                 "complete": complete,
                 "lifetimeTotal": complete ? cache.years.values.reduce(0) { $0 + $1.total } as Any : NSNull(),
                 "days": days.map { ["date": $0.date, "count": $0.count] },
-                "updatedAt": ISO8601DateFormatter().string(from: Date()),
+                "updatedAt": cache.years[String(currentYear)].map { ISO8601DateFormatter().string(from: $0.updatedAt) } ?? "",
                 "error": statusError ?? ""
             ]
-        } catch {
-            if let data = try? Data(contentsOf: cacheURL),
-               let cache = try? JSONDecoder().decode(ContributionCache.self, from: data) {
+        } catch GitHubFailure.authorization {
+            return ["status": "needsAuth", "error": "GitHub rejected access. Reconnect in settings."]
+        } catch GitHubFailure.rateLimited {
+            return ["status": "error", "error": "GitHub rate limited; retry later"]
+        } catch GitHubFailure.network {
+            if let scope, let data = try? Data(contentsOf: cacheURL),
+               let cache = try? JSONDecoder().decode(ContributionCache.self, from: data), cache.scope == scope {
                 let days = cache.years.values.flatMap(\.days).sorted { $0.date < $1.date }
                 return ["status": "offline", "login": cache.login, "complete": false,
                         "lifetimeTotal": NSNull(), "days": days.map { ["date": $0.date, "count": $0.count] },
                         "error": "GitHub unavailable; showing cached days"]
             }
-            return ["status": "error", "error": "GitHub unavailable or token invalid"]
+            return ["status": "error", "error": "GitHub unavailable"]
+        } catch { return ["status": "error", "error": "Invalid GitHub response"]
         }
     }
 }

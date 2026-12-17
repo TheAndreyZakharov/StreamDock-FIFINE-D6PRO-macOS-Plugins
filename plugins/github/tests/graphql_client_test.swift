@@ -2,6 +2,7 @@ import Foundation
 
 final class MockProtocol: URLProtocol {
     static var calendarCalls = 0
+    static var code = 200
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func stopLoading() {}
@@ -35,7 +36,7 @@ final class MockProtocol: URLProtocol {
             ]]]]]
         }
         let data = try! JSONSerialization.data(withJSONObject: object)
-        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200,
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: Self.code,
             httpVersion: "HTTP/1.1", headerFields: [:])!, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: data)
         client?.urlProtocolDidFinishLoading(self)
@@ -49,7 +50,7 @@ final class MockProtocol: URLProtocol {
         let session = URLSession(configuration: config)
         let cache = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("fifine-github-test-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: cache) }
-        let client = GitHubClient(token: "test-token", session: session, cacheURL: cache)
+        let client = GitHubClient(token: "test-token", session: session, cacheURL: cache, scope: "first")
         let result = client.snapshot()
         precondition(result["status"] as? String == "ready")
         precondition(result["lifetimeTotal"] as? Int == 5)
@@ -58,6 +59,16 @@ final class MockProtocol: URLProtocol {
         let again = client.snapshot()
         precondition(again["lifetimeTotal"] as? Int == 5)
         precondition(MockProtocol.calendarCalls == 2)
-        print("github GraphQL client: ok")
+        MockProtocol.code = 503
+        precondition(client.snapshot()["status"] as? String == "offline")
+        let second = GitHubClient(token: "test-token", session: session, cacheURL: cache, scope: "second")
+        precondition(second.snapshot()["days"] == nil)
+        for code in [401, 403, 429] {
+            MockProtocol.code = code
+            let denied = client.snapshot()
+            precondition(denied["days"] == nil)
+            precondition(denied["status"] as? String == (code == 429 ? "error" : "needsAuth"))
+        }
+        print("github GraphQL: cache isolation, auth, throttling and lifetime OK")
     }
 }

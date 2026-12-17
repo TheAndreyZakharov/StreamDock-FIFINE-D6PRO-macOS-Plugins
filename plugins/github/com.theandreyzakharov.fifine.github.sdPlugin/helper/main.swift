@@ -5,29 +5,55 @@ import Security
 private let service = "com.theandreyzakharov.fifine.github.token"
 private let account = "primary"
 
-func readToken() -> String? {
+func readToken() -> (value: String, scope: String?)? {
     var result: CFTypeRef?
     let status = SecItemCopyMatching([
         kSecClass: kSecClassGenericPassword,
         kSecAttrService: service,
         kSecAttrAccount: account,
-        kSecReturnData: true,
+        kSecReturnData: true, kSecReturnAttributes: true,
         kSecMatchLimit: kSecMatchLimitOne
     ] as CFDictionary, &result)
-    guard status == errSecSuccess, let data = result as? Data else { return nil }
-    return String(data: data, encoding: .utf8)
+    guard status == errSecSuccess, let item = result as? [String: Any],
+          let data = item[kSecValueData as String] as? Data,
+          let token = String(data: data, encoding: .utf8) else { return nil }
+    let scope = (item[kSecAttrGeneric as String] as? Data).flatMap { String(data: $0, encoding: .utf8) }
+    return (token, scope)
 }
 
 func saveToken(_ token: String) -> Bool {
     let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: service, kSecAttrAccount as String: account]
     let data = Data(token.utf8)
-    let update = SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
+    // Rotate an independent cache ID atomically with the token; never store a token fingerprint on disk.
+    let scope = Data(UUID().uuidString.utf8)
+    let update = SecItemUpdate(query as CFDictionary, [kSecValueData: data, kSecAttrGeneric: scope] as CFDictionary)
     if update == errSecSuccess { return true }
     guard update == errSecItemNotFound else { return false }
     var add = query
     add[kSecValueData as String] = data
+    add[kSecAttrGeneric as String] = scope
     return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+}
+
+func disconnect() {
+    NSApplication.shared.setActivationPolicy(.accessory)
+    NSApplication.shared.activate(ignoringOtherApps: true)
+    let prompt = NSAlert()
+    prompt.messageText = "Disconnect GitHub Contributions?"
+    prompt.informativeText = "Delete this plugin’s token from macOS Keychain and remove its local contribution cache. This does not revoke the token on GitHub."
+    prompt.addButton(withTitle: "Cancel")
+    prompt.addButton(withTitle: "Disconnect")
+    guard prompt.runModal() == .alertSecondButtonReturn else { print("{\"status\":\"cancelled\"}"); return }
+    let status = SecItemDelete([kSecClass: kSecClassGenericPassword, kSecAttrService: service,
+                                kSecAttrAccount: account] as CFDictionary)
+    guard status == errSecSuccess || status == errSecItemNotFound else { print("{\"status\":\"keychainError\"}"); return }
+    let cache = GitHubClient.defaultCache
+    if FileManager.default.fileExists(atPath: cache.path) {
+        do { try FileManager.default.removeItem(at: cache) }
+        catch { print("{\"status\":\"cacheError\"}"); return }
+    }
+    print("{\"status\":\"needsAuth\"}")
 }
 
 func setup() {
@@ -68,10 +94,11 @@ func testKeychain() {
 
 let args = ProcessInfo.processInfo.arguments
 if args.contains("--setup") { setup() }
+else if args.contains("--disconnect") { disconnect() }
 else if args.contains("--keychain-test") { testKeychain() }
 else if args.contains("--snapshot") {
-    if let token = readToken(), !token.isEmpty {
-        let snapshot = GitHubClient(token: token).snapshot()
+    if let token = readToken(), !token.value.isEmpty {
+        let snapshot = GitHubClient(token: token.value, scope: token.scope).snapshot()
         if let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.sortedKeys]),
            let value = String(data: data, encoding: .utf8) { print(value) }
     } else { print("{\"status\":\"needsAuth\"}") }
