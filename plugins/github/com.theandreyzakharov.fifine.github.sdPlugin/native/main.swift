@@ -10,6 +10,7 @@ struct GitHubKey {
     var action: String
     var settings: [String: Any]
     var index = 0
+    var commits: Bool { action == "graph" && settings["source"] as? String == "commits" }
 }
 
 final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
@@ -24,6 +25,8 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     private var contexts: [String: GitHubKey] = [:]
     private var snapshot: [String: Any] = [:]
     private var refreshing = false
+    private var fetchingCommits = false
+    private var wantsCommits: Bool { contexts.values.contains { $0.commits } }
     private var pending: String?
     private var cachedDays: [String: Int] = [:]
     private var cachedLongest: Int?
@@ -93,15 +96,18 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         switch event {
         case "willAppear":
             guard actions.contains(action) else { return }
-            if contexts.isEmpty { refresh() }
+            let first = contexts.isEmpty
             contexts[context] = GitHubKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
             draw(context)
+            if first || (contexts[context]?.commits == true && snapshot["commitDays"] == nil) { refresh() }
         case "willDisappear": contexts.removeValue(forKey: context)
         case "didReceiveSettings":
             guard var key = contexts[context] else { return }
+            let old = key.commits
             key.settings = payload["settings"] as? [String: Any] ?? [:]
             contexts[context] = key
             draw(context)
+            if !old && key.commits { refresh() }
         case "keyUp":
             guard var key = contexts[context] else { return }
             if key.action == "count" || key.action == "streak" {
@@ -112,8 +118,10 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         case "sendToPlugin":
             guard var key = contexts[context] else { return }
             if let settings = payload["settings"] as? [String: Any] {
+                let old = key.commits
                 key.settings.merge(settings) { _, new in new }
                 contexts[context] = key
+                if !old && key.commits { refresh() }
                 send(["event": "setSettings", "context": context, "payload": key.settings])
                 draw(context)
             }
@@ -125,11 +133,11 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         }
     }
 
-    private func runHelper(_ argument: String) -> [String: Any]? {
+    private func runHelper(_ argument: String, commits:Bool = false) -> [String: Any]? {
         guard DeckRuntime.isolated == nil else { return nil }
         let process = Process()
         process.executableURL = helper
-        process.arguments = [argument]
+        process.arguments = [argument] + (commits ? ["--commits"] : [])
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
@@ -144,17 +152,21 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func refresh(argument: String = "--snapshot") {
         guard !refreshing else {
-            if argument != "--snapshot" { pending = argument }
+            if argument != "--snapshot" || (wantsCommits && !fetchingCommits && pending == nil) {
+                pending = argument
+            }
             return
         }
         refreshing = true
+        let includeCommits = wantsCommits
+        fetchingCommits = includeCommits
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
             let operation = argument == "--snapshot" ? nil : self.runHelper(argument)
             let state = operation?["status"] as? String ?? ""
             let result: [String: Any]? = ["keychainError", "cacheError"].contains(state)
                 ? ["status": "error", "error": "Could not update local GitHub credentials or cache"]
-                : self.runHelper("--snapshot")
+                : self.runHelper("--snapshot", commits:includeCommits)
             DispatchQueue.main.async {
                 self.snapshot = result ?? ["status": "error", "error": "GitHub helper unavailable"]
                 self.cachedDays = self.days()
@@ -172,7 +184,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
               "payload": ["status": snapshot["status"] ?? "loading",
                           "login": snapshot["login"] ?? "",
                           "complete": snapshot["complete"] ?? false,
-                          "error": snapshot["error"] ?? ""]])
+                          "error": (key.commits ? snapshot["commitError"] : nil) ?? snapshot["error"] ?? ""]])
     }
     private func drawAll() { for context in contexts.keys { draw(context) } }
     private func draw(_ context: String) {
@@ -246,6 +258,20 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let tint = style.accent ?? NSColor(calibratedRed: 0.38, green: 0.82, blue: 0.52, alpha: 1)
         let state = snapshot["status"] as? String ?? "loading"
+        if key.action == "graph" && ["ready","partial","offline"].contains(state) {
+            let requested = key.commits ? 7 : (key.settings["weeks"] as? Int ?? 7)
+            let window = GitWindow(weeks:requested,alignSunday:key.settings["sunday"] as? Bool ?? true)
+            let days = key.commits ? snapshot["commitDays"] as? [String:Int] : cachedDays
+            if let days, !days.isEmpty {
+                return GraphBoard(window:window,values:days,mode:key.settings["layout"] as? String ?? "grid",
+                                  commits:key.commits,status:state,style:style).render(bitmap)
+            }
+            style.label(bitmap, key.commits ? "COMMITS" : "GITHUB",y:106,size:11,color:.white)
+            style.label(bitmap,"N/A",y:34,size:22,color:.white)
+            style.label(bitmap,state == "offline" ? "OFFLINE" : "NO DAILY DATA",y:9,size:10,color:.white)
+            guard let image = bitmap.makeImage() else { return nil }
+            return KeyFace(base:image,family:.github,action:"count",style:style)
+        }
         style.label(bitmap, state == "offline" ? "OFFLINE" : state == "partial" ? "PARTIAL" : "GITHUB",
               y: 106, size: 11, color: tint)
         if state == "needsAuth" || state == "loading" || state == "error" {
@@ -254,23 +280,7 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
             style.label(bitmap, state == "needsAuth" ? "OPEN SETTINGS" : state == "loading" ? "SYNC" : "CHECK SETTINGS", y: 9, size: 9, color: tint)
         } else {
             let values = cachedDays
-            if key.action == "graph" {
-                let local = Calendar.current
-                let now = local.startOfDay(for: Date())
-                let requested = key.settings["weeks"] as? Int ?? 8
-                let weeks = [4, 8, 12].contains(requested) ? requested : 8
-                let step = 104 / weeks
-                for offset in 0..<(weeks * 7) {
-                    let date = local.date(byAdding: .day, value: offset - weeks * 7 + 1, to: now)!
-                    guard let value = values[day(date)] else { continue }
-                    let column = offset / 7, row = offset % 7
-                    let color = value == 0 ? NSColor(white: 0.18, alpha: 1)
-                        : tint.withAlphaComponent(min(1, 0.38 + CGFloat(value) / 15))
-                    bitmap.setFillColor(color.cgColor)
-                    bitmap.fill(CGRect(x: 12 + column * step, y: 67 - row * 8, width: step - 2, height: 6))
-                }
-                style.label(bitmap, "\(weeks) WEEKS", y: 9, size: 9, color: tint)
-            } else if key.action == "streak" {
+            if key.action == "streak" {
                 let longest = (key.settings["longest"] as? Bool == true) != (key.index % 2 == 1)
                 let available = longest ? snapshot["complete"] as? Bool == true : values[day(Date())] != nil
                 style.label(bitmap, available ? "\(streak(values, longest: longest))" : "—", y: 34, size: 32, color: .white)

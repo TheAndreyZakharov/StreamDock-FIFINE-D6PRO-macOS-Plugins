@@ -31,7 +31,8 @@ def stage(folder, name):
     for sub in ['inspector', 'images', 'plugin']:
         if (source / sub).is_dir():
             for path in (source / sub).rglob('*'):
-                if path.is_file() and path.suffix in {'.html', '.js', '.css', '.png', '.svg', '.json'}:
+                if path.is_file() and (path.suffix in {'.html', '.js', '.css', '.png', '.svg', '.json'}
+                                       or path.name == 'Octicons-LICENSE.txt'):
                     target = dest / path.relative_to(source)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(path, target)

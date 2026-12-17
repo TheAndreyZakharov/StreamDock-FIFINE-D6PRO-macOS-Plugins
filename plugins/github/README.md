@@ -1,6 +1,6 @@
 # GitHub Contributions for FIFINE Control Deck
 
-GitHub Contributions uses the official GraphQL API to display a contribution count, a selectable 4/8/12-week graph, current or longest streak, and a three-period overview. Its live key images use a black background and green accents. A single helper fetches and caches the data for all active keys.
+GitHub Contributions uses the official GraphQL API to display a contribution count, a selectable 4/7/8/12-week graph, current or longest streak, and a three-period overview. Its live key images use a black background and green accents. A single helper fetches and caches the data for all active keys.
 
 ## Install and connect
 
@@ -11,7 +11,8 @@ In a GitHub action's Property Inspector, click **Connect GitHub**. A local macOS
 ## Actions
 
 - **Contribution Count:** today, yesterday, current week, month, year, last 7/30/365 days, or lifetime. Press to cycle periods.
-- **Contribution Graph:** 4, 8 or 12 weeks of daily counts.
+- **Contribution Graph:** defaults to seven columns of seven square cells. Sunday-first shows six previous weeks and the current week through today (future slots are outlined); switch off Sunday alignment for exactly 49 trailing UTC days. **Grid only** outlines today with a moving glow. **Grid + total** overlays the same period's count. **GitHub mark + total** animates a halo around the static, monochrome [Octicons mark](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg) ([MIT notice](com.theandreyzakharov.fifine.github.sdPlugin/images/Octicons-LICENSE.txt)). Missing days show a partial indicator and suppress the total instead of fabricating zeros. Saved 4/8/12-week choices remain available for all contributions.
+- **Commits only** on the graph requests 49 independent UTC-day [totalCommitContributions](https://docs.github.com/en/graphql/reference/users#contributionscollection) fields in one GraphQL operation. This is GitHub's visible calendar credit for commits, not the user's local Git history. It never relabels a general contribution count. No disk cache of daily commits: partial, rate-limited or offline results show N/A. All three graph layouts use the same selected source.
 - **Contribution Streak:** current or longest consecutive contribution days. Press to toggle.
 - **GitHub Overview:** today's, this week's, and this year's counts.
 

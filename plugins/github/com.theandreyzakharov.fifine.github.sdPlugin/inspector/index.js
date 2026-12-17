@@ -26,7 +26,11 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
       const message = JSON.parse(data);
       if (message.event === 'didReceiveSettings') {
         settings = message.payload?.settings || {};
-        document.getElementById('weeks').value=settings.weeks||8;
+        document.getElementById('layout').value=settings.layout||'grid';
+        document.getElementById('source').value=settings.source||'all';
+        document.getElementById('sunday').checked=settings.sunday!==false;
+        document.getElementById('weeks').disabled=settings.source==='commits';
+        document.getElementById('weeks').value=settings.source==='commits'?7:settings.weeks||7;
         document.getElementById('longest').checked=!!settings.longest;
         period.value = settings.period || 'last365';
       }
@@ -38,6 +42,14 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
     } catch (error) {console.error('GitHub inspector error', error);}
   });
 }
+document.getElementById('layout').onchange=e=>send({settings:{layout:e.target.value}});
+document.getElementById('sunday').onchange=e=>send({settings:{sunday:e.target.checked}});
+document.getElementById('source').onchange=e=>{
+  const commits=e.target.value==='commits';
+  document.getElementById('weeks').disabled=commits;
+  document.getElementById('weeks').value=commits?7:settings.weeks||7;
+  send({settings:{source:e.target.value}});
+};
 document.getElementById('weeks').onchange=e=>send({settings:{weeks:Number(e.target.value)}});
 document.getElementById('longest').onchange=e=>send({settings:{longest:e.target.checked}});
 document.getElementById('disconnect').onclick=()=>send({disconnect:true});

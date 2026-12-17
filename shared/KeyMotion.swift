@@ -18,6 +18,7 @@ struct KeyFace {
     var compact = false
     var paused = false
     var equipment: EquipmentGlyph?
+    var liveCell: CGRect?
 
     func png(_ seconds: Double) -> Data? {
         guard let c = CGContext(data:nil, width:126, height:126, bitsPerComponent:8, bytesPerRow:0,
@@ -72,6 +73,11 @@ struct KeyFace {
             shape(points,ink)
         }
         c.setLineCap(.round); c.setLineJoin(.round)
+        if let cell = liveCell {
+            let edge = tint(0x65EE90).withAlphaComponent(0.5 + 0.5*pulse)
+            rect(cell.minX,cell.minY,cell.width,cell.height,2,edge,1.6)
+            return
+        }
         c.translateBy(x:63,y:82)
         if compact {
             c.translateBy(x:0,y:7)
@@ -293,7 +299,13 @@ struct KeyFace {
             }
         case .github:
             let a=tint(0x65EE90), b=color(0xB4F484)
-            if action == "streak" {
+            if action == "logo" {
+                arc(0,3,33,0,2 * .pi,a.withAlphaComponent(0.22),2)
+                for offset: CGFloat in [0,.pi] {
+                    arc(0,3,33,t+offset,t+offset+1.25,a,2.5)
+                    dot(33*cos(t+offset),3+33*sin(t+offset),2.3,b)
+                }
+            } else if action == "streak" {
                 c.move(to:p(0,17+3*sin(t)))
                 c.addCurve(to:p(-12,-2),control1:p(2,10),control2:p(-14,4))
                 c.addCurve(to:p(12,-3),control1:p(-15,-21),control2:p(14,-20))

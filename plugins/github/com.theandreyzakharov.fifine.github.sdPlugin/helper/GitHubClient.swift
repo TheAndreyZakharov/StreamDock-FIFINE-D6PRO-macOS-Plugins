@@ -99,7 +99,7 @@ final class GitHubClient {
 
     private func fetchYear(_ year: Int) throws -> YearCache {
         let from = String(format: "%04d-01-01T00:00:00Z", year)
-        let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
+        let currentYear = GitWindow.calendar.component(.year, from: Date())
         let to = year == currentYear ? ISO8601DateFormatter().string(from: Date())
             : String(format: "%04d-12-31T23:59:59Z", year)
         let data = try query(calendarQuery, variables: ["from": from, "to": to])
@@ -118,14 +118,37 @@ final class GitHubClient {
         return YearCache(year: year, total: total, days: days, updatedAt: Date())
     }
 
-    func snapshot() -> [String: Any] {
+    // Separate aliases prevent repo/page limits from silently truncating a day.
+    // Only request these fields while a visible graph explicitly asks for commits.
+    private func commitDays() throws -> [String:Int] {
+        let now = Date()
+        let dates = GitWindow(today:now,alignSunday:false).dates.compactMap { $0 }
+        let end = ISO8601DateFormatter().string(from:now)
+        let fields = dates.enumerated().map { index, date -> String in
+            let to = index == dates.count - 1 ? end : date + "T23:59:59Z"
+            return "d\(index): contributionsCollection(from:\"\(date)T00:00:00Z\", to:\"\(to)\") { totalCommitContributions }"
+        }.joined(separator:"\n")
+        let data = try query("query { viewer { \(fields) } }")
+        guard let viewer = data["viewer"] as? [String:Any] else { throw GitHubFailure.invalidResponse }
+        var result: [String:Int] = [:]
+        for (index,date) in dates.enumerated() {
+            guard let day = viewer["d\(index)"] as? [String:Any],
+                  let count = day["totalCommitContributions"] as? NSNumber,
+                  CFGetTypeID(count) != CFBooleanGetTypeID(), count.doubleValue == Double(count.intValue),
+                  (0...Int(Int32.max)).contains(count.intValue) else { throw GitHubFailure.invalidResponse }
+            result[date] = count.intValue
+        }
+        return result
+    }
+
+    func snapshot(includeCommits:Bool = false) -> [String: Any] {
         do {
             let data = try query(viewerQuery)
             guard let viewer = data["viewer"] as? [String: Any],
                   let login = viewer["login"] as? String,
                   let created = viewer["createdAt"] as? String,
                   let firstYear = Int(created.prefix(4)) else { throw GitHubFailure.invalidResponse }
-            let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
+            let currentYear = GitWindow.calendar.component(.year, from: Date())
             guard (2007...currentYear).contains(firstYear) else { throw GitHubFailure.invalidResponse }
             var cache = loadCache(login: login) ?? ContributionCache(login: login, createdAt: created, years: [:], scope: scope)
             var statusError: String?
@@ -141,7 +164,7 @@ final class GitHubClient {
             }
             let complete = statusError == nil && (firstYear...currentYear).allSatisfy { cache.years[String($0)] != nil }
             let days = cache.years.values.flatMap(\.days).sorted { $0.date < $1.date }
-            return [
+            var snapshot: [String:Any] = [
                 "status": complete ? "ready" : "partial",
                 "login": login,
                 "complete": complete,
@@ -150,6 +173,15 @@ final class GitHubClient {
                 "updatedAt": cache.years[String(currentYear)].map { ISO8601DateFormatter().string(from: $0.updatedAt) } ?? "",
                 "error": statusError ?? ""
             ]
+            if includeCommits {
+                do {
+                    if statusError == "GitHub rate limited" { throw GitHubFailure.rateLimited }
+                    snapshot["commitDays"] = try commitDays()
+                } catch GitHubFailure.authorization { throw GitHubFailure.authorization }
+                catch GitHubFailure.rateLimited { snapshot["commitError"] = "Commit count rate limited" }
+                catch { snapshot["commitError"] = "Daily commit counts unavailable" }
+            }
+            return snapshot
         } catch GitHubFailure.authorization {
             return ["status": "needsAuth", "error": "GitHub rejected access. Reconnect in settings."]
         } catch GitHubFailure.rateLimited {

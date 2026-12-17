@@ -98,7 +98,7 @@ else if args.contains("--disconnect") { disconnect() }
 else if args.contains("--keychain-test") { testKeychain() }
 else if args.contains("--snapshot") {
     if let token = readToken(), !token.value.isEmpty {
-        let snapshot = GitHubClient(token: token.value, scope: token.scope).snapshot()
+        let snapshot = GitHubClient(token: token.value, scope: token.scope).snapshot(includeCommits:args.contains("--commits"))
         if let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.sortedKeys]),
            let value = String(data: data, encoding: .utf8) { print(value) }
     } else { print("{\"status\":\"needsAuth\"}") }

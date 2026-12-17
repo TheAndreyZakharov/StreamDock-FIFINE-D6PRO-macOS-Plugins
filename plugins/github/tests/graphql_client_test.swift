@@ -3,6 +3,8 @@ import Foundation
 final class MockProtocol: URLProtocol {
     static var calendarCalls = 0
     static var code = 200
+    static var missingCommit = false
+    static var commitCalls = 0
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func stopLoading() {}
@@ -21,10 +23,18 @@ final class MockProtocol: URLProtocol {
         }
         let payload = try! JSONSerialization.jsonObject(with: body) as! [String: Any]
         let query = payload["query"] as! String
-        let year = Calendar.current.component(.year, from: Date())
+        let year = GitWindow.calendar.component(.year, from: Date())
         let object: [String: Any]
         if query.contains("createdAt") {
             object = ["data": ["viewer": ["login": "TestUser", "createdAt": "\(year - 1)-04-01T00:00:00Z"]]]
+        } else if query.contains("totalCommitContributions") {
+            Self.commitCalls += 1
+            precondition(query.components(separatedBy:"totalCommitContributions").count == 50)
+            var viewer: [String:Any] = [:]
+            for i in 0..<49 where !(Self.missingCommit && i == 14) {
+                viewer["d\(i)"] = ["totalCommitContributions":i]
+            }
+            object = ["data":["viewer":viewer]]
         } else {
             Self.calendarCalls += 1
             let variables = payload["variables"] as! [String: String]
@@ -59,8 +69,26 @@ final class MockProtocol: URLProtocol {
         let again = client.snapshot()
         precondition(again["lifetimeTotal"] as? Int == 5)
         precondition(MockProtocol.calendarCalls == 2)
+        let thursday = ISO8601DateFormatter().date(from:"2026-01-01T00:15:00Z")!
+        let window = GitWindow(today:thursday)
+        precondition(window.dates.count == 49 && window.todayIndex == 46)
+        precondition(window.dates[0] == "2025-11-16" && window.dates[46] == "2026-01-01")
+        precondition(window.dates[47] == nil && window.dates[48] == nil)
+        let rolling = GitWindow(today:thursday,alignSunday:false)
+        precondition(rolling.dates[0] == "2025-11-14" && rolling.todayIndex == 48)
+        precondition(window.total(["2026-01-01":5]) == nil)
+        precondition(MockProtocol.commitCalls == 0)
+        let mixed = client.snapshot(includeCommits:true)
+        let commits = mixed["commitDays"] as! [String:Int]
+        precondition(commits.count == 49 && commits.values.reduce(0,+) == 1176)
+        precondition(mixed["lifetimeTotal"] as? Int == 5)
+        MockProtocol.missingCommit = true
+        let partial = client.snapshot(includeCommits:true)
+        precondition(partial["commitDays"] == nil && partial["commitError"] != nil)
+        precondition(partial["lifetimeTotal"] as? Int == 5)
         MockProtocol.code = 503
-        precondition(client.snapshot()["status"] as? String == "offline")
+        let offline = client.snapshot(includeCommits:true)
+        precondition(offline["status"] as? String == "offline" && offline["commitDays"] == nil)
         let second = GitHubClient(token: "test-token", session: session, cacheURL: cache, scope: "second")
         precondition(second.snapshot()["days"] == nil)
         for code in [401, 403, 429] {
@@ -69,6 +97,6 @@ final class MockProtocol: URLProtocol {
             precondition(denied["days"] == nil)
             precondition(denied["status"] as? String == (code == 429 ? "error" : "needsAuth"))
         }
-        print("github GraphQL: cache isolation, auth, throttling and lifetime OK")
+        print("github GraphQL: 7×7 calendars, daily commits, cache isolation, auth, throttling and lifetime OK")
     }
 }
