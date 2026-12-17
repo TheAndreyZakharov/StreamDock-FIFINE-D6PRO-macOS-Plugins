@@ -49,6 +49,7 @@ struct CalendarStats {
     let events: [Event]
     let tasks: [Task]
     let completed: [Task]
+    private let eventColors, taskColors: [String: String]
 
     init(snapshot: [String: Any], settings: [String: Any], now: Date, calendar: Calendar) {
         self.calendar = calendar
@@ -57,6 +58,15 @@ struct CalendarStats {
         eventsReady = snapshot["eventsAuthorized"] as? Bool == true && snapshot["eventsState"] as? String == "ready"
         remindersReady = snapshot["remindersAuthorized"] as? Bool == true && snapshot["remindersState"] as? String == "ready"
         completedReady = snapshot["remindersAuthorized"] as? Bool == true && snapshot["completedState"] as? String == "ready"
+        func colors(_ key: String) -> [String: String] {
+            var mapped: [String: String] = [:]
+            for row in snapshot[key] as? [[String: String]] ?? [] {
+                if let id = row["id"], let color = row["color"] { mapped[id] = color }
+            }
+            return mapped
+        }
+        eventColors = colors("eventSources")
+        taskColors = colors("reminderSources")
         let parser = ISO8601DateFormatter()
         func selected(_ source: String, _ key: String) -> Bool {
             (settings[key] as? [String]).map { $0.contains(source) } ?? true
@@ -82,6 +92,29 @@ struct CalendarStats {
         }
         tasks = taskRows("reminders", ready: remindersReady, needsCompletion: false)
         completed = taskRows("completedReminders", ready: completedReady, needsCompletion: true)
+    }
+
+    /// Most represented colors first, with stable tie ordering. Any unusually
+    /// large palette is capped at LCD legibility; the tail gets a neutral segment.
+    func sourceSegments(events items: [Event], tasks reminders: [Task]) -> [(hex: String, count: Int)] {
+        func normalized(_ value: String?) -> String? {
+            guard let value, value.count == 7, value.first == "#", UInt32(value.dropFirst(), radix: 16) != nil else { return nil }
+            return value.lowercased()
+        }
+        var counts: [String: Int] = [:]
+        for event in items {
+            if let value = normalized(eventColors[event.source]) ?? normalized(event.color) { counts[value, default: 0] += 1 }
+        }
+        for task in reminders {
+            if let value = normalized(taskColors[task.source]) { counts[value, default: 0] += 1 }
+        }
+        let unsorted: [(hex: String, count: Int)] = counts.map { entry in (hex: entry.key, count: entry.value) }
+        let ordered = unsorted.sorted { lhs, rhs in
+            if lhs.count != rhs.count { return lhs.count > rhs.count }
+            return lhs.hex < rhs.hex
+        }
+        guard ordered.count > 12 else { return ordered }
+        return Array(ordered.prefix(11)) + [("#686868", ordered.dropFirst(11).reduce(0) { $0 + $1.count })]
     }
 
     var today: DateInterval? { day(0) }

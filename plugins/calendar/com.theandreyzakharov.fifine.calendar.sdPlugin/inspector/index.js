@@ -26,7 +26,12 @@ function sourceList(setting) {
       if (check.checked) next.add(item.id); else next.delete(item.id);
       save(setting, [...next]);
     });
-    row.append(check, document.createTextNode(item.name));
+    row.append(check);
+    if (typeof item.color === 'string' && /^#[0-9a-f]{6}$/i.test(item.color)) {
+      const dot = document.createElement('span'); dot.className = 'source-dot';
+      dot.style.backgroundColor = item.color; dot.setAttribute('aria-hidden','true'); row.append(dot);
+    }
+    row.append(document.createTextNode(item.name));
     element.append(row);
   }
 }

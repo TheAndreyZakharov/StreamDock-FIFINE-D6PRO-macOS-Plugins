@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Calendar Settings</title>
-<style>body{margin:0;padding:18px;background:#080c12;color:#f4f9fb;font:14px system-ui,sans-serif}h2{font-size:17px;margin:0 0 16px}h3{font-size:14px;margin:18px 0 8px}button,select,input[type=date]{border:1px solid #36515e;border-radius:8px;background:#162733;color:#fff;padding:8px;margin:4px 0}button{cursor:pointer}label{display:block;padding:5px 0}label>select{display:block;width:100%}p{color:#a4b7c1;line-height:1.45}input[type=checkbox]{margin-right:7px}[hidden]{display:none!important}</style></head>
+<style>body{margin:0;padding:18px;background:#080c12;color:#f4f9fb;font:14px system-ui,sans-serif}h2{font-size:17px;margin:0 0 16px}h3{font-size:14px;margin:18px 0 8px}button,select,input[type=date]{border:1px solid #36515e;border-radius:8px;background:#162733;color:#fff;padding:8px;margin:4px 0}button{cursor:pointer}label{display:block;padding:5px 0}label>select{display:block;width:100%}p{color:#a4b7c1;line-height:1.45}input[type=checkbox]{margin-right:7px}.source-dot{display:inline-block;width:10px;height:10px;border:1px solid #657180;border-radius:50%;margin-right:7px;vertical-align:baseline}[hidden]{display:none!important}</style></head>
 <body>
 <h2 id="title">Calendar</h2>
 <p id="eventsStatus">Calendar access unknown</p><button id="allowEvents">Allow Calendar Access</button>
@@ -15,7 +15,7 @@
 <label data-modes="next">Next event display<select id="nextDisplay"><option value="both">Time and countdown</option><option value="time">Time only</option><option value="countdown">Countdown only</option></select></label>
 <label data-modes="next">Search ahead<select id="nextDays"><option value="1">1 day</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
 <label data-modes="next"><input type="checkbox" id="privateTitle">Hide event titles</label>
-<label data-modes="next"><input type="checkbox" id="showCalendarColor">Show calendar color</label>
+<label data-modes="today tomorrow next reminders overview"><input type="checkbox" id="showCalendarColor">Use source colors on the key border</label>
 <label data-modes="reminders">Reminder view<select id="reminderMode"><option value="today">Due today</option><option value="tomorrow">Due tomorrow</option><option value="all">All incomplete</option><option value="completed">Completed today</option><option value="overdue">Overdue</option><option value="next">Next deadline</option></select></label>
 <label data-modes="overview">Overview range<select id="overviewMode"><option value="days">Today and tomorrow</option><option value="week">This week</option><option value="weekLeft">Remaining this week</option><option value="nextWeek">Next week</option><option value="deadline">Next deadline</option><option value="custom">Selected date</option></select></label>
 <label data-modes="overview" id="customDateRow">Custom date <input type="date" id="customDate"></label>

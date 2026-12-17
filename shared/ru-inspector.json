@@ -447,6 +447,7 @@
   "Use all reminder lists": "Использовать все списки",
   "Use coordinates": "Использовать координаты",
   "Use original title if empty": "Пусто — исходный заголовок",
+  "Use source colors on the key border": "Обводить клавишу цветами источников",
   "Use the same Canvas ID on every tile of one page. Use a different ID for another page.": "Укажите один идентификатор холста для всех плиток страницы и другой для другой страницы.",
   "User CPU": "Загрузка CPU приложениями",
   "Uses your existing Codex CLI sign-in. No API key or model request is needed.": "Используется текущий вход в Codex CLI. Ключ API и запрос к модели не нужны.",

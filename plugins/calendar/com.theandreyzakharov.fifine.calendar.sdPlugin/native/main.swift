@@ -208,6 +208,42 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         motion.show(face, on: context)
     }
 
+    private func drawSourceBorder(_ bitmap: CGContext, _ segments: [(hex: String, count: Int)]) {
+        guard !segments.isEmpty else { return }
+        let outline = CGPath(roundedRect: CGRect(x: 5, y: 5, width: 116, height: 116),
+                             cornerWidth: 12, cornerHeight: 12, transform: nil)
+        let ring = outline.copy(strokingWithWidth: 3.5, lineCap: .round, lineJoin: .round, miterLimit: 2)
+        bitmap.saveGState()
+        defer { bitmap.restoreGState() }
+        bitmap.addPath(ring)
+        bitmap.clip()
+        let total = Double(segments.reduce(0) { $0 + $1.count })
+        var angle = Double.pi / 2
+        for segment in segments {
+            guard let rgb = UInt32(segment.hex.dropFirst(), radix: 16) else { continue }
+            let color = NSColor(srgbRed: CGFloat((rgb >> 16) & 255) / 255,
+                                green: CGFloat((rgb >> 8) & 255) / 255, blue: CGFloat(rgb & 255) / 255, alpha: 1)
+            bitmap.setFillColor(color.cgColor)
+            if segments.count == 1 {
+                bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
+                return
+            }
+            let share = 0.55 * Double(segment.count) / total + 0.45 / Double(segments.count)
+            let next = angle - 2 * Double.pi * share
+            let wedge = CGMutablePath()
+            wedge.move(to: CGPoint(x: 63, y: 63))
+            let steps = max(2, Int(ceil(share * 144)))
+            for step in 0...steps {
+                let t = angle + (next - angle) * Double(step) / Double(steps)
+                wedge.addLine(to: CGPoint(x: 63 + 100 * cos(t), y: 63 + 100 * sin(t)))
+            }
+            wedge.closeSubpath()
+            bitmap.addPath(wedge)
+            bitmap.fillPath()
+            angle = next
+        }
+    }
+
     private func render(_ key: CalendarKey) -> KeyFace? {
         style = KeyStyle(key.settings)
         guard let bitmap = CGContext(data: nil, width: 126, height: 126, bitsPerComponent: 8,
@@ -218,6 +254,8 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         let accent = style.accent ?? NSColor(srgbRed: 1, green: 0.48, blue: 0.44, alpha: 1)
         let now = Date()
         let model = CalendarStats(snapshot: snapshot, settings: key.settings, now: now, calendar: .current)
+        var borderEvents: [CalendarStats.Event] = []
+        var borderTasks: [CalendarStats.Task] = []
         let content = key.settings["content"] as? String ?? "both"
         let useEvents = content != "tasks"
         let useTasks = content != "events"
@@ -278,9 +316,13 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 let daily = dailyCounts(model.today, eventMode: todayMode, pastDue: overdue)
                 let eventOnly = useEvents && (todayMode == "current" || todayMode == "elapsed")
                 let pair = eventOnly ? (daily.0, nil) : daily
+                if useEvents { borderEvents = model.events(in: model.today, mode: todayMode, includeOngoing: todayOngoing) }
+                if useTasks && !eventOnly { borderTasks = model.tasks(in: model.today, overdue: overdue) }
                 if pair.0 == nil && pair.1 == nil { unavailable(useEvents, useTasks && !eventOnly); break }
                 let display = key.settings["todayDisplay"] as? String ?? "count"
                 if !eventOnly && display == "progress" && useTasks && model.remindersReady && model.completedReady {
+                    borderEvents = []
+                    borderTasks = model.tasks(in: model.today) + model.completed
                     let done = model.completedToday
                     let total = done + model.tasks(in: model.today).count
                     label("\(done)/\(total)", 39, 25)
@@ -306,6 +348,8 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 let first = useEvents ? model.firstMeeting(in: model.tomorrow) : nil
                 let firstOn = key.settings["showFirstTime"] as? Bool != false
                 let titleOn = key.settings["showFirstTitle"] as? Bool == true
+                if useEvents { borderEvents = model.events(in: model.tomorrow) }
+                if useTasks && display != "schedule" { borderTasks = model.tasks(in: model.tomorrow) }
                 if display == "schedule", model.eventsReady, useEvents {
                     label(first.map { daysLabel($0.start) } ?? "—", 60, 20)
                     if titleOn, let first { label(String(first.title.prefix(18)), 42, 9) }
@@ -328,13 +372,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
                 let event = result.event
                 let instant = result.ongoing ? event.end : event.start
-                if key.settings["showCalendarColor"] as? Bool != false,
-                   let value = event.color, value.count == 7, value.first == "#", let rgb = UInt32(value.dropFirst(), radix: 16) {
-                    bitmap.setFillColor(NSColor(srgbRed: CGFloat((rgb >> 16) & 255) / 255,
-                                                green: CGFloat((rgb >> 8) & 255) / 255,
-                                                blue: CGFloat(rgb & 255) / 255, alpha: 1).cgColor)
-                    bitmap.fill(CGRect(x: 13, y: 101, width: 7, height: 7))
-                }
+                borderEvents = [event]
                 let minutes = Int(ceil(max(0, instant.timeIntervalSince(now)) / 60))
                 let mode = key.settings["nextDisplay"] as? String ?? "both"
                 if event.allDay {
@@ -351,7 +389,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             case "reminders":
                 let mode = key.settings["reminderMode"] as? String ?? "today"
                 if mode == "completed" {
-                    if model.completedReady { count(model.completedToday); footer("COMPLETED TODAY") }
+                    if model.completedReady { borderTasks = model.completed; count(model.completedToday); footer("COMPLETED TODAY") }
                     else if snapshot["completedState"] as? String == "timeout" { label("TIMED OUT", 37, 15); footer("PRESS TO RETRY") }
                     else if snapshot["remindersAuthorized"] as? Bool == true { label("UNAVAILABLE", 37, 13); footer("PRESS TO RETRY") }
                     else { unavailable(false, true) }
@@ -359,15 +397,16 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
                 guard model.remindersReady else { unavailable(false, true); break }
                 switch mode {
-                case "tomorrow": count(model.tasks(in: model.tomorrow).count); footer("DUE TOMORROW")
-                case "all": count(model.tasks.count); footer("\(model.undated) WITHOUT DATE")
-                case "overdue": count(model.overdue.count); footer("OVERDUE")
+                case "tomorrow": borderTasks = model.tasks(in: model.tomorrow); count(borderTasks.count); footer("DUE TOMORROW")
+                case "all": borderTasks = model.tasks; count(borderTasks.count); footer("\(model.undated) WITHOUT DATE")
+                case "overdue": borderTasks = model.overdue; count(borderTasks.count); footer("OVERDUE")
                 case "next":
-                    if let due = model.nextTask?.due {
-                        label(model.nextTask?.dueAllDay == true ? "ALL DAY" : daysLabel(due, date: true), 42, 16)
+                    if let task = model.nextTask, let due = task.due {
+                        borderTasks = [task]
+                        label(task.dueAllDay ? "ALL DAY" : daysLabel(due, date: true), 42, 16)
                         footer("NEXT DEADLINE")
                     } else { label("—", 42, 24); footer("NO NEXT DEADLINE") }
-                default: count(model.tasks(in: model.today, overdue: overdue).count); footer("\(model.overdue.count) OVERDUE")
+                default: borderTasks = model.tasks(in: model.today, overdue: overdue); count(borderTasks.count); footer("\(model.overdue.count) OVERDUE")
                 }
             default:
                 let mode = key.settings["overviewMode"] as? String ?? "days"
@@ -375,6 +414,8 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 if mode == "days" {
                     let today = dailyCounts(model.today, eventMode: todayMode, pastDue: overdue)
                     let tomorrow = dailyCounts(model.tomorrow)
+                    if useEvents { borderEvents = model.events(in: model.today, mode: todayMode, includeOngoing: todayOngoing) + model.events(in: model.tomorrow) }
+                    if useTasks { borderTasks = model.tasks(in: model.today, overdue: overdue) + model.tasks(in: model.tomorrow) }
                     label("TODAY  \((today.0 ?? 0) + (today.1 ?? 0))", 60, 16)
                     label("TOMORROW  \((tomorrow.0 ?? 0) + (tomorrow.1 ?? 0))", 37, 14)
                     if partial { footer(partialFooter()) }
@@ -383,20 +424,26 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 } else if mode == "deadline" {
                     guard model.remindersReady, useTasks else { unavailable(false, true); break }
                     if let task = model.nextTask, let due = task.due {
+                        borderTasks = [task]
                         label(daysLabel(due, date: true), 43, 17); footer(task.dueAllDay ? "DATE ONLY" : "NEXT DEADLINE")
                     } else { label("—", 43, 24); footer("NO NEXT DEADLINE") }
                 } else {
                     let interval = mode == "custom" ? model.customDay(key.settings["customDate"] as? String) : model.week(mode == "nextWeek" ? 1 : 0)
                     guard let interval else { label("CHOOSE DATE", 40, 13); footer("OPEN SETTINGS"); break }
-                    let e = useEvents && model.eventsReady ? model.events(in: interval, mode: mode == "weekLeft" ? "remaining" : "total").count : nil
+                    if useEvents { borderEvents = model.events(in: interval, mode: mode == "weekLeft" ? "remaining" : "total") }
+                    let e = useEvents && model.eventsReady ? borderEvents.count : nil
                     let t: Int?
                     if useTasks && model.remindersReady {
-                        t = model.tasks(in: interval).filter { task in mode != "weekLeft" || task.due.map { $0 >= (model.today?.start ?? now) } == true }.count
+                        borderTasks = model.tasks(in: interval).filter { task in mode != "weekLeft" || task.due.map { $0 >= (model.today?.start ?? now) } == true }
+                        t = borderTasks.count
                     } else { t = nil }
                     showCounts((e,t), split: true)
                     footer(partial ? partialFooter() : (["custom": "SELECTED DATE", "weekLeft": "LEFT THIS WEEK", "nextWeek": "NEXT WEEK"][mode] ?? "THIS WEEK"))
                 }
             }
+        }
+        if key.settings["showCalendarColor"] as? Bool != false {
+            drawSourceBorder(bitmap, model.sourceSegments(events: borderEvents, tasks: borderTasks))
         }
         guard let image = bitmap.makeImage() else { return nil }
         return KeyFace(base:image, family:.calendar, action:key.action, style:style)

@@ -77,10 +77,16 @@ func colorHex(_ value: CGColor) -> String? {
                   Int((color.greenComponent * 255).rounded()), Int((color.blueComponent * 255).rounded()))
 }
 
+func sourceRow(_ item: EKCalendar) -> [String: String] {
+    var row = ["id": item.calendarIdentifier, "name": item.title]
+    row["color"] = item.cgColor.flatMap(colorHex)
+    return row
+}
+
 if eventsAuthorized, let start = calendar.date(byAdding: .day, value: -7, to: today),
    let end = calendar.date(byAdding: .day, value: 31, to: today) {
     let sources = store.calendars(for: .event)
-    eventSources = sources.map { ["id": $0.calendarIdentifier, "name": $0.title] }
+    eventSources = sources.map(sourceRow)
     let predicate = store.predicateForEvents(withStart: start, end: end, calendars: sources)
     var sourceColors: [String: String] = [:]
     for source in sources { sourceColors[source.calendarIdentifier] = source.cgColor.flatMap(colorHex) }
@@ -130,7 +136,7 @@ func fetch(_ predicate: NSPredicate) -> (String, [EKReminder]) {
 
 if remindersAuthorized, let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) {
     let sources = store.calendars(for: .reminder)
-    reminderSources = sources.map { ["id": $0.calendarIdentifier, "name": $0.title] }
+    reminderSources = sources.map(sourceRow)
     let incomplete: (String, [EKReminder]) = sources.isEmpty ? ("ready", []) : fetch(store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: sources))
     remindersState = incomplete.0
     reminders = incomplete.1.filter { !$0.isCompleted }.map(reminderRow)
