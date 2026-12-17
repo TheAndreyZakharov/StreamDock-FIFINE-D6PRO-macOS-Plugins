@@ -15,7 +15,7 @@ SCALE = 5
 SIZE = 126
 AA = getattr(Image, 'Resampling', Image).LANCZOS
 PAPER = '#f3f7ff'
-INK = '#10151f'
+INK = '#000000'
 PALETTE = {
     'activity': ('#ff638b', '#ffb365'),
     'ai_usage': ('#ad92ff', '#60e7ee'),
@@ -54,16 +54,8 @@ def prism(index, count):
 
 def icon(family, symbol):
     a, b = PALETTE[family]
-    category = symbol == 'plugin'
-    # A soft top light separates the edge even on an unlit black key.
-    base = Image.new('RGB', (SIZE, SIZE))
-    pixels = base.load()
-    tint = rgb(a)
-    for y in range(SIZE):
-        for x in range(SIZE):
-            amount = math.exp(-((x-31)**2+(y+4)**2)/5800)
-            pixels[x, y] = blend((8, 12, 20), tint, (.33 if category else .16)*amount)
-    im = base.resize((SIZE*SCALE, SIZE*SCALE), Image.Resampling.BICUBIC if hasattr(Image,'Resampling') else Image.BICUBIC)
+    # All negative space is RGB zero. Lighting is confined to the glyph itself.
+    im = Image.new('RGB', (SIZE*SCALE,SIZE*SCALE), INK)
     draw = ImageDraw.Draw(im)
 
     def circle(x, y, r, fill):
@@ -150,7 +142,6 @@ def icon(family, symbol):
         for x in [45,81]:
             stroke([(x,26),(x,39)],PAPER,6)
 
-    rect(3,3,123,123,blend(tint,rgb(INK),.29 if category else .65),24,2)
     c = symbol
     if family == 'activity':
         if c == 'plugin':
@@ -393,7 +384,19 @@ def icon(family, symbol):
         stroke([(44,37),(24,63),(44,89)],a,7)
         stroke([(82,37),(102,63),(82,89)],b,7)
         stroke([(71,33),(55,93)],PAPER,6)
-    return im.resize((SIZE,SIZE),AA)
+    # A diagonal enamel highlight helps identify the same family at thumbnail size.
+    # Apply it only to non-black pixels, keeping counters and the entire field black.
+    image = im.resize((SIZE,SIZE),AA)
+    pixels=image.load()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            pixel = pixels[x,y]
+            if max(pixel)==0:
+                continue
+            d=max(0,min(1,(x*0.4+y*0.6-24)/80))
+            light=(1-d)**2*0.30*min(1,max(pixel)/200)
+            pixels[x,y]=blend(blend(pixel,(0,0,0),0.17*d*d),(255,255,255),light)
+    return image
 
 
 def entries(folder):
@@ -412,7 +415,7 @@ def sheet(rows):
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',14)
     heading = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',27)
-    draw.text((33,24),'D6 PRO     /     10 PLUGINS     +     41 ACTIONS',font=heading,fill=PAPER)
+    draw.text((33,24),'D6 PRO     /     BLACK     /     10 PLUGINS     +     41 ACTIONS',font=heading,fill=PAPER)
     for i,(family,row) in enumerate(rows):
         y=82+i*164
         for j,(label,image) in enumerate(row):
@@ -436,6 +439,8 @@ def main():
         row=[]
         for label,path in entries(family):
             image=icon(family,path.stem)
+            if any(image.getpixel(pt)!=(0,0,0) for pt in [(0,0),(0,125),(125,0),(125,125)]):
+                raise SystemExit(f'Icon field is not black: {path.name}')
             pixels=image.tobytes()
             if pixels in seen or not image.getbbox():
                 raise SystemExit(f'Blank or duplicate icon: {path.name}')
