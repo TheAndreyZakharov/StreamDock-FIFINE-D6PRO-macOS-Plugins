@@ -5923,6 +5923,7 @@ Mock Providers предназначены только для разработк
 - [x] Реализован Cycle Output Device.
 - [x] Реализованы Select Input и Select Output.
 - [x] Audio Profile для Input, Output, System Output и опциональной громкости.
+- [x] Опциональный Microphone Lock с ограничением повторных попыток.
 - [x] Property Inspector для выбора устройств.
 - [x] Отрисовка активного и отключенного состояния.
 - [ ] Проверка переключения на физической кнопке.

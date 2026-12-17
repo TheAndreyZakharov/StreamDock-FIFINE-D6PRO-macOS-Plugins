@@ -12,6 +12,7 @@ for name, title, glyph in [
     ('output', 'OUTPUT', '♪'),
     ('cycle', 'CYCLE OUT', '↻'),
     ('profile', 'PROFILE', 'P'),
+    ('lock', 'MIC LOCK', 'L'),
     ('status', 'AUDIO', '◉'),
 ]:
     image = Image.new('RGB', (126, 126), '#05070b')

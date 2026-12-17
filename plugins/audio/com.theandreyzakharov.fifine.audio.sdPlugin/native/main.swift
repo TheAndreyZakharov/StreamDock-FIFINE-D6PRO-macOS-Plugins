@@ -3,12 +3,13 @@ import CoreText
 import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.audio."
-private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "profile", "status"]
+private let actions: Set<String> = ["selectInput", "selectOutput", "cycleOutput", "profile", "lockInput", "status"]
 
 struct AudioKey {
     var action: String
     var settings: [String: Any]
     var message = ""
+    var locked = false
 }
 
 final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
@@ -20,6 +21,12 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
     private var inspectorContexts: Set<String> = []
     private var devices: [AudioDeviceInfo] = []
     private var observer: AudioDeviceObserver?
+    private var lockContext: String?
+    private var restorePending = false
+    private var restoreAttempts = 0
+    private var restoreWindow = Date()
+    private var lockPaused = false
+    private var restoreGeneration = 0
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
@@ -66,6 +73,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
         devices = AudioDevices.list()
         for context in contexts.keys { draw(context) }
         for context in inspectorContexts { sendStatus(context) }
+        maybeRestoreInput()
     }
 
     private func handle(_ message: [String: Any]) {
@@ -78,10 +86,18 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             guard actions.contains(action) else { return }
             contexts[context] = AudioKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
             draw(context)
-        case "willDisappear": contexts.removeValue(forKey: context); inspectorContexts.remove(context)
+        case "willDisappear":
+            contexts.removeValue(forKey: context); inspectorContexts.remove(context)
+            if lockContext == context {
+                lockContext = nil; restorePending = false; restoreGeneration += 1
+            }
         case "didReceiveSettings":
             guard var key = contexts[context] else { return }
             key.settings = payload["settings"] as? [String: Any] ?? [:]
+            if key.action == "lockInput", key.locked {
+                key.locked = false; key.message = "Lock off after settings change"
+                lockContext = nil; restorePending = false; restoreGeneration += 1
+            }
             contexts[context] = key
             draw(context)
             sendStatus(context)
@@ -93,6 +109,12 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             inspectorContexts.insert(context)
             if let settings = payload["settings"] as? [String: Any] {
                 key.settings.merge(settings) { _, new in new }
+                if key.action == "lockInput", key.locked {
+                    key.locked = false
+                    lockContext = nil
+                    restorePending = false
+                    restoreGeneration += 1
+                }
                 key.message = ""
                 contexts[context] = key
                 send(["event": "setSettings", "context": context, "payload": key.settings])
@@ -106,6 +128,7 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func activate(_ context: String) {
         guard var key = contexts[context] else { return }
+        if key.action == "lockInput" { toggleInputLock(context); return }
         if key.action == "profile" { applyProfile(context); return }
         let target: String?
         let kind: String
@@ -144,6 +167,92 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
                 self.draw(context)
                 self.sendStatus(context)
             }
+        }
+    }
+
+    private func toggleInputLock(_ context: String) {
+        guard var key = contexts[context] else { return }
+        if key.locked {
+            key.locked = false
+            key.message = "Lock off"
+            if lockContext == context {
+                lockContext = nil; restorePending = false; restoreGeneration += 1
+            }
+        } else {
+            let uid = key.settings["uid"] as? String ?? ""
+            guard devices.contains(where: { $0.uid == uid && $0.input }) else {
+                key.message = "Choose available mic"
+                contexts[context] = key; draw(context); sendStatus(context); return
+            }
+            if let previous = lockContext, var old = contexts[previous] {
+                old.locked = false
+                old.message = "Replaced by new lock"
+                contexts[previous] = old
+                draw(previous); sendStatus(previous)
+            }
+            key.locked = true
+            key.message = "Lock active"
+            lockContext = context
+            restoreAttempts = 0
+            restoreWindow = Date()
+            restorePending = false
+            lockPaused = false
+            restoreGeneration += 1
+        }
+        contexts[context] = key
+        draw(context); sendStatus(context)
+        maybeRestoreInput()
+    }
+
+    private func maybeRestoreInput() {
+        guard let context = lockContext, var key = contexts[context], key.locked,
+              let uid = key.settings["uid"] as? String, !uid.isEmpty else { return }
+        guard !lockPaused else { return }
+        guard devices.contains(where: { $0.uid == uid && $0.input }) else {
+            key.message = "Mic offline"
+            contexts[context] = key; draw(context); sendStatus(context); return
+        }
+        if devices.contains(where: { $0.uid == uid && $0.isDefaultInput }) {
+            if Date().timeIntervalSince(restoreWindow) > 60 {
+                restoreAttempts = 0
+                restoreWindow = Date()
+            }
+            if key.message != "Lock active" {
+                key.message = "Lock active"; contexts[context] = key
+                draw(context); sendStatus(context)
+            }
+            return
+        }
+        if Date().timeIntervalSince(restoreWindow) > 60 {
+            restoreAttempts = 0
+            restoreWindow = Date()
+        }
+        guard restoreAttempts < 3 else {
+            lockPaused = true
+            key.message = "Lock paused: conflict"
+            contexts[context] = key; draw(context); sendStatus(context); return
+        }
+        guard !restorePending else { return }
+        restorePending = true
+        let generation = restoreGeneration
+        let delay = max(1, min(10, (key.settings["restoreDelay"] as? NSNumber)?.doubleValue ?? 1))
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self else { return }
+            guard self.restoreGeneration == generation else { return }
+            self.restorePending = false
+            guard self.lockContext == context, let current = self.contexts[context], current.locked,
+                  current.settings["uid"] as? String == uid else { return }
+            let live = AudioDevices.list()
+            guard live.contains(where: { $0.uid == uid && $0.input }),
+                  !live.contains(where: { $0.uid == uid && $0.isDefaultInput }) else { return }
+            self.restoreAttempts += 1
+            let accepted = AudioDevices.select(uid: uid, kind: "input")
+            if var latest = self.contexts[context] {
+                latest.message = accepted ? "Restoring mic…" : "Restore failed"
+                self.contexts[context] = latest
+                self.draw(context); self.sendStatus(context)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in self?.refresh() }
         }
     }
 
@@ -236,6 +345,11 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             heading = "OUTPUT CYCLE"
             main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
             footer = "TAP TO SWITCH"
+        case "lockInput":
+            let uid = key.settings["uid"] as? String ?? ""
+            heading = "MIC LOCK"
+            main = devices.first(where: { $0.uid == uid })?.name ?? (uid.isEmpty ? "CHOOSE" : "OFFLINE")
+            footer = key.locked ? "LOCK ACTIVE" : "TAP TO LOCK"
         case "profile":
             heading = "AUDIO PROFILE"
             main = key.settings["profileName"] as? String ?? "PROFILE"

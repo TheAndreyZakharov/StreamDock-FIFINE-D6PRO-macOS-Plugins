@@ -55,7 +55,7 @@ with socket.socket() as server:
             connection.sendall(('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n'
                                 'Connection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n').encode())
             assert read_frame(connection) == {'event': 'registerPlugin', 'uuid': 'test-plugin'}
-            for action in ('selectInput', 'selectOutput', 'cycleOutput', 'profile', 'status'):
+            for action in ('selectInput', 'selectOutput', 'cycleOutput', 'profile', 'lockInput', 'status'):
                 context = 'key-' + action
                 write_frame(connection, {
                     'event': 'willAppear', 'context': context,
@@ -105,6 +105,29 @@ with socket.socket() as server:
                 message = read_frame(connection)
                 if message['event'] == 'sendToPropertyInspector' and message['context'] == 'key-profile':
                     if message['payload']['message'] == 'Profile active':
+                        break
+            write_frame(connection, {
+                'event': 'sendToPlugin', 'context': 'key-lockInput',
+                'action': 'com.theandreyzakharov.fifine.audio.lockInput',
+                'payload': {'settings': {'uid': current_input}}
+            })
+            while True:
+                message = read_frame(connection)
+                if message['event'] == 'setSettings' and message['context'] == 'key-lockInput':
+                    break
+            write_frame(connection, {'event': 'keyUp', 'context': 'key-lockInput',
+                                     'action': 'com.theandreyzakharov.fifine.audio.lockInput'})
+            while True:
+                message = read_frame(connection)
+                if message['event'] == 'sendToPropertyInspector' and message['context'] == 'key-lockInput':
+                    if message['payload']['message'] == 'Lock active':
+                        break
+            write_frame(connection, {'event': 'keyUp', 'context': 'key-lockInput',
+                                     'action': 'com.theandreyzakharov.fifine.audio.lockInput'})
+            while True:
+                message = read_frame(connection)
+                if message['event'] == 'sendToPropertyInspector' and message['context'] == 'key-lockInput':
+                    if message['payload']['message'] == 'Lock off':
                         break
             print('audio native protocol: ok')
     finally:

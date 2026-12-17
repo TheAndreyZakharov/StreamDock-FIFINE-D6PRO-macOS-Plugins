@@ -5,11 +5,12 @@ function send(payload){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.s
 function render(payload){
   devices=payload.devices||[];
   const kind=payload.action||action.split('.').pop();
-  $('single').hidden=!['selectInput','selectOutput'].includes(kind);
+  $('single').hidden=!['selectInput','selectOutput','lockInput'].includes(kind);
   $('cycles').hidden=kind!=='cycleOutput';
   $('profile').hidden=kind!=='profile';
-  $('description').textContent={selectInput:'Press the key to restore the selected system microphone.',selectOutput:'Press the key to set the system output.',cycleOutput:'Press the key to switch to the next available output.',profile:'Press the key to apply a saved audio setup.',status:'Shows the current system input and output.'}[kind]||'';
-  const compatible=devices.filter(d=>kind==='selectInput'?d.input:d.output);
+  $('lock').hidden=kind!=='lockInput';
+  $('description').textContent={selectInput:'Press the key to restore the selected system microphone.',selectOutput:'Press the key to set the system output.',cycleOutput:'Press the key to switch to the next available output.',profile:'Press the key to apply a saved audio setup.',lockInput:'Press the key to enable or disable microphone restoration.',status:'Shows the current system input and output.'}[kind]||'';
+  const compatible=devices.filter(d=>['selectInput','lockInput'].includes(kind)?d.input:d.output);
   const chosen=settings.uid||'';
   $('device').replaceChildren(new Option('Choose a device',''));
   for(const d of compatible)$('device').add(new Option(d.name,d.uid));
@@ -38,6 +39,7 @@ function render(payload){
   $('setVolume').checked=Number.isInteger(settings.volume);
   $('volume').disabled=!$('setVolume').checked;
   $('volume').value=Number.isInteger(settings.volume)?String(settings.volume):'60';
+  $('restoreDelay').value=String(settings.restoreDelay||1);
   $('message').textContent=payload.message||'';
 }
 function connectElgatoStreamDeckSocket(port,uuid,event,app,info){
@@ -51,4 +53,5 @@ for(const field of ['profileName','outputUID','inputUID','systemOutputUID'])$(fi
 function updateVolume(){settings.volume=$('setVolume').checked?Math.max(0,Math.min(100,Number($('volume').value))):null;$('volume').disabled=!$('setVolume').checked;send({settings:{volume:settings.volume}});}
 $('setVolume').addEventListener('change',updateVolume);
 $('volume').addEventListener('change',updateVolume);
+$('restoreDelay').addEventListener('change',()=>{settings.restoreDelay=Number($('restoreDelay').value);send({settings:{restoreDelay:settings.restoreDelay}});});
 $('refresh').addEventListener('click',()=>send({refresh:true}));

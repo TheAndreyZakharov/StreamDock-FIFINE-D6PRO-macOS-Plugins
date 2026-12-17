@@ -4,6 +4,7 @@
     {"Icon":"images/output.png","Name":"Select Output","States":[{"Image":"images/output.png"}],"Controllers":["Keypad"],"Tooltip":"Switch to a selected output device","UUID":"com.theandreyzakharov.fifine.audio.selectOutput","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/cycle.png","Name":"Cycle Outputs","States":[{"Image":"images/cycle.png"}],"Controllers":["Keypad"],"Tooltip":"Cycle through selected available outputs","UUID":"com.theandreyzakharov.fifine.audio.cycleOutput","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/profile.png","Name":"Audio Profile","States":[{"Image":"images/profile.png"}],"Controllers":["Keypad"],"Tooltip":"Apply saved input, output and optional volume","UUID":"com.theandreyzakharov.fifine.audio.profile","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/lock.png","Name":"Microphone Lock","States":[{"Image":"images/lock.png"}],"Controllers":["Keypad"],"Tooltip":"Restore selected system microphone after changes; off until pressed","UUID":"com.theandreyzakharov.fifine.audio.lockInput","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/status.png","Name":"Audio Status","States":[{"Image":"images/status.png"}],"Controllers":["Keypad"],"Tooltip":"Show current system input and output","UUID":"com.theandreyzakharov.fifine.audio.status","PropertyInspectorPath":"inspector/index.html"}
   ],
   "SDKVersion":1,
@@ -12,7 +13,7 @@
   "Description":"Switch and inspect macOS audio devices using CoreAudio.",
   "Icon":"images/status.png",
   "CodePathMac":"bin/audio",
-  "Version":"0.2.0",
+  "Version":"0.3.0",
   "OS":[{"Platform":"mac","MinimumVersion":"11.0"}],
   "Software":{"MinimumVersion":"2.10"}
 }
