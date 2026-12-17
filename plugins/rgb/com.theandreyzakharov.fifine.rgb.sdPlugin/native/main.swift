@@ -21,8 +21,11 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private var inspectors = Set<String>()
     private var color: (UInt8, UInt8, UInt8) = (0, 180, 255)
     private var effect = "off"
+    private var lastEffect = "solid"
     private var brightness = 50
+    private var speed = 50
     private var phase = 0
+    private var ticks = 0
     private var active = false
     private var status = "Press a key after entering PC RGB mode"
 
@@ -98,24 +101,44 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private func press(_ context: String) {
         guard let key = keys[context] else { return }
         switch key.action {
-        case "toggle": effect = active ? "off" : "solid"
+        case "toggle":
+            let mode = key.settings["mode"] as? String ?? "toggle"
+            let turnOn = mode == "on" || (mode != "off" && !active)
+            if !turnOn {
+                if active { lastEffect = effect }
+                effect = "off"
+            } else {
+                effect = (key.settings["restore"] as? Bool ?? true) ? lastEffect : "solid"
+            }
         case "preset":
             guard let chosen = RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") else {
                 status = "Invalid color"; drawAll(); sendAllStatus(); return
             }
-            color = chosen; effect = "solid"
+            color = chosen
+            brightness = max(0, min(100, (key.settings["brightness"] as? NSNumber)?.intValue ?? 50))
+            speed = max(1, min(100, (key.settings["speed"] as? NSNumber)?.intValue ?? 50))
+            let selected = key.settings["effect"] as? String ?? "solid"
+            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "off"].contains(selected) ? selected : "solid"
         case "effect":
             let chosen = key.settings["effect"] as? String ?? "rainbow"
             effect = ["solid", "rainbow", "breathe", "meteor", "circle", "off"].contains(chosen) ? chosen : "rainbow"
             if let chosen = RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") { color = chosen }
+            speed = max(1, min(100, (key.settings["speed"] as? NSNumber)?.intValue ?? 50))
         case "brightness":
             let step = max(1, min(50, (key.settings["step"] as? NSNumber)?.intValue ?? 25))
-            brightness = brightness >= 100 ? step : min(100, brightness + step)
+            switch key.settings["brightnessMode"] as? String ?? "cycle" {
+            case "increase": brightness = min(100, brightness + step)
+            case "decrease": brightness = max(0, brightness - step)
+            case "set": brightness = max(0, min(100, (key.settings["value"] as? NSNumber)?.intValue ?? 50))
+            default: brightness = brightness >= 100 ? step : min(100, brightness + step)
+            }
             if !active { effect = "solid" }
         default: return
         }
         active = effect != "off"
+        if active { lastEffect = effect }
         phase = 0
+        ticks = 0
         write()
         drawAll(); sendAllStatus()
     }
@@ -129,6 +152,9 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func tick() {
         guard active, animated.contains(effect) else { return }
+        ticks += 1
+        let interval = max(1, 7 - Int((Double(speed) / 100 * 6).rounded()))
+        guard ticks % interval == 0 else { return }
         phase += 1
         write()
         if phase % 3 == 0 { drawAll() }
@@ -165,7 +191,7 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         let title: String
         switch key.action {
         case "toggle": title = active ? "RGB ON" : "RGB OFF"
-        case "preset": title = "COLOR"
+        case "preset": title = String((key.settings["name"] as? String ?? "COLOR").prefix(9)).uppercased()
         case "effect": title = (key.settings["effect"] as? String ?? "rainbow").uppercased()
         default: title = "\(brightness)%"
         }
