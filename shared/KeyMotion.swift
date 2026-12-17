@@ -19,6 +19,7 @@ struct KeyFace {
     var paused = false
     var equipment: EquipmentGlyph?
     var liveCell: CGRect?
+    var ring: [NSColor]?
 
     func png(_ seconds: Double) -> Data? {
         guard let c = CGContext(data:nil, width:126, height:126, bitsPerComponent:8, bytesPerRow:0,
@@ -40,6 +41,7 @@ struct KeyFace {
         let w = max(2.1, min(4, style.stroke))
         let pulse = (1 - cos(t)) * 0.5
         func tint(_ hex: Int) -> NSColor { style.accent ?? color(hex) }
+        func highlight(_ hex: Int) -> NSColor { style.secondary ?? color(hex) }
         func p(_ x:CGFloat, _ y:CGFloat) -> CGPoint { CGPoint(x:x,y:y) }
         func dot(_ x:CGFloat, _ y:CGFloat, _ r:CGFloat, _ ink:NSColor) {
             c.setFillColor(ink.cgColor)
@@ -83,8 +85,11 @@ struct KeyFace {
             c.translateBy(x:0,y:7)
             c.scaleBy(x:0.64,y:0.64)
         }
+        if family != .rgb, let glow = style.accent {
+            c.setShadow(offset:.zero,blur:3+2*pulse,color:glow.withAlphaComponent(0.25).cgColor)
+        }
         if let equipment, equipment != .microphone, equipment != .other {
-            let a = tint(0x4CDBFF), b = color(0x969BFF)
+            let a = tint(0x4CDBFF), b = highlight(0x969BFF)
             switch equipment {
             case .mouse:
                 rect(-12,-17,24,34,11,white,w)
@@ -154,7 +159,7 @@ struct KeyFace {
         }
         switch family {
         case .activity:
-            let a = tint(0xFF638B), b = color(0xFFB365)
+            let a = tint(0xFF638B), b = highlight(0xFFB365)
             if action == "goal" {
                 // Keep the real progress arc on the data plate untouched.
                 arc(0,-4,11,0,2 * .pi,a,w)
@@ -184,7 +189,7 @@ struct KeyFace {
                 }
             }
         case .ai:
-            let a = tint(0xB499FF), b = color(0x5DE9EC)
+            let a = tint(0xB499FF), b = highlight(0x5DE9EC)
             if compact {
                 c.translateBy(x:-73,y:36)
                 c.scaleBy(x:0.57,y:0.57)
@@ -210,7 +215,7 @@ struct KeyFace {
                 glint(14,-11,4+2*pulse,b)
             }
         case .audio:
-            let a = tint(0x4CDBFF), b = color(0x969BFF)
+            let a = tint(0x4CDBFF), b = highlight(0x969BFF)
             if action == "selectInput" || action == "lockInput" || equipment == .microphone {
                 if action == "selectInput" || equipment == .microphone {
                     rect(-6,-5,12,21,6,white,w)
@@ -244,7 +249,7 @@ struct KeyFace {
                 }
             }
         case .battery:
-            let a = tint(0x6EECB5), b = color(0xCFFF73)
+            let a = tint(0x6EECB5), b = highlight(0xCFFF73)
             if action == "overview" {
                 for j in 0..<3 {
                     let x=CGFloat(j-1)*15
@@ -272,7 +277,7 @@ struct KeyFace {
                 }
             }
         case .calendar:
-            let a = tint(0xFF786E), b = color(0xFFC08D)
+            let a = tint(0xFF786E), b = highlight(0xFFC08D)
             if action == "next" {
                 arc(0,0,16,0,2 * .pi,white,w)
                 line([p(-6,5),p(0,0),p(10*sin(t),10*cos(t))],a,w)
@@ -298,7 +303,7 @@ struct KeyFace {
                 }
             }
         case .github:
-            let a=tint(0x65EE90), b=color(0xB4F484)
+            let a=tint(0x65EE90), b=highlight(0xB4F484)
             if action == "logo" {
                 arc(0,3,33,0,2 * .pi,a.withAlphaComponent(0.22),2)
                 for offset: CGFloat in [0,.pi] {
@@ -328,17 +333,26 @@ struct KeyFace {
                 rect(x-4,y-4,8,8,2,ink)
             }
         case .rgb:
-            c.translateBy(x:0,y:-21)
+            c.translateBy(x:0,y:-19)
+            // Protect the label plate and leave dark LEDs dark. The neutral
+            // standby orbit is inside, rather than on, an unlit LED ring.
+            if ring?.allSatisfy({ $0.alphaComponent == 0 }) == true {
+                arc(0,0,31,t,t+1.2,white.withAlphaComponent(0.36),1.5)
+                return
+            }
+            c.clip(to:CGRect(x:-50,y:-43,width:100,height:86))
             // The ring is a cue on the LCD. It never creates a hardware write.
             for j in 0..<23 {
                 let phi = CGFloat(j)*2 * .pi/23
                 let fade = pow(max(0,cos(t+phi)),6)
-                let point = p(43*sin(phi),43*cos(phi))
-                dot(point.x,point.y,4.8,white.withAlphaComponent(0.24*fade))
-                dot(point.x,point.y,2,white.withAlphaComponent(0.67*fade))
+                let point = p(39*sin(phi),39*cos(phi))
+                let led = ring.flatMap { $0.indices.contains(j) ? $0[j] : nil } ?? tint(0x78C9FF)
+                if led.alphaComponent == 0 { continue }
+                dot(point.x,point.y,6+2*fade,led.withAlphaComponent(0.35*fade))
+                dot(point.x,point.y,3.5,led.withAlphaComponent(0.8*fade))
             }
         case .spotify:
-            let a = tint(0x33E482), b = color(0xACF388)
+            let a = tint(0x33E482), b = highlight(0xACF388)
             if action == "text" {
                 arc(0,0,18,0,2 * .pi,a.withAlphaComponent(0.28),w)
                 arc(0,0,18,t,t+3.8,a,w)
@@ -368,7 +382,7 @@ struct KeyFace {
                 }
             }
         case .system:
-            let a = tint(0x69AFFF), b = color(0x50E9CE)
+            let a = tint(0x69AFFF), b = highlight(0x50E9CE)
             if action == "graph" || action == "overview" || value == nil {
                 let trace = [p(-23,0),p(-13,0),p(-7,12),p(1,-11),p(8,5),p(12,0),p(23,0)]
                 line(trace,a,w)
@@ -431,7 +445,7 @@ final class KeyMotion {
         previous.removeValue(forKey:context)
         order.removeAll { $0 == context }
         frames.forget(context)
-        if order.isEmpty { clock?.invalidate(); clock=nil }
+        schedule()
     }
 
     func show(_ face: KeyFace, on context: String) {
@@ -445,9 +459,13 @@ final class KeyMotion {
     }
 
     private func schedule() {
+        let interval = order.contains { faces[$0]?.style.motion == "fluid" } ? 1.0/15.0 : 0.1
+        if let existing = clock, abs(existing.timeInterval - interval) > 0.001 {
+            existing.invalidate(); clock = nil
+        }
         if order.isEmpty { clock?.invalidate(); clock=nil }
         else if clock == nil {
-            clock = Timer.scheduledTimer(withTimeInterval:0.1,repeats:true) { [weak self] _ in self?.tick() }
+            clock = Timer.scheduledTimer(withTimeInterval:interval,repeats:true) { [weak self] _ in self?.tick() }
             clock?.tolerance = 0.008
         }
     }
@@ -459,7 +477,10 @@ final class KeyMotion {
         let thermal = ProcessInfo.processInfo.thermalState
         guard thermal != .critical else { return }
         let quiet = power || thermal == .serious
-        let count = min(order.count,quiet ? 1 : 3)
+        // Smooth: two slots at 15 Hz. Adaptive: three slots at 10 Hz.
+        // Both share the same aggregate limit across all visible LCDs.
+        let slots = (clock?.timeInterval ?? 0.1) < 0.09 ? 2 : 3
+        let count = min(order.count,quiet ? 1 : slots)
         // Slow the motif under fan-out rather than skipping large visual steps.
         // A blocked run loop does not cause a burst or a jump on wake.
         let speed = min(quiet ? 0.25 : 1, Double(count) / Double(order.count))
@@ -469,7 +490,7 @@ final class KeyMotion {
             let context=order[cursor % order.count]
             cursor = (cursor+1) % order.count
             guard let face = faces[context], !frames.isBusy(context) else { continue }
-            let minTime = quiet || face.style.motion == "slow" ? 0.48 : 0.080
+            let minTime = quiet || face.style.motion == "slow" ? 0.48 : (face.style.motion == "fluid" ? 0.05 : 0.080)
             guard now - (last[context] ?? 0) >= minTime else { continue }
             send(context,face,at:now,force:false)
         }

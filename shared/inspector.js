@@ -10,7 +10,31 @@ const DeckUI = (() => {
     Nord: ['#242c3b', '#eceff4', '#88c0d0'], Catppuccin: ['#1e1e2e', '#cdd6f4', '#cba6f7'],
     macOS: ['#151723', '#fafafa', '#65a5ff'], Minimal: ['#0e1011', '#eceef0', '#fcad69']
   };
+  const palettes = {multicolor:null,...about.palettes};
+  function applyPalette(style, name) {
+    if (!Object.hasOwnProperty.call(palettes,name)) return;
+    Object.assign(style,{background:'#000000',foreground:'#ffffff',palette:name});
+    delete style.theme;
+    if(palettes[name]) [style.accent,style.secondary]=palettes[name];
+    else { delete style.accent; delete style.secondary; }
+  }
+  function paletteChoices(menu) {
+    menu.id='deck-palette';
+    menu.add(new Option('Custom',''));
+    menu.options[0].disabled=true;
+    for(const id of Object.keys(palettes)) menu.add(new Option(id[0].toUpperCase()+id.slice(1),id));
+  }
   const local = {
+    'Icon palette':'Палитра иконки', 'Setup icon palette':'Палитра схемы', 'Smooth':'Плавное', 'Custom':'Своя',
+    'Multicolor':'Разноцветная', 'White':'Белая', 'Blue':'Синяя', 'Lilac':'Сиреневая', 'Pink':'Розовая',
+    'Red':'Красная', 'Green':'Зелёная', 'Output icons':'Значки выходов', 'Headphones':'Наушники',
+    'Speakers':'Колонки', 'Display':'Монитор', 'Other':'Другое',
+    'Grid only':'Только сетка', 'Grid + total':'Сетка и число', 'GitHub mark + total':'Логотип и число',
+    'All contributions':'Все вклады', 'Commits only · 7 weeks':'Только коммиты · 7 недель',
+    'Start weeks on Sunday':'Начинать с воскресенья', 'Count':'Подсчёт',
+    'Connect Spotify':'Подключить Spotify', 'Cover, track and artist':'Обложка, трек и исполнитель',
+    'Cover only':'Только обложка', 'Track and artist only':'Трек и исполнитель',
+    'Hide track while paused':'Скрывать трек на паузе', 'Retry access':'Повторить запрос',
     'Icon motion':'Движение иконки', 'Adaptive':'Адаптивное', 'Slow':'Медленно', 'Off':'Выключено',
     General:'Основное', Appearance:'Вид', Advanced:'Ещё', About:'О плагине',
     Language:'Язык', System:'Система', Theme:'Тема', Background:'Фон', Text:'Текст',
@@ -72,7 +96,8 @@ const DeckUI = (() => {
       if (/^#[0-9a-f]{6}$/i.test(value[key])) clean[key] = value[key];
     }
     if (typeof value.theme==='string' && themes[value.theme] && Object.hasOwnProperty.call(themes,value.theme)) clean.theme = value.theme;
-    if (['auto','slow','off'].includes(value.motion)) clean.motion=value.motion;
+    if (Object.hasOwnProperty.call(palettes,value.palette)) applyPalette(clean,value.palette);
+    if (['auto','fluid','slow','off'].includes(value.motion)) clean.motion=value.motion;
     if (typeof value.title === 'string') clean.title = value.title.slice(0,20);
     if (typeof value.showTitle === 'boolean') clean.showTitle = value.showTitle;
     for (const [field,min,max] of [['size',75,120],['stroke',2,8]]) {
@@ -172,12 +197,15 @@ const DeckUI = (() => {
         const input=el(type==='select'?'select':'input','',line);
         if (type!=='select') input.type=type;
         input.onchange=()=>{
-          if (key==='theme' && Object.hasOwnProperty.call(themes,input.value)) {
+          if (key==='palette') {
+            applyPalette(style,input.value);
+          } else if (key==='theme' && Object.hasOwnProperty.call(themes,input.value)) {
+            delete style.palette; delete style.secondary;
             const [background,foreground,accent]=themes[input.value];
             Object.assign(style,{background,foreground,accent,theme:input.value});
           } else {
             style[key]=type==='range'?Number(input.value):type==='checkbox'?input.checked:input.value;
-            if(type==='color') delete style.theme;
+            if(type==='color') { delete style.theme; delete style.palette; delete style.secondary; }
           }
           save();
         };
@@ -186,9 +214,10 @@ const DeckUI = (() => {
       const theme=field(panel,'theme','Theme','select');
       theme.add(new Option('—',''));theme.options[0].disabled=true;
       for (const name of Object.keys(themes)) theme.add(new Option(name,name));
+      paletteChoices(field(panel,'palette','Icon palette','select'));
       const motion=field(panel,'motion','Icon motion','select');
       motion.id='deck-motion';
-      for(const [name,id] of [['Adaptive','auto'],['Slow','slow'],['Off','off']]) motion.add(new Option(name,id));
+      for(const [name,id] of [['Adaptive','auto'],['Smooth','fluid'],['Slow','slow'],['Off','off']]) motion.add(new Option(name,id));
       const colors=el('div','',panel);colors.className='deck-row';
       for(const [key,label] of [['background','Background'],['foreground','Text'],['accent','Accent']]) field(colors,key,label,'color');
       Object.assign(field(panel,'size','Text scale','range'),{min:75,max:120,step:5});
@@ -209,7 +238,8 @@ const DeckUI = (() => {
       });
       update=()=>{
         const [background,foreground,accent]=themes.Black;
-        const defaults={background,foreground,accent,size:100,stroke:3,showTitle:true,theme:style.background?'':'Black',motion:'auto',title:''};
+        const palette=style.accent||style.background?'':'multicolor';
+        const defaults={background,foreground,accent,palette,size:100,stroke:3,showTitle:true,theme:style.background?'':'Black',motion:'auto',title:''};
         for(const [key,input] of Object.entries(fields)) {
           const value=style[key]??defaults[key];
           if(input.type==='checkbox')input.checked=value;else input.value=String(value);
@@ -232,6 +262,19 @@ const DeckUI = (() => {
         }
       });
       update();
+    }
+    if(media) {
+      const line=el('label','Setup icon palette',advanced);
+      const menu=el('select','',line);
+      paletteChoices(menu);
+      menu.value='multicolor';
+      menu.onchange=()=>{applyPalette(style,menu.value);send({settings:{appearance:style}});};
+      socket.addEventListener('message',event=>{
+        let msg;try{msg=JSON.parse(event.data);}catch{return;}
+        if(msg.event!=='didReceiveSettings')return;
+        try{style=safeStyle(msg.payload?.settings?.appearance||{});}catch{style={};}
+        menu.value=style.palette || (style.accent?'':'multicolor');
+      });
     }
     el('h3',about.name+' · '+about.version,details);
     el('p',about.description,details);

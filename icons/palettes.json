@@ -1,0 +1,26 @@
+{
+  "white": [
+    "#ffffff",
+    "#c8d1e2"
+  ],
+  "blue": [
+    "#509aff",
+    "#90ceff"
+  ],
+  "lilac": [
+    "#b08aff",
+    "#e0b6ff"
+  ],
+  "pink": [
+    "#ff73b8",
+    "#ffb2dc"
+  ],
+  "red": [
+    "#ff464e",
+    "#ff9087"
+  ],
+  "green": [
+    "#37df89",
+    "#a2f8ba"
+  ]
+}

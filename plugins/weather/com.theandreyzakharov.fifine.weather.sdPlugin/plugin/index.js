@@ -45,7 +45,7 @@ canvas.width = canvas.height = 126;
 const ctx = canvas.getContext('2d');
 let socket;
 const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-let animation, offset=0, phase=0, lastTick=0;
+let animation, smooth=false, offset=0, phase=0, lastTick=0;
 const elapsed = () => globalThis.performance?.now?.() ?? Date.now();
 function moving(state) {
   return state.settings.appearance?.motion!=='off' && !reduced?.matches;
@@ -57,11 +57,12 @@ function clock() {
   const now=elapsed();
   const delta=Math.max(0,Math.min(200,now-lastTick));
   lastTick=now;
-  phase=(phase+delta*Math.PI/2000*Math.min(1,3/visible.length))%(8*Math.PI);
+  const slots=smooth?2:3;
+  phase=(phase+delta*Math.PI/2000*Math.min(1,slots/visible.length))%(8*Math.PI);
   // Limit the entire Weather process, not each individual key, to 30 updates/s.
-  for(let i=0;i<Math.min(3,visible.length);i++) {
+  for(let i=0;i<Math.min(slots,visible.length);i++) {
     const [id,s]=visible[offset++%visible.length];
-    if(now-(s.sentAt??0) >= (s.settings.appearance.motion==='slow'?480:80)) draw(id,true);
+    if(now-(s.sentAt??0) >= (s.settings.appearance.motion==='slow'?480:s.settings.appearance.motion==='fluid'?50:80)) draw(id,true);
   }
 }
 function stopMotion() {
@@ -69,8 +70,10 @@ function stopMotion() {
   animation=null;
 }
 function animate() {
+  const faster=[...instances.values()].some(s=>moving(s)&&s.settings.appearance.motion==='fluid');
+  if(faster!==smooth){stopMotion();smooth=faster;}
   if(animation==null && socket?.readyState===WebSocket.OPEN && [...instances.values()].some(moving))
-    animation=setInterval(clock,100);
+    animation=setInterval(clock,smooth?67:100);
   else if(![...instances.values()].some(moving)) stopMotion();
 }
 reduced?.addEventListener?.('change',()=>{ animate(); for(const id of instances.keys()) draw(id); });

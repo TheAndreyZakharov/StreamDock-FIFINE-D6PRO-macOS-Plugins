@@ -53,6 +53,22 @@ def test(sock, manifest):
         emit(sock,action,key,'willDisappear')
     collect(sock,0.12)
     assert not collect(sock,0.25), 'Late frame after hide: '+group
+    if group=='rgb':
+        action=next(a['UUID'] for a in manifest['Actions'] if a['UUID'].endswith('.preset'))
+        settings={'color':'#ff0000','effect':'solid','brightness':65,'appearance':{'accent':'#0000ff','motion':'fluid'}}
+        emit(sock,action,'red','willAppear',settings=settings)
+        frames=[Image.open(io.BytesIO(data)).convert('RGB') for _,key,data in collect(sock,1.2) if key=='red']
+        assert frames and len(frames)<=21
+        if not args.reduced and not args.slow:
+            assert len(frames)>=13, ('smooth preset',len(frames))
+            changes=0
+            for before,after in zip(frames[0].getdata(),frames[-1].getdata()):
+                if before!=after:
+                    changes+=1
+                    assert max(before[1:]+after[1:])<=3, ('glow not red',before,after)
+            assert changes>20
+        emit(sock,action,'red','willDisappear')
+        print('RGB preset: matching hue and smooth preview',len(frames),'frames / 1.2s')
     if group=='audio':
         action=next(a['UUID'] for a in manifest['Actions'] if a['UUID'].endswith('.selectInput'))
         for i in range(15):
@@ -67,6 +83,18 @@ def test(sock, manifest):
             emit(sock,action,str(i),'willDisappear')
         collect(sock,0.16)
         assert not collect(sock,0.24)
+        for i in range(15):
+            emit(sock,action,str(i),'willAppear',settings={'appearance':{'motion':'fluid'}})
+        collect(sock,0.23)
+        fluid=collect(sock,2.1)
+        assert len(fluid)<=68, ('15-key smooth budget exceeded',len(fluid))
+        if not args.reduced:
+            assert len({key for _,key,_ in fluid})==15, 'Starved smooth key'
+        for i in range(15):
+            emit(sock,action,str(i),'willDisappear')
+        collect(sock,0.18)
+        assert not collect(sock,0.24)
+        print('15 visible smooth keys:',len(fluid),'updates / 2.1s')
         emit(sock,action,'still','willAppear',settings={'appearance':{'motion':'off'}})
         assert len(collect(sock,0.45))==1
         emit(sock,action,'still','willDisappear')

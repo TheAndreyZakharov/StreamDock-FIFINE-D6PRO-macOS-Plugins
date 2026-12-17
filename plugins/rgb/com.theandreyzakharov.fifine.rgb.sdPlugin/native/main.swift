@@ -200,7 +200,7 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         let tint = style.accent ?? NSColor.systemCyan
         for (index, pixel) in pixels.enumerated() {
             let angle = Double(index) * 2 * .pi / 23 - .pi / 2
-            let x = 63 + 43 * cos(angle), y = 61 - 43 * sin(angle)
+            let x = 63 + 39 * cos(angle), y = 63 - 39 * sin(angle)
             let led = NSColor(srgbRed:CGFloat(pixel.0)/255, green:CGFloat(pixel.1)/255, blue:CGFloat(pixel.2)/255, alpha:1)
             cg.setFillColor((pixel == (0,0,0) ? NSColor(white:0.18,alpha:1) : led).cgColor)
             cg.fillEllipse(in: CGRect(x: x - 3.5, y: y - 3.5, width: 7, height: 7))
@@ -215,12 +215,21 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         default: title = "\(brightness)%"
         }
         style.label(cg, "RGB", y: 108, size: 9, color:tint)
-        style.label(cg, title, y: 54, size: title.count > 8 ? 12 : 16, color: .white)
+        style.label(cg, title, y: 54, size: title.count > 8 ? 12 : 16, color: .white, maxWidth:54)
         let failed = status.contains("failed") || status.contains("unavailable")
         let footer = failed ? "HID ERROR" : key.action == "effect" ? "PREVIEW" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
         style.label(cg, footer, y: 9, size: 10, color: failed ? .systemOrange : tint)
         guard let image = cg.makeImage() else { return nil }
-        return KeyFace(base:image, family:.rgb, action:key.action, style:style)
+        // Animate a glow in each LED’s own hue. A preset remains red even
+        // if the inspector accent is blue. This preview never writes to HID.
+        let hues: [NSColor] = pixels.map { pixel in
+            let peak = max(pixel.0,pixel.1,pixel.2)
+            guard peak > 0 else { return .clear }
+            let scale = CGFloat(peak)
+            return NSColor(srgbRed:CGFloat(pixel.0)/scale, green:CGFloat(pixel.1)/scale,
+                           blue:CGFloat(pixel.2)/scale, alpha:1)
+        }
+        return KeyFace(base:image, family:.rgb, action:key.action, style:style, ring:hues)
     }
 
 

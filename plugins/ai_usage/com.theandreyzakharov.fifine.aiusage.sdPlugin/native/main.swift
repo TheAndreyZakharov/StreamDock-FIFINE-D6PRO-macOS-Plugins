@@ -176,6 +176,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func color(_ window: UsageWindow?) -> NSColor {
         guard let value = window?.remainingPercent else { return .gray }
+        if let accent = style.accent, value >= 15 { return accent }
         if value >= 75 { return .systemGreen }
         if value >= 40 { return .systemYellow }
         if value >= 15 { return .systemOrange }
@@ -261,7 +262,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                 return CGFloat(min(1, max(0, end.timeIntervalSinceNow / Double(mins * 60)))) * 100
             }
             ring(canvas, center: CGPoint(x: 63, y: 70), radius: 29,
-                 percent: ratio, tint: .systemCyan, width: 4)
+                 percent: ratio, tint: style.accent ?? .systemCyan, width: 4)
             style.label(canvas, timeText(selected, exact: key.exactTime), y: 63, size: 17, color: .white)
             style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: !key.exactTime))",
                   y: 18, size: 10, color: .systemCyan)

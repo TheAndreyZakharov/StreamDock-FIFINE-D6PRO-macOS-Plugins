@@ -73,6 +73,12 @@ import WebKit
             if(!reduced?.matches && before===images().at(-1))return 'weather motion absent';
             const corners=ctx.getImageData(0,0,1,1).data;
             if(corners[0] || corners[1] || corners[2])return 'not black';
+            inbound('didReceiveSettings',{settings:{appearance:{motion:'fluid',accent:'#ff0000'}}});
+            if(!reduced?.matches && !smooth)return 'smooth weather mode not active';
+            const pixels=ctx.getImageData(0,0,126,70).data;
+            let red=0;
+            for(let n=0;n<pixels.length;n+=4)if(pixels[n]>150 && pixels[n+1]<30 && pixels[n+2]<30)red++;
+            if(red<100)return 'weather glyph ignores accent';
             inbound('didReceiveSettings',{settings:{appearance:{motion:'off'}}});
             if(animation!=null)return 'disabled animation still polling';
             inbound('willDisappear',{});
@@ -110,6 +116,16 @@ import WebKit
               const movement=document.getElementById('deck-motion');
               movement.value='off';movement.dispatchEvent(new Event('change'));
               if(!events.some(m=>m.payload?.settings?.appearance?.motion==='off'))return 'motion did not save';
+            }
+            const palette=document.getElementById('deck-palette');
+            if(!palette || palette.options.length!==8)return 'palette menu missing';
+            for(const name of ['white','blue','lilac','pink','red','green','multicolor']){
+              palette.value=name;palette.dispatchEvent(new Event('change'));
+              const appearance=events.filter(m=>m.payload?.settings?.appearance).at(-1)?.payload.settings.appearance;
+              if(appearance?.palette!==name || appearance?.foreground!=='#ffffff' || appearance?.background!=='#000000')
+                return 'palette save failed: '+name;
+              if(name==='multicolor' ? appearance.accent!==undefined : !appearance.accent)
+                return 'palette accent mismatch';
             }
             tabs.querySelector('[data-tab=Advanced]').click();
             const choice=document.getElementById('deck-language');

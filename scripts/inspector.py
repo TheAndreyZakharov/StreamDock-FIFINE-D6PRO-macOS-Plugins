@@ -20,6 +20,7 @@ bundle = Path(sys.argv[1])
 name = bundle.stem.split('.')[-1]
 manifest = json.loads((bundle / 'manifest.json').read_text())
 metadata = {
+    'palettes': json.loads((Path(__file__).resolve().parents[1] / 'icons/palettes.json').read_text()),
     'name': manifest['Name'], 'version': manifest['Version'],
     'description': manifest['Description'], 'source': sources[name],
     'minimum': manifest['OS'][0]['MinimumVersion'],

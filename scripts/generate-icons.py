@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 SCALE = 5
 SIZE = 126
+COLLECTIONS = json.loads((ROOT/'icons/palettes.json').read_text())
 AA = getattr(Image, 'Resampling', Image).LANCZOS
 PAPER = '#f3f7ff'
 INK = '#000000'
@@ -49,12 +50,17 @@ def point(x, y, radius, angle):
     return x+radius*math.cos(rad), y+radius*math.sin(rad)
 
 
-def prism(index, count):
+def spectrum(index, count):
     return tuple(round(c*255) for c in colorsys.hsv_to_rgb((index/count + 0.49) % 1, 0.64, 1))
 
 
-def icon(family, symbol):
-    a, b = PALETTE[family]
+def icon(family, symbol, variant=None):
+    a, b = COLLECTIONS[variant] if variant else PALETTE[family]
+
+    def prism(index, count):
+        if variant:
+            return blend(rgb(a),rgb(b),(1-math.cos(index*2*math.pi/count))/2)
+        return spectrum(index,count)
     # All negative space is RGB zero. Lighting is confined to the glyph itself.
     im = Image.new('RGB', (SIZE*SCALE,SIZE*SCALE), INK)
     draw = ImageDraw.Draw(im)
@@ -300,7 +306,7 @@ def icon(family, symbol):
             stroke([(63,54),(63,72)],PAPER,5)
             stroke([(54,63),(72,63)],PAPER,5)
         elif c == 'graph':
-            matrix(5,5,26,26,12,15)
+            matrix(7,7,22,22,10,12)
         elif c == 'streak':
             polygon([(63,21),(81,44),(82,57),(92,48),(96,70),(87,91),(70,101),
                      (48,98),(33,83),(30,63),(42,42),(47,58),(58,44)],a)
@@ -441,6 +447,20 @@ def sheet(rows):
     sheet.save(ROOT/'docs/ICONS.png')
 
 
+def collection(image, family, path, check):
+    # Generate each variant from vector geometry, not a hue-shifted thumbnail.
+    for name in ['multicolor', *COLLECTIONS]:
+        target = ROOT/'icons'/name/family/path.name
+        value = image if name=='multicolor' else icon(family,path.stem,name)
+        if check:
+            with Image.open(target) as actual:
+                if actual.size!=(SIZE,SIZE) or actual.convert('RGB').tobytes()!=value.tobytes():
+                    raise SystemExit(f'Out of sync: {target}')
+        else:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            value.save(target)
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('family',nargs='?',default='all',choices=[*PALETTE,'all'])
@@ -464,6 +484,8 @@ def main():
                         raise SystemExit(f'Out of sync: {path}')
             else:
                 image.save(path)
+            if family != 'poc':
+                collection(image,family,path,args.check)
             row.append((label,image))
         if family!='poc':
             rows.append((family,row))
@@ -471,7 +493,7 @@ def main():
         assert len(seen)==54
         if not args.check:
             sheet(rows)
-    print(('Verified' if args.check else 'Generated'),len(seen),'unique 126x126 icons')
+    print(('Verified' if args.check else 'Generated'),len(seen),'unique 126x126 icons and',sum(len(row) for _,row in rows)*7,'collection PNGs')
 
 
 if __name__ == '__main__':

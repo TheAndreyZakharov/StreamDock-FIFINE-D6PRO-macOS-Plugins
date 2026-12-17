@@ -3,7 +3,7 @@
 const WeatherRenderer = (() => {
   let style = {};
   function text(ctx, value, x, y, size, color = '#f5f9fc', weight = '600') {
-    if (color === '#f5f9fc') color = style.foreground || color;
+    color = style.foreground || '#ffffff';
     size *= Math.max(0.75,Math.min(1.2,(Number(style.size) || 100)/100));
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
@@ -25,6 +25,11 @@ const WeatherRenderer = (() => {
 
   function icon(ctx, type, color, phase) {
     ctx.save();
+    color=style.accent||color;
+    if(style.accent) {
+      ctx.shadowColor=style.accent+'44';
+      ctx.shadowBlur=3+Math.sin(phase);
+    }
     ctx.translate(63 + 2*Math.sin(phase),42+1.5*Math.sin(phase));
     ctx.scale(0.75,0.75); ctx.translate(-63,-54);
     ctx.strokeStyle = color;
@@ -32,7 +37,7 @@ const WeatherRenderer = (() => {
     ctx.lineWidth = Math.min(6,Math.max(2,Number(style.stroke)||3));
     ctx.lineCap = 'round';
     if (type === 'sun' || type === 'partly') {
-      ctx.fillStyle=ctx.strokeStyle=type==='partly'?'#ffd074':color;
+      ctx.fillStyle=ctx.strokeStyle=type==='partly'?(style.secondary||style.accent||'#ffd074'):color;
       ctx.beginPath(); ctx.arc(type === 'partly' ? 52 : 63, 48, 13, 0, 2 * Math.PI); ctx.fill();
       for (let i = 0; i < 8; i++) {
         const a = i * Math.PI / 4 + phase / 8;
@@ -42,21 +47,21 @@ const WeatherRenderer = (() => {
         ctx.lineTo(x + Math.cos(a) * 25, 48 + Math.sin(a) * 25);
         ctx.stroke();
       }
-      if (type === 'partly') cloud(ctx, '#d4e6f2');
+      if (type === 'partly') cloud(ctx, style.secondary||style.accent||'#d4e6f2');
     } else if (type === 'moon' || type === 'partlyNight') {
       ctx.beginPath(); ctx.arc(63, 48, 22, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = style.background || '#000000';
       ctx.beginPath(); ctx.arc(74, 38, 19, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle='#ccdfff';
+      ctx.fillStyle=style.secondary||style.accent||'#ccdfff';
       for(let i=0;i<2;i++){
         const r=1.8+Math.sin(phase*2+i*2);
         ctx.beginPath();ctx.arc(77+i*7,30+i*15,r,0,Math.PI*2);ctx.fill();
       }
-      if (type==='partlyNight') cloud(ctx,'#cee4f7');
+      if (type==='partlyNight') cloud(ctx,style.secondary||style.accent||'#cee4f7');
     } else if (['cloud','rain','drizzle','snow','storm','heavy','frozen','showers','blizzard','hail'].includes(type)) {
       cloud(ctx, color);
       if (['rain','heavy','frozen','drizzle','showers'].includes(type)) {
-        ctx.strokeStyle = '#68c5f7';
+        ctx.strokeStyle = style.secondary||style.accent||'#68c5f7';
         for (let i = 0; i < (type==='heavy'?5:3); i++) {
           const x = 48 + i * (type==='heavy'?8:15) + Math.sin(phase + i) * 2;
           const fall=(phase/Math.PI+i*0.37)%1;
@@ -78,7 +83,7 @@ const WeatherRenderer = (() => {
         }
       }
       if (type === 'storm') {
-        ctx.globalAlpha=0.7+0.3*Math.cos(phase*2); ctx.fillStyle = '#ffd581';
+        ctx.globalAlpha=0.7+0.3*Math.cos(phase*2); ctx.fillStyle = style.secondary||style.accent||'#ffd581';
         ctx.beginPath(); ctx.moveTo(65, 66); ctx.lineTo(54, 80); ctx.lineTo(64, 80);
         ctx.lineTo(57, 93); ctx.lineTo(76, 74); ctx.lineTo(65, 74); ctx.closePath(); ctx.fill();
       }
