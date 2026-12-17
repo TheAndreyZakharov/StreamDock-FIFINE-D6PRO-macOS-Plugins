@@ -2,6 +2,15 @@ import AppKit
 
 @main struct NowPlayingTests {
     @MainActor static func main() async throws {
+        let reply = SpotifyReply()!
+        let fields = ["state":"playing","id":"test","title":"Track 🎶\nwith a newline"]
+        SpotifyReply.send(fields,to:reply.url.path)
+        let response = reply.receive(timeout:1)!
+        let decoded = try JSONDecoder().decode([String:String].self,from:response)
+        precondition(decoded == fields)
+        precondition(reply.receive(timeout:0.005) == nil)
+        func unexpected() -> [String:String] { preconditionFailure("Invalid FIFO must not request a snapshot") }
+        SpotifyReply.send(unexpected(),to:reply.url.appendingPathExtension("json").path)
         func parse(_ json:String) -> Playback { Playback.decode(Data(json.utf8)) }
         let a = parse(#"{"state":"playing","title":"Песня\nс очень длинным названием","artist":"Artist 🎶","id":"One","artwork":"https://i.scdn.co/image/abc"}"#)
         precondition(a.title == "Песня с очень длинным названием" && a.artwork != nil)

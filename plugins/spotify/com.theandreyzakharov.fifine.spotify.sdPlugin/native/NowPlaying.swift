@@ -38,20 +38,26 @@ struct Playback: Equatable {
 
     static func read() -> Playback {
         guard DeckRuntime.isolated == nil else { return Playback(state:"disabled") }
-        let helper = URL(fileURLWithPath:ProcessInfo.processInfo.arguments[0]).deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("helper/FIFINE Spotify Helper.app/Contents/MacOS/SpotifyHelper")
-        let task = Process(), pipe = Pipe()
-        task.executableURL = helper
-        task.standardOutput = pipe
-        task.standardError = FileHandle.nullDevice
-        do { try task.run() } catch { return Playback(state:"unavailable") }
-        // Allow the first, user-initiated Automation confirmation to complete.
-        let timeout = DispatchWorkItem { if task.isRunning { task.terminate() } }
-        DispatchQueue.global().asyncAfter(deadline:.now()+30,execute:timeout)
-        defer { timeout.cancel() }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        task.waitUntilExit()
-        return task.terminationStatus == 0 ? decode(data) : Playback(state:"unavailable")
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier:"com.spotify.client").isEmpty
+        else { return Playback(state:"closed") }
+        guard let reply = SpotifyReply() else { return Playback(state:"unavailable") }
+        let helper = URL(fileURLWithPath:CommandLine.arguments[0]).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("helper/FIFINE Spotify Helper.app",isDirectory:true)
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = false
+        config.addsToRecentItems = false
+        config.createsNewApplicationInstance = true
+        config.arguments = ["--reply-fifo",reply.url.path]
+        // Direct subprocesses inherit the hardened host's Automation
+        // responsibility. Launch the signed helper as its own app instead.
+        let path = reply.url.path
+        DispatchQueue.main.async {
+            NSWorkspace.shared.openApplication(at:helper,configuration:config) { _, error in
+                if error != nil { SpotifyReply.send(["state":"unavailable"],to:path) }
+            }
+        }
+        // Leave time for the native permission prompt without blocking the host.
+        return reply.receive(timeout:60).map(decode) ?? Playback(state:"unavailable")
     }
 }
 

@@ -8,7 +8,7 @@
   "Description": "Read the local Spotify desktop player and show cover art or metadata.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/spotify",
-  "Version": "0.2.0",
+  "Version": "0.2.1",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }

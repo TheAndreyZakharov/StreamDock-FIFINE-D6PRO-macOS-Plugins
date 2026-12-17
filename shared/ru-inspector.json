@@ -114,6 +114,7 @@
   "Concentric rings": "Вложенные кольца",
   "Condition": "Состояние",
   "Connect GitHub": "Подключить GitHub",
+  "Allow Spotify under FIFINE Spotify Helper in System Settings → Privacy & Security → Automation, then choose Retry access.": "Включите Spotify для FIFINE Spotify Helper в разделе «Системные настройки → Конфиденциальность и безопасность → Автоматизация», затем нажмите «Повторить запрос».",
   "Connect Spotify": "Подключить Spotify",
   "Connect opens a local secure token field. The token is stored in macOS Keychain, never in button settings. Only the helper sends it to api.github.com.": "При подключении откроется локальное защищённое поле токена. Токен хранится в Связке ключей macOS, не в настройках кнопки. Только программа-помощник отправляет его на api.github.com.",
   "Connect to the running Spotify desktop app via macOS Automation. Cover modes fetch artwork from Spotify over HTTPS. Text mode makes no artwork requests.": "Подключение к открытому Spotify выполняется через автоматизацию macOS. Обложки загружаются через HTTPS; в текстовом режиме они не запрашиваются.",

@@ -86,7 +86,10 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
                 keys[context] = key
                 send(["event":"setSettings","context":context,"payload":key.settings])
             }
-            if payload["retry"] as? Bool == true && key.enabled { playback = Playback(state:"loading"); poll() }
+            if key.enabled, payload["retry"] as? Bool == true || settings?["enabled"] as? Bool == true {
+                playback = Playback(state:"loading")
+                poll()
+            }
         default: return
         }
         schedule()
@@ -128,7 +131,8 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
         cover.update(playback,wanted:wantsArt) { [weak self] in self?.renderAll() }
         for (context,key) in keys {
             if let face = key.render(playback,cover:cover.image) { motion.show(face,on:context) }
-            status(context,["status":key.visible(playback).description])
+            let visible = key.visible(playback)
+            status(context,["status":visible.description,"statusCode":visible.state])
         }
     }
 }

@@ -29,8 +29,10 @@ function connectElgatoStreamDeckSocket(port,uuid,event,app,info) {
     let message;
     try { message=JSON.parse(data); } catch { return; }
     if(message.event==='didReceiveSettings') { settings=message.payload?.settings||{}; display(); }
-    if(message.event==='sendToPropertyInspector' && message.payload?.status)
+    if(message.event==='sendToPropertyInspector' && message.payload?.status) {
       $('status').textContent=message.payload.status;
+      $('deniedHelp').hidden=message.payload.statusCode!=='denied';
+    }
   });
 }
 $('connect').onclick=()=>change({enabled:!settings.enabled});

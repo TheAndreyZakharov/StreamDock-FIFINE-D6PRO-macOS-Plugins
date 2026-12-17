@@ -38,6 +38,22 @@ func snapshot() -> [String:String] {
             "artwork":reply.atIndex(5)?.stringValue ?? ""]
 }
 
-if let data = try? JSONEncoder().encode(snapshot()) {
-    FileHandle.standardOutput.write(data)
+final class SpotifyHelper: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of:"--reply-fifo"), args.indices.contains(index+1) else {
+            NSApp.terminate(nil)
+            return
+        }
+        let path = args[index+1]
+        DispatchQueue.main.async {
+            SpotifyReply.send(snapshot(),to:path)
+            NSApp.terminate(nil)
+        }
+    }
 }
+
+let app = NSApplication.shared
+let delegate = SpotifyHelper()
+app.delegate = delegate
+withExtendedLifetime(delegate) { app.run() }
