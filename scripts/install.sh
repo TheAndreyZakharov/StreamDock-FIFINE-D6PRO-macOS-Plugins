@@ -2,12 +2,26 @@
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
-  echo "Usage: $0 <plugin-name>" >&2
+  echo "Usage: $0 <plugin-name|all>" >&2
   exit 2
 fi
 
 plugin_name=$1
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
+if [[ $plugin_name == all ]]; then
+  for plugin in "$repo_root"/plugins/*; do
+    [[ -d $plugin ]] || continue
+    shopt -s nullglob
+    bundles=("$plugin"/*.sdPlugin)
+    [[ ${#bundles[@]} -eq 1 ]] || continue
+    bash "$0" "$(basename "$plugin")"
+  done
+  exit 0
+fi
+if [[ ! $plugin_name =~ ^[a-z][a-z0-9_]*$ ]]; then
+  echo "Invalid plugin name: $plugin_name" >&2
+  exit 2
+fi
 plugin_dir="$repo_root/plugins/$plugin_name"
 shopt -s nullglob
 bundles=("$plugin_dir"/*.sdPlugin)
@@ -17,9 +31,7 @@ if [[ ${#bundles[@]} -ne 1 || ! -f "${bundles[0]}/manifest.json" ]]; then
   exit 1
 fi
 
-if [[ -f "$plugin_dir/build.sh" ]]; then
-  bash "$plugin_dir/build.sh"
-fi
+bash "$repo_root/scripts/build.sh" "$plugin_name"
 
 destination="$HOME/Library/Application Support/HotSpot/StreamDock/plugins"
 mkdir -p "$destination"

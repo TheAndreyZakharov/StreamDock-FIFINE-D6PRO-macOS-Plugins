@@ -25,6 +25,8 @@ Build and install one plugin, for example:
 
 Replace `weather` with a folder name from the table. Restart FIFINE Control Deck to load an installed or updated bundle. The installer backs up an existing bundle in the same plugin directory before copying the update. No `sudo` is required. Each plugin's README describes its setup and permissions.
 
+Use `./scripts/build.sh all` to build all ten plugins, `./scripts/package.sh all` to create ten separate archives, or `./scripts/install.sh all` to install the full set. RGB Controller is experimental and still requires a visual check on the attached D6 Pro.
+
 To create an independent ZIP archive and SHA-256 file:
 
 ```sh
