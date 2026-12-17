@@ -49,7 +49,14 @@ final class RGBHID {
     }
 
     func send(_ colors: [(UInt8, UInt8, UInt8)]) -> Bool {
-        guard colors.count == 23, let device else { return false }
+        guard let report = Self.packet(colors), let device else { return false }
+        return report.withUnsafeBufferPointer { bytes in
+            IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, 0, bytes.baseAddress!, report.count)
+        } == kIOReturnSuccess
+    }
+
+    static func packet(_ colors: [(UInt8, UInt8, UInt8)]) -> [UInt8]? {
+        guard colors.count == 23 else { return nil }
         var report = [UInt8](repeating: 0, count: 1024)
         report[0...5] = [0x43, 0x52, 0x54, 0x41, 0x64, 0x12]
         for (index, color) in colors.enumerated() {
@@ -57,8 +64,6 @@ final class RGBHID {
             report[7 + index * 3] = color.1
             report[8 + index * 3] = color.2
         }
-        return report.withUnsafeBufferPointer { bytes in
-            IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, 0, bytes.baseAddress!, report.count)
-        } == kIOReturnSuccess
+        return report
     }
 }

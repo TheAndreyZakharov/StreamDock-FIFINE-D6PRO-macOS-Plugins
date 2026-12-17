@@ -13,7 +13,7 @@ Independent plugins for FIFINE Control Deck on macOS. Each plugin is packaged as
 | Media Canvas | [`plugins/media`](plugins/media/README.md) | One image, GIF, or video across 15 keys |
 | Audio Switcher | [`plugins/audio`](plugins/audio/README.md) | Device selection, cycle, profiles, optional microphone lock |
 | AI Usage Monitor | [`plugins/ai_usage`](plugins/ai_usage/README.md) | Real Codex limit windows through the local App Server |
-| RGB Controller | [research](docs/RESEARCH.md) | Device-specific support is still being verified |
+| RGB Controller | [`plugins/rgb`](plugins/rgb/README.md) | HID color, effects, brightness; physical output awaiting confirmation |
 
 ## Install
 

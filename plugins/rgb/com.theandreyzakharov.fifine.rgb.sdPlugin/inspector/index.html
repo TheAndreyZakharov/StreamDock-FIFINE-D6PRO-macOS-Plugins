@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>RGB Controller</title>
+<style>
+body{margin:0;padding:18px;background:#050607;color:#f5f8fa;font:14px system-ui,sans-serif}h2{margin:0 0 16px;font-size:18px}label{display:block;margin:14px 0 7px;font-weight:600}select,input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #3c505c;border-radius:8px;background:#14202a;color:white}input[type=color]{height:48px;padding:3px}p{color:#abc2ca;line-height:1.5}#status{color:#72d5ed}
+</style></head><body>
+<h2>RGB Controller</h2>
+<p>Double press the physical RGB button on the D6 Pro to enter PC control mode. Then press this key.</p>
+<div id="colorField"><label for="color">Color</label><input id="color" type="color" value="#00b4ff"></div>
+<div id="effectField"><label for="effect">Effect</label><select id="effect"><option value="solid">Solid</option><option value="rainbow">Rainbow</option><option value="breathe">Breathe</option><option value="meteor">Meteor</option><option value="circle">Circle</option><option value="off">Off</option></select></div>
+<div id="stepField"><label for="step">Brightness step</label><select id="step"><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="50">50%</option></select></div>
+<p id="status" role="status"></p><p>Sending a HID report does not confirm the physical LED state. Avoid running another RGB controller at the same time.</p>
+<script src="index.js"></script></body></html>

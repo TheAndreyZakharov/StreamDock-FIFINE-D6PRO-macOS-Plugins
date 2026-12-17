@@ -12,3 +12,4 @@ plugins/github/*.sdPlugin/helper/*.app/
 plugins/media/*.sdPlugin/bin/media
 plugins/audio/*.sdPlugin/bin/audio
 plugins/ai_usage/*.sdPlugin/bin/aiusage
+plugins/rgb/*.sdPlugin/bin/rgb

@@ -1,0 +1,17 @@
+{
+  "Actions": [
+    {"Icon":"images/toggle.png","Name":"RGB Power","States":[{"Image":"images/toggle.png"}],"Controllers":["Keypad"],"Tooltip":"Toggle D6 Pro RGB lighting","UUID":"com.theandreyzakharov.fifine.rgb.toggle","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/preset.png","Name":"RGB Color","States":[{"Image":"images/preset.png"}],"Controllers":["Keypad"],"Tooltip":"Apply a custom RGB color","UUID":"com.theandreyzakharov.fifine.rgb.preset","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/effect.png","Name":"RGB Effect","States":[{"Image":"images/effect.png"}],"Controllers":["Keypad"],"Tooltip":"Start an RGB animation","UUID":"com.theandreyzakharov.fifine.rgb.effect","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/brightness.png","Name":"RGB Brightness","States":[{"Image":"images/brightness.png"}],"Controllers":["Keypad"],"Tooltip":"Cycle RGB brightness","UUID":"com.theandreyzakharov.fifine.rgb.brightness","PropertyInspectorPath":"inspector/index.html"}
+  ],
+  "SDKVersion":1,
+  "Author":"TheAndreyZakharov",
+  "Name":"RGB Controller",
+  "Description":"Control the D6 Pro's 23 LED ring with color, effects and brightness.",
+  "Icon":"images/effect.png",
+  "CodePathMac":"bin/rgb",
+  "Version":"0.1.0",
+  "OS":[{"Platform":"mac","MinimumVersion":"11.0"}],
+  "Software":{"MinimumVersion":"2.10"}
+}
