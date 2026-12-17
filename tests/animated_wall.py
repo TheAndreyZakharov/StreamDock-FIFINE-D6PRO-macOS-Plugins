@@ -12,7 +12,7 @@ import tempfile
 import time
 
 from PIL import Image, ImageDraw
-from protocol import ROOT, emit, handshake, png, receive, run
+from protocol import ROOT, d6pro_coordinates, emit, handshake, png, receive, run
 
 ORDER = [9, 2, 13, 6, 0, 8, 1, 3, 5, 12, 11, 7, 4, 10, 14]
 
@@ -112,7 +112,7 @@ def exercise(folder, fmt, media, refs, reduced, slow):
         def join(key, position=None):
             p=key if position is None else position
             emit(sock,action,'k'+str(key),'willAppear',settings={'canvasId':'cinema'},
-                 coordinates=dict(row=p//5,column=p%5))
+                 coordinates=d6pro_coordinates(*divmod(p,5)))
         def command(**kw): emit(sock,action,'k0','sendToPlugin',**kw)
         def acknowledged(**fields):
             deadline=time.monotonic()+5
@@ -214,7 +214,7 @@ def main():
         refs=[Image.open(folder/('ref%02d.png'%i)).convert('RGB') for i in range(60)]
         assert len({digest(im) for im in refs})==60
         exercise(folder,'mp4',video,refs,args.reduced,args.slow)
-    print('Animated walls: shared GIF timing and independent AVFoundation reference, pixel reassembly, '
+    print('Animated walls: physical row order, shared GIF timing and independent AVFoundation reference, pixel reassembly, '
           'barrier, duplicate, shared restart, late join, device reconnect and partial opt-out OK')
 
 

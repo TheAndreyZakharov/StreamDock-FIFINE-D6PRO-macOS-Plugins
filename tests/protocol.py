@@ -46,6 +46,11 @@ def emit(sock, action, context, event, **payload):
     sock.sendall(b'\x81' + length + data)
 
 
+def d6pro_coordinates(physical_row, physical_column):
+    """Actual FIFINE Control Deck payload convention: rows from the bottom."""
+    return dict(row=(2, 1, 0)[physical_row], column=physical_column)
+
+
 def wait(sock, context, event, required=None):
     deadline = time.monotonic() + 8
     while time.monotonic() < deadline:
@@ -87,7 +92,7 @@ def test(sock, manifest):
         context = f'key-{index}'
         action = entry['UUID']
         media = action.endswith('.media.tile')
-        emit(sock, action, context, 'willAppear', settings={}, coordinates=dict(row=0, column=0))
+        emit(sock, action, context, 'willAppear', settings={}, coordinates=d6pro_coordinates(0, 0))
         original = png(wait(sock, context, 'setImage')['image'])
         appearance = {'background': '#231022', 'accent': '#1ee4aa', 'size': 90}
         settings = {'canvasId': 'wall'} if media else {'appearance': appearance}

@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.5.1 · Development
+
+Normalize FIFINE Control Deck's bottom-origin automatic rows to match the top-to-bottom Inspector grid and shared canvas crops. Manual row numbers already use the physical top-to-bottom order.
+
 ## 0.5.0 · Development
 
 Synchronize up to 15 GIF/video tiles from one monotonic sample, with a unique-position barrier, adaptive caps and bounded whole-batch replacement. Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

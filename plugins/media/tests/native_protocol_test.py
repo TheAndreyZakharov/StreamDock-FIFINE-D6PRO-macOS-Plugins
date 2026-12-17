@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as isolated, socket.socket() as server:
                     write_frame(connection, {
                         'event': 'willAppear', 'context': context, 'device': 'test-device',
                         'action': 'com.theandreyzakharov.fifine.media.tile',
-                        'payload': {'coordinates': {'column': column, 'row': row},
+                        'payload': {'coordinates': {'column': column, 'row': (2,1,0)[row]},
                                     'settings': {'canvasId': 'protocol-test'}}
                     })
                     while True:

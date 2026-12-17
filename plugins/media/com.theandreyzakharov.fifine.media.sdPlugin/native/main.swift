@@ -8,8 +8,8 @@ struct CanvasTile {
     var groupID: String
     var device: String
     var settings: [String: Any]
-    var sdkColumn: Int?
-    var sdkRow: Int?
+    var automaticColumn: Int?
+    var automaticRow: Int?
     var column: Int?
     var row: Int?
 }
@@ -123,9 +123,17 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         groups[id] = created
         return created
     }
+    // Core canvas coordinates are top-down, matching CGImage crops and the
+    // Inspector grid. FIFINE's 5 × 3 deck reports row zero at the bottom in
+    // willAppear. Convert exactly once, before storing automatic coordinates.
+    private func physicalRow(fromDeckRow value: Any?) -> Int? {
+        guard let row = value as? Int, (0..<3).contains(row) else { return nil }
+        return 2 - row
+    }
+
     private func position(_ tile: CanvasTile) -> (Int, Int)? {
-        let col = (tile.settings["manualColumn"] as? NSNumber)?.intValue ?? tile.sdkColumn
-        let row = (tile.settings["manualRow"] as? NSNumber)?.intValue ?? tile.sdkRow
+        let col = (tile.settings["manualColumn"] as? NSNumber)?.intValue ?? tile.automaticColumn
+        let row = (tile.settings["manualRow"] as? NSNumber)?.intValue ?? tile.automaticRow
         guard let col, let row, (0..<5).contains(col), (0..<3).contains(row) else { return nil }
         return (col, row)
     }
@@ -138,7 +146,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         } else if notify { changed(g.id) }
     }
 
-    private func put(_ context: String, device: String, settings: [String:Any], sdkColumn: Int?, sdkRow: Int?, appeared:Bool=false) {
+    private func put(_ context: String, device: String, settings: [String:Any], automaticColumn: Int?, automaticRow: Int?, appeared:Bool=false) {
         let id = groupID(device:device,settings:settings)
         let old = tiles[context]
         if let old, old.groupID != id {
@@ -147,7 +155,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             if inspecting { inspectorContexts.insert(context) }
         }
         let g=group(id)
-        var tile=CanvasTile(groupID:id,device:device,settings:settings,sdkColumn:sdkColumn,sdkRow:sdkRow)
+        var tile=CanvasTile(groupID:id,device:device,settings:settings,automaticColumn:automaticColumn,automaticRow:automaticRow)
         if let (c,r)=position(tile) {
             tile.column=c; tile.row=r
             g.contexts[context]=(c,r); g.unpositioned.remove(context)
@@ -198,14 +206,14 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
             let settings = payload["settings"] as? [String: Any] ?? [:]
             let coordinates = payload["coordinates"] as? [String: Any] ?? [:]
             put(context, device: message["device"] as? String ?? "unknown", settings: settings,
-                sdkColumn: coordinates["column"] as? Int, sdkRow: coordinates["row"] as? Int, appeared:true)
+                automaticColumn: coordinates["column"] as? Int, automaticRow: physicalRow(fromDeckRow:coordinates["row"]), appeared:true)
         case "willDisappear": remove(context)
         case "propertyInspectorDidAppear": inspectorContexts.insert(context); sendStatus(context); schedule()
         case "propertyInspectorDidDisappear": inspectorContexts.remove(context); statuses.forget(context); schedule()
         case "didReceiveSettings":
             guard let tile = tiles[context] else { return }
             put(context, device: tile.device, settings: payload["settings"] as? [String: Any] ?? [:],
-                sdkColumn: tile.sdkColumn, sdkRow: tile.sdkRow)
+                automaticColumn: tile.automaticColumn, automaticRow: tile.automaticRow)
         case "keyUp":
             guard let tile = tiles[context], let current = groups[tile.groupID] else { return }
             switch current.config.press ?? "toggle" {
@@ -222,7 +230,7 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
                 tile.settings.merge(settings) { _, new in new }
                 send(["event": "setSettings", "context": context, "payload": tile.settings])
                 put(context, device: tile.device, settings: tile.settings,
-                    sdkColumn: tile.sdkColumn, sdkRow: tile.sdkRow)
+                    automaticColumn: tile.automaticColumn, automaticRow: tile.automaticRow)
             }
             guard let currentTile = tiles[context], let current = groups[currentTile.groupID] else { return }
             if let values = payload["canvasSettings"] as? [String: Any] {

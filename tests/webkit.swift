@@ -106,6 +106,12 @@ import WebKit
             inbound('didReceiveSettings',{settings:{}});
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
             if(action.endsWith('.media.tile')){
+              const row=document.getElementById('row');
+              if(!row.options[1].text.includes('top') || !row.options[3].text.includes('bottom'))return 'ambiguous row choices';
+              row.value='0';row.dispatchEvent(new Event('change'));
+              if(events.at(-1)?.payload?.settings?.manualRow!==0)return 'manual first row is not zero';
+              row.value='';row.dispatchEvent(new Event('change'));
+              if(events.at(-1)?.payload?.settings?.manualRow!==null)return 'auto row not restored';
               const slots=Array.from({length:15},(_,i)=>i);
               const summary=()=>document.getElementById('connection').textContent;
               inbound('sendToPropertyInspector',{positions:[...slots.slice(0,14),0],duplicate:true});
