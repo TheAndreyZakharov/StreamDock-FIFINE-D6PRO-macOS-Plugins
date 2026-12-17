@@ -1,5 +1,9 @@
 # GitHub Contributions changes
 
+## 0.5.0 · Development
+
+Reflow count, streak, graph and overview when the title is hidden. Keep 7×7 cells and status legible, and support explicit custom graph headings without changing the legacy layout.
+
 ## 0.4.0 · Development
 
 Add selectable bounded 30/60 Hz icon motion, private same-action presentation profiles, and expanded English/Russian inspector controls.

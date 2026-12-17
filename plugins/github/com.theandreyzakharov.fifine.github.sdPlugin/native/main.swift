@@ -134,7 +134,17 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func runHelper(_ argument: String, commits:Bool = false) -> [String: Any]? {
-        guard DeckRuntime.isolated == nil else { return nil }
+        if DeckRuntime.isolated != nil {
+            #if FIFINE_GITHUB_TITLE_TEST
+            // Offline SDK tests never launch the helper or access Keychain.
+            guard argument == "--snapshot",
+                  let data = try? Data(contentsOf: DeckRuntime.home.appendingPathComponent("github-fixture.json"))
+            else { return nil }
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            #else
+            return nil
+            #endif
+        }
         let process = Process()
         process.executableURL = helper
         process.arguments = [argument] + (commits ? ["--commits"] : [])
@@ -257,7 +267,19 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let tint = style.accent ?? NSColor(calibratedRed: 0.38, green: 0.82, blue: 0.52, alpha: 1)
+        let expanded = !style.showTitle
+        let glyph = expanded ? CGAffineTransform(a: 0.90, b: 0, c: 0, d: 0.90, tx: 0, ty: 17) : .identity
         let state = snapshot["status"] as? String ?? "loading"
+        func heading(_ title: String) {
+            if !expanded { style.label(bitmap, title, y: 106, size: 11, color: tint) }
+        }
+        func metric(_ value: String, size: CGFloat, expandedSize: CGFloat) {
+            style.label(bitmap, value, y: expanded ? 48 : 34,
+                        size: expanded ? expandedSize : size, color: .white)
+        }
+        func caption(_ text: String, size: CGFloat = 9) {
+            style.label(bitmap, text, y: expanded ? 15 : 9, size: expanded ? 11 : size, color: tint)
+        }
         if key.action == "graph" && ["ready","partial","offline"].contains(state) {
             let requested = key.commits ? 7 : (key.settings["weeks"] as? Int ?? 7)
             let window = GitWindow(weeks:requested,alignSunday:key.settings["sunday"] as? Bool ?? true)
@@ -266,42 +288,47 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                 return GraphBoard(window:window,values:days,mode:key.settings["layout"] as? String ?? "grid",
                                   commits:key.commits,status:state,style:style).render(bitmap)
             }
-            style.label(bitmap, key.commits ? "COMMITS" : "GITHUB",y:106,size:11,color:.white)
-            style.label(bitmap,"N/A",y:34,size:22,color:.white)
-            style.label(bitmap,state == "offline" ? "OFFLINE" : "NO DAILY DATA",y:9,size:10,color:.white)
+            heading(key.commits ? "COMMITS" : "GITHUB")
+            metric("N/A", size: 22, expandedSize: 29)
+            caption(state == "offline" ? "OFFLINE" : "NO DAILY DATA", size: 10)
             guard let image = bitmap.makeImage() else { return nil }
-            return KeyFace(base:image,family:.github,action:"count",style:style)
+            return KeyFace(base: image, family: .github, action: "count", style: style, glyphTransform: glyph)
         }
-        style.label(bitmap, state == "offline" ? "OFFLINE" : state == "partial" ? "PARTIAL" : "GITHUB",
-              y: 106, size: 11, color: tint)
+        let warning = state == "offline" ? "OFFLINE" : state == "partial" ? "PARTIAL" : nil
+        if expanded, let warning {
+            // A data warning is not a title; put it beside the icon.
+            style.label(bitmap, warning, x: 99, y: 101, size: 8, color: tint)
+        } else {
+            heading(warning ?? "GITHUB")
+        }
         if state == "needsAuth" || state == "loading" || state == "error" {
-            style.label(bitmap, state == "needsAuth" ? "CONNECT" : state == "loading" ? "LOADING" : "ERROR",
-                  y: 34, size: 19, color: .white)
-            style.label(bitmap, state == "needsAuth" ? "OPEN SETTINGS" : state == "loading" ? "SYNC" : "CHECK SETTINGS", y: 9, size: 9, color: tint)
+            metric(state == "needsAuth" ? "CONNECT" : state == "loading" ? "LOADING" : "ERROR", size: 19, expandedSize: 24)
+            caption(state == "needsAuth" ? "OPEN SETTINGS" : state == "loading" ? "SYNC" : "CHECK SETTINGS")
         } else {
             let values = cachedDays
             if key.action == "streak" {
                 let longest = (key.settings["longest"] as? Bool == true) != (key.index % 2 == 1)
                 let available = longest ? snapshot["complete"] as? Bool == true : values[day(Date())] != nil
-                style.label(bitmap, available ? "\(streak(values, longest: longest))" : "—", y: 34, size: 32, color: .white)
-                style.label(bitmap, longest ? "LONGEST DAYS" : "CURRENT DAYS", y: 9, size: 9, color: tint)
+                metric(available ? "\(streak(values, longest: longest))" : "—", size: 32, expandedSize: 39)
+                caption(longest ? "LONGEST DAYS" : "CURRENT DAYS")
             } else if key.action == "overview" {
                 for (index, period) in ["today", "week", "year"].enumerated() {
                     style.label(bitmap, "\(period.uppercased())  \(count(period, days: values).map(String.init) ?? "—")",
-                          y: CGFloat(58 - index * 21), size: 13, color: .white)
+                                y: CGFloat(expanded ? 72 - index * 28 : 58 - index * 21),
+                                size: expanded ? 16 : 13, color: .white)
                 }
             } else {
                 let configured = key.settings["period"] as? String ?? "last365"
                 let initial = periods.firstIndex(of: configured) ?? 4
                 let period = periods[(initial + key.index) % periods.count]
                 let value = count(period, days: values)
-                style.label(bitmap, value.map(String.init) ?? "—", y: 34, size: 28, color: .white)
-                style.label(bitmap, period == "lifetime" && value == nil ? "LIFETIME PARTIAL" : period.uppercased(),
-                      y: 9, size: 9, color: tint)
+                metric(value.map(String.init) ?? "—", size: 28, expandedSize: 37)
+                caption(period == "lifetime" && value == nil ? "LIFETIME PARTIAL" : period.uppercased())
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.github, action:key.action, style:style, compact: key.action == "graph" || key.action == "overview")
+        return KeyFace(base: image, family: .github, action: key.action, style: style,
+                       compact: key.action == "graph" || key.action == "overview", glyphTransform: glyph)
     }
 
 }
