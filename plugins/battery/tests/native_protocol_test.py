@@ -65,6 +65,18 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
     if real:
         fixture = subprocess.check_output(['/usr/bin/pmset', '-g', 'accps', '-xml'], timeout=5)
     Path(home, 'battery-accessory-fixture.xml').write_bytes(fixture)
+    old_hid = 'hid:abcdef112233'
+    if not real:
+        support = Path(home, 'Library/Application Support/FIFINEPluginSuite')
+        support.mkdir(parents=True)
+        saved = {id: {'id':id,'name':'Fixture headphones','level':level,'charging':False,
+                      'connected':True,'lastSeen':0}
+                 for id,level in [(old_hid,None),(device_id,63)]}
+        (support / 'battery-devices.json').write_text(json.dumps(saved))
+        Path(home, 'battery-hid-fixture.json').write_text(json.dumps([{
+            'id': old_hid, 'name': 'Fixture headphones', 'charging': False, 'connected': True,
+            'lastSeen': 0, 'source': 'HID', 'aliases': ['aa:bb:cc:dd:ee:ff']
+        }]))
     server.bind(('127.0.0.1', 0))
     server.listen(1)
     server.settimeout(8)
@@ -92,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             send_frame(connection, {
                 'event': 'willAppear', 'context': 'key-1',
                 'action': 'com.theandreyzakharov.fifine.battery.device',
-                'payload': {'settings': {'appearance': {'motion': 'off'}}}
+                'payload': {'settings': {'appearance': {'motion': 'off'}, 'deviceId': old_hid}}
             })
             image = receive_frame(connection)
             assert image['event'] == 'setImage'
@@ -115,6 +127,11 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
             else:
                 assert len(devices) == 1 and devices[0]['id'] == device_id
                 assert devices[0]['level'] == 63 and devices[0]['connected'] is True
+                assert result['payload']['bindings'][old_hid] == device_id
+                send_frame(connection, {'event':'sendToPlugin','context':'key-1',
+                    'action':'com.theandreyzakharov.fifine.battery.device','payload':{'requestPreview':True}})
+                previous_key = receive_frame(connection)['payload']['keyPreview']
+
             for device in devices:
                 selected = device['id']
                 send_frame(connection, {
@@ -137,6 +154,9 @@ with tempfile.TemporaryDirectory(prefix='fifine-battery-') as home, socket.socke
                     if 'keyPreview' in preview.get('payload', {}):
                         break
                 assert base64.b64decode(preview['payload']['keyPreview'].split(',',1)[1]).startswith(b'\x89PNG')
+                if not real:
+                    assert preview['payload']['keyPreview'] == previous_key
+
                 if path := os.environ.get('BATTERY_PREVIEW_PATH'):
                     Path(path).write_bytes(base64.b64decode(updated['payload']['image'].split(',', 1)[1]))
             print('battery native protocol: ok')

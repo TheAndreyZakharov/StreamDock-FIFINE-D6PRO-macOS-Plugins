@@ -59,6 +59,19 @@ struct RegistryTests {
         precondition(accessories.count == 1 && accessories.first?.level == 90 && accessories.first?.charging == true)
         let merged = DeviceRegistry.merge(known:[:],hid:[],power:accessories,bluetooth:discovered)
         precondition(merged.count == discovered.count && merged["bt:112233445566"]?.level == 90)
+        let physical = "12345678-0000-0000-0000-123456789abc"
+        let legacy = BatteryDevice(id:"hid:aabbccddeeff",name:"Same model",level:nil,charging:false,
+            connected:true,lastSeen:Date(),source:"HID")
+        var observation = legacy
+        observation.aliases = [physical]
+        let other = BatteryDevice(id:"hid:aabbccddee11",name:legacy.name,level:nil,charging:false,
+            connected:true,lastSeen:Date(),source:"HID")
+        let reading = BatteryDevice(id:"bt:" + physical,name:legacy.name,level:93,charging:false,
+            connected:true,lastSeen:Date(),source:"Power Sources")
+        let reconciled = DeviceRegistry.merge(known:[legacy.id:legacy,reading.id:reading],hid:[observation,other],power:[reading])
+        precondition(reconciled.count == 2 && reconciled[other.id]?.level == nil)
+        precondition(DeviceRegistry.resolve(legacy.id,in:reconciled)?.level == 93)
+        precondition(DeviceRegistry.resolve(reading.id,in:reconciled)?.level == 93)
         var bridge = hid
         bridge.id = "hid:SERIAL"
         bridge.aliases = ["serial", "11:22:33:44:55:66"]

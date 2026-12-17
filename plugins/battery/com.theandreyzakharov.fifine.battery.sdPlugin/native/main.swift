@@ -170,21 +170,25 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
                 let level = ["BatteryPercent","BatteryPercentCombined","BatteryPercentSingle"].lazy
                     .compactMap { BluetoothReport.percentage(property($0)) }.first
-                let primary = ["SerialNumber","DeviceAddress","BluetoothAddress"].compactMap { property($0) }
-                let fallback = ["BluetoothAddress","Bluetooth Device Address"].compactMap { inheritedBluetoothAddress($0) }
+                let primary = ["SerialNumber","DeviceAddress","BluetoothAddress","PhysicalDeviceUniqueID"].compactMap { property($0) }
+                let fallback = ["BluetoothAddress","Bluetooth Device Address","PhysicalDeviceUniqueID"].compactMap { inheritedBluetoothAddress($0) }
                 let aliases = (primary + fallback).compactMap(DeviceRegistry.identifier)
                 guard let serial = aliases.first else { continue }
                 let transport = property("Transport") as? String ?? ""
                 guard level != nil || transport.lowercased().contains("bluetooth") else { continue }
                 let id = "hid:" + serial
-                if level == nil && devices[id]?.level != nil { continue }
+                let allAliases = Array(Set(aliases + (devices[id]?.aliases ?? []))).sorted()
+                if level == nil && devices[id]?.level != nil {
+                    devices[id]?.aliases = allAliases
+                    continue
+                }
                 let name = property("Product") as? String ?? property("ProductName") as? String
                     ?? property("Bluetooth Product Name") as? String ?? "HID"
                 let usage = (property("PrimaryUsagePage") as? Int) == 1 ? property("PrimaryUsage") as? Int : nil
                 let hint = [2:"mouse",5:"gamepad",6:"keyboard"][usage ?? -1] ?? ""
                 devices[id] = BatteryDevice(id:id, name:name, level:level,
                     charging:property("BatteryIsCharging") as? Bool ?? false, connected:true, lastSeen:Date(),
-                    source:"HID", aliases:aliases, kind:DeviceRegistry.kind(name,hint:hint))
+                    source:"HID", aliases:allAliases, kind:DeviceRegistry.kind(name,hint:hint))
             }
         }
         return Array(devices.values)
@@ -219,7 +223,9 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
         if DeckRuntime.isolated != nil {
             guard let fixture = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("battery-accessory-fixture.xml"))
             else { return }
-            known = DeviceRegistry.merge(known:known,hid:[],power:AccessoryPower.parse(fixture))
+            let hidFixture = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("battery-hid-fixture.json"))
+            let simulatedHID = hidFixture.flatMap { try? JSONDecoder().decode([BatteryDevice].self,from:$0) } ?? []
+            known = DeviceRegistry.merge(known:known,hid:simulatedHID,power:AccessoryPower.parse(fixture))
             lastScan = Date()
             return
         }
