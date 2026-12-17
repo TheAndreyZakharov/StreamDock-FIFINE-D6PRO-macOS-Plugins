@@ -1,5 +1,9 @@
 # Audio Switcher changes
 
+## 0.7.1 · Development
+
+Reflow key content when the per-key Appearance title is hidden.
+
 ## 0.7.0 · Development
 
 Add a dedicated two-output switch with explicit headphones and speakers bindings. Animate the active role and confirm routing before reporting success.

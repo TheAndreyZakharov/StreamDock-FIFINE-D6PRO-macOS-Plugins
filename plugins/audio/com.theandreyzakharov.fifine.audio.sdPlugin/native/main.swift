@@ -529,12 +529,28 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             main = devices.first(where: { $0.isDefaultOutput })?.name ?? "NO OUTPUT"
             footer = "IN: " + (devices.first(where: { $0.isDefaultInput })?.name ?? "NONE")
         }
+        let expanded = !style.showTitle
         style.label(canvas, heading, y: 106, size: 11, color: tint)
-        style.label(canvas, String(main.prefix(18)), y: 37, size: main.count > 12 ? 12 : 15, color: .white)
-        style.label(canvas, String((key.currentMessage.isEmpty ? footer : key.currentMessage).prefix(20)).uppercased(),
-              y: 17, size: 9, color: key.currentMessage.contains("unavailable") ? .systemOrange : tint)
+        let wrapsName = expanded && main.count > 14
+        if wrapsName {
+            let split = main.prefix(14).lastIndex(of: " ").flatMap { main.distance(from:main.startIndex,to:$0) >= 6 ? $0 : nil }
+                ?? main.index(main.startIndex,offsetBy:14)
+            let second = main[split...].trimmingCharacters(in:.whitespacesAndNewlines)
+            style.label(canvas, String(main[..<split]), y: 46, size: 13, color: .white)
+            style.label(canvas, second.count > 14 ? String(second.prefix(13)) + "…" : second,
+                        y: 30, size: 13, color: .white)
+        } else {
+            style.label(canvas, String(main.prefix(18)), y: expanded ? 44 : 37,
+                        size: expanded ? 20 : (main.count > 12 ? 12 : 15), color: .white)
+        }
+        let detail = key.currentMessage.isEmpty ? footer : key.currentMessage
+        let shownDetail = expanded && detail == "TAP FOR HEADPHONES" ? "TO HEADPHONES" : detail
+        style.label(canvas, String(shownDetail.prefix(20)).uppercased(),
+                    y: wrapsName ? 12 : 17, size: expanded ? 10 : 9,
+                    color: key.currentMessage.contains("unavailable") ? .systemOrange : tint)
         guard let image = canvas.makeImage() else { return nil }
-        return KeyFace(base:image, family:.audio, action:key.action, style:style, equipment:equipment)
+        return KeyFace(base:image, family:.audio, action:key.action, style:style, equipment:equipment,
+                       glyphTransform:expanded ? CGAffineTransform(a:1.22,b:0,c:0,d:1.22,tx:0,ty:7) : .identity)
     }
 
 

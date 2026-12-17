@@ -17,3 +17,5 @@ Apple's [CoreAudio documentation](https://developer.apple.com/documentation/Core
 ## Route icons
 
 **Cycle Outputs** and **Audio Status** follow the current CoreAudio default, including the separate system-sound route. **Select Output** and **Audio Profile** show their configured target, not a false claim that it is already active. The icon uses the [output stream terminal](https://developer.apple.com/documentation/coreaudio/kaudiostreampropertyterminaltype) first, then a name or display transport hint. Ambiguous devices get an equalizer, not an assumption that all Bluetooth devices are headphones. Choose **Output icons** in General to correct a DAC, headset or speaker per UID on that key. This affects only the picture, never routing. **Headphones ↔ Speakers** instead uses the two explicit roles you chose, so its animation tracks the confirmed current output regardless of the hardware name or automatic classification. The test suite compares all five animated glyphs without connecting to the audio hardware.
+
+On any key, turn off **Appearance → Show title** to give the icon and reading more room. The setting applies only to that key and is on by default.
