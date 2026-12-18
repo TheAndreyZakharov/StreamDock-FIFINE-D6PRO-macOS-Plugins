@@ -451,7 +451,7 @@ def entries(folder):
 
 
 def sheet(rows):
-    # Labels belong to the documentation only, never the plugin bitmaps.
+    # Labels belong to the contact sheet only, never the plugin bitmaps.
     width = max(1130, 62 + 154 * max(len(row)-1 for _,row in rows) + SIZE)
     height = max(1904, 82 + len(rows)*164)
     sheet = Image.new('RGB',(width,height),'#080c14')
@@ -469,7 +469,9 @@ def sheet(rows):
                 draw.line((x+140,y+5,x+140,y+122),width=1,fill='#273542')
             label=label.replace('Contribution ', '').replace('Codex ', '').replace('GitHub Contributions','GitHub').replace('Headphones ↔ Speakers','Output Toggle')
             draw.text((x+63,y+141),label,font=font,anchor='mm',fill=PALETTE[family][0] if j==0 else '#bcc9d7')
-    sheet.save(ROOT/'docs/ICONS.png')
+    output = ROOT/'dist/ICONS.png'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(output)
 
 
 def collection(image, family, path, check):

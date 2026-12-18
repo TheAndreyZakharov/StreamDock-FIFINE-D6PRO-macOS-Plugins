@@ -25,7 +25,7 @@ This version supports still images, GIFs, and videos without sound. The physical
 
 `bash plugins/media/tests/run_render_test.sh` checks row orientation, cropping, gap size, persisted media, a two-frame optimized GIF, and MP4 extraction and restart when FFmpeg is installed for the test fixture. `python3 plugins/media/tests/native_protocol_test.py` checks the WebSocket registration and 15 distinct PNG key images. `python3 -B plugins/media/tests/upload_protocol.py` uses bounded SDK chunks and the actual native plugin to check transfer, cancellation, errors and playlist append; it does not verify Finder drag-and-drop in the vendor host. A test tile was visually inspected. A full page in FIFINE Control Deck, the physical LCDs, and maximum practical animation frame rate still need direct verification.
 
-See [timing verification](../../docs/FRAME_TIMING.md) for a real 60-fps source, full pixel checks and host arrival skew. Per-image input limits are 8192 pixels per side and 32 MP, 1000 frames and 512 MP aggregate; image decode is scaled to 1536 pixels. Videos are limited to 24 hours and sampled at up to 1024 pixels. No microphone or screen capture is used.
+After building, `python3 -B tests/animated_wall.py` checks complete GIF and MP4 wall frames and measures host arrival skew. The 60 fps MP4 fixture requires FFmpeg. Per-image input limits are 8192 pixels per side and 32 MP, 1000 frames and 512 MP aggregate; image decode is scaled to 1536 pixels. Videos are limited to 24 hours and sampled at up to 1024 pixels. No microphone or screen capture is used.
 
 ## Check a complete wall
 
