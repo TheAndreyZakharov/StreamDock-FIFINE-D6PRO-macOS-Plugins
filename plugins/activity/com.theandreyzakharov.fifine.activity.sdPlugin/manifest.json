@@ -12,7 +12,7 @@
   "Description": "Local active time tracking by application for macOS.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/activity",
-  "Version": "0.5.1",
+  "Version": "0.5.2",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }

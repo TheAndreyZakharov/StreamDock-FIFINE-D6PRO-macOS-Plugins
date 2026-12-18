@@ -1,5 +1,9 @@
 # Activity Tracker changes
 
+## 0.5.2 · Development
+
+Hide optional key artwork and its motion independently of the title. Expand the elapsed time, goal gauge, weekly bars or pause/resume readout without changing tracking.
+
 ## 0.5.1 · Development
 
 Hide the per-key display title to enlarge active time, the goal gauge, seven-day history or the tracking control. Keep app and period context and tracking status visible.

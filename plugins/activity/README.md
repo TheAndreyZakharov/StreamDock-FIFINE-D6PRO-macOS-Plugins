@@ -8,6 +8,8 @@ Run `./scripts/install.sh activity` from the repository root and restart FIFINE 
 
 ## Actions
 
+Under **Appearance**, turn off **Show decoration** to enlarge the readout without the animated icon. Goals, graphs, and tracking status stay visible. **Show title** remains a separate per-key setting.
+
 - **Activity Time** shows active hours and minutes for today, yesterday, this or last week, this or last month, this year, the last 7/30 days, the current uninterrupted session or lifetime. It can cycle Today / Week / Month on press.
 - **Application Time** shows the same selected period for one application. The inspector lists recently recorded application bundle IDs. Select an app after it has accumulated activity.
 - **Activity Goal** shows progress toward an optional daily or weekly target chosen in the inspector.

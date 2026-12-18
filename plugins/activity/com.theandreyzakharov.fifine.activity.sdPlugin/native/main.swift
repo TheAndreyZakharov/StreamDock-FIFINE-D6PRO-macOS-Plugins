@@ -235,6 +235,7 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         let heading = isControl ? "TRACKING" : (isApplication ? String((bundle ?? "SELECT APP").split(separator: ".").last ?? "APP").uppercased() : key.action == "goal" ? "GOAL" : key.action == "graph" ? "7 DAYS" : period.uppercased())
         let tint: NSColor = recorder.isPaused ? .systemOrange : (style.accent ?? NSColor(srgbRed:1, green:0.39, blue:0.54, alpha:1))
         let titled = style.showTitle
+        let decorated = style.showDecoration
         if titled { style.label(bitmap, String(heading.prefix(16)), y: 106, size: 11, color: tint) }
         var glyphTransform = CGAffineTransform.identity
         if key.action == "goal" {
@@ -242,8 +243,8 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             let target = max(15, min(10080, (key.settings["targetMinutes"] as? NSNumber)?.intValue ?? 480))
             let current = recorder.totalSeconds(period: goalPeriod)
             let fraction = min(1, current / Double(target * 60))
-            let center = CGPoint(x: 63, y: titled ? 63 : 72)
-            let radius: CGFloat = titled ? 39 : 47
+            let center = CGPoint(x: 63, y: titled ? (decorated ? 63 : 58) : 72)
+            let radius: CGFloat = titled ? (decorated ? 39 : 41) : 47
             bitmap.setStrokeColor(NSColor(white: 0.20, alpha: 1).cgColor)
             bitmap.setLineWidth(style.stroke + 4)
             bitmap.strokeEllipse(in: CGRect(x: center.x - radius, y: center.y - radius,
@@ -253,8 +254,9 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
                           startAngle: .pi / 2, endAngle: .pi / 2 - 2 * .pi * fraction, clockwise: true)
             bitmap.strokePath()
             style.label(bitmap, "\(Int((current / Double(target * 60) * 100).rounded()))%",
-                        y: titled ? 47 : 46, size: titled ? 23 : 30, color: .white,
-                        maxWidth: titled ? 126 : 78)
+                        y: decorated ? (titled ? 47 : 46) : center.y - 11,
+                        size: decorated ? (titled ? 23 : 30) : (titled ? 33 : 37), color: .white,
+                        maxWidth: decorated && titled ? 126 : radius * 2 - 12)
             style.label(bitmap, "\(Int(current / 60)) / \(target) MIN", y: titled ? 9 : 8,
                         size: titled ? 9 : 11, color: tint)
         } else if key.action == "graph" {
@@ -262,12 +264,14 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             let maximum = max(1, history.map(\.1).max() ?? 1)
             for (index, day) in history.enumerated() {
                 let x = CGFloat((titled ? 13 : 8) + index * 16)
-                let height = CGFloat(day.1 / maximum * (titled ? 44 : 60))
+                let barHeight: Double = decorated ? (titled ? 44 : 60) : (titled ? 63 : 85)
+                let height = CGFloat(day.1 / maximum * barHeight)
                 bitmap.setFillColor(tint.cgColor)
                 bitmap.fill(CGRect(x: x, y: titled ? 29 : 25, width: titled ? 10 : 14,
                                    height: max(2, height)))
             }
-            style.label(bitmap, number, y: titled ? 9 : 7, size: titled ? 13 : 18, color: .white)
+            style.label(bitmap, number, y: titled ? 9 : 7,
+                        size: decorated ? (titled ? 13 : 18) : (titled ? 17 : 19), color: .white)
             if !titled { glyphTransform = CGAffineTransform(translationX: 0, y: 15) }
         } else {
             // Keep the source of the value legible even when there is no
@@ -276,19 +280,23 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
             let timeframe = ["last7": "Last 7 days", "last30": "Last 30 days",
                              "lastWeek": "Last week", "lastMonth": "Last month"][period] ?? period.capitalized
             let detail = titled ? nil : (isApplication ? appName : key.action == "time" ? timeframe : nil)
-            let statusY: CGFloat = detail == nil ? 8 : 6
+            let statusY: CGFloat = decorated ? (detail == nil ? 8 : 6) : 16
             if isControl {
-                style.label(bitmap, recorder.isPaused ? "RESUME" : "PAUSE", y: titled ? 34 : 30,
-                            size: titled ? 18 : 30, color: .white)
+                style.label(bitmap, recorder.isPaused ? "RESUME" : "PAUSE",
+                            y: decorated ? (titled ? 34 : 30) : (titled ? 49 : 52),
+                            size: decorated ? (titled ? 18 : 30) : (titled ? 35 : 41), color: .white)
             } else {
                 let needsApp = isApplication && (bundle ?? "").isEmpty
-                style.label(bitmap, needsApp ? (titled ? "—" : "SELECT APP") : number,
-                            y: titled ? 34 : (detail == nil ? 30 : 36),
-                            size: titled ? 22 : (needsApp ? 23 : 32), color: .white)
-                if let detail { style.label(bitmap, detail, y: 20, size: 11, color: tint) }
+                let label = needsApp ? (titled && decorated ? "—" : "SELECT APP") : number
+                style.label(bitmap, label,
+                            y: decorated ? (titled ? 34 : (detail == nil ? 30 : 36)) : (titled ? 48 : 56),
+                            size: decorated ? (titled ? 22 : (needsApp ? 23 : 32)) :
+                                  (needsApp ? 25 : titled ? 33 : 39), color: .white)
+                if let detail { style.label(bitmap, detail, y: decorated ? 20 : 34, size: 11, color: tint) }
             }
             style.label(bitmap, recorder.isPaused ? "PAUSED" : (!recorder.isSessionTrackable ? "SESSION LOCKED" : (recorder.isIdle ? "IDLE" : isControl ? "ACTIVE NOW" : "ACTIVE TIME")),
-                        y: titled ? 9 : statusY, size: titled ? 9 : (detail == nil ? 11 : 10), color: tint)
+                        y: titled && decorated ? 9 : statusY,
+                        size: titled && decorated ? 9 : (detail == nil ? 11 : 10), color: tint)
             if !titled {
                 glyphTransform = CGAffineTransform(translationX: 0, y: 10).scaledBy(x: 1.28, y: 1.28)
             }
@@ -296,7 +304,7 @@ final class ActivityPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let image = bitmap.makeImage() else { return nil }
         return KeyFace(base:image, family:.activity, action:key.action, style:style,
                        compact: key.action == "goal" || key.action == "graph",
-                       paused: recorder.isPaused, glyphTransform: glyphTransform)
+                       paused: recorder.isPaused, drawsGlyph: decorated, glyphTransform: glyphTransform)
     }
 
 

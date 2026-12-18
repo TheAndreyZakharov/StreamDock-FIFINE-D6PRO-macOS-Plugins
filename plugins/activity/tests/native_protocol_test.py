@@ -125,7 +125,8 @@ with socket.socket() as server, tempfile.TemporaryDirectory(prefix='fifine-activ
                 if mode == 'time' and (path := os.environ.get('ACTIVITY_PREVIEW_PATH')):
                     Path(path).write_bytes(png)
                 event(mode, other, 'willAppear',
-                      {'settings': {**base, 'appearance': {**base['appearance'], 'showTitle': True}}})
+                      {'settings': {**base, 'appearance': {**base['appearance'], 'showTitle': True,
+                                                           'showDecoration': True}}})
                 assert preview(mode, other)[0] == png, 'default on differs from explicit true'
                 custom = {**base['appearance'], 'title': 'FIXTURE TITLE', 'showTitle': False}
                 event(mode, context, 'sendToPlugin', {'settings': {'appearance': custom}})
@@ -153,9 +154,32 @@ with socket.socket() as server, tempfile.TemporaryDirectory(prefix='fifine-activ
                     assert preview(mode, context)[0] != titleless, 'resume action/status not redrawn'
                     event(mode, context, 'keyUp')
                     assert preview(mode, context)[0] == titleless, 'pause action/status not restored'
+                faces = {(True, True): png, (False, True): titleless}
+                for titled in [True, False]:
+                    bare = {'motion': 'experimental60', 'showDecoration': False, 'showTitle': titled}
+                    event(mode, context, 'sendToPlugin', {'settings': {'appearance': bare, 'bundle': application}})
+                    saved = until(connection, 'setSettings', context)
+                    assert saved['appearance'] == bare and saved['targetMinutes'] == base['targetMinutes']
+                    faces[titled, False] = preview(mode, context)[0]
+                    event(mode, context, 'willDisappear')
+                    event(mode, context, 'willAppear', {'settings': saved})
+                    assert preview(mode, context)[0] == faces[titled, False], 'decoration setting not restored'
+                assert preview(mode, other)[0] == png, 'decoration changed another key'
+                assert len(set(faces.values())) == 4, 'title and decoration did not produce four layouts'
+                if mode == 'time':
+                    saved.update({'onPress': 'switch', 'periods': ['today', 'lifetime']})
+                    event(mode, context, 'didReceiveSettings', {'settings': saved})
+                    before_switch = preview(mode, context)[0]
+                    event(mode, context, 'keyUp')
+                    assert preview(mode, context)[0] != before_switch, 'no-decoration layout lost period switching'
+                if mode == 'control':
+                    event(mode, context, 'keyUp')
+                    assert preview(mode, context)[0] != faces[False, False], 'no-decoration layout lost pause status'
+                    event(mode, context, 'keyUp')
+                    assert preview(mode, context)[0] == faces[False, False]
                 event(mode, other, 'willDisappear')
                 event(mode, context, 'willDisappear')
-            print('Activity native protocol: all five previews, reflow, and per-key persisted settings OK')
+            print('Activity native protocol: five actions, four layouts, persisted settings and tracking controls')
     finally:
         process.terminate()
         process.wait(timeout=5)
