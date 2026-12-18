@@ -7,7 +7,14 @@ struct RGBDeviceInfo {
     let outputReportSize: Int
 }
 
-final class RGBHID {
+protocol RGBOutput {
+    var info: RGBDeviceInfo? { get }
+    func open() -> Bool
+    func close()
+    func send(_ colors: [(UInt8, UInt8, UInt8)]) -> Bool
+}
+
+final class RGBHID: RGBOutput {
     private let manager: IOHIDManager
     private var device: IOHIDDevice?
     private(set) var info: RGBDeviceInfo?

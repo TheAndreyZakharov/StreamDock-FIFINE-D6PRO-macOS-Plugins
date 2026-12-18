@@ -25,7 +25,7 @@ node plugins/weather/tests/runtime.test.js
 for test in activity/tests/run_recorder_period_test.sh ai_usage/tests/run_model_test.sh \
   ai_usage/tests/run_layout_test.sh \
   github/tests/run_graphql_client_test.sh github/tests/run_title_test.sh \
-  rgb/tests/run_packet_test.sh media/tests/run_render_test.sh; do
+  rgb/tests/run_packet_test.sh rgb/tests/run_slider_test.sh media/tests/run_render_test.sh; do
   bash "plugins/$test"
 done
 python3 -B plugins/activity/tests/native_protocol_test.py

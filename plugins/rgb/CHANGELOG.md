@@ -1,5 +1,9 @@
 # RGB Controller changes
 
+## 0.5.5 · Development
+
+Apply brightness and speed when the edited key owns the running effect, and save changes for later otherwise. Add brightness to RGB Effect, show slider percentages and disable speed for Solid or Off. Keep an off ring off while adjusting brightness, and make animated speed continuous without changing the HID layout.
+
 ## 0.5.4 · Development
 
 Stack TURN above a larger ON or OFF on the Power key. The text still shows what the next press will request, and the LED preview and connection status stay visible.

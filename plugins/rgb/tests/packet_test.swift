@@ -11,8 +11,10 @@ let black = RGBEffects.frame(effect: "off", color: (255, 100, 30), brightness: 1
 assert(black.count == 23 && black.allSatisfy { $0 == (0, 0, 0) })
 let solid = RGBEffects.frame(effect: "solid", color: (255, 100, 30), brightness: 50, phase: 0)
 assert(solid.first! == (128, 50, 15))
+assert(RGBEffects.phasesPerSecond(100) / RGBEffects.phasesPerSecond(1) > 6.9)
+assert(zip(1..<100, 2...100).allSatisfy { RGBEffects.phasesPerSecond($0.0) < RGBEffects.phasesPerSecond($0.1) })
 for effect in ["wave", "pulse", "meteor", "circle", "rainbow", "breathe"] {
-    let frames = (0..<20).map { RGBEffects.frame(effect: effect, color: (255,100,40), brightness: 70, phase: $0) }
+    let frames = (0..<20).map { RGBEffects.frame(effect: effect, color: (255,100,40), brightness: 70, phase: Double($0)) }
     assert(frames.allSatisfy { $0.count == 23 })
     assert(frames.contains { $0[0] != frames.first![0] })
 }

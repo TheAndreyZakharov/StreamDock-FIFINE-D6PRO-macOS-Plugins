@@ -4,7 +4,6 @@ import Foundation
 
 private let prefix = "com.theandreyzakharov.fifine.rgb."
 private let actions: Set<String> = ["toggle", "preset", "effect", "brightness"]
-private let animated: Set<String> = ["rainbow", "breathe", "meteor", "circle", "wave", "pulse"]
 
 struct RGBKey {
     var action: String
@@ -14,7 +13,8 @@ struct RGBKey {
 final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private let uuid: String
     private let registerEvent: String
-    private let hid = RGBHID()
+    private let hid: RGBOutput
+    private let allowsOutput: Bool
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
     private let frames = FrameQueue()
@@ -27,14 +27,19 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
     private var lastEffect = "solid"
     private var brightness = 50
     private var speed = 50
-    private var phase = 0
+    private var phase = 0.0
+    private var lastTick = ProcessInfo.processInfo.systemUptime
     private var ticks = 0
     private var active = false
+    private var source: String?
+    private var lastPixels: [(UInt8, UInt8, UInt8)] = []
     private var status = "Press a key after entering PC RGB mode"
 
-    init(port: String, uuid: String, registerEvent: String) {
+    init(port: String, uuid: String, registerEvent: String, hid: RGBOutput, allowsOutput: Bool) {
         self.uuid = uuid
         self.registerEvent = registerEvent
+        self.hid = hid
+        self.allowsOutput = allowsOutput
         super.init()
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
@@ -103,15 +108,59 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
                 key.settings.merge(settings) { _, new in new }
                 keys[context] = key
                 send(["event": "setSettings", "context": context, "payload": key.settings])
-                draw(context)
+                let applied = adjust(context, key: key, patch: settings)
+                if applied { drawAll(); sendAllStatus(except: context) } else { draw(context) }
+                let isSlider = settings.keys.contains(where: ["brightness", "speed", "value"].contains)
+                sendStatus(context, note: isSlider ? (applied && active ? "applied" : "saved") : nil)
+            } else {
+                sendStatus(context)
             }
-            sendStatus(context)
         default: break
         }
     }
 
+    private func selectedEffect(_ key: RGBKey) -> String {
+        let defaultEffect = key.action == "preset" ? "solid" : "rainbow"
+        let selected = key.settings["effect"] as? String ?? defaultEffect
+        return RGBEffects.modes.contains(selected) ? selected : defaultEffect
+    }
+
+    private func selectedColor(_ key: RGBKey) -> (UInt8, UInt8, UInt8)? {
+        RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF")
+    }
+
+    private func setting(_ key: RGBKey, _ field: String, fallback: Int, limits: ClosedRange<Int>) -> Int {
+        let value = (key.settings[field] as? NSNumber)?.intValue ?? fallback
+        return min(limits.upperBound, max(limits.lowerBound, value))
+    }
+
+    private func adjust(_ context: String, key: RGBKey, patch: [String: Any]) -> Bool {
+        // A property inspector may be open for a different preset or effect.
+        // Never use its sliders to replace the running program or wake an off ring.
+        guard allowsOutput, active, effect != "off" else { return false }
+        if key.action == "brightness", patch["value"] != nil,
+           key.settings["brightnessMode"] as? String == "set" {
+            brightness = setting(key, "value", fallback: 50, limits: 0...100)
+            write(force: false)
+            return true
+        }
+        guard key.action == "preset" || key.action == "effect", source == context,
+              selectedEffect(key) == effect, let selected = selectedColor(key), selected == color else { return false }
+        var applied = false
+        if patch["brightness"] != nil {
+            brightness = setting(key, "brightness", fallback: brightness, limits: 0...100)
+            write(force: false)
+            applied = true
+        }
+        if active, patch["speed"] != nil, RGBEffects.animated.contains(effect) {
+            speed = setting(key, "speed", fallback: 50, limits: 1...100)
+            applied = true
+        }
+        return applied
+    }
+
     private func press(_ context: String) {
-        guard DeckRuntime.isolated == nil, let key = keys[context] else { return }
+        guard allowsOutput, let key = keys[context] else { return }
         switch key.action {
         case "toggle":
             let mode = key.settings["mode"] as? String ?? "toggle"
@@ -120,70 +169,86 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
                 if active { lastEffect = effect }
                 effect = "off"
             } else {
-                effect = (key.settings["restore"] as? Bool ?? true) ? lastEffect : "solid"
+                let restore = key.settings["restore"] as? Bool ?? true
+                effect = restore ? lastEffect : "solid"
+                if !restore { source = nil }
             }
-        case "preset":
-            guard let chosen = RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") else {
+        case "preset", "effect":
+            let selected = selectedEffect(key)
+            if selected == "off" {
+                // An Off recipe is a power command, not a replacement for the
+                // last active color, level, speed or source.
+                effect = "off"
+                break
+            }
+            guard let chosen = selectedColor(key) else {
                 status = "Invalid color"; drawAll(); sendAllStatus(); return
             }
             color = chosen
-            brightness = max(0, min(100, (key.settings["brightness"] as? NSNumber)?.intValue ?? 50))
-            speed = max(1, min(100, (key.settings["speed"] as? NSNumber)?.intValue ?? 50))
-            let selected = key.settings["effect"] as? String ?? "solid"
-            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "wave", "pulse", "off"].contains(selected) ? selected : "solid"
-        case "effect":
-            let chosen = key.settings["effect"] as? String ?? "rainbow"
-            effect = ["solid", "rainbow", "breathe", "meteor", "circle", "wave", "pulse", "off"].contains(chosen) ? chosen : "rainbow"
-            if let chosen = RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") { color = chosen }
-            speed = max(1, min(100, (key.settings["speed"] as? NSNumber)?.intValue ?? 50))
+            brightness = setting(key, "brightness", fallback: key.action == "preset" ? 50 : brightness, limits: 0...100)
+            speed = setting(key, "speed", fallback: 50, limits: 1...100)
+            effect = selected
+            source = context
         case "brightness":
-            let step = max(1, min(50, (key.settings["step"] as? NSNumber)?.intValue ?? 25))
+            let step = setting(key, "step", fallback: 25, limits: 1...50)
             switch key.settings["brightnessMode"] as? String ?? "cycle" {
             case "increase": brightness = min(100, brightness + step)
             case "decrease": brightness = max(0, brightness - step)
-            case "set": brightness = max(0, min(100, (key.settings["value"] as? NSNumber)?.intValue ?? 50))
+            case "set": brightness = setting(key, "value", fallback: 50, limits: 0...100)
             default: brightness = brightness >= 100 ? step : min(100, brightness + step)
             }
-            if !active { effect = "solid" }
+            if active { write(force: false) }
+            drawAll(); sendAllStatus()
+            return
         default: return
         }
         active = effect != "off"
         if active { lastEffect = effect }
         phase = 0
+        lastTick = ProcessInfo.processInfo.systemUptime
         ticks = 0
         write()
         drawAll(); sendAllStatus()
     }
 
-    private func write() {
-        guard hid.open() else { status = "D6 Pro RGB HID unavailable"; active = false; return }
+    private func write(force: Bool = true) {
         let frame = RGBEffects.frame(effect: effect, color: color, brightness: brightness, phase: phase)
-        if hid.send(frame) { status = "HID report sent · visual check needed" }
+        if !force && frame.elementsEqual(lastPixels, by: { $0 == $1 }) { return }
+        guard hid.open() else { status = "D6 Pro RGB HID unavailable"; active = false; return }
+        if hid.send(frame) {
+            lastPixels = frame
+            status = "HID report sent · visual check needed"
+        }
         else { status = "HID write failed"; active = false; hid.close() }
     }
 
     private func tick() {
-        guard active, animated.contains(effect) else { return }
+        guard active, RGBEffects.animated.contains(effect) else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        phase += min(0.24, max(0, now - lastTick)) * RGBEffects.phasesPerSecond(speed)
+        lastTick = now
         ticks += 1
-        let interval = max(1, 7 - Int((Double(speed) / 100 * 6).rounded()))
-        guard ticks % interval == 0 else { return }
-        phase += 1
-        write()
+        write(force: false)
         if !active { drawAll(); sendAllStatus() }
-        else if phase % 3 == 0 {
+        else if ticks % 3 == 0 {
             // The selected effect still animates the hardware; only keys
             // displaying LCD decoration need a new cosmetic frame.
             for (context, key) in keys where KeyStyle(key.settings).showDecoration { draw(context) }
         }
     }
 
-    private func sendStatus(_ context: String) {
+    private func sendStatus(_ context: String, note: String? = nil) {
         guard let key = keys[context] else { return }
+        var payload: [String: Any] = ["status": status, "effect": effect, "brightness": brightness,
+                                      "speed": speed, "active": active,
+                                      "device": hid.info?.product ?? "Not opened"]
+        if let note { payload["settingsNote"] = note }
         send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
-              "payload": ["status": status, "effect": effect, "brightness": brightness,
-                          "active": active, "device": hid.info?.product ?? "Not opened"]])
+              "payload": payload])
     }
-    private func sendAllStatus() { for context in inspectors { sendStatus(context) } }
+    private func sendAllStatus(except excluded: String? = nil) {
+        for context in inspectors where context != excluded { sendStatus(context) }
+    }
     private func drawAll() { for context in keys.keys { draw(context) } }
     private func draw(_ context: String) {
         guard let key = keys[context], let face = render(key) else { return }
@@ -197,9 +262,11 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         cg.setFillColor(style.background.cgColor); cg.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let custom = key.action == "preset" || key.action == "effect"
-        let selected = custom ? RGBEffects.hex(key.settings["color"] as? String ?? "#00B4FF") ?? color : color
-        let mode = custom ? (key.settings["effect"] as? String ?? (key.action == "preset" ? "solid" : "rainbow")) : effect
-        let level = key.action == "preset" ? (key.settings["brightness"] as? Int ?? 50) : brightness
+        let selected = custom ? selectedColor(key) ?? color : color
+        let mode = custom ? selectedEffect(key) : effect
+        let setsLevel = key.action == "brightness" && key.settings["brightnessMode"] as? String == "set"
+        let level = custom ? setting(key, "brightness", fallback: key.action == "preset" ? 50 : brightness, limits: 0...100) :
+                             setsLevel ? setting(key, "value", fallback: 50, limits: 0...100) : brightness
         let decorated = style.showDecoration
         // Keep the selected effect and all color/brightness data on the key,
         // but use a representative frame rather than mirror the LED phase.
@@ -231,7 +298,7 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
             switch key.action {
             case "preset": title = String((key.settings["name"] as? String ?? "COLOR").prefix(9)).uppercased()
             case "effect": title = (key.settings["effect"] as? String ?? "rainbow").uppercased()
-            default: title = "\(brightness)%"
+            default: title = "\(level)%"
             }
             let valueY = decorated ? (expanded ? 56.0 : 54.0) : centreY - 8
             let valueSize: CGFloat = decorated ? (expanded ? (title.count > 8 ? 15 : 20) : (title.count > 8 ? 12 : 16))
@@ -240,7 +307,8 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
                         maxWidth:decorated ? (expanded ? 65 : 54) : 2 * radius - 16)
         }
         let failed = status.contains("failed") || status.contains("unavailable")
-        let footer = failed ? "HID ERROR" : key.action == "effect" ? "PREVIEW" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
+        let footer = failed ? "HID ERROR" : key.action == "effect" ? "PREVIEW" : custom ? mode.uppercased() :
+                     setsLevel ? "SET LEVEL" : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
         style.label(cg,footer,y:expanded || !decorated ? 6 : 9,size:expanded || !decorated ? 11 : 10,
                     color:failed ? .systemOrange : tint)
         guard let image = cg.makeImage() else { return nil }
@@ -274,5 +342,11 @@ guard let port = argument("-port"), let number = UInt16(port), number > 0, let u
       let event = argument("-registerEvent") else {
     fputs("Missing StreamDock launch arguments\n", stderr); exit(2)
 }
-let plugin = RGBPlugin(port: port, uuid: uuid, registerEvent: event)
+#if RGB_HID_FIXTURE
+let plugin = RGBPlugin(port: port, uuid: uuid, registerEvent: event,
+                       hid: RGBFixtureOutput(), allowsOutput: DeckRuntime.isolated != nil)
+#else
+let plugin = RGBPlugin(port: port, uuid: uuid, registerEvent: event,
+                       hid: RGBHID(), allowsOutput: DeckRuntime.isolated == nil)
+#endif
 RunLoop.main.run()
