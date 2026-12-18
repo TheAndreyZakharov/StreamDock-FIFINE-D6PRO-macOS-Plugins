@@ -360,6 +360,18 @@ The installer validates each bundle and keeps a dated backup when replacing an e
 
 The standard key artwork measures 126 × 126 px. Motion can be disabled, set to Slow or Adaptive, or increased through the faster modes in Appearance. Motion rates are render targets. Reduce Motion, Low Power Mode and thermal conditions can limit decorative updates.
 
+#### LCD updates while Control Deck is hidden
+
+If animations stutter or key images refresh less often while FIFINE Control Deck is hidden, App Nap can be disabled for that app. App Nap is a macOS power saving feature that can slow down timers in apps without visible windows. [Apple’s App Nap documentation](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/power_efficiency_guidelines_osx/AppNap.html)
+
+To apply the setting, run the command in Terminal, then quit and reopen FIFINE Control Deck.
+
+```bash
+defaults write -app "fifine Control Deck" NSAppSleepDisabled -bool YES
+```
+
+To restore the default behaviour, run `defaults delete -app "fifine Control Deck" NSAppSleepDisabled` and restart Control Deck again.
+
 ### Setting up the media examples
 
 1. For a wall, assign **Canvas Tile** to all fifteen keys on one page. Use one **Canvas ID** and keep the rows and columns set to **Auto**. The numbered setup guide shows the orientation.
