@@ -1,5 +1,9 @@
 # RGB Controller changes
 
+## 0.5.2 · Development
+
+Hide the LCD glow and stop cosmetic motion independently of the title. The key keeps a larger, static color/effect preview, and the physical LED ring continues to run the selected effect.
+
 ## 0.5.1 · Development
 
 Enlarge and recenter the LCD ring and core labels when the title is hidden. Hardware outputs are unchanged.

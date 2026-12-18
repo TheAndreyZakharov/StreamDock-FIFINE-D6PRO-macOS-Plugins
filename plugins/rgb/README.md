@@ -1,6 +1,6 @@
 # RGB Controller
 
-In **Appearance**, turn off **Show title** for a larger LCD ring and label. The per-key setting does not affect the physical ring.
+In **Appearance**, turn off **Show title** for a larger LCD ring and label. Turn off **Show decoration** for a static preview that still shows the color and effect. Neither per-key setting changes the physical ring.
 
 Four Control Deck actions are available: RGB Power, RGB Color, RGB Effect, and RGB Brightness. Each has a black key icon; active effects animate on the key and the 23-LED ring. Effects are solid, rainbow, breathe, meteor, circle, wave, pulse, and off. The inspector and each preset key show the saved color/effect instead of mirroring an unrelated active preset. Toggle text describes the next command, not verified hardware state. RGB Power can toggle or force on/off and can restore the last effect. Each RGB Color key stores its own name, color, effect, brightness, and speed in Control Deck settings. RGB Brightness can increase, decrease, set, or cycle a level with a configurable step. The plugin sends output only after a key press, and stops on exit; it does not resume an effect on launch.
 
