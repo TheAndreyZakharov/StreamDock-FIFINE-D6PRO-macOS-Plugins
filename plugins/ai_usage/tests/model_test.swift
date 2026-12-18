@@ -44,6 +44,23 @@ import Foundation
         }
         precondition(read(NSNull())?.availableResetCredits(now:now) == nil)
         precondition(read(["credits":[["id":"irrelevant"]]])?.availableResetCredits(now:now) == nil)
-        print("codex usage model: windows and authoritative reset credits OK")
+        let exact = now.addingTimeInterval(0.2)
+        func timing(_ primary: [String: Any], _ secondary: [String: Any]? = nil) -> ResetCountdownSnapshot? {
+            var limits = ["primary":primary]
+            limits["secondary"] = secondary
+            return ResetCountdownSnapshot(result:["rateLimits":limits],now:now)
+        }
+        let short = ["windowDurationMins":300,"resetsAt":exact.timeIntervalSince1970] as [String: Any]
+        let long = ["windowDurationMins":10080,"resetsAt":now.timeIntervalSince1970+3600] as [String: Any]
+        precondition(timing(long)?.short == nil && timing(long)?.long == now.addingTimeInterval(3600))
+        precondition(timing(long,short)?.short == exact)
+        precondition(timing(short,short)?.short == exact)
+        precondition(timing(short,["windowDurationMins":300,"resetsAt":now.timeIntervalSince1970])?.short == nil)
+        for malformed in [true, "1700000012", 0, -1, NSNull(), Double.infinity] as [Any] {
+            precondition(timing(["windowDurationMins":300,"resetsAt":malformed],long)?.short == nil)
+        }
+        precondition(timing(["windowDurationMins":300.1,"resetsAt":exact.timeIntervalSince1970])?.short == nil)
+        print("codex usage model: authoritative reset clocks, quota windows and reset credits OK")
+
     }
 }

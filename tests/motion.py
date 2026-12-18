@@ -45,6 +45,15 @@ def test(sock, manifest):
         assert all(frame.getpixel(pt)==(0,0,0) for pt in ((0,0),(0,125),(125,0),(125,125))), action
         if group=='imagekey':
             assert len(stream)==1, 'Static Image Key sent a cosmetic frame'
+        elif action=='com.theandreyzakharov.fifine.aiusage.countdown':
+            # The clocks redraw for real changes, not a decorative emblem.
+            assert len(stream)==1, 'Codex Countdown sent a cosmetic frame'
+            emit(sock, action, key, 'didReceiveSettings', settings={
+                'layout':'semicircles', 'appearance':{'motion':'experimental60'}
+            })
+            layout_frames = [data for _, context, data in collect(sock,duration) if context==key]
+            assert len(layout_frames)==1 and layout_frames[0]!=stream[0][1], \
+                'Codex Countdown must render the new layout once, without decorative frames'
         elif not args.reduced:
             assert len(set(data for t,data in stream)) >= 2, 'No motion: ' + action
         elif group=='audio' and key=='selectInput':
@@ -171,4 +180,4 @@ if __name__=='__main__':
                 run(bundle,manifest,home,test)
     if args.preview:
         preview_gif(args.preview)
-    print('39 native LCD states: one static Image Key, bounded animation and hidden-key cleanup OK')
+    print('39 native LCD states: static Image Key and Codex Countdown, bounded animation and hidden-key cleanup OK')

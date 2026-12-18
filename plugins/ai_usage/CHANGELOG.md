@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.9.0 · Development
+
+Show both 5-hour and 7-day reset countdowns on one key, with blue and lavender meters, four per-key layouts, and exact local dates/times. The two clocks stay visible on tap; refresh remains read-only. Keep unknown or stale timing distinct from a confirmed deadline, and support automatic, English, or Russian key labels.
+
 ## 0.8.2 · Development
 
 Load Appearance settings and previews for the selected key when Control Deck uses a different inspector registration ID. Preserve saved settings when switching keys or reconnecting.

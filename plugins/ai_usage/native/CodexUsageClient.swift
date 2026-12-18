@@ -2,6 +2,8 @@ import Foundation
 
 final class CodexUsageClient {
     private(set) var snapshot: UsageSnapshot?
+    private(set) var resetCountdown: ResetCountdownSnapshot?
+    private(set) var resetCountdownStale = false
     private(set) var status = "Connecting"
     private(set) var accountPresent = false
     private(set) var executable: String?
@@ -145,6 +147,11 @@ final class CodexUsageClient {
             if !accountPresent || (accountKey != nil && identity != accountKey) {
                 snapshot = nil
             }
+            // A cached deadline may outlive a failed limits read only if
+            // this is a positively matched account, never an unknown one.
+            if !accountPresent || identity == nil || accountKey != identity {
+                resetCountdown = nil; resetCountdownStale = false
+            }
             accountKey = accountPresent ? identity : nil
             if !accountPresent { status = "Sign in to Codex CLI" }
             else if snapshot == nil { status = "Loading usage" }
@@ -159,8 +166,12 @@ final class CodexUsageClient {
         } else if id == pendingRateLimitID {
             deadline?.invalidate()
             pendingRateLimitID = nil
-            if let result = message["result"] as? [String: Any],
-               let parsed = UsageSnapshot(result: result), accountPresent {
+            let result = message["result"] as? [String: Any]
+            if !accountPresent { resetCountdown = nil; resetCountdownStale = false }
+            else if let result, let timing = ResetCountdownSnapshot(result:result) {
+                resetCountdown = timing; resetCountdownStale = false
+            } else if resetCountdown != nil { resetCountdownStale = true }
+            if let result, let parsed = UsageSnapshot(result: result), accountPresent {
                 if let previous = snapshot?.accountId, let current = parsed.accountId,
                    previous != current { snapshot = nil }
                 snapshot = parsed
@@ -207,7 +218,7 @@ final class CodexUsageClient {
         pendingAccountID = nil
         accountPresent = false
         accountKey = nil
-        snapshot = nil
+        snapshot = nil; resetCountdown = nil; resetCountdownStale = false
         output?.readabilityHandler = nil
         input = nil
         output = nil

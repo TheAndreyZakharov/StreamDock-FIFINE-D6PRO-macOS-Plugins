@@ -7,6 +7,6 @@ mkdir -p "$bundle/bin"
 swiftc "${swift_flags[@]}" \
   "$root/native/UsageModel.swift" "$root/native/CodexUsageClient.swift" \
   "$(dirname "$0")/../../shared/DeckRuntime.swift" "$(dirname "$0")/../../shared/KeyMotion.swift" \
-   "$bundle/native/SemicircleLayout.swift" "$bundle/native/main.swift" -o "$bundle/bin/aiusage"
+   "$bundle/native/SemicircleLayout.swift" "$bundle/native/ResetCountdown.swift" "$bundle/native/main.swift" -o "$bundle/bin/aiusage"
 sign_local "$bundle/bin/aiusage"
 echo "Built: $bundle/bin/aiusage"

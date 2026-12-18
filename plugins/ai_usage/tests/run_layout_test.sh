@@ -13,6 +13,7 @@ swiftc "${swift_flags[@]}" -D FIFINE_CODEX_LAYOUT_TEST \
     -o "$test_dir/bin/aiusage"
 sign_local "$test_dir/bin/aiusage"
 python3 -B "$plugin/tests/layout_protocol_test.py" "$test_dir" "$@"
+python3 -B "$plugin/tests/countdown_protocol_test.py" "$test_dir" "$@"
 
 # Generate the common dependency exactly as the release build does, but
 # in the isolated fixture directory without modifying the checkout.

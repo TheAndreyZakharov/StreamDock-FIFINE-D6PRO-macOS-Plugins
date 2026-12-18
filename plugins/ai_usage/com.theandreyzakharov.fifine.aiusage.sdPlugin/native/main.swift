@@ -25,37 +25,64 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private var client: CodexUsageClient!
 
     #if FIFINE_CODEX_LAYOUT_TEST
-    private let fixtureClock = Date()
-    private let fixture: UsageSnapshot? = {
+    private let startedAt = Date()
+    private let fixture: [String: Any]? = {
         guard DeckRuntime.isolated != nil,
               let raw = ProcessInfo.processInfo.environment["FIFINE_CODEX_LAYOUT_FIXTURE"],
-              raw.utf8.count <= 8_192,
-              let result = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] else { return nil }
-        let age = result["_fixtureAgeSeconds"] as? Double ?? 0
-        return UsageSnapshot(result: result, now: Date().addingTimeInterval(-age))
+              raw.utf8.count <= 8_192 else { return nil }
+        return try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any]
     }()
+    private let fixtureExecutable: String? = {
+        guard DeckRuntime.isolated != nil else { return nil }
+        let path = DeckRuntime.home.appendingPathComponent("fixture-codex").path
+        return FileManager.default.isExecutableFile(atPath:path) ? path : nil
+    }()
+    private var fixtureClock: Date {
+        (fixture?["_fixtureNow"] as? Double).map(Date.init(timeIntervalSince1970:)) ?? startedAt
+    }
+    private var fixtureUpdatedAt: Date {
+        fixtureClock.addingTimeInterval(-(fixture?["_fixtureAgeSeconds"] as? Double ?? 0))
+    }
+    private lazy var fixtureUsage = fixture.flatMap { UsageSnapshot(result:$0,now:fixtureUpdatedAt) }
+    private lazy var fixtureReset = fixture.flatMap { ResetCountdownSnapshot(result:$0,now:fixtureUpdatedAt) }
     #endif
 
     private var snapshot: UsageSnapshot? {
         #if FIFINE_CODEX_LAYOUT_TEST
-        if DeckRuntime.isolated != nil { return fixture }
+        if DeckRuntime.isolated != nil && fixtureExecutable == nil { return fixtureUsage }
         #endif
         return client.snapshot
     }
 
     private var now: Date {
         #if FIFINE_CODEX_LAYOUT_TEST
-        if DeckRuntime.isolated != nil { return fixtureClock }
+        if DeckRuntime.isolated != nil && fixtureExecutable == nil { return fixtureClock }
         #endif
         return Date()
+    }
+
+    private func countdown(now: Date, settings: [String: Any]) -> ResetCountdown {
+        #if FIFINE_CODEX_LAYOUT_TEST
+        if DeckRuntime.isolated != nil && fixtureExecutable == nil {
+            let fallback: ResetCountdown.Language = fixture?["_fixtureLanguage"] as? String == "ru" ? .ru : .en
+            let language = ResetCountdown.Language.setting(settings["countdownLanguage"],fallback:fallback)
+            return ResetCountdown(snapshot:fixtureReset,now:now,language:language)
+        }
+        #endif
+        return ResetCountdown(snapshot:client.resetCountdown,now:now,
+                              language:.setting(settings["countdownLanguage"]),failedRead:client.resetCountdownStale)
     }
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
         self.registerEvent = registerEvent
         super.init()
-        client = CodexUsageClient(executablePath: DeckRuntime.isolated == nil ? UserDefaults.standard.string(forKey: "codexExecutable") : nil,
-                                  enabled: DeckRuntime.isolated == nil)
+        var enabled = DeckRuntime.isolated == nil
+        var executable = enabled ? UserDefaults.standard.string(forKey:"codexExecutable") : nil
+        #if FIFINE_CODEX_LAYOUT_TEST
+        if let fixtureExecutable { executable=fixtureExecutable; enabled=true }
+        #endif
+        client = CodexUsageClient(executablePath:executable,enabled:enabled)
         client.onUpdate = { [weak self] in self?.drawAll(); self?.sendAllStatus() }
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
@@ -125,7 +152,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
             guard var key = contexts[context] else { return }
             key.pressedAt = Date(); contexts[context] = key
         case "keyUp":
-            guard var key = contexts[context] else { return }
+            guard var key = contexts[context], key.action != "countdown" || key.pressedAt != nil else { return }
             if let since = key.pressedAt, Date().timeIntervalSince(since) >= 0.7 { client.refresh() }
             else { key.exactTime.toggle() }
             key.pressedAt = nil
@@ -171,15 +198,21 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
     private func sendStatus(_ context: String) {
         guard let key = contexts[context] else { return }
         let snapshot = self.snapshot
-        send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
-              "payload": ["status": client.status, "accountPresent": client.accountPresent,
+        var payload: [String:Any] = ["status": client.status, "accountPresent": client.accountPresent,
                           "executable": client.executable ?? "", "limitId": snapshot?.limitId ?? "",
                           "shortRemaining": snapshot?.short?.remainingPercent as Any? ?? NSNull(),
                           "longRemaining": snapshot?.long?.remainingPercent as Any? ?? NSNull(),
                           "shortDuration": snapshot?.short?.durationMinutes as Any? ?? NSNull(),
                           "longDuration": snapshot?.long?.durationMinutes as Any? ?? NSNull(),
                           "resetCreditsAvailable": snapshot?.availableResetCredits(now: now) as Any? ?? NSNull(),
-                          "updatedAt": snapshot?.updatedAt.timeIntervalSince1970 as Any? ?? NSNull()]])
+                          "updatedAt": snapshot?.updatedAt.timeIntervalSince1970 as Any? ?? NSNull()]
+        if key.action == "countdown" {
+            let clock = countdown(now:now,settings:key.settings)
+            payload["resetCountdown"] = clock.inspector
+            payload["updatedAt"] = clock.updatedAt?.timeIntervalSince1970 as Any? ?? NSNull()
+        }
+        send(["event": "sendToPropertyInspector", "context": context, "action": prefix + key.action,
+              "payload":payload])
     }
 
     private func draw(_ context: String) {
@@ -285,6 +318,12 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         if showTitle {
             style.label(canvas, title, y: 108, size: 11, color: .white, maxWidth: resetCredits == nil ? 126 : 70)
         }
+        if key.action == "countdown" {
+            let layout = (key.settings["layout"] as? String).flatMap(ResetCountdown.Layout.init) ?? .rings
+            countdown(now:now,settings:key.settings).draw(canvas,layout:layout,style:style,emphasizeDate:key.exactTime)
+            guard let image = canvas.makeImage() else { return nil }
+            return KeyFace(base:image,family:.ai,action:key.action,style:style,drawsGlyph:false)
+        }
         if semicircles {
             func row(_ window: UsageWindow?, fallback: String) -> SemicircleLayout.Row {
                 let reset = window?.resetsAt == nil ? "—" : timeText(window, exact: key.exactTime)
@@ -349,18 +388,6 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                         size: showTitle ? 23 : 30, color: .white, maxWidth: showTitle ? 126 : 64)
             style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: key.exactTime))",
                         y: showTitle ? 18 : 22, size: showTitle ? 10 : 12, color: color(selected))
-        } else if key.action == "countdown" {
-            let selected = window(key)
-            let ratio: CGFloat? = selected.flatMap { item in
-                guard let end = item.resetsAt, let mins = item.durationMinutes, mins > 0 else { return nil }
-                return CGFloat(min(1, max(0, end.timeIntervalSince(now) / Double(mins * 60)))) * 100
-            }
-            ring(canvas, center: CGPoint(x: 63, y: showTitle ? 70 : 77), radius: showTitle ? 29 : 37,
-                 percent: ratio, tint: style.accent ?? .systemCyan, width: 4)
-            style.label(canvas, timeText(selected, exact: key.exactTime), y: showTitle ? 63 : 68,
-                        size: showTitle ? 17 : 21, color: .white, maxWidth: showTitle ? 126 : 63)
-            style.label(canvas, "\(durationLabel(selected)) · \(timeText(selected, exact: !key.exactTime))",
-                        y: showTitle ? 18 : 22, size: showTitle ? 10 : 12, color: .systemCyan)
         } else {
             style.label(canvas, "\(durationLabel(short))   \(short.map { "\($0.remainingPercent)%" } ?? "N/A")",
                         y: showTitle ? 76 : 89, size: showTitle ? 16 : 22, color: color(short))

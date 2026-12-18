@@ -2,7 +2,7 @@
   "Actions": [
     {"Icon":"images/dual.png","Name":"Codex Dual Limits","States":[{"Image":"images/dual.png"}],"Controllers":["Keypad"],"Tooltip":"Remaining short and long Codex limits on one key","UUID":"com.theandreyzakharov.fifine.aiusage.dual","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/single.png","Name":"Codex Single Limit","States":[{"Image":"images/single.png"}],"Controllers":["Keypad"],"Tooltip":"One selected Codex limit and reset countdown","UUID":"com.theandreyzakharov.fifine.aiusage.single","PropertyInspectorPath":"inspector/index.html"},
-    {"Icon":"images/countdown.png","Name":"Codex Reset Countdown","States":[{"Image":"images/countdown.png"}],"Controllers":["Keypad"],"Tooltip":"Time left until a selected limit resets","UUID":"com.theandreyzakharov.fifine.aiusage.countdown","PropertyInspectorPath":"inspector/index.html"},
+    {"Icon":"images/countdown.png","Name":"Codex Reset Countdown","States":[{"Image":"images/countdown.png"}],"Controllers":["Keypad"],"Tooltip":"5-hour and 7-day reset countdowns with exact local reset times","UUID":"com.theandreyzakharov.fifine.aiusage.countdown","PropertyInspectorPath":"inspector/index.html"},
     {"Icon":"images/overview.png","Name":"Codex Usage Overview","States":[{"Image":"images/overview.png"}],"Controllers":["Keypad"],"Tooltip":"Both available Codex limits as text","UUID":"com.theandreyzakharov.fifine.aiusage.overview","PropertyInspectorPath":"inspector/index.html"}
   ],
   "SDKVersion":1,
@@ -11,7 +11,7 @@
   "Description":"Live Codex subscription limits through the local App Server.",
   "Icon":"images/plugin.png",
   "CodePathMac":"bin/aiusage",
-  "Version":"0.8.2",
+  "Version":"0.9.0",
   "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software":{"MinimumVersion":"2.10"}
 }

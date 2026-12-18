@@ -205,8 +205,8 @@ def check_reflow(frame, name, mode, short, long):
         assert_meter(frame.getpixel((63, 11)), short if mode == "short" else long)
         assert white_pixels(frame, (34, 36, 92, 58)) > 120 and white_pixels(frame, (22, 93, 103, 106)) > 18
     elif name == "countdown":
-        assert all(abs(a - b) <= 8 for a, b in zip(frame.getpixel((63, 11)), (111, 74, 255)))
-        assert white_pixels(frame, (30, 40, 96, 59)) > 35 and white_pixels(frame, (22, 93, 105, 106)) > 20
+        for y in (99, 113):
+            assert white_pixels(frame, (16, y-7, 119, y+7)) > 40, (mode,y)
     else:
         for crop in ((20, 20, 106, 38), (20, 49, 106, 72), (12, 95, 114, 108)):
             assert white_pixels(frame, crop) > 35, (name, crop)
@@ -257,6 +257,9 @@ def check_titles(sock, manifest, short, long, count, capture, stale=False):
         badge(off, None if stale else count, title=False)
         if short is not None and long is not None:
             check_reflow(off, name, mode, short, long)
+        elif name == "countdown":
+            for y in (99,113):
+                assert white_pixels(off,(16,y-7,119,y+7)) > 8, (name,y)
         elif mode == "semicircles":
             arc(off, 52, 0.5, "gray", center=57)
             assert white_pixels(off, (16, 80, 118, 114)) > 30
@@ -332,7 +335,7 @@ def check_decoration(sock, manifest, available):
         off = image(wait(sock, key, "setImage")["image"])
         assert frame_status(sock, key) == ((58,29,2) if available else (None,None,None))
         name = action.rsplit(".", 1)[1]
-        if available or options.get("layout") == LAYOUT:
+        if available or options.get("layout") == LAYOUT or name == "countdown":
             equal_face(on, off, (name, options, "functional meters/credits changed"))
         else:
             assert white_pixels(off, (30, 49, 96, 75)) > white_pixels(on, (30, 49, 96, 75))

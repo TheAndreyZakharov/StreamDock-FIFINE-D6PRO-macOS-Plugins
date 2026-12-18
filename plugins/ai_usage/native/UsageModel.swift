@@ -29,6 +29,37 @@ struct UsageWindow {
     }
 }
 
+/// Reset times are independent of quota percentages. Match known windows by
+/// their authoritative lengths, including sparse or reordered App Server data.
+struct ResetCountdownSnapshot {
+    let short: Date?
+    let long: Date?
+    let updatedAt: Date
+
+    init?(result: [String: Any], now: Date = Date()) {
+        guard let (_, limits) = UsageSnapshot.selectLimits(in: result) else { return nil }
+        let windows = ["primary","secondary"].compactMap { limits[$0] as? [String: Any] }
+        func reset(for duration: Double) -> Date? {
+            let dates = Set(windows.compactMap { window -> Date? in
+                guard let length = number(window["windowDurationMins"]), length == duration,
+                      let epoch = number(window["resetsAt"]), epoch > 0, epoch <= 253_402_300_799 else { return nil }
+                return Date(timeIntervalSince1970:epoch)
+            })
+            // Conflicting duplicates are not authoritative for this window.
+            return dates.count == 1 ? dates.first : nil
+        }
+        short = reset(for:300)
+        long = reset(for:10_080)
+        updatedAt = now
+    }
+}
+
+private func number(_ raw: Any?) -> Double? {
+    guard let value = raw as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID(),
+          value.doubleValue.isFinite else { return nil }
+    return value.doubleValue
+}
+
 struct UsageSnapshot {
     let accountId: String?
     let limitId: String
@@ -43,15 +74,19 @@ struct UsageSnapshot {
         now.timeIntervalSince(updatedAt) <= 300 ? resetCreditCount : nil
     }
 
+    fileprivate static func selectLimits(in result: [String: Any]) -> (String, [String: Any])? {
+        let groups = result["rateLimitsByLimitId"] as? [String: [String: Any]] ?? [:]
+        if let codex = groups["codex"] { return ("codex", codex) }
+        if let first = groups.sorted(by: { $0.key < $1.key }).first { return first }
+        if let single = result["rateLimits"] as? [String: Any] {
+            return (single["limitId"] as? String ?? "codex", single)
+        }
+        return nil
+    }
+
     init?(result: [String: Any], now: Date = Date()) {
         accountId = result["accountId"] as? String
-        let groups = result["rateLimitsByLimitId"] as? [String: [String: Any]] ?? [:]
-        let selected: (String, [String: Any])
-        if let codex = groups["codex"] { selected = ("codex", codex) }
-        else if let first = groups.sorted(by: { $0.key < $1.key }).first { selected = first }
-        else if let single = result["rateLimits"] as? [String: Any] {
-            selected = (single["limitId"] as? String ?? "codex", single)
-        } else { return nil }
+        guard let selected = Self.selectLimits(in:result) else { return nil }
         limitId = selected.0
         limitName = selected.1["limitName"] as? String ?? limitId.uppercased()
         planType = selected.1["planType"] as? String
