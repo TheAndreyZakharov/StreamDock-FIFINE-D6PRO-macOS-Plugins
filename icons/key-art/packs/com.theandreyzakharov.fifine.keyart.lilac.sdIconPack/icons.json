@@ -607,7 +607,7 @@
   },
   {
     "path": "device/vpn-off.gif",
-    "name": "VPN off • shield and dashed ring",
+    "name": "VPN off • crossed shield and dashed ring",
     "tags": [
       "Device and network",
       "lilac",
@@ -618,7 +618,7 @@
   },
   {
     "path": "device/vpn-off.png",
-    "name": "VPN off • shield and dashed ring (still)",
+    "name": "VPN off • crossed shield and dashed ring (still)",
     "tags": [
       "Device and network",
       "lilac",

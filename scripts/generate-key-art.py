@@ -42,11 +42,11 @@ def png(im):
     im.save(bio, format="PNG", optimize=True)
     return bio.getvalue()
 
-def render(group,key,pair,i,n):
+def render(group,key,pair,i,n,*,vpn_slash=True):
     art=Art(*pair,i/n)
     if group=="Navigation": art.nav(key)
     elif group=="Folders": art.folder(key.removeprefix("folder-"))
-    else: art.glyph(key)
+    else: art.glyph(key,vpn_slash=vpn_slash)
     return art.finish()
 
 def render_one(job):
@@ -58,7 +58,11 @@ def render_one(job):
     images=[render(group,key,pair,i,n) for i in range(n)]
     strip=Image.new("RGB",(SIZE,SIZE*8))
     for i in range(8):
-        strip.paste(images[i*n//8],(0,SIZE*i))
+        # Keep the VPN OFF orbit's existing quantized colors exactly; the
+        # static slash must not change its palette or its moving highlight.
+        at=i*n//8
+        frame=render(group,key,pair,at,n,vpn_slash=False) if key=="vpn-off" else images[at]
+        strip.paste(frame,(0,SIZE*i))
     q=strip.quantize(colors=144,method=Image.Quantize.FASTOCTREE)
     # Force black to be exactly black, not a near-black centroid.
     palette_rgb=q.getpalette()
@@ -117,6 +121,13 @@ def check_vpn(gif, frames, poster, fps):
     for image in [poster,*frames]:
         pixels=image.load()
         assert all(pixels[p]==(0,0,0) for p in gap), (gif,"shield meets orbit")
+        if gif.stem=="vpn-off":
+            gray=image.convert("L").load()
+            # The clean diagonal ends stay bright above and below the words;
+            # its dark knockout keeps it distinct from the shield outline.
+            for row in (44,46,48,75,78,81):
+                col=round(40+(row-40)*44/46)
+                assert gray[col,row]>62 and gray[col,row]-gray[col+5,row]>30, (gif,"missing slash",row)
     assert all(image.crop(word).tobytes()==first_word for image in frames), (gif,"moving lettering")
 
     # Three large separated ink components, at the V, P and N positions.

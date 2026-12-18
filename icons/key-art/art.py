@@ -244,18 +244,26 @@ class Art:
             self.circle(*s(21,25),4*z,PAPER)
 
 
-    def vpn(self,x,y,on):
+    def vpn(self,x,y,on,slash=True):
         # A lone shield (including lettering) must read even on a monochrome
         # key. Keep the separate orbit well outside the shield at every angle.
         def v(points):
             return [(x+a,y+b) for a,b in points]
         outline=v([(0,-33),(27,-22),(26,2),(22,13),(14,23),(0,33),
                    (-14,23),(-22,13),(-26,2),(-27,-22),(0,-33)])
+        letters=[v([(-20,-11),(-15,5),(-10,-11)]),
+                 v([(-5,5),(-5,-11),(1.5,-11),(5,-8),(5,-4),(2,-1),(-5,-1)]),
+                 v([(10,5),(10,-11),(20,5),(20,-11)])]
         self.poly(outline,mix(self.a,INK,.87 if on else .94))
         self.line(outline,PAPER if on else mix(mix(PAPER,self.a,.24),INK,.29),4.3)
-        self.line(v([(-20,-11),(-15,5),(-10,-11)]),PAPER,3.8)
-        self.line(v([(-5,5),(-5,-11),(1.5,-11),(5,-8),(5,-4),(2,-1),(-5,-1)]),PAPER,3.8)
-        self.line(v([(10,5),(10,-11),(20,5),(20,-11)]),PAPER,3.8)
+        if not on and slash:
+            stroke=v([(-24,-23),(20,23)])
+            self.line(stroke,INK,8.7)
+            self.line(stroke,mix(self.a,INK,.24),5.6)
+            # The white lettering stays above the slash, with a narrow black
+            # edge so the white palette is as legible as the colored ones.
+            for letter in letters: self.line(letter,INK,6.0)
+        for letter in letters: self.line(letter,PAPER,3.8)
 
         radius=49
         if on:
@@ -372,7 +380,7 @@ class Art:
                 self.line([(32,y),(32+l+(4*v if i==1 else 0),y)],PAPER if i%2==0 else self.light,5)
         else: raise ValueError(n)
 
-    def glyph(self,n):
+    def glyph(self,n,*,vpn_slash=True):
         x,y=64,63
         a,b,l,v=self.a,self.b,self.light,self.pulse
         if n in ("siri","assistant"):
@@ -392,7 +400,7 @@ class Art:
                 self.star(x+24,y-19,10-2*v,l)
                 self.star(x-26,y+19,7+2*v,a)
         elif n in ("vpn-on","vpn-off"):
-            self.vpn(x,y,n=="vpn-on")
+            self.vpn(x,y,n=="vpn-on",slash=vpn_slash)
         elif n in ("power-on","power-off"):
             self.power(n=="power-on")
         elif n=="settings":

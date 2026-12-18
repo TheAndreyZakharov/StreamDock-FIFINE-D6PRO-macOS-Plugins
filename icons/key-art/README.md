@@ -43,7 +43,7 @@ A bright, solid power symbol and a sweeping accent mark ON. A dimmer symbol with
 
 [VPN ON GIF](packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.gif) · [VPN OFF GIF](packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.gif)
 
-Both shields carry a fixed, high-contrast **VPN** label. ON has a solid ring and OFF has a dashed ring, including in the white palette. A long highlight sweeps around the entire circle in both states, with black space between the circle and shield.
+Both shields carry a fixed, high-contrast **VPN** label. ON has a solid ring. OFF has a diagonal slash behind its lettering and a dashed ring in every palette, including white. A long highlight still sweeps around the entire circle in both states, with black space between the circle and shield.
 
 ## Use a cover
 
