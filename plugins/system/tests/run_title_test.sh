@@ -19,3 +19,4 @@ swiftc "${swift_flags[@]}" -D FIFINE_SYSTEM_TITLE_TEST \
   -o "$test_dir/bin/system"
 sign_local "$test_dir/bin/system"
 python3 -B "$plugin/tests/title_protocol.py" "$test_dir"
+python3 -B "$plugin/tests/capabilities_protocol.py" "$test_dir"

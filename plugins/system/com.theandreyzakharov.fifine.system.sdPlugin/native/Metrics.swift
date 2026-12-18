@@ -77,6 +77,8 @@ final class MetricsCollector {
     private var previousNetwork: [String: (received: UInt32, sent: UInt32, time: Date)] = [:]
     private(set) var latest = MetricSample(values: [:], interfaces: [])
     private(set) var history: [String: [Double]] = [:]
+    private(set) var observed = Set<String>()
+    private(set) var collectedIntervals = 0
 
     private var hardware: [String: Double] = [:]
     private var nextHardware = Date.distantPast
@@ -87,10 +89,17 @@ final class MetricsCollector {
     // Only the explicitly isolated plugin loads fixture data.
     func acceptFixture(_ series: [String:[Double]]) {
         history = series.mapValues { Array($0.filter(\.isFinite).suffix(60)) }
-        latest = MetricSample(values:history.compactMapValues(\.last),interfaces:[])
+        let interfaces = Set(history.keys.filter { $0.hasPrefix("download.en") || $0.hasPrefix("upload.en") }
+            .compactMap { $0.split(separator: ".").last.map(String.init) })
+        acceptSample(MetricSample(values:history.compactMapValues(\.last),interfaces:interfaces.sorted()))
     }
-
     #endif
+
+    private func acceptSample(_ sample: MetricSample) {
+        latest = sample
+        observed.formUnion(sample.values.keys)
+        collectedIntervals = min(2, collectedIntervals + 1)
+    }
 
     func acceptTemperatures(_ values: [String:Double]) {
         sensorValues = values
@@ -200,7 +209,7 @@ final class MetricsCollector {
         }
         previousNetwork = previousNetwork.filter { interfaces.contains($0.key) }
         history = history.filter { values[$0.key] != nil }
-        latest = MetricSample(values: values, interfaces: interfaces.sorted())
+        acceptSample(MetricSample(values: values, interfaces: interfaces.sorted()))
         for (key, value) in values {
             history[key, default: []].append(value)
             if history[key]!.count > 60 { history[key]!.removeFirst() }

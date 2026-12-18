@@ -1,5 +1,9 @@
 # System Monitor changes
 
+## 0.4.2 · Development
+
+List System metrics based on readings exposed by the current Mac. Overview and Carousel skip missing values without changing the saved selection; a single reading or graph explains why no current value is shown.
+
 ## 0.4.1 · Development
 
 Reflow key content when the per-key Appearance title is hidden.

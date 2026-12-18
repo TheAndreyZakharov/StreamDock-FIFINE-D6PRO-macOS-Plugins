@@ -19,7 +19,7 @@ actions = {item['UUID'].rsplit('.',1)[1]:item['UUID'] for item in manifest['Acti
 
 fixture_name = 'system-fixture.json'
 fixture = {'cpu':[16,82,33,54,42], 'ram':[47,48,42], 'diskFree':[124], 'ramTotal':[24],
-           'download.':[3635200,3635207], 'uptime':[116], 'thermal':[0], 'cycles':[91], 'voltage':[12.3],
+           'download.en0':[3635200,3635207], 'uptime':[116], 'thermal':[0], 'cycles':[91], 'voltage':[12.3],
            'cpuTemp':[58.7]}
 cases = [
     ('metric',{'metric':'cpu'}),('metric',{'metric':'voltage'}),('metric',{'metric':'gpuTemp'}),

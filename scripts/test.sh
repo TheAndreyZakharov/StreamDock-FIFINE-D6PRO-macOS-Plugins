@@ -33,6 +33,7 @@ swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/system/*.sdPlug
   plugins/system/tests/metrics_test.swift -o "$TMPDIR/metrics"
 "$TMPDIR/metrics"
 bash plugins/system/tests/run_title_test.sh
+bash plugins/system/tests/run_inspector_test.sh
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/battery/*.sdPlugin/native/DeviceRegistry.swift \
   plugins/battery/tests/registry.swift -o "$TMPDIR/registry"
 "$TMPDIR/registry"

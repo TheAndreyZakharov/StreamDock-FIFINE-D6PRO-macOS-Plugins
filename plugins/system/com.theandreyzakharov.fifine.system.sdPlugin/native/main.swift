@@ -9,6 +9,19 @@ private let metricNames = ["cpu", "ram", "ramUsed", "diskFree", "diskUsed", "dow
     "charging", "cpuTemp", "cpuPeak", "gpuTemp", "gpuPeak", "ramActive", "ramInactive",
     "ramAvailable", "ramPurgeable", "swapFree", "swapTotal", "diskOccupied"]
 
+private let defaultMetrics = ["cpu", "ram", "diskFree", "download"]
+private let sampledCPU: Set<String> = ["cpu", "userCPU", "kernelCPU", "idleCPU"]
+
+private struct SystemAvailability: Equatable {
+    let interfaces: [String]
+    let available: [String]
+    let live: [String]
+
+    var payload: [String:Any] {
+        ["interfaces": interfaces, "availableMetrics": available, "liveMetrics": live]
+    }
+}
+
 private let labels = [
     "temperature":"BATTERY TEMP", "cpuTemp":"CPU AVG", "gpuTemp":"GPU AVG",
     "cpuPeak":"CPU MAX", "gpuPeak":"GPU MAX", "ramAvailable":"EST AVAIL",
@@ -28,12 +41,18 @@ struct SystemKey {
 final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private let collector = MetricsCollector()
     #if FIFINE_SYSTEM_TITLE_TEST
-    private var fixture: [String:[Double]]?
+    private var fixtureURL: URL?
     #endif
 
     private func collectMetrics() {
         #if FIFINE_SYSTEM_TITLE_TEST
-        if let fixture { collector.acceptFixture(fixture); return }
+        if let fixtureURL {
+            if let data = try? Data(contentsOf:fixtureURL),
+               let fixture = try? JSONDecoder().decode([String:[Double]].self,from:data) {
+                collector.acceptFixture(fixture)
+            }
+            return
+        }
         #endif
         collector.collect()
     }
@@ -41,18 +60,20 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private var probing = false
 
     private func refreshSensors() {
-        let requested = contexts.values.contains { state in
-            if state.action == "overview" || state.action == "carousel" {
-                return !TemperatureProbe.metrics.isDisjoint(with:state.settings["metrics"] as? [String] ?? [])
-            }
-            return TemperatureProbe.metrics.contains(metric(state))
+        // Opening the selector can discover supported sensors even if no key has
+        // selected them yet. Otherwise, only keep probing saved die-temperature keys.
+        let requested = !inspectors.isEmpty || contexts.values.contains { state in
+            let names = (state.action == "overview" || state.action == "carousel") ? selection(state) : [metric(state)]
+            return !TemperatureProbe.metrics.isDisjoint(with: names)
         }
         guard requested, !probing, Date() >= nextSensors, DeckRuntime.isolated == nil else { return }
         probing = true
-        nextSensors = Date().addingTimeInterval(6)
         TemperatureProbe.request { [weak self] values in
-            self?.probing = false
-            self?.collector.acceptTemperatures(values)
+            guard let self else { return }
+            self.probing = false
+            // Unsupported Macs don't need a new process every sampling interval.
+            self.nextSensors = Date().addingTimeInterval(values.isEmpty ? 60 : 6)
+            self.collector.acceptTemperatures(values)
         }
     }
     private let uuid: String
@@ -63,15 +84,16 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     private lazy var motion = KeyMotion(frames, socket)
     private var style = KeyStyle()
     private var contexts: [String: SystemKey] = [:]
+    private var inspectors: [String: SystemAvailability] = [:]
 
     init(port: String, uuid: String, registerEvent: String) {
         self.uuid = uuid
         self.registerEvent = registerEvent
         super.init()
         #if FIFINE_SYSTEM_TITLE_TEST
-        if DeckRuntime.isolated != nil,
-           let data = try? Data(contentsOf:DeckRuntime.home.appendingPathComponent("system-fixture.json")) {
-            fixture = try? JSONDecoder().decode([String:[Double]].self,from:data)
+        if DeckRuntime.isolated != nil {
+            let candidate = DeckRuntime.home.appendingPathComponent("system-fixture.json")
+            if FileManager.default.fileExists(atPath:candidate.path) { fixtureURL = candidate }
         }
         #endif
         collectMetrics()
@@ -84,6 +106,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
             self?.refreshSensors()
             self?.collectMetrics()
             self?.drawAll()
+            self?.refreshInspectors()
         }
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in self?.tick() }
     }
@@ -112,7 +135,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
                 self.receive()
             case .failure:
-                // The host owns our lifetime; do not leave timers or HID writes running.
+                // The host owns our lifetime; do not leave background sampling running.
                 DispatchQueue.main.async { exit(0) }
             }
         }
@@ -134,58 +157,116 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         case "willAppear":
             guard actionNames.contains(action) else { return }
             contexts[context] = SystemKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
+            refreshSensors()
             draw(context)
-        case "willDisappear": contexts.removeValue(forKey: context)
+        case "willDisappear":
+            contexts.removeValue(forKey: context)
+            inspectors.removeValue(forKey: context)
+        case "propertyInspectorDidAppear":
+            sendAvailability(context, force:true)
+            refreshSensors()
+        case "propertyInspectorDidDisappear":
+            inspectors.removeValue(forKey:context)
         case "didReceiveSettings":
             guard var state = contexts[context] else { return }
+            let previous = selection(state)
             state.settings = payload["settings"] as? [String: Any] ?? [:]
+            if selection(state) != previous { state.index = 0 }
             contexts[context] = state
+            refreshSensors()
             draw(context)
+            if inspectors[context] != nil { sendAvailability(context) }
         case "keyUp":
             guard var state = contexts[context] else { return }
             if state.action == "carousel" {
-                state.index += 1
-                state.lastSwitch = Date()
+                advance(&state)
                 contexts[context] = state
-            } else { collectMetrics() }
+            } else { collectMetrics(); refreshInspectors() }
             draw(context)
         case "sendToPlugin":
             guard var state = contexts[context] else { return }
             if let settings = payload["settings"] as? [String: Any] {
+                let previous = selection(state)
                 state.settings.merge(settings) { _, new in new }
+                if selection(state) != previous { state.index = 0 }
                 contexts[context] = state
                 send(["event": "setSettings", "context": context, "payload": state.settings])
                 draw(context)
             }
-            send(["event": "sendToPropertyInspector", "context": context,
-                  "action": prefix + state.action,
-                  "payload": ["interfaces": collector.latest.interfaces]])
+            sendAvailability(context, force:payload["request"] != nil)
+            refreshSensors()
         default: break
         }
     }
 
-    private func drawAll() { for context in contexts.keys { draw(context) } }
+    private func refreshInspectors() {
+        for context in Array(inspectors.keys) { sendAvailability(context) }
+    }
+
+    private func sendAvailability(_ context: String, force: Bool = false) {
+        guard let state = contexts[context] else { return }
+        let readings = SystemAvailability(interfaces:collector.latest.interfaces,
+            available:metricNames.filter { supported($0,state) },
+            live:metricNames.filter { collector.latest.values[key($0,state)] != nil })
+        guard force || inspectors[context] != readings else { return }
+        inspectors[context] = readings
+        send(["event":"sendToPropertyInspector", "context":context,
+              "action":prefix + state.action, "payload":readings.payload])
+    }
+
+    private func drawAll() { for context in Array(contexts.keys) { draw(context) } }
 
     private func tick() {
         for (context, var state) in contexts {
             if state.action == "carousel", state.settings["autoRotate"] as? Bool == true,
                Date().timeIntervalSince(state.lastSwitch) >= max(3, (state.settings["interval"] as? NSNumber)?.doubleValue ?? 6) {
-                state.index += 1
-                state.lastSwitch = Date()
+                advance(&state)
                 contexts[context] = state
                 draw(context)
             }
         }
     }
 
+    private func selection(_ state: SystemKey) -> [String] {
+        var seen = Set<String>()
+        return (state.settings["metrics"] as? [String] ?? defaultMetrics)
+            .filter { metricNames.contains($0) && seen.insert($0).inserted }
+    }
+
     private func metric(_ state: SystemKey) -> String {
-        if state.action == "carousel" {
-            let selected = (state.settings["metrics"] as? [String] ?? ["cpu", "ram", "diskFree", "download"])
-                .filter { metricNames.contains($0) }
-            return selected.isEmpty ? "cpu" : selected[state.index % selected.count]
-        }
         let choice = state.settings["metric"] as? String ?? "cpu"
         return metricNames.contains(choice) ? choice : "cpu"
+    }
+
+    // Keep the rotation anchored to the saved order, not a filtered array
+    // that shifts underneath us when a reading disappears or comes back.
+    private func carouselPosition(_ state: SystemKey, _ names: [String]) -> Int? {
+        guard !names.isEmpty else { return nil }
+        return (0..<names.count).lazy.map { (state.index + $0) % names.count }
+            .first { collector.latest.values[key(names[$0],state)] != nil }
+    }
+
+    private func advance(_ state: inout SystemKey) {
+        let names = selection(state)
+        if let current = carouselPosition(state,names) { state.index = (current + 1) % names.count }
+        state.lastSwitch = Date()
+    }
+
+    private func supported(_ name: String, _ state: SystemKey) -> Bool {
+        if name == "download" || name == "upload" {
+            return collector.latest.interfaces.contains(interface(state))
+        }
+        return collector.observed.contains(name)
+    }
+
+    private func missingStatus(_ name: String, _ state: SystemKey) -> String {
+        if TemperatureProbe.metrics.contains(name), probing && !supported(name,state) { return "CHECKING SENSOR" }
+        if name == "download" || name == "upload" {
+            guard collector.latest.interfaces.contains(interface(state)) else { return "INTERFACE OFFLINE" }
+            return collector.observed.contains(key(name,state)) ? "NO CURRENT DATA" : "SAMPLING"
+        }
+        if sampledCPU.contains(name), collector.collectedIntervals < 2 { return "SAMPLING" }
+        return collector.observed.contains(key(name,state)) ? "NO CURRENT DATA" : "NOT EXPOSED"
     }
 
     private func interface(_ state: SystemKey) -> String {
@@ -199,7 +280,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func display(_ name: String, _ value: Double?) -> (String, String, NSColor) {
-        guard let value, value.isFinite else { return ("N/A", "", .gray) }
+        guard let value, value.isFinite else { return ("—", "", .gray) }
         switch name {
         case "userCPU", "kernelCPU", "idleCPU", "gpu", "health", "charge":
             return ("\(Int(value.rounded()))%", name.uppercased(), style.accent ?? .systemCyan)
@@ -233,8 +314,14 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
     }
 
     private func draw(_ context: String) {
-        guard let key = contexts[context], let face = render(key) else { return }
-        motion.show(face, on: context)
+        guard var key = contexts[context] else { return }
+        if key.action == "carousel", let current = carouselPosition(key,selection(key)), key.index != current {
+            // When a page disappears, anchor to the page actually shown. A
+            // recovered metric rejoins the next rotation instead of jumping in.
+            key.index = current
+            contexts[context] = key
+        }
+        if let face = render(key) { motion.show(face, on: context) }
     }
 
     private func render(_ state: SystemKey) -> KeyFace? {
@@ -248,10 +335,9 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         let expanded = !style.showTitle
         if state.action == "overview" {
             style.label(image, "SYSTEM", y: 107, size: 12, color: .white)
-            let names = (state.settings["metrics"] as? [String] ?? ["cpu", "ram", "diskFree", "download"])
-                .filter { metricNames.contains($0) }
-            if expanded && names.isEmpty {
-                style.label(image, "NO METRICS", y: 47, size: 15, color: .gray)
+            let names = selection(state).filter { collector.latest.values[key($0,state)] != nil }
+            if names.isEmpty {
+                style.label(image, "NO READINGS", y: expanded ? 47 : 39, size: expanded ? 15 : 11, color: .gray)
             }
             for (index, name) in names.prefix(4).enumerated() {
                 let (value, unit, tint) = display(name, collector.latest.values[key(name, state)])
@@ -271,48 +357,57 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
             }
         } else {
-            let name = metric(state)
-            let metricKey = key(name, state)
-            let value = collector.latest.values[metricKey]
-            let (number, unit, defaultTint) = display(name, value)
-            let tint = style.accent ?? defaultTint
-            style.label(image, labels[name] ?? name.uppercased(), y: 107, size: 11, color: tint)
-            if state.action == "graph" {
-                let span = max(5, min(60, state.settings["samples"] as? Int ?? 60))
-                let points = Array((collector.history[metricKey] ?? []).suffix(span))
-                let minimum = min(0, points.min() ?? 0)
-                let maximum = ["cpu", "gpu", "ram", "diskUsed"].contains(name) ? 100 : max(1, (points.max() ?? 1) * 1.2)
-                if points.count > 1 {
-                    image.setStrokeColor(tint.cgColor)
-                    image.setLineWidth(expanded ? 2.5 : 2)
-                    for (index, point) in points.enumerated() {
-                        let x = CGFloat((expanded ? 8 : 12) + (expanded ? 110 : 102) * Double(index) / Double(max(1, points.count - 1)))
-                        let y = CGFloat(20 + (expanded ? 33 : 25) * min(1, max(0, (point - minimum) / (maximum - minimum))))
-                        if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
-                        else { image.addLine(to: CGPoint(x: x, y: y)) }
+            let name = {
+                guard state.action == "carousel" else { return metric(state) }
+                let names = selection(state)
+                return carouselPosition(state,names).map { names[$0] } ?? ""
+            }()
+            if name.isEmpty {
+                style.label(image, "CAROUSEL", y: 107, size: 11, color: .white)
+                style.label(image, "NO READINGS", y: expanded ? 47 : 39, size: expanded ? 15 : 11, color: .gray)
+            } else {
+                let metricKey = key(name, state)
+                let value = collector.latest.values[metricKey]
+                let (number, unit, defaultTint) = display(name, value)
+                let tint = style.accent ?? defaultTint
+                style.label(image, labels[name] ?? name.uppercased(), y: 107, size: 11, color: tint)
+                if state.action == "graph" {
+                    let span = max(5, min(60, state.settings["samples"] as? Int ?? 60))
+                    let points = Array((collector.history[metricKey] ?? []).suffix(span))
+                    let minimum = min(0, points.min() ?? 0)
+                    let maximum = ["cpu", "gpu", "ram", "diskUsed"].contains(name) ? 100 : max(1, (points.max() ?? 1) * 1.2)
+                    if points.count > 1 {
+                        image.setStrokeColor(tint.cgColor)
+                        image.setLineWidth(expanded ? 2.5 : 2)
+                        for (index, point) in points.enumerated() {
+                            let x = CGFloat((expanded ? 8 : 12) + (expanded ? 110 : 102) * Double(index) / Double(max(1, points.count - 1)))
+                            let y = CGFloat(20 + (expanded ? 33 : 25) * min(1, max(0, (point - minimum) / (maximum - minimum))))
+                            if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
+                            else { image.addLine(to: CGPoint(x: x, y: y)) }
+                        }
+                        image.strokePath()
                     }
-                    image.strokePath()
+                    style.label(image, number, y: expanded ? (points.count > 1 ? 61 : 48) : 53,
+                                size: expanded ? (points.count > 1 ? 23 : 28) : 18, color: .white)
+                } else {
+                    if ["cpu","gpu","ram","diskUsed","charge","health","userCPU","kernelCPU","idleCPU"].contains(name),
+                       let value { gauge = CGFloat(value) }
+                    style.label(image, number, y: expanded ? 41 : 34,
+                                size: expanded ? (number.count > 5 ? 25 : 32) : (number.count > 5 ? 21 : 26), color: .white)
                 }
-                style.label(image, number, y: expanded ? (points.count > 1 ? 61 : 48) : 53,
-                            size: expanded ? (points.count > 1 ? 23 : 28) : 18, color: .white)
-            } else {
-                if ["cpu","gpu","ram","diskUsed","charge","health","userCPU","kernelCPU","idleCPU"].contains(name),
-                   let value { gauge = CGFloat(value) }
-                style.label(image, number, y: expanded ? 41 : 34,
-                            size: expanded ? (number.count > 5 ? 25 : 32) : (number.count > 5 ? 21 : 26), color: .white)
-            }
-            let subtitle = value == nil ? (TemperatureProbe.metrics.contains(name) ? "NO HID SENSOR" : "UNAVAILABLE") : name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
-            if expanded && state.action == "carousel" {
-                let metricName = labels[name] ?? name.uppercased()
-                // The key keeps naming whichever metric is active when its banner is hidden.
-                let distinctSubtitle = !subtitle.isEmpty && subtitle != metricName && subtitle != name.uppercased()
-                if distinctSubtitle {
-                    style.label(image, metricName, y: 25, size: 9, color: tint)
+                let subtitle = value == nil ? missingStatus(name,state) : name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
+                if expanded && (state.action == "carousel" || value == nil) {
+                    let metricName = labels[name] ?? name.uppercased()
+                    // The key keeps naming whichever metric is active when its banner is hidden.
+                    let distinctSubtitle = !subtitle.isEmpty && subtitle != metricName && subtitle != name.uppercased()
+                    if distinctSubtitle {
+                        style.label(image, metricName, y: 25, size: 9, color: tint)
+                    }
+                    style.label(image, distinctSubtitle ? subtitle : metricName,y:10,size:10,color:tint)
+                } else {
+                    style.label(image, subtitle.isEmpty || subtitle == name.uppercased() ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : subtitle,
+                          y: expanded ? 10 : 9, size: expanded ? 10 : 9, color: tint)
                 }
-                style.label(image, distinctSubtitle ? subtitle : metricName,y:10,size:10,color:tint)
-            } else {
-                style.label(image, subtitle.isEmpty || subtitle == name.uppercased() ? (state.action == "carousel" ? "METRIC CAROUSEL" : "SYSTEM MONITOR") : subtitle,
-                      y: expanded ? 10 : 9, size: expanded ? 10 : 9, color: tint)
             }
         }
         guard let cgImage = image.makeImage() else { return nil }

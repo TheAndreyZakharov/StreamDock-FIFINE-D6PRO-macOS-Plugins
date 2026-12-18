@@ -7,8 +7,8 @@
     h2 { margin:0 0 17px; font-size:17px; }
     label { display:block; margin:14px 0 7px; font-weight:600; }
     select,input { box-sizing:border-box; width:100%; padding:10px; border:1px solid #36515e; border-radius:8px; background:#15212a; color:white; }
-    #metrics { display:grid; gap:6px; }
-    #metrics label { margin:0; padding:7px; background:#14212a; border-radius:7px; }
+    #metrics, #savedMetrics { display:grid; gap:6px; }
+    #metrics label, #savedMetrics label { margin:0; padding:7px; background:#14212a; border-radius:7px; }
     input[type=checkbox] { width:auto; }
     p { color:#a4b7c1; line-height:1.45; }
   </style>
@@ -60,14 +60,15 @@
   </div>
   <div id="carousel" hidden>
     <label>Choose in display order (up to four on Overview)</label><div id="metrics"></div>
+    <section id="saved" hidden>
+      <label>Unavailable saved metrics</label><div id="savedMetrics"></div>
+    </section>
     <div id="rotation"><label><input id="auto" type="checkbox"> Auto rotate</label>
     <label for="interval">Interval (seconds)</label><input id="interval" type="number" min="3" max="60" value="6"></div>
   </div>
   <label hidden id="history">Graph samples <input type="number" id="samples" min="5" max="60" value="60"></label>
   <label for="interface">Network interface</label><select id="interface"><option value="">Automatic (en0 when available)</option></select>
-  <p>Network speed uses this interface's counters. CPU, RAM and disk values are collected once for all active keys. Unsupported values show N/A.</p>
-  <p>CPU/GPU temperatures opt into a read-only, isolated sensor probe. Some Macs expose no compatible sensors. Thermal state and battery temperature are separate readings.</p>
-  <p id="status" role="status"></p>
+  <p>Only metrics reported by this Mac are offered. Saved choices are not replaced when data is missing.</p>
   <script src="deck.js"></script><script src="index.js"></script>
 </body>
 </html>

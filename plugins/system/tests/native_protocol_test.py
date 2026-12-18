@@ -89,6 +89,21 @@ with socket.socket() as server:
                 if response['event'] == 'setSettings':
                     assert response['payload']['metric'] == 'diskFree'
                     break
+            write_frame(connection, {
+                'event': 'sendToPlugin', 'context': 'key-metric',
+                'action': 'com.theandreyzakharov.fifine.system.metric',
+                'payload': {'request': 'metrics'}
+            })
+            while True:
+                response = read_frame(connection)
+                if response['event'] == 'sendToPropertyInspector' and response['context'] == 'key-metric':
+                    capability = response['payload']
+                    if 'liveMetrics' not in capability: continue
+                    assert set(capability['liveMetrics']) <= set(capability['availableMetrics'])
+                    assert {'cores','ram','diskFree','thermal','lowPower'} <= set(capability['liveMetrics'])
+                    if 'cpu' not in capability['liveMetrics']: continue  # Wait for the first CPU counter interval.
+                    print('System SDK live capability keys:', ', '.join(sorted(capability['liveMetrics'])))
+                    break
             print('system native protocol: ok')
     finally:
         process.terminate()
