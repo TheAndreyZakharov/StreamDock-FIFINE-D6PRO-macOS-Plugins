@@ -9,8 +9,16 @@ import WebKit
         NSApplication.shared.setActivationPolicy(.prohibited)
         let fm = FileManager.default
         let root = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("plugins")
+        let args = Array(CommandLine.arguments.dropFirst())
+        let pluginFilter: String?
+        switch args.count {
+        case 0: pluginFilter = nil
+        case 2 where args[0] == "--plugin": pluginFilter = args[1]
+        default: fatalError("Usage: webkit [--plugin folder]")
+        }
         var total = 0
         for plugin in try fm.contentsOfDirectory(atPath: root.path).sorted() {
+            if let pluginFilter, plugin != pluginFilter { continue }
             let dir = root.appendingPathComponent(plugin)
             guard let name = try? fm.contentsOfDirectory(atPath: dir.path).first(where: { $0.hasSuffix(".sdPlugin") }) else { continue }
             let bundle = dir.appendingPathComponent(name)
@@ -27,8 +35,13 @@ import WebKit
             }
             print("WebKit \(plugin) OK")
         }
-        precondition(total == 43)
-        print("43 per-key title inspectors (English and Russian) and 5 weather actions OK")
+        if pluginFilter == nil {
+            precondition(total == 43)
+            print("43 title/decoration inspectors (English and Russian) and 5 Weather canvas actions OK")
+        } else {
+            precondition(total > 0)
+            print("\(total) title/decoration inspectors (English and Russian) OK")
+        }
     }
 
     @MainActor static func check(_ file:URL, action:String, isPlugin:Bool) async throws {
@@ -87,6 +100,15 @@ import WebKit
             const n=images().length; clock();
             if(images().length!==n)return 'ignores backpressure';
             ws.bufferedAmount=0;
+            const animatedImage=images().at(-1), frameCount=images().length;
+            inbound('didReceiveSettings',{settings:{appearance:{motion:'experimental60',showTitle:true,showDecoration:false}}});
+            if(animation!=null||refreshHz!==0)return 'hidden decoration still animates Weather keys';
+            if(images().length<=frameCount||animatedImage===images().at(-1))return 'Weather did not redraw a decoration-free face';
+            const still=images().length;
+            nextTick=0;key.due=0;clock();
+            if(images().length!==still)return 'hidden Weather decoration produced synthetic frames';
+            inbound('sendToPlugin',{requestPreview:true});
+            if(!events.at(-1)?.payload?.keyPreview?.startsWith('data:image/png;base64,'))return 'hidden Weather preview missing';
             inbound('didReceiveSettings',{settings:{appearance:{motion:'off'}}});
             if(animation!=null)return 'disabled animation still polling';
             inbound('willDisappear',{});
@@ -103,6 +125,13 @@ import WebKit
             inbound('willDisappear',{});
             Object.defineProperty(performance,'now',{value:nativeClock,configurable:true});
           } else {
+            const media=action.endsWith('.media.tile');
+            const titleToggle=document.getElementById(media?'showTitle':'deck-show-title');
+            const decorToggle=document.getElementById(media?'showDecoration':'deck-show-decoration');
+            if(!titleToggle?.disabled||!decorToggle?.disabled)return 'appearance editable before key settings arrived';
+            const cold=events.length;
+            decorToggle.click();titleToggle.click();
+            if(events.length!==cold)return 'editing cold settings produced an SDK write';
             inbound('didReceiveSettings',{settings:{}});
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
             if(action.includes('.battery.')){
@@ -183,6 +212,13 @@ import WebKit
               if(!summary().includes('Ready'))return 'complete layout not recognized';
               inbound('sendToPropertyInspector',{positions:slots,ready:false,unpositioned:1});
               if(summary().includes('Ready')||!summary().includes('Unpositioned: 1'))return 'invalid extra position ignored';
+              const guide=document.getElementById('guidePreview'), canvas=document.getElementById('preview');
+              const guidePNG='data:image/png;base64,fixture-guide', wallPNG='data:image/png;base64,fixture-wall';
+              inbound('sendToPropertyInspector',{positions:slots,guidePreview:guidePNG,preview:wallPNG});
+              if(guide.hidden||guide.getAttribute('src')!==guidePNG||canvas.getAttribute('src')!==wallPNG)
+                return 'Media guide and whole-canvas previews must remain separate';
+              inbound('sendToPropertyInspector',{positions:slots,preview:wallPNG});
+              if(!guide.hidden||canvas.getAttribute('src')!==wallPNG)return 'Media loaded canvas lost or still showing guide';
               const barrier=document.getElementById('waitForAll');
               barrier.checked=false; barrier.dispatchEvent(new Event('change'));
               const cap=document.getElementById('fps');
@@ -239,47 +275,83 @@ import WebKit
             const tabs=document.getElementById('deck-tabs');
             if(!tabs)return 'no tabs';
             {
-              const media=action.endsWith('.media.tile');
-              tabs.querySelector(media?'[data-tab=General]':'[data-tab=Appearance]').click();
+              const appearanceTab=media?'General':'Appearance';
+              const enterAppearance=()=>tabs.querySelector('[data-tab='+appearanceTab+']').click();
+              enterAppearance();
               const language=document.getElementById('deck-language');
               const locale=code=>{language.value=code;language.dispatchEvent(new Event('change'));};
+              const titleLabel=titleToggle.closest('label'),decorLabel=decorToggle.closest('label');
+              const text=(label,value)=>label.textContent.trim()===value;
               locale('en');
-              const labels=[...document.querySelectorAll('label')].filter(l=>
-                l.textContent.trim()==='Show title' && l.querySelector('input[type=checkbox]'));
-              const toggle=labels[0]?.querySelector('input[type=checkbox]');
-              if(labels.length!==1||!toggle||(media&&toggle.id!=='showTitle'))
-                return 'missing or duplicate per-key title checkbox';
-              const appearance={motion:'off',accent:'#44aa66',title:'Custom heading',size:110};
-              inbound('didReceiveSettings',{settings:{appearance,canvasId:'title-check'}});
-              if(!toggle.checked||toggle.disabled||!toggle.getClientRects().length)return 'default-on title checkbox unavailable';
-              const toggleAndSave=shown=>{
-                const start=events.length;
-                toggle.click();
+              if(!text(titleLabel,'Show title')||!text(decorLabel,'Show decoration'))return 'missing English visibility labels';
+              const englishLabels=[...document.querySelectorAll('label')].filter(l=>
+                 ['Show title','Show decoration'].includes(l.textContent.trim())&&l.querySelector('input[type=checkbox]'));
+              if(englishLabels.length!==2)return 'missing or duplicate visibility controls';
+              const appearance={motion:'off',accent:'#44aa66',secondary:'#778899',title:'Custom heading',size:110};
+              inbound('didReceiveSettings',{settings:{appearance,canvasId:'visibility-check'}});
+              if(![titleToggle,decorToggle].every(x=>x.checked&&!x.disabled&&x.getClientRects().length))
+                return 'default-on title or decoration checkbox unavailable';
+              let saved=appearance;
+              const updateSince=(start,key,value)=>{
                 const changed=events.slice(start);
-                const update=changed.find(m=>m.event==='sendToPlugin' && m.action===action && m.context===context &&
-                  m.payload?.settings?.appearance?.showTitle===shown);
-                if(toggle.checked!==shown||!update||Object.keys(update.payload.settings).join()!=='appearance')return null;
-                const saved=update.payload.settings.appearance;
-                if(saved.motion!==appearance.motion||saved.accent!==appearance.accent||
-                   saved.title!==appearance.title||saved.size!==appearance.size)return null;
-                if(!media && !changed.some(m=>m.context===context && m.payload?.requestPreview===true))return null;
-                if(changed.some(m=>m.event==='setTitle'||m.event==='setGlobalSettings'))return null;
-                return saved;
+                const updates=changed.filter(m=>m.event==='sendToPlugin'&&m.action===action&&m.context===context&&
+                  m.payload?.settings?.appearance?.[key]===value);
+                if(updates.length!==1||Object.keys(updates[0].payload.settings).join()!=='appearance'||
+                   changed.some(m=>m.event==='setTitle'||m.event==='setGlobalSettings'))return null;
+                const next=updates[0].payload.settings.appearance;
+                if(Object.entries(saved).some(([k,v])=>k!==key&&next[k]!==v))return null;
+                return next;
               };
-              const hidden=toggleAndSave(false);
-              if(!hidden)return 'title off did not save a scoped appearance/preview';
-              inbound('didReceiveSettings',{settings:{appearance:hidden,canvasId:'title-check'}});
-              if(toggle.checked)return 'saved title off did not restore';
+              const set=(control,field,value,titleOn,decorOn)=>{
+                const start=events.length;
+                control.click();
+                const next=updateSince(start,field,value);
+                if(!next||titleToggle.checked!==titleOn||decorToggle.checked!==decorOn)return false;
+                if(!media&&!events.slice(start).some(m=>m.context===context&&m.payload?.requestPreview===true))return false;
+                saved=next;
+                return next.title==='Custom heading'&&next.accent==='#44aa66'&&next.secondary==='#778899'&&next.size===110;
+              };
+              if(!set(titleToggle,'showTitle',false,false,true))return 'title OFF changed decoration or existing appearance';
+              // Without a host echo, both switches must write one full view;
+              // Media uses the same state as its palette/motion on Advanced.
+              if(!set(decorToggle,'showDecoration',false,false,false))return 'decoration OFF did not retain hidden title';
+              if(saved.showTitle!==false||saved.showDecoration!==false)return 'OFF/OFF did not serialize';
+              ws.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({
+                event:'didReceiveSettings',action,context:'another-key',payload:{settings:{appearance:{title:'Other key'}}}
+              })}));
+              if(titleToggle.checked||decorToggle.checked)return 'another key overwrote this appearance';
+              inbound('didReceiveSettings',{settings:{appearance:saved,canvasId:'visibility-check'}});
+              if(titleToggle.checked||decorToggle.checked)return 'saved OFF/OFF did not restore';
               locale('ru');
-              if(labels[0].textContent.trim()!=='Заголовок')return 'title checkbox missing Russian localization';
-              const shown=toggleAndSave(true);
-              if(!shown)return 'title did not switch back on';
-              inbound('didReceiveSettings',{settings:{appearance:shown}});
-              if(!toggle.checked)return 'saved title on did not restore';
+              if(!text(titleLabel,'Заголовок')||!text(decorLabel,'Декор'))return 'missing Russian visibility labels';
+              const motion=document.getElementById('deck-motion');
+              if(media)tabs.querySelector('[data-tab=Advanced]').click();
+              const start=events.length;
+              motion.value='fluid';motion.dispatchEvent(new Event('change'));
+              const mot=updateSince(start,'motion','fluid');
+              if(!mot||mot.showTitle!==false||mot.showDecoration!==false)return 'motion changed visibility settings';
+              saved=mot;
+              enterAppearance();
+              if(!set(decorToggle,'showDecoration',true,false,true))return 'decoration ON changed hidden title';
+              if(!set(titleToggle,'showTitle',true,true,true))return 'title ON changed visible decoration';
+              if(!set(decorToggle,'showDecoration',false,true,false))return 'decoration OFF changed visible title';
+              inbound('didReceiveSettings',{settings:{appearance:saved}});
+              if(!titleToggle.checked||decorToggle.checked)return 'saved ON/OFF did not restore';
+              if(!set(decorToggle,'showDecoration',true,true,true))return 'decoration did not re-enable';
               locale('en');
-              if(labels[0].textContent.trim()!=='Show title')return 'title checkbox missing English localization';
+              if(!text(titleLabel,'Show title')||!text(decorLabel,'Show decoration'))return 'visibility language round trip failed';
+              inbound('didReceiveSettings',{settings:{appearance:{...appearance,showTitle:'false',showDecoration:0}}});
+              if(!titleToggle.checked||!decorToggle.checked)return 'non-boolean settings overrode the defaults';
               inbound('didReceiveSettings',{settings:{appearance}});
-              if(!toggle.checked)return 'legacy title value should default on';
+              if(!titleToggle.checked||!decorToggle.checked)return 'legacy visibility must default on';
+              if(!media){
+                const reset=document.getElementById('deck-style-reset');
+                inbound('didReceiveSettings',{settings:{appearance:{showTitle:false,showDecoration:false}}});
+                reset.click();
+                if(!titleToggle.checked||!decorToggle.checked||
+                   Object.keys(events.filter(e=>e.payload?.settings?.appearance).at(-1).payload.settings.appearance).length!==0)
+                  return 'reset did not restore independent visibility defaults';
+              }
             }
             if(!action.endsWith('.media.tile')){
               tabs.querySelector('[data-tab=Appearance]').click();
@@ -293,17 +365,28 @@ import WebKit
               movement.value=mode;movement.dispatchEvent(new Event('change'));
               if(!events.some(m=>m.payload?.settings?.appearance?.motion===mode))return 'motion did not save: '+mode;
             }
-            inbound('didReceiveSettings',{settings:{appearance:{motion:'adaptive30',title:'private text'},
+            const microCalendar=action.endsWith('.calendar.overview');
+            const calendarChoices=microCalendar?{overviewMode:'timeline',timelineRange:'week',customDate:'2001-01-11'}:{};
+            inbound('didReceiveSettings',{settings:{...calendarChoices,appearance:{motion:'adaptive30',title:'private text',showTitle:true,showDecoration:false},
               enabled:true,uid:'local-only',accountID:'private-account',executable:'/private-test/tool',records:['private-activity'],grant:true,token:'never-export',city:'private-place'}});
             const box=document.getElementById('deck-profile');
             document.getElementById('deck-profile-export').click();
             if(/never-export|local-only|private-place|private text|private-test|private-account|private-activity|"grant"|"enabled"/.test(box.value))return 'private profile field leaked';
             const p=JSON.parse(box.value), apply=document.getElementById('deck-profile-apply');
-            if(p.action!==action||p.settings.appearance.motion!=='adaptive30')return 'wrong portable profile';
-            p.settings.appearance.motion='experimental60';box.value=JSON.stringify(p);apply.click();
+            if(p.action!==action||p.settings.appearance.motion!=='adaptive30'||
+               p.settings.appearance.showTitle!==true||p.settings.appearance.showDecoration!==false)return 'wrong portable profile';
+            if(microCalendar&&(p.settings.overviewMode!=='timeline'||p.settings.timelineRange!=='week'||
+               Object.hasOwnProperty.call(p.settings,'customDate')))return 'Micro Calendar profile leaked or dropped a setting';
+            p.settings.appearance.motion='experimental60';
+            p.settings.appearance.showTitle=false;p.settings.appearance.showDecoration=true;
+            if(microCalendar)p.settings.timelineRange='twoDays';
+            box.value=JSON.stringify(p);apply.click();
             const restored=events.at(-1)?.payload?.settings;
-            if(restored?.appearance?.motion!=='experimental60'||restored.appearance.title!=='private text')
-              return 'valid profile not applied';
+            if(restored?.appearance?.motion!=='experimental60'||restored.appearance.title!=='private text'||
+               restored.appearance.showTitle!==false||restored.appearance.showDecoration!==true)
+              return 'valid profile not applied independently';
+            if(microCalendar&&(restored.timelineRange!=='twoDays'||restored.overviewMode!=='timeline'||
+               Object.hasOwnProperty.call(restored,'customDate')))return 'Micro Calendar profile did not restore modes';
             const n=events.length;p.action='wrong';box.value=JSON.stringify(p);apply.click();
             p.action=action;p.settings.enabled=true;box.value=JSON.stringify(p);apply.click();
             if(n!==events.length)return 'unsafe or wrong-action profile accepted';

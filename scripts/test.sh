@@ -29,11 +29,14 @@ for test in activity/tests/run_recorder_period_test.sh ai_usage/tests/run_model_
   bash "plugins/$test"
 done
 python3 -B plugins/activity/tests/native_protocol_test.py
+python3 -B plugins/rgb/tests/decoration_protocol.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/system/*.sdPlugin/native/Metrics.swift \
   plugins/system/tests/metrics_test.swift -o "$TMPDIR/metrics"
 "$TMPDIR/metrics"
 bash plugins/system/tests/run_title_test.sh
 bash plugins/system/tests/run_inspector_test.sh
+bash plugins/system/tests/run_decoration_test.sh
+bash plugins/system/tests/run_decoration_inspector_test.sh
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" plugins/battery/*.sdPlugin/native/DeviceRegistry.swift \
   plugins/battery/tests/registry.swift -o "$TMPDIR/registry"
 "$TMPDIR/registry"
@@ -57,6 +60,9 @@ python3 tests/protocol.py
 python3 -B tests/media_wall.py
 python3 -B plugins/media/tests/upload_protocol.py
 python3 -B plugins/media/tests/reflow_protocol.py
+swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,KeyMotion}.swift \
+  tests/decoration.swift -o "$TMPDIR/decoration"
+"$TMPDIR/decoration"
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" tests/motion-policy.swift -o "$TMPDIR/motion-policy"
 python3 -B tests/motion.py $("$TMPDIR/motion-policy")
 python3 -B tests/animated_wall.py $("$TMPDIR/motion-policy")

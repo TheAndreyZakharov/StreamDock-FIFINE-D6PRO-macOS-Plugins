@@ -121,6 +121,13 @@ def test(sock, manifest):
         emit(sock,action,'still','willAppear',settings={'appearance':{'motion':'off'}})
         assert len(collect(sock,0.45))==1
         emit(sock,action,'still','willDisappear')
+        emit(sock,action,'bare','willAppear',settings={'appearance':{
+            'motion':'experimental60','showTitle':False,'showDecoration':False
+        }})
+        initial = collect(sock,0.3)
+        assert any(key=='bare' for _,key,_ in initial), 'Hidden decoration also suppressed the face'
+        assert not any(key=='bare' for _,key,_ in collect(sock,0.45)), 'Hidden decoration still sends cosmetic frames'
+        emit(sock,action,'bare','willDisappear')
         emit(sock,action,'gentle','willAppear',settings={'appearance':{'motion':'slow'}})
         total = len(collect(sock,1.2))
         assert 1 <= total <= 4
