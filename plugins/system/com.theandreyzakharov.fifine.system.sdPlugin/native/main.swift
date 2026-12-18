@@ -333,11 +333,13 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         image.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         var gauge: CGFloat?
         let expanded = !style.showTitle
+        let bare = !style.showDecoration
         if state.action == "overview" {
             style.label(image, "SYSTEM", y: 107, size: 12, color: .white)
             let names = selection(state).filter { collector.latest.values[key($0,state)] != nil }
             if names.isEmpty {
-                style.label(image, "NO READINGS", y: expanded ? 47 : 39, size: expanded ? 15 : 11, color: .gray)
+                style.label(image, "NO READINGS", y: bare ? (expanded ? 56 : 52) : (expanded ? 47 : 39),
+                            size: bare ? 17 : (expanded ? 15 : 11), color: .gray)
             }
             for (index, name) in names.prefix(4).enumerated() {
                 let (value, unit, tint) = display(name, collector.latest.values[key(name, state)])
@@ -348,10 +350,10 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                 else if ["download","upload"].contains(name) { suffix = " " + unit }
                 else if name == "uptime" && !unit.isEmpty { suffix = " h" }
                 else { suffix = "" }
-                if expanded {
-                    let y = CGFloat(70 - index*20)
-                    style.label(image, heading, x:34, y:y, size:11, color:tint,maxWidth:49)
-                    style.label(image, value + suffix, x:91, y:y, size:13, color:.white,maxWidth:54)
+                if bare || expanded {
+                    let y = CGFloat(bare ? (expanded ? 88 : 83) - index*22 : 70 - index*20)
+                    style.label(image, heading, x:34, y:y, size:bare ? 12 : 11, color:tint,maxWidth:49)
+                    style.label(image, value + suffix, x:91, y:y, size:bare ? 15 : 13, color:.white,maxWidth:54)
                 } else {
                     style.label(image, "\(heading)  \(value)\(suffix)", y:CGFloat(61-index*17), size:11, color:tint)
                 }
@@ -364,7 +366,8 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
             }()
             if name.isEmpty {
                 style.label(image, "CAROUSEL", y: 107, size: 11, color: .white)
-                style.label(image, "NO READINGS", y: expanded ? 47 : 39, size: expanded ? 15 : 11, color: .gray)
+                style.label(image, "NO READINGS", y: bare ? (expanded ? 56 : 52) : (expanded ? 47 : 39),
+                            size: bare ? 17 : (expanded ? 15 : 11), color: .gray)
             } else {
                 let metricKey = key(name, state)
                 let value = collector.latest.values[metricKey]
@@ -379,21 +382,38 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
                     if points.count > 1 {
                         image.setStrokeColor(tint.cgColor)
                         image.setLineWidth(expanded ? 2.5 : 2)
+                        let plotMinX: Double = bare ? 7 : expanded ? 8 : 12
+                        let plotWidth: Double = bare ? 112 : expanded ? 110 : 102
+                        let plotHeight: Double = bare ? (expanded ? 49 : 44) : (expanded ? 33 : 25)
                         for (index, point) in points.enumerated() {
-                            let x = CGFloat((expanded ? 8 : 12) + (expanded ? 110 : 102) * Double(index) / Double(max(1, points.count - 1)))
-                            let y = CGFloat(20 + (expanded ? 33 : 25) * min(1, max(0, (point - minimum) / (maximum - minimum))))
+                            let x = CGFloat(plotMinX + plotWidth * Double(index) / Double(max(1, points.count - 1)))
+                            let y = CGFloat(20 + plotHeight * min(1, max(0, (point - minimum) / (maximum - minimum))))
                             if index == 0 { image.move(to: CGPoint(x: x, y: y)) }
                             else { image.addLine(to: CGPoint(x: x, y: y)) }
                         }
                         image.strokePath()
                     }
-                    style.label(image, number, y: expanded ? (points.count > 1 ? 61 : 48) : 53,
-                                size: expanded ? (points.count > 1 ? 23 : 28) : 18, color: .white)
+                    let numberY: CGFloat = bare ? (points.count > 1 ? (expanded ? 81 : 75) : (expanded ? 54 : 50))
+                                                 : (expanded ? (points.count > 1 ? 61 : 48) : 53)
+                    let numberSize: CGFloat = bare ? (points.count > 1 ? 25 : 33)
+                                                    : (expanded ? (points.count > 1 ? 23 : 28) : 18)
+                    style.label(image, number, y: numberY, size: numberSize, color: .white)
                 } else {
                     if ["cpu","gpu","ram","diskUsed","charge","health","userCPU","kernelCPU","idleCPU"].contains(name),
                        let value { gauge = CGFloat(value) }
-                    style.label(image, number, y: expanded ? 41 : 34,
-                                size: expanded ? (number.count > 5 ? 25 : 32) : (number.count > 5 ? 21 : 26), color: .white)
+                    if bare, let gauge {
+                        // An unanimated data bar preserves the percentage encoded by the dial.
+                        let bar = CGRect(x:13,y:expanded ? 39 : 33,width:100,height:7)
+                        image.setFillColor(style.foreground.withAlphaComponent(0.22).cgColor)
+                        image.fill(bar)
+                        image.setFillColor(tint.cgColor)
+                        image.fill(CGRect(x:bar.minX,y:bar.minY,width:bar.width*max(0,min(1,gauge/100)),height:bar.height))
+                    }
+                    let numberY: CGFloat = bare ? (gauge == nil ? (expanded ? 54 : 50) : (expanded ? 58 : 52))
+                                                 : (expanded ? 41 : 34)
+                    let numberSize: CGFloat = bare ? (number.count > 5 ? 28 : 36)
+                                                    : (expanded ? (number.count > 5 ? 25 : 32) : (number.count > 5 ? 21 : 26))
+                    style.label(image, number, y:numberY,size:numberSize,color:.white)
                 }
                 let subtitle = value == nil ? missingStatus(name,state) : name == "cores" ? "LOGICAL CPU" : name == "cycles" ? "BATTERY CYCLES" : unit
                 if expanded && (state.action == "carousel" || value == nil) {
@@ -412,7 +432,7 @@ final class SystemPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         guard let cgImage = image.makeImage() else { return nil }
         return KeyFace(base:cgImage, family:.system, action:state.action, style:style, value: gauge, compact: state.action == "graph" || state.action == "overview",
-                       glyphTransform:expanded ? CGAffineTransform(a:1.20,b:0,c:0,d:1.20,tx:0,ty:7) : .identity)
+                       drawsGlyph:style.showDecoration, glyphTransform:expanded ? CGAffineTransform(a:1.20,b:0,c:0,d:1.20,tx:0,ty:7) : .identity)
     }
 
 

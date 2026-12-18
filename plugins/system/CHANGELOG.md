@@ -1,5 +1,9 @@
 # System Monitor changes
 
+## 0.4.3 · Development
+
+Hide the animated illustration independently of the title. Live percentages keep a static bar, history plots get more room, and overview readings are larger.
+
 ## 0.4.2 · Development
 
 List System metrics based on readings exposed by the current Mac. Overview and Carousel skip missing values without changing the saved selection; a single reading or graph explains why no current value is shown.

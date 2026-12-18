@@ -35,7 +35,7 @@
   "Description": "CPU, RAM, storage, network, battery and optional temperature sensors.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/system",
-  "Version": "0.4.2",
+  "Version": "0.4.3",
   "OS": [{"Platform": "mac", "MinimumVersion": "14.0"}],
   "Software": {"MinimumVersion": "2.10"}
 }
