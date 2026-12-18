@@ -21,7 +21,8 @@ function load() {
   const context=vm.createContext({
     WeatherModel:model,WeatherRenderer:{render:(_,state)=>frames.push(state.snapshot?.current?.temperature_2m)},
     WebSocket:sockets,Date:{now:()=>clock},AbortController,URLSearchParams,setTimeout,clearTimeout,
-    setInterval: callback=>{timer=callback;},
+    setInterval:(callback, delay)=>{if(delay===1500)timer=callback;return Symbol('interval');},
+    clearInterval:()=>{},
     localStorage:{getItem:k=>disk.get(k),setItem:(k,v)=>disk.set(k,v)},
     document:{createElement:()=>({getContext:()=>({}),toDataURL:()=>''})},
     fetch:async url=>{
@@ -89,6 +90,17 @@ function event(context,settings=city,type='willAppear',action='current'){
   assert.equal(app.state('host').settings.latitude,52.52);
   assert.equal(app.state('host').settings.unit,'fahrenheit');
   assert.equal(app.state('host').snapshot.current.temperature_2m,count+2);
+  host.event(event('host',{},'willDisappear'));
+  host.event(event('decoration-off',{...city,appearance:{showDecoration:false,motion:'experimental60'},carouselInterval:3},
+    'willAppear','carousel'));
+  await done();
+  const carousel=app.state('decoration-off');
+  assert.equal(carousel.carouselIndex,0);
+  const refreshed=carousel.snapshot.current.temperature_2m;
+  clock+=16*60*1000;timer();await done();
+  assert.equal(carousel.carouselIndex,1,'switching decoration off must not stop the carousel timer');
+  assert.ok(carousel.snapshot.current.temperature_2m>refreshed,'decoration must not block weather refresh');
   console.log('weather: websocket registration, rendered image, API fallback and partial host settings OK');
   console.log('weather: shared refresh, location change, AQI opt-in, restart/offline cache and removal OK');
+  console.log('weather: data refresh and carousel timers continue with decoration disabled');
 })().catch(e=>{console.error(e);process.exitCode=1;});

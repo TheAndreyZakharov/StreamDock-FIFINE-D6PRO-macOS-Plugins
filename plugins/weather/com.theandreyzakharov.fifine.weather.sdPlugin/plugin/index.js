@@ -50,7 +50,8 @@ const elapsed = () => globalThis.performance?.now?.() ?? Date.now();
 const rates=new Map([['off',0],['slow',2],['auto',10],['fluid',15],['adaptive30',30],['experimental60',60]]);
 const motionRate = mode => rates.get(mode) ?? 10;
 function moving(state) {
-  return motionRate(state.settings.appearance?.motion)>0 && !reduced?.matches;
+  return state.settings.appearance?.showDecoration !== false
+    && motionRate(state.settings.appearance?.motion)>0 && !reduced?.matches;
 }
 function clock() {
   const visible=Array.from(instances.entries()).filter(([,s])=>moving(s));

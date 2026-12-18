@@ -10,6 +10,8 @@ Run `./scripts/package.sh weather` to create a ZIP and SHA-256 file under `dist/
 
 ## Actions
 
+Under **Appearance**, turn off **Show decoration** for larger readings and written conditions instead of animated icons. **Show title** is separate. The carousel still rotates between its weather views.
+
 | Action | Display | Settings and key press |
 | --- | --- | --- |
 | Current Weather | Condition icon and current temperature | City, °C/°F; press to request a refresh |

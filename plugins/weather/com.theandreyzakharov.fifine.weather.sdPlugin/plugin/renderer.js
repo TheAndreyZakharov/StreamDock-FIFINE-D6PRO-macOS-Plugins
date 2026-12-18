@@ -114,9 +114,65 @@ const WeatherRenderer = (() => {
     ctx.restore();
   }
 
+  function title(state) {
+    return String(style.title || '') || (state.snapshot && state.settings.city) || 'WEATHER';
+  }
+
   function footer(ctx, state) {
-    const label = state.status || String(style.title||'') || state.settings.city || 'WEATHER';
+    const label = state.status || title(state);
     text(ctx, label.slice(0, 17).toUpperCase(), 63, 116, 10, state.status ? '#efb48c' : '#9db9c8');
+  }
+
+  function unadorned(ctx, state, mode, weather) {
+    const { snapshot, settings, status } = state;
+    const titled = style.showTitle !== false;
+    const put = (value, y, size, width = 112, x = 63) =>
+      text(ctx, value, x, y, size, undefined, '600', width);
+    // Status and title use independent rows. Empty/error faces have the
+    // prompt itself as their main readout.
+    const extraStatus = Boolean(status && titled && snapshot);
+    if (titled) put(title(state).slice(0, 17).toUpperCase(), 119, 10);
+    if (!snapshot) {
+      put(status || 'SET CITY', titled ? 67 : 75, titled ? 25 : 31);
+      return;
+    }
+    if (status) put(status, titled ? 106 : 119, 9);
+    const full = !titled && !status;
+    if (mode === 'current') {
+      put(weather.type === 'unknown' ? 'CONDITION UNKNOWN' : weather.label, full ? 34 : 29, full ? 17 : 15);
+      put(WeatherModel.temperature(snapshot.current.temperature_2m, settings.unit),
+          full ? 91 : 78, full ? 53 : 46);
+    } else if (mode === 'metric') {
+      const data = WeatherModel.metric(snapshot, state.action === 'carousel' ? 'humidity' : settings.metric, settings);
+      put(data.label, 23, 13);
+      const words = data.kind === 'condition' ? data.value.split(' ') : [];
+      if (words.length > 1) {
+        put(words[0], full ? 60 : 55, full ? 32 : 26);
+        put(words.slice(1).join(' '), full ? 98 : 86, full ? 32 : 26);
+      } else {
+        put(data.value, data.unit ? 74 : full ? 91 : 80, data.value.length > 4 ? 39 : data.unit ? 49 : 53);
+      }
+      if (data.unit) put(data.unit, full ? 105 : 92, full ? 18 : 16);
+    } else if (mode === 'forecast') {
+      const offset = state.action === 'carousel' ? 1 : settings.dayOffset;
+      const day = WeatherModel.forecast(snapshot, offset, settings.unit);
+      put(day.label || `DAY ${offset + 1}`, 17, 12);
+      put(day.condition.type === 'unknown' ? 'CONDITION UNKNOWN' : day.condition.label, 39, 15);
+      put(`${day.high} / ${day.low}`, full ? 80 : 73, full ? 32 : 27);
+      put(`RAIN ${day.chance}`, full ? 109 : extraStatus ? 92 : 96, full ? 16 : 13);
+    } else if (mode === 'overview') {
+      put(WeatherModel.temperature(snapshot.current.temperature_2m, settings.unit),
+          full ? 47 : 41, full ? 43 : 36);
+      const humidity = WeatherModel.metric(snapshot, 'humidity', settings);
+      const wind = WeatherModel.metric(snapshot, 'wind', settings);
+      const rain = WeatherModel.metric(snapshot, 'rain', settings);
+      put('HUM', full ? 67 : 59, 11, 48, 30);
+      put('WIND', full ? 67 : 59, 11, 48, 94);
+      put(humidity.value, full ? 89 : 77, full ? 20 : 17, 50, 30);
+      put([wind.value, wind.unit].filter(Boolean).join(' '), full ? 89 : 77, full ? 20 : 17, 54, 94);
+      put(['RAIN', rain.value, rain.unit].filter(Boolean).join(' '),
+          full ? 113 : extraStatus ? 94 : 97, full ? 15 : 12);
+    }
   }
 
   // Reallocate the footer space to the data, not an empty strip. Status
@@ -188,6 +244,10 @@ const WeatherRenderer = (() => {
     const weather = WeatherModel.condition(code, mode === 'forecast' ? 1 : snapshot?.current?.is_day);
     ctx.fillStyle=style.background || '#000000';
     ctx.fillRect(0,0,126,126);
+    if (style.showDecoration === false) {
+      unadorned(ctx, state, mode, weather);
+      return;
+    }
     if (style.showTitle === false) {
       titleless(ctx, state, mode, weather, phase);
       return;

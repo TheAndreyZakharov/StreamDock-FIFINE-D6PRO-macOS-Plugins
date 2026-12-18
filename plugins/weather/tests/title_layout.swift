@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import WebKit
 
-// Run from the checkout root. Exercise both bundled inspectors and the real
+// Run from the checkout root. Exercise bundled EN/RU inspectors and the real
 // 126px Weather canvas with an in-memory host and synthetic offline readings.
 @main struct TitleLayout {
     @MainActor static func main() async throws {
@@ -10,24 +10,28 @@ import WebKit
         let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         for (family, actions) in [
             ("activity", ["time", "application", "goal", "graph", "control"]),
-            ("weather", ["current", "metric", "forecast", "overview", "carousel"])
+            ("weather", ["current", "metric", "forecast", "overview", "carousel"]),
+            ("rgb", ["toggle", "preset", "effect", "brightness"])
         ] {
             let bundle = root.appendingPathComponent("plugins/\(family)/com.theandreyzakharov.fifine.\(family).sdPlugin")
             for action in actions {
                 let uuid = "com.theandreyzakharov.fifine.\(family).\(action)"
-                try await run(bundle.appendingPathComponent("inspector/index.html"), uuid, inspector)
+                for locale in ["en-US", "ru-RU"] {
+                    try await run(bundle.appendingPathComponent("inspector/index.html"), uuid, inspector, locale)
+                }
                 if family == "weather" {
                     try await run(bundle.appendingPathComponent("plugin/index.html"), uuid, canvas)
                 }
             }
         }
-        print("All ten bundled Appearance checkboxes and all five Weather canvas actions passed")
+        print("14 bundled EN/RU inspectors and all five Weather canvas actions passed")
     }
 
-    @MainActor static func run(_ page: URL, _ uuid: String, _ body: String) async throws {
+    @MainActor static func run(_ page: URL, _ uuid: String, _ body: String, _ locale: String = "en-US") async throws {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
-        config.userContentController.addUserScript(WKUserScript(source: transport,
+        let language = "Object.defineProperty(navigator, 'language', {value:'\(locale)'});"
+        config.userContentController.addUserScript(WKUserScript(source: language + "\n" + transport,
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 340, height: 700), configuration: config)
         view.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
@@ -36,7 +40,7 @@ import WebKit
             if !view.isLoading && view.url != nil { break }
         }
         let result = try await view.evaluateJavaScript("(() => { const action = '\(uuid)'; \(body) })()")
-        precondition(result as? String == "ok", "\(uuid): \(String(describing: result))")
+        precondition(result as? String == "ok", "\(uuid) \(locale): \(String(describing: result))")
     }
 
     static let transport = #"""
@@ -56,16 +60,27 @@ import WebKit
     ws.dispatchEvent(new Event('open'));
     inbound('a', action, 'didReceiveSettings', {settings: {}});
     document.querySelector('[data-tab=Appearance]').click();
-    const toggle = [...document.querySelectorAll('.deck-panel label')]
-      .find(node => ['Show title', 'Заголовок'].includes(node.textContent.trim()))?.querySelector('input');
-    if (!toggle?.checked) return 'missing toggle or not default on';
-    toggle.click();
-    const change = events.findLast(m => m.event === 'sendToPlugin' && m.payload?.settings?.appearance);
-    if (change?.context !== 'a' || change.payload.settings.appearance.showTitle !== false) return 'checkbox did not send false for this key';
-    inbound('a', action, 'didReceiveSettings', {settings: change.payload.settings});
-    if (toggle.checked) return 'saved setting did not restore';
+    const title = document.getElementById('deck-show-title');
+    const decoration = document.getElementById('deck-show-decoration');
+    const label = input => input?.closest('label')?.textContent.trim();
+    const ru = navigator.language === 'ru-RU';
+    if (label(title) !== (ru ? 'Заголовок' : 'Show title')) return 'incorrect title localization';
+    if (label(decoration) !== (ru ? 'Декор' : 'Show decoration')) return 'incorrect decoration localization';
+    const saved = () => events.findLast(m => m.event === 'sendToPlugin' && m.payload?.settings?.appearance);
+    if (!title.checked || !decoration.checked) return 'missing defaults';
+    decoration.click();
+    if (saved()?.context !== 'a' || saved()?.payload.settings.appearance.showDecoration !== false ||
+        saved()?.payload.settings.appearance.showTitle === false || !title.checked) return 'decoration changed title';
+    title.click();
+    if (saved()?.payload.settings.appearance.showTitle !== false ||
+        saved()?.payload.settings.appearance.showDecoration !== false) return 'title changed decoration';
+    inbound('a', action, 'didReceiveSettings', {settings: saved().payload.settings});
+    if (title.checked || decoration.checked) return 'saved settings did not restore';
+    decoration.click();
+    if (saved()?.payload.settings.appearance.showDecoration !== true ||
+        saved()?.payload.settings.appearance.showTitle !== false) return 'decoration cannot re-enable independently';
     inbound('a', action, 'didReceiveSettings', {settings: {}});
-    if (!toggle.checked) return 'key with no saved override is not default on';
+    if (!title.checked || !decoration.checked) return 'key with no saved override is not default on';
     return 'ok';
     """#
 
@@ -171,6 +186,63 @@ import WebKit
       draw('a');
       assert(inspect().includes(status), 'weather status suppressed: ' + status);
     }
+
+    send('b', 'willDisappear');
+    const state = instances.get('a');
+    state.status = 'STALE';
+    state.snapshot = weather;
+    weather.daily.time = Array.from({length:7}, (_, i) => '2026-01-0' + (i+1));
+    weather.current.pressure_msl = 1040;
+    send('a', 'didReceiveSettings', {settings:{dayOffset:1, metric:'condition', appearance:
+      {showTitle:true, showDecoration:true, title:'CUSTOM TITLE', motion:'experimental60'}}});
+    assert(reduced?.matches || animation !== null, 'decorated Weather did not animate');
+    let artwork = 0;
+    for (const op of ['arc','stroke']) {
+      const original = ctx[op].bind(ctx);
+      ctx[op] = (...args) => { artwork++; original(...args); };
+    }
+    const faces = [];
+    for (const title of [true, false]) {
+      for (const decoration of [true, false]) {
+        artwork = 0;
+        send('a', 'sendToPlugin', {settings: {appearance:
+          {showTitle:title, showDecoration:decoration, title:'CUSTOM TITLE', size:120,
+           motion:decoration ? 'off' : 'experimental60'}}});
+        const saved = events.findLast(m => m.event === 'setSettings' && m.context === 'a').payload;
+        faces.push(image('a'));
+        assert(saved.appearance.showTitle === title && saved.appearance.showDecoration === decoration,
+          'combinations were not persisted');
+        assert((artwork > 0) === decoration, 'decoration toggle did not remove artwork');
+        if (!decoration) {
+          assert(animation === null && refreshHz === 0, 'cosmetic animation is still running');
+          const labels = inspect();
+          assert(labels.includes('CUSTOM TITLE') === title && labels.includes('STALE'), 'title and weather status not independent');
+          if (mode === 'metric') {
+            send('a', 'didReceiveSettings', {settings:{metric:'pressure'}});
+            const readings = inspect();
+            assert(readings.includes('1040') && readings.includes('hPa'), 'measurement or units lost');
+            send('a', 'didReceiveSettings', {settings:{metric:'condition'}});
+          }
+          if (mode === 'current' || mode === 'forecast' || mode === 'carousel') {
+            assert(labels.some(l => ['FREEZING RAIN', 'STORM'].includes(l)), 'written condition lost with icon');
+          }
+        }
+      }
+    }
+    assert(new Set(faces).size === 4, 'title/decoration settings do not yield four distinct layouts');
+    if (mode === 'carousel') {
+      const labels = [];
+      for (let index = 0; index < 4; index++) {
+        labels.push(...inspect());
+        send('a', 'keyUp');
+      }
+      for (const name of ['FREEZING RAIN','HUMIDITY','TOMORROW','WIND'])
+        assert(labels.includes(name), 'carousel no longer rotates: '+name);
+    }
+    const bare = events.findLast(m => m.event === 'setSettings' && m.context === 'a').payload;
+    send('a', 'willDisappear');
+    send('a','willAppear',{settings:bare});
+    assert(!moving(instances.get('a')) && inspect().join() === 'SET CITY', 'persisted bare mode lost on reopen');
     return 'ok';
     """#
 }

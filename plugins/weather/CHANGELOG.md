@@ -1,5 +1,9 @@
 # Weather changes
 
+## 0.5.3 · Development
+
+Hide weather artwork and its motion independently of the title. Expand the readings and show condition names in text; refreshes and the carousel continue to work.
+
 ## 0.5.2 · Development
 
 Hide the per-key display title to make room for larger icons, readings or forecast details. Keep measurement labels, units, dates and offline or stale status visible.
