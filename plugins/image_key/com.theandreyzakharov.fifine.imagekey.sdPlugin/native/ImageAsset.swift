@@ -7,29 +7,35 @@ enum Placement: String {
     case fill, fit
 }
 
-enum ImageKeyError: Error { case unsupported, storage }
+enum ImageKeyError: Error { case unsupported, motionLimit, storage }
 
 /// The local library contains only LCD-sized PNGs, never uploaded originals,
 /// filenames or metadata. Two copies allow instant Fit/Fill changes.
 struct ImageAsset: Codable {
     static let edge = 126
-    static let inputLimit = 12 * 1024 * 1024
-    static let frameLimit = 90
-    static let pixelBudget = 5 * 1024 * 1024
-    static let fileLimit = 6 * 1024 * 1024
+    static let inputLimit = 24 * 1024 * 1024
+    static let sourceFrameLimit = 2_048
+    static let frameLimit = 192
+    static let sourcePixelBudget = 512_000_000
+    static let renderPixelBudget = 192_000_000
+    static let frameByteBudget = 8 * 1024 * 1024
+    static let fileLimit = 9 * 1024 * 1024
+    static let loopLimit = 600.0
     static let types: Set<String> = ["public.png","public.jpeg","public.tiff","com.compuserve.gif",
         "public.heic","public.heif","org.webmproject.webp","com.microsoft.bmp","public.avif","org.aomedia.avif"]
 
     let version: Int
     let frames: [Frame]
     let limited: Bool
+    let sampled: Bool?
 
     struct Frame: Codable {
         let fill: Data
-        let fit: Data
+        let fit: Data?
         let delay: Double
 
-        func png(_ placement: Placement) -> Data { placement == .fit ? fit : fill }
+        func png(_ placement: Placement) -> Data { placement == .fit ? (fit ?? fill) : fill }
+        var byteCount: Int { fill.count + (fit?.count ?? 0) }
     }
 
     var animated: Bool { frames.count > 1 }
@@ -64,6 +70,24 @@ struct ImageAsset: Codable {
 
     static let black = raster(nil)!
 
+    private struct AnimationProperties {
+        let dictionary, unclamped, clamped: CFString
+        static let gif = Self(dictionary:kCGImagePropertyGIFDictionary,
+                             unclamped:kCGImagePropertyGIFUnclampedDelayTime,clamped:kCGImagePropertyGIFDelayTime)
+        static let apng = Self(dictionary:kCGImagePropertyPNGDictionary,
+                              unclamped:kCGImagePropertyAPNGUnclampedDelayTime,clamped:kCGImagePropertyAPNGDelayTime)
+        static let webp = Self(dictionary:kCGImagePropertyWebPDictionary,
+                              unclamped:kCGImagePropertyWebPUnclampedDelayTime,clamped:kCGImagePropertyWebPDelayTime)
+        static func forType(_ type: String) -> Self? {
+            switch type {
+            case "com.compuserve.gif": return .gif
+            case "public.png": return .apng
+            case "org.webmproject.webp": return .webp
+            default: return nil
+            }
+        }
+    }
+
     static func prepare(_ data: Data) throws -> ImageAsset {
         guard (1...inputLimit).contains(data.count),
               let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache:false] as CFDictionary),
@@ -71,42 +95,89 @@ struct ImageAsset: Codable {
               CGImageSourceGetStatus(source) == .statusComplete
         else { throw ImageKeyError.unsupported }
         let count = CGImageSourceGetCount(source)
-        guard count > 0, let first = properties(source,0) else { throw ImageKeyError.unsupported }
-        let mayAnimate = type == "com.compuserve.gif" && count <= frameLimit && first.pixels <= 48_000_000 / count
-        let frameCount = mayAnimate ? count : 1
-        var result = [Frame](), byteCount = 0, totalPixels = 0, limited = frameCount != count
-        for i in 0..<frameCount {
+        guard count > 0 else { throw ImageKeyError.unsupported }
+        let kind = AnimationProperties.forType(type)
+        let isAnimated = kind != nil && count > 1
+        let readCount = isAnimated ? count : 1
+        guard readCount <= sourceFrameLimit else { throw ImageKeyError.motionLimit }
+        var delays: [Double] = [], sourcePixels = 0, largest = 0
+        for i in 0..<readCount {
+            guard let props = properties(source,i,kind) else { throw ImageKeyError.unsupported }
+            sourcePixels += props.pixels
+            guard sourcePixels <= sourcePixelBudget else { throw ImageKeyError.motionLimit }
+            largest = max(largest,props.pixels)
+            delays.append(props.delay)
+        }
+        let duration = delays.reduce(0,+)
+        guard duration <= loopLimit else { throw ImageKeyError.motionLimit }
+        // Select across the whole authored timeline instead of displaying
+        // only frame zero when an everyday GIF exceeds the cache budget.
+        let countBySize = renderPixelBudget / max(1,largest)
+        let countByCadence = max(2,Int(ceil(duration*20)))
+        let limit = min(frameLimit,countBySize,countByCadence)
+        let selected = selection(delays,limit:limit)
+        let options: [CFString:Any] = [kCGImageSourceCreateThumbnailFromImageAlways:true,
+          kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceShouldCacheImmediately:true,
+          kCGImageSourceThumbnailMaxPixelSize:isAnimated ? 512 : 2048]
+        var result: [Frame] = []
+        for (i, delay) in selected {
             let frame: Frame? = autoreleasepool {
-                guard let props = properties(source,i) else { return nil }
-                totalPixels += props.pixels
-                let options: [CFString:Any] = [kCGImageSourceCreateThumbnailFromImageAlways:true,
-                  kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceShouldCacheImmediately:true,
-                  kCGImageSourceThumbnailMaxPixelSize:2048]
-                guard totalPixels <= 48_000_000,
-                      let image = CGImageSourceCreateThumbnailAtIndex(source,i,options as CFDictionary),
-                      let fill = raster(image,.fill), let fit = raster(image,.fit) else { return nil }
-                let delay = props.delay.isFinite ? max(0.05,min(10,props.delay)) : 0.1
-                return Frame(fill:fill,fit:fit,delay:delay)
+                guard let image = CGImageSourceCreateThumbnailAtIndex(source,i,options as CFDictionary),
+                      let fill = raster(image,.fill) else { return nil }
+                // A square image produces exactly the same pixels for both modes.
+                if image.width == image.height { return Frame(fill:fill,fit:nil,delay:delay) }
+                guard let fit = raster(image,.fit) else { return nil }
+                return Frame(fill:fill,fit:fit == fill ? nil : fit,delay:delay)
             }
-            guard let frame else { throw ImageKeyError.unsupported }
-            byteCount += frame.fill.count + frame.fit.count
-            if byteCount > pixelBudget {
-                if let poster = result.first { result = [poster]; limited = true; break }
-                throw ImageKeyError.unsupported
-            }
+            guard let frame, isTile(frame.fill), frame.fit.map(isTile) ?? true else { throw ImageKeyError.unsupported }
             result.append(frame)
         }
-        return ImageAsset(version:1,frames:result,limited:limited)
+        var total = result.reduce(0) { $0 + $1.byteCount }
+        while total > frameByteBudget {
+            guard result.count > 2 else { throw ImageKeyError.motionLimit }
+            let smaller = max(2,min(result.count-1,result.count*frameByteBudget/total))
+            let previous = result
+            result = selection(previous.map(\.delay),limit:smaller).map { index, delay in
+                Frame(fill:previous[index].fill,fit:previous[index].fit,delay:delay)
+            }
+            total = result.reduce(0) { $0 + $1.byteCount }
+        }
+        return ImageAsset(version:2,frames:result,limited:!isAnimated && count>1,
+                          sampled:isAnimated && result.count < count)
     }
 
-    private static func properties(_ source: CGImageSource,_ index: Int) -> (pixels: Int, delay: Double)? {
+    // Pick time-stratified samples. Merge skipped durations into the last
+    // selected frame; the loop length and order never change. Modest,
+    // deterministic jitter avoids repeatedly choosing just one phase of
+    // alternating equal-duration frames when reducing a long clip.
+    private static func selection(_ delays: [Double],limit: Int) -> [(Int,Double)] {
+        guard delays.count > limit else { return Array(delays.enumerated()) }
+        var starts = [0.0]
+        for delay in delays { starts.append(starts.last! + delay) }
+        let duration = starts.last!, spacing = duration / Double(limit)
+        var indices = [0], source = 0
+        for slot in 1..<limit {
+            let phase = Double((slot*7)%11-5)*0.045
+            let target = (Double(slot)+phase)*spacing
+            while source < delays.count-1 && starts[source+1] <= target { source += 1 }
+            if indices.last != source { indices.append(source) }
+        }
+        if indices.count == 1 { indices.append(1) }
+        return indices.enumerated().map { position, index in
+            let next = position+1 < indices.count ? indices[position+1] : delays.count
+            return (index,starts[next]-starts[index])
+        }
+    }
+
+    private static func properties(_ source: CGImageSource,_ index: Int,_ kind: AnimationProperties?) -> (pixels: Int, delay: Double)? {
         guard let props = CGImageSourceCopyPropertiesAtIndex(source,index,nil) as? [CFString:Any],
               let w = props[kCGImagePropertyPixelWidth] as? Int, let h = props[kCGImagePropertyPixelHeight] as? Int,
               (1...8192).contains(w), (1...8192).contains(h), w*h <= 32_000_000 else { return nil }
-        let gif = props[kCGImagePropertyGIFDictionary] as? [CFString:Any]
-        let delay = (gif?[kCGImagePropertyGIFUnclampedDelayTime] as? NSNumber)?.doubleValue
-            ?? (gif?[kCGImagePropertyGIFDelayTime] as? NSNumber)?.doubleValue ?? 0.1
-        return (w*h,delay)
+        let timeline = kind.flatMap { props[$0.dictionary] as? [CFString:Any] }
+        let raw = kind.flatMap { keys in
+            (timeline?[keys.unclamped] as? NSNumber)?.doubleValue ?? (timeline?[keys.clamped] as? NSNumber)?.doubleValue
+        } ?? 0.1
+        return (w*h,raw.isFinite && raw > 0 ? max(0.001,raw) : 0.1)
     }
 
     func encoded() throws -> Data {
@@ -118,8 +189,15 @@ struct ImageAsset: Codable {
     static func read(_ data: Data) -> ImageAsset? {
         guard data.count <= fileLimit,
               let asset = try? PropertyListDecoder().decode(Self.self,from:data),
-              asset.version == 1, (1...frameLimit).contains(asset.frames.count),
-              asset.frames.allSatisfy({ (0.05...10).contains($0.delay) && isTile($0.fill) && isTile($0.fit) })
+              (1...2).contains(asset.version) else { return nil }
+        // The 0.1.0 format allowed up to 90 ten-second frames. Do not
+        // retroactively apply the new upload cap to valid existing keys.
+        let legacy = asset.version==1
+        let delays = legacy ? 0.05...10 : 0.000999...loopLimit
+        guard (1...(legacy ? 90 : frameLimit)).contains(asset.frames.count),
+              asset.duration <= (legacy ? 900 : loopLimit)+1e-6,
+              asset.frames.allSatisfy({ delays.contains($0.delay) && isTile($0.fill)
+                  && ($0.fit.map(isTile) ?? !legacy) })
         else { return nil }
         return asset
     }

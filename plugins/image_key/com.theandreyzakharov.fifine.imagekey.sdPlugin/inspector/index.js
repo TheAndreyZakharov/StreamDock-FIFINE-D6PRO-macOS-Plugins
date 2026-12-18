@@ -1,9 +1,10 @@
 'use strict';
 
 const byId=id=>document.getElementById(id);
-const LIMIT=12*1024*1024, CHUNK=32*1024;
+const LIMIT=24*1024*1024, CHUNK=32*1024;
+byId('formats').textContent='GIF · PNG/APNG · JPG · WebP · HEIC · AVIF · TIFF · BMP';
 let connection, job, current, settingsReady=false, photoStatus='', transferStatus='';
-let statusTimer;
+let statusTimer, previewTimer, previewRoute, pageActive=true;
 const descriptions={
   waiting:['Connecting to this key…','Подключение к кнопке…'],
   unavailable:['Key unavailable. Select it again in Control Deck.','Кнопка недоступна. Выберите её снова в Control Deck.'],
@@ -11,15 +12,17 @@ const descriptions={
   empty:['No image is assigned.','Изображение не выбрано.'],
   missing:['The saved image is missing on this Mac. Choose it again.','На этом Mac нет сохранённого изображения. Выберите его снова.'],
   still:['Image set on this key.','Изображение установлено на кнопку.'],
-  animated:['GIF set on this key.','GIF установлен на кнопку.'],
-  paused:['GIF paused by the Mac’s motion or power policy.','Анимация GIF приостановлена настройками Mac.'],
-  poster:['Only the first frame is shown for this file.','Для этого файла показан только первый кадр.'],
+  animated:['Animation is playing on this key.','Анимация воспроизводится на кнопке.'],
+  sampled:['Animation is playing with fewer frames.','Анимация воспроизводится с меньшим числом кадров.'],
+  paused:['Animation paused by Reduce Motion or high Mac temperature.','Анимация приостановлена из-за «Уменьшения движения» или высокой температуры Mac.'],
+  poster:['First frame only. To update a saved GIF, choose it again.','Показан первый кадр. Сохранённый ранее GIF можно выбрать заново.'],
   sending:['Transferring image…','Передача изображения…'],
   loading:['Preparing key image…','Подготовка изображения для кнопки…'],
   loaded:['Image set.','Изображение установлено.'],
   cancelled:['Transfer cancelled.','Передача отменена.'],
   busy:['Another image is being prepared. Try again shortly.','Другое изображение ещё обрабатывается. Попробуйте чуть позже.'],
-  size:['Choose one image up to 12 MiB.','Выберите одно изображение размером до 12 МиБ.'],
+  size:['Choose one image or GIF up to 24 MiB.','Выберите одно изображение или GIF до 24 МиБ.'],
+  motionLimit:['The animation is too large to play. Try a shorter or smaller GIF; the current image is unchanged.','Анимация слишком большая. Попробуйте более короткий GIF или меньший размер. Текущее изображение не изменилось.'],
   decode:['This file is not a supported image, or it is too large to decode.','Формат не поддерживается или изображение слишком большое.'],
   storage:['The local image library is full or inaccessible.','Локальная библиотека изображений заполнена или недоступна.'],
   expired:['The key changed. Choose the image again.','Кнопка изменилась. Выберите изображение снова.'],
@@ -37,7 +40,8 @@ function render(){
     const element=byId(id), value=text(code);
     if(element.textContent!==value)element.textContent=value;
   }
-  byId('choose').disabled=!ready||!!job;
+  byId('imageFile').disabled=!ready||!!job;
+  byId('picker').setAttribute('aria-disabled',String(!ready||!!job));
   byId('dropzone').setAttribute('aria-disabled',String(!ready||!!job));
   byId('placement').disabled=!ready||!!job;
   if(current?.placement&&document.activeElement!==byId('placement'))byId('placement').value=current.placement;
@@ -46,7 +50,36 @@ function render(){
   byId('retryKey').hidden=!(connection?.isOpen() && (route==='missing'||photoStatus==='unavailable'));
   byId('uploadProgress').hidden=!job;
   byId('cancelUpload').hidden=!job||job.finishing;
+  syncPreview();
 }
+
+function stopPreview(){
+  const active=previewRoute;
+  previewRoute=null;
+  clearInterval(previewTimer);
+  if(active?.isOpen())active.send({watchPreview:false});
+}
+function syncPreview(){
+  const shown=document.querySelector('#deck-tabs [data-tab=General]')?.getAttribute('aria-pressed')==='true';
+  const watch=pageActive&&document.visibilityState!=='hidden'&&shown&&settingsReady&&connection?.isOpen()&&
+     ['animated','sampled','paused'].includes(current?.status);
+  if(!watch){if(previewRoute)stopPreview();return;}
+  if(previewRoute===connection)return;
+  if(previewRoute)stopPreview();
+  const active=connection;
+  previewRoute=active;
+  if(!active.send({watchPreview:true})){stopPreview();return;}
+  // The native preview stops even if the host closes silently or suspends us.
+  previewTimer=setInterval(()=>{
+    if(previewRoute===active&&active.isOpen())active.send({watchPreview:true});
+  },3500);
+}
+document.addEventListener('visibilitychange',syncPreview);
+document.addEventListener('click',event=>{
+  if(event.target.closest?.('#deck-tabs'))syncPreview();
+});
+window.addEventListener('pagehide',()=>{pageActive=false;stopPreview();});
+window.addEventListener('pageshow',()=>{pageActive=true;syncPreview();});
 
 function query(){
   clearTimeout(statusTimer);
@@ -61,6 +94,7 @@ function query(){
 }
 
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info){
+  stopPreview();
   stopTransfer(false);
   clearTimeout(statusTimer);
   current=null; settingsReady=false; photoStatus=''; transferStatus='';
@@ -74,7 +108,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info){
   next.addEventListener('settingsstate',()=>{if(connection===next)render();});
   next.addEventListener('close',()=>{
     if(connection!==next)return;
-    clearTimeout(statusTimer);stopTransfer(false);
+    clearTimeout(statusTimer);stopTransfer(false);stopPreview();
     settingsReady=false;current=null;img.hidden=true;img.removeAttribute('src');render();
   });
   next.addEventListener('message',event=>{
@@ -172,11 +206,13 @@ async function upload(file){
 }
 
 byId('retryKey').onclick=()=>{connection?.retrySettings();query();};
-byId('choose').onclick=()=>{
-  const input=byId('imageFile');
-  input.value='';input.click();
+// The actual native input receives the click and keyboard activation. Keep
+// it in the panel (not hidden followed by a synthetic input.click()) for CEF.
+byId('imageFile').onchange=event=>{
+  const input=event.target, file=input.files?.length===1?input.files[0]:null;
+  input.value='';
+  if(file)upload(file);
 };
-byId('imageFile').onchange=()=>{if(byId('imageFile').files?.length===1)upload(byId('imageFile').files[0]);};
 byId('placement').onchange=e=>{
   if(!settingsReady||!current||job)return;
   if(connection?.send({settings:{placement:e.target.value}}))current.placement=e.target.value;

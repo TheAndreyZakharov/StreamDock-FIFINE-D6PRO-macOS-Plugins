@@ -44,10 +44,18 @@ private final class ImageTransfer {
     }
 }
 
+private struct AnimatedPreview {
+    let context: String
+    var expires: TimeInterval
+    var lastFrame = -1
+    var nextFrameAt: TimeInterval = 0
+}
+
 private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
     private let uuid: String, registerEvent: String
     private let library = ImageLibrary()
-    private let frames = FrameQueue()
+    private let frames = FrameQueue(), previewFrames = FrameQueue()
+    private var animatedPreview: AnimatedPreview?
     private let decoder = DispatchQueue(label:"imagekey.decode",qos:.userInitiated)
     private var session: URLSession!
     private var socket: URLSessionWebSocketTask!
@@ -70,6 +78,7 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
         self.uuid=uuid; registerEvent=event
         super.init()
         frames.onFailure = { [weak self] in self?.end() }
+        previewFrames.onFailure = { [weak self] in self?.end() }
         session = URLSession(configuration:.ephemeral,delegate:self,delegateQueue:nil)
         socket = session.webSocketTask(with:URL(string:"ws://127.0.0.1:\(port)")!)
         socket.maximumMessageSize = 256*1024
@@ -160,7 +169,9 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
         switch event {
         case "willDisappear": remove(context); schedule()
         case "propertyInspectorDidAppear": status(context,key); preview(context,key)
-        case "propertyInspectorDidDisappear": if transfer?.context==context { clearTransfer() }
+        case "propertyInspectorDidDisappear":
+            if transfer?.context==context { clearTransfer() }
+            stopPreview(context)
         case "didReceiveSettings":
             guard let settings=payload["settings"] as? [String:Any] else { return }
             restore(settings,key:key,context:context)
@@ -175,6 +186,9 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
                 key.placement=placement; persist(context,key)
                 present(context,key,force:true); status(context,key); preview(context,key)
             } else {
+                if let watch = payload["watchPreview"] as? Bool {
+                    if watch { startPreview(context) } else { stopPreview(context) }
+                }
                 if payload["requestStatus"] as? Bool == true { status(context,key) }
                 if payload["requestPreview"] as? Bool == true { preview(context,key) }
             }
@@ -197,6 +211,7 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func remove(_ context: String) {
         if transfer?.context==context { clearTransfer() }
+        stopPreview(context)
         keys.removeValue(forKey:context); frames.forget(context)
     }
 
@@ -230,7 +245,8 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
     private func status(_ context: String, _ key: ImageKey) {
         let state: String
         if let image=key.image {
-            state=image.limited ? "poster" : image.animated ? (suppressed ? "paused" : "animated") : "still"
+            state=image.limited ? "poster" : image.animated
+                ? (suppressed ? "paused" : image.sampled == true ? "sampled" : "animated") : "still"
         } else { state=key.id==nil ? "empty" : "missing" }
         inspector(context,["imageKey":["status":state,"placement":key.placement.rawValue,"canClear":key.id != nil]])
     }
@@ -239,10 +255,43 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
         inspector(context,["keyPreview":uri(key,frameIndex(key))])
     }
 
+    private func startPreview(_ context: String) {
+        let expires = uptime+10
+        if animatedPreview?.context==context {
+            animatedPreview?.expires=expires
+        } else {
+            if let previous=animatedPreview?.context { stopPreview(previous) }
+            animatedPreview=AnimatedPreview(context:context,expires:expires)
+        }
+    }
+
+    private func stopPreview(_ context: String) {
+        guard animatedPreview?.context==context else { return }
+        animatedPreview=nil
+        previewFrames.forget(context)
+    }
+
+    private func previewTick(_ now: TimeInterval) {
+        guard var watch=animatedPreview else { return }
+        guard now<watch.expires, let key=keys[watch.context] else { stopPreview(watch.context); return }
+        guard now>=watch.nextFrameAt, key.image?.animated==true, !previewFrames.isBusy(watch.context) else { return }
+        let index=frameIndex(key)
+        guard index != watch.lastFrame,
+              let value=body(["event":"sendToPropertyInspector","action":actionID,"context":watch.context,
+                              "payload":["keyPreview":uri(key,index)]]) else { return }
+        watch.lastFrame=index; watch.nextFrameAt=now+0.10
+        animatedPreview=watch
+        previewFrames.submit(value,context:watch.context,socket:socket)
+    }
+
     private func refreshPolicy() {
         schedule()
         for context in order {
             if let key=keys[context] { present(context,key) }
+        }
+        if let watch=animatedPreview, watch.expires>uptime, let key=keys[watch.context] {
+            status(watch.context,key); preview(watch.context,key)
+            animatedPreview?.lastFrame = -1
         }
     }
 
@@ -252,7 +301,9 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
         if (suppressed || order.isEmpty || slow != quiet), let timer { timer.invalidate(); self.timer=nil }
         quiet=slow
         guard !suppressed, !order.isEmpty, timer==nil else { return }
-        timer=Timer.scheduledTimer(withTimeInterval:slow ? 0.12 : 0.05,repeats:true) { [weak self] _ in self?.tick() }
+        // Millisecond periods not divisible by common GIF centisecond
+        // delays traverse, rather than lock to, very short source loops.
+        timer=Timer.scheduledTimer(withTimeInterval:slow ? 0.127 : 0.053,repeats:true) { [weak self] _ in self?.tick() }
         timer?.tolerance=0.006
     }
 
@@ -265,6 +316,7 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
             cursor=(cursor+1)%order.count
             if !frames.isBusy(context), let key=keys[context] { present(context,key) }
         }
+        previewTick(uptime)
     }
 
     private func clearTransfer() {
@@ -316,16 +368,22 @@ private final class ImageKeyPlugin: NSObject, URLSessionWebSocketDelegate {
         let bytes=job.bytes
         job.bytes=Data()
         decoder.async { [weak self] in
-            let prepared = try? autoreleasepool { () throws -> (ImageAsset,Data) in
-                let asset=try ImageAsset.prepare(bytes)
-                return (asset,try asset.encoded())
+            let prepared = Result {
+                try autoreleasepool { () throws -> (ImageAsset,Data) in
+                    let asset=try ImageAsset.prepare(bytes)
+                    return (asset,try asset.encoded())
+                }
             }
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.decoding=false
                 guard !self.ended, self.transfer === job, self.keys[context] === key else { return }
                 self.clearTransfer()
-                guard let (asset, encoded)=prepared else { reply(error:"decode"); return }
+                guard case .success(let (asset,encoded))=prepared else {
+                    if case .failure(ImageKeyError.motionLimit)=prepared { reply(error:"motionLimit") }
+                    else { reply(error:"decode") }
+                    return
+                }
                 guard let id=try? self.library.save(encoded) else { reply(error:"storage"); return }
                 key.id=id; key.image=asset; key.shownAt=self.uptime
                 self.persist(context,key)

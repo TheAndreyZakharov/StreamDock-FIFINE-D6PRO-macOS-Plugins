@@ -6,22 +6,33 @@ body{background:#0e131a;color:#edf2f9;font:13px/1.45 system-ui,sans-serif}
 #dropzone{background:#162531;border:2px dashed #638291;border-radius:8px;padding:10px;text-align:center;margin:8px 0}
 #dropzone.dragging{background:#234b42;border-color:#70e2c3}
 #dropzone[aria-disabled="true"]{opacity:.56} #dropzone p{margin:2px 0 7px}
+#picker{display:block;position:relative;border:1px solid #4e6879;border-radius:8px;background:#223745}
+#choose{display:block;margin:0;padding:6px;pointer-events:none;font-weight:600}
+#imageFile{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#picker[aria-disabled="false"]:is(:hover,:focus-within){outline:2px solid #81d5cd;outline-offset:1px}
+#formats{font-size:11px;color:#b8cad6}
 #placementBox{margin:8px 0;display:block} #preview{display:block;max-width:100%;height:auto;margin:9px auto;background:#000;border:1px solid #38505f;border-radius:8px}
 #uploadProgress{width:100%} #clearConfirm{margin:6px 0} [hidden]{display:none!important}
 </style></head>
 <body>
-<div id="dropzone" aria-disabled="true"><p>Drop an image here</p><button id="choose" type="button" disabled>Choose image</button></div>
-<h2>Image Key</h2>
-<p>Pressing this key does nothing.</p>
-<input id="imageFile" type="file" accept="image/*,.gif,.heic,.heif,.webp,.tiff,.tif,.avif,.bmp" hidden>
-<label id="placementBox">Placement
-<select id="placement" disabled><option value="fill">Fill</option><option value="fit">Fit</option></select></label>
-<img id="preview" alt="Key preview" data-deck-alt="Key preview" width="126" height="126" hidden>
+<div id="dropzone" aria-disabled="true"><p>Drop an image or GIF here</p>
+  <div id="picker" aria-disabled="true">
+    <label id="choose" for="imageFile">Choose image or GIF</label>
+    <input id="imageFile" type="file" aria-describedby="formats" disabled
+      accept="image/gif,image/png,image/apng,image/jpeg,image/webp,image/heic,image/heif,image/avif,image/tiff,image/bmp,.gif,.png,.apng,.jpg,.jpeg,.webp,.heic,.heif,.avif,.tif,.tiff,.bmp">
+  </div>
+  <small id="formats"></small>
+</div>
 <p id="status" role="status"></p>
 <button id="retryKey" type="button" hidden>Retry key settings</button>
 <progress id="uploadProgress" max="100" value="0" hidden></progress>
 <p id="uploadStatus" role="status"></p>
 <button id="cancelUpload" type="button" hidden>Cancel transfer</button>
+<img id="preview" alt="Key preview" data-deck-alt="Key preview" width="126" height="126" hidden>
+<label id="placementBox">Placement
+<select id="placement" disabled><option value="fill">Fill</option><option value="fit">Fit</option></select></label>
+<h2>Image Key</h2>
+<p>Pressing this key does nothing.</p>
 <button id="clear" type="button" disabled>Clear image</button>
 <div id="clearConfirm" hidden>
 <p>Remove this image from the key?</p>

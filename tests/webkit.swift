@@ -37,7 +37,7 @@ import WebKit
         }
         if pluginFilter == nil {
             precondition(total == 44)
-            print("44 inspectors: FIFINE context routing, reconnect, EN/RU visibility and static picture import; 5 Weather canvas actions OK")
+            print("44 inspectors: FIFINE context routing, reconnect, EN/RU visibility and Image Key imports; 5 Weather canvas actions OK")
         } else {
             precondition(total > 0)
             print("\(total) inspectors (English and Russian) OK")
@@ -532,10 +532,12 @@ import WebKit
         }
     }
 
-    // Exercise the shipped static-picture inspector with a real browser File
-    // and the same selected-key routing as Control Deck. This host supplies
-    // bounded ACKs only; the separate native harness decodes/renders the PNG.
+    // Exercise the shipped picker and drop zone with real browser Files in
+    // the same selected-key route as Control Deck. The separate native
+    // harness decodes this same 48-frame gallery GIF and emits LCD frames.
     @MainActor static func checkImageKey(_ view:WKWebView, action:String) async throws {
+        let gallery = "icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.gif"
+        let galleryGIF = try Data(contentsOf: URL(fileURLWithPath:gallery)).base64EncodedString()
         let result = try await view.callAsyncJavaScript("""
         const check=(value,message)=>{if(!value)throw new Error(message);};
         const wait=async(predicate,message)=>{
@@ -545,6 +547,8 @@ import WebKit
           }
           throw new Error(message);
         };
+        let visible='visible';
+        Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>visible});
         const key='photo-key',reg='photo-inspector';
         const deliver=(wire,event,payload,context=key)=>wire.dispatchEvent(new MessageEvent('message',{
           data:JSON.stringify({event,context,action,payload})}));
@@ -563,25 +567,30 @@ import WebKit
         const clearDialog=document.getElementById('clearConfirm'),confirmClear=document.getElementById('confirmClear');
         const cancelClear=document.getElementById('cancelClear'),uploadStatus=document.getElementById('uploadStatus');
         const tabs=document.getElementById('deck-tabs');
-        check(input?.type==='file'&&dropzone&&choose&&placement&&clear&&cancel&&preview&&language&&tabs&&clearDialog&&confirmClear&&cancelClear&&uploadStatus,'missing shipped key controls');
+        check(input?.type==='file'&&choose?.control===input&&dropzone&&choose&&placement&&clear&&cancel&&preview&&language&&tabs&&clearDialog&&confirmClear&&cancelClear&&uploadStatus,'missing shipped key controls');
         check(!tabs.querySelector('[data-tab=Appearance]')&&!document.getElementById('deck-profile'),
               'image-only key exposes an appearance or portable profile');
-        check(choose.disabled,'chooser accepted an upload before the selected key was known');
+        check(input.disabled,'chooser accepted an upload before the selected key was known');
         deliver(wire,'didReceiveSettings',{settings:{placement:'fill'}});
-        check(choose.disabled,'settings alone did not establish native key readiness');
+        check(input.disabled,'settings alone did not establish native key readiness');
         deliver(wire,'sendToPropertyInspector',{imageKey:{status:'empty',placement:'fill',canClear:false}});
-        check(!choose.disabled&&placement.value==='fill','saved fill mode/native readiness were not loaded');
+        check(!input.disabled&&placement.value==='fill','saved fill mode/native readiness were not loaded');
         const inGeneral=tabs.querySelector('[data-tab=General]'),inAdvanced=tabs.querySelector('[data-tab=Advanced]');
         const topVisible=element=>{
           const r=element.getBoundingClientRect();
           return r.width>0&&r.height>0&&r.top>=0&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight;
         };
         inAdvanced.click();language.value='ru';language.dispatchEvent(new Event('change'));inGeneral.click();
-        check(document.documentElement.lang==='ru'&&choose.textContent.trim()==='Выбрать изображение','Russian chooser text missing');
+        check(document.documentElement.lang==='ru'&&choose.textContent.trim()==='Выбрать изображение или GIF','Russian chooser text missing');
         check(topVisible(choose),'Russian chooser is clipped in the docked inspector');
         inAdvanced.click();language.value='en';language.dispatchEvent(new Event('change'));inGeneral.click();
-        check(choose.textContent.trim()==='Choose image','English chooser text missing');
-        check(topVisible(choose),'English chooser is clipped in the docked inspector');
+        check(choose.textContent.trim()==='Choose image or GIF','English chooser text missing');
+        check(topVisible(choose)&&topVisible(input),'English chooser is clipped in the docked inspector');
+        const bounds=input.getBoundingClientRect();
+        check(document.elementFromPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2)===input,
+              'pointer hits a synthetic button rather than the native file input');
+        check(['image/gif','.gif','image/webp','.apng'].every(x=>input.accept.split(',').includes(x)),
+              'picker lacks explicit animated image filters');
         let inputClicks=0,otherWindows=0;
         window.open=()=>{otherWindows++;return null;};
         input.addEventListener('click',e=>{e.preventDefault();inputClicks++;});
@@ -634,7 +643,7 @@ import WebKit
         };
         dispatchFile('sensitive-fixture.png','image/png');
         await wait(()=>finished,'actual DOM drop did not finish');
-        await wait(()=>!choose.disabled,'upload controls did not recover after ACK');
+        await wait(()=>!input.disabled,'upload controls did not recover after ACK');
         check(!badBytes&&operations[0]?.type==='begin'&&operations.at(-1)?.type==='finish'&&
           operations.filter(u=>u.type==='chunk').length>=2,'file bytes, bounded offsets, privacy or completion incorrect');
         check(!events.some(m=>m.payload?.path||m.payload?.filename),'inspector disclosed a file path');
@@ -646,11 +655,40 @@ import WebKit
         placement.value='fit';placement.dispatchEvent(new Event('change'));
         check(events.some(m=>m.context===reg&&m.action===action&&m.payload?.settings?.placement==='fit'),'fit did not update selected key only');
 
+        // Choose an actual GIF even if Finder/web export labels it generic.
+        const fromPicker=new DataTransfer();
+        expected=Uint8Array.from(atob(galleryGIF),c=>c.charCodeAt(0));
+        fromPicker.items.add(new File([expected],'sensitive-fixture.GIF',{type:'application/octet-stream'}));
+        input.files=fromPicker.files;
+        finished=false;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        await wait(()=>finished&&!input.disabled,'GIF selected in the native input did not finish');
+        check(!badBytes&&input.value===''&&otherWindows===0,'picker did not transmit the original GIF or reset safely');
+        deliver(wire,'sendToPropertyInspector',{imageKey:{status:'animated',placement:'fit',canClear:true}});
+        const watches=()=>events.filter(m=>m.context===reg&&typeof m.payload?.watchPreview==='boolean').map(m=>m.payload.watchPreview);
+        check(watches().at(-1)===true,'animated selection did not request live preview');
+        const nextFrame=document.createElement('canvas');
+        nextFrame.width=nextFrame.height=126;
+        nextFrame.getContext('2d').fillRect(0,0,126,126);
+        const secondFrame=nextFrame.toDataURL('image/png');
+        deliver(wire,'sendToPropertyInspector',{keyPreview:secondFrame});
+        await wait(()=>preview.getAttribute('src')===secondFrame&&preview.naturalWidth===126,'follow-up motion frame not shown');
+        deliver(wire,'sendToPropertyInspector',{keyPreview:viewPNG});
+        await wait(()=>preview.getAttribute('src')===viewPNG&&preview.naturalWidth===126,'preview stopped on first frame');
+        inAdvanced.click();
+        check(watches().at(-1)===false,'hidden General tab kept animation streaming');
+        inGeneral.click();
+        check(watches().at(-1)===true,'General tab did not resume motion preview');
+        visible='hidden';document.dispatchEvent(new Event('visibilitychange'));
+        check(watches().at(-1)===false,'hidden inspector kept animation streaming');
+        visible='visible';document.dispatchEvent(new Event('visibilitychange'));
+        check(watches().at(-1)===true,'visible inspector did not resume motion preview');
+
         rejectFile=true;
         const bad=new Blob(['not a real image']);
         expected=new Uint8Array(await bad.arrayBuffer());
         dispatchFile('bad-file.mp4','video/mp4',bad);
-        await wait(()=>!choose.disabled&&uploadStatus.textContent.includes('not a supported image'),
+        await wait(()=>!input.disabled&&uploadStatus.textContent.includes('not a supported image'),
           'native file error was not delivered into the inspector');
         check(!badBytes&&preview.getAttribute('src')===viewPNG,'failed import replaced current picture');
 
@@ -683,7 +721,7 @@ import WebKit
         language.value='auto';language.dispatchEvent(new Event('change'));
         next.close();
         return errors.join(';');
-        """, arguments:["action":action], in:nil, contentWorld:.page) as? String
+        """, arguments:["action":action,"galleryGIF":galleryGIF], in:nil, contentWorld:.page) as? String
         if result != "" { throw NSError(domain:action,code:1,userInfo:[NSLocalizedDescriptionKey:result ?? "No Image Key result"]) }
     }
 
