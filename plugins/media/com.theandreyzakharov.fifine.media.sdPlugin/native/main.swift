@@ -182,10 +182,10 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         sendStatus(context)
     }
 
-    private func drawGuide(_ context: String, index: Int? = nil, playing: Bool = true) {
+    private func guideFace(_ context: String, index: Int?, playing: Bool) -> KeyFace? {
         guard let bitmap = CGContext(data:nil,width:126,height:126,bitsPerComponent:8,bytesPerRow:0,
                                      space:CGColorSpaceCreateDeviceRGB(),
-                                     bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+                                     bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         var settings = tiles[context]?.settings ?? [:]
         if !playing {
             var appearance = settings["appearance"] as? [String:Any] ?? [:]
@@ -194,20 +194,26 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         let style = KeyStyle(settings)
         let expanded = !style.showTitle
+        let plain = !style.showDecoration
         let pink = NSColor(srgbRed:1,green:0.5,blue:0.73,alpha:1)
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x:0,y:0,width:126,height:126))
         style.label(bitmap, "MEDIA", y:107, size:11, color:pink)
         style.label(bitmap, index.map { String(format:"%02d",$0+1) } ?? "—",
-                    y:expanded ? 28 : 34,size:expanded ? 34 : 25,color:.white)
-        style.label(bitmap,index == nil ? "SET POSITION" : "ADD MEDIA",
-                    y:expanded ? 8 : 12,size:expanded ? 12 : 10,color:pink)
-        guard let base = bitmap.makeImage() else { return }
+                    y: plain ? (expanded ? 53 : 49) : (expanded ? 28 : 34),
+                    size: plain ? (expanded ? 43 : 37) : (expanded ? 34 : 25), color: .white)
+        style.label(bitmap, index == nil ? "SET POSITION" : "ADD MEDIA",
+                    y: plain ? 22 : (expanded ? 8 : 12), size: plain || expanded ? 12 : 10, color: pink)
+        guard let base = bitmap.makeImage() else { return nil }
+        return KeyFace(base: base, family: .media, action: "tile", style: style,
+                       value: index.map { CGFloat($0) }, drawsGlyph: style.showDecoration,
+                       glyphTransform: expanded ? CGAffineTransform(a:1.35,b:0,c:0,d:1.35,tx:0,ty:7) : .identity)
+    }
+
+    private func drawGuide(_ context: String, index: Int? = nil, playing: Bool = true) {
+        guard let face = guideFace(context, index: index, playing: playing) else { return }
         guides.insert(context)
-        motion.show(KeyFace(base:base,family:.media,action:"tile",style:style,
-                            value:index.map { CGFloat($0) },
-                            glyphTransform:expanded ? CGAffineTransform(a:1.35,b:0,c:0,d:1.35,tx:0,ty:7) : .identity),
-                    on:context)
+        motion.show(face, on: context)
     }
 
     private func handle(_ message: [String: Any]) {
@@ -521,10 +527,16 @@ final class MediaPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         let preview = current.previewPNG ?? ""
         let config = current.config
+        let index = current.contexts[context].map { $0.row * 5 + $0.column }
+        // Only the setup guide uses appearance. The wall preview is the
+        // original selected media and stays separate from this key preview.
+        let guide = (index == nil || (current.asset == nil && current.video == nil))
+            ? guideFace(context, index: index, playing: config.playing)?.png(0) : nil
         send(["event": "sendToPropertyInspector", "context": context, "action": actionID,
               "payload": ["column": tile.column as Any? ?? NSNull(), "row": tile.row as Any? ?? NSNull(),
                           "connected": Set(positions).count, "duplicate": duplicate,
                           "positions": positions, "preview": preview,
+                          "guidePreview": guide.map { "data:image/png;base64," + $0.base64EncodedString() } ?? "",
                           "mediaName": config.mediaName, "mediaDisplayName": config.mediaDisplayNames?[config.mediaName] ?? config.mediaName,
                           "frameCount": current.asset?.frameCount ?? 0,
                           "width": current.asset?.width ?? current.video?.width ?? 0,

@@ -1,5 +1,7 @@
 # Media Canvas for FIFINE Control Deck
 
+In the inspector, **Show title** and **Show decoration** independently change the current tile’s setup guide and its 126px key preview. With decoration off, the larger guide number and instructions stay visible without the animated tile symbol. These settings leave the selected image, GIF or video and its shared playback unchanged; use the canvas Play/Pause controls to stop or resume the wall.
+
 In the tile inspector, turn off **Show title** to enlarge the setup guide. Uploaded photos, GIFs and videos never display a title over the canvas.
 
 Media Canvas joins up to 15 D6 Pro keys into one 5 × 3 image. Each key runs the same **Canvas Tile** action, automatically using the deck's row and column from `willAppear`. FIFINE Control Deck reports automatic rows from the bottom; the plugin converts them to the Inspector and image order (top row 01–05, middle 06–10, bottom 11–15). A numbered black test pattern makes setup and orientation visible before media is selected. The Property Inspector shows a whole-canvas preview and a grid of connected tile positions.

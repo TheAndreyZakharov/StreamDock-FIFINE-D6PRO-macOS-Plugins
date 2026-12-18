@@ -43,6 +43,10 @@ function render(payload) {
   renderGrid(payload.positions || [], payload.duplicate, payload.ready, payload.unpositioned);
   $('mediaName').textContent=payload.mediaName ? `${payload.mediaDisplayName || payload.mediaName} · ${payload.width} × ${payload.height}${payload.isVideo ? ` · ${payload.duration.toFixed(1)} s video` : ` · ${payload.frameCount} frame(s)`}` : 'No media selected; test pattern is shown.';
   if (payload.preview) $('preview').src=payload.preview;
+  const guide=$('guidePreview');
+  guide.hidden=typeof payload.guidePreview!=='string' || !payload.guidePreview.startsWith('data:image/png;base64,');
+  if(guide.hidden)guide.removeAttribute('src');
+  else if(guide.getAttribute('src')!==payload.guidePreview)guide.src=payload.guidePreview;
   for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) {
     if (payload[name] !== undefined && document.activeElement !== $(name)) $(name).value=String(payload[name]);
   }
@@ -76,8 +80,6 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
         $('canvasId').value=settings.canvasId || 'default';
         $('column').value=settings.manualColumn ?? '';
         $('row').value=settings.manualRow ?? '';
-        $('showTitle').checked=settings.appearance?.showTitle!==false;
-        $('showTitle').disabled=false;
       }
       if (message.event==='sendToPropertyInspector'){
         if(message.payload?.uploadAck) receiveUploadAck(message.payload.uploadAck);
@@ -95,11 +97,6 @@ for (const name of ['column','row']) $(name).addEventListener('change',()=>{
 for (const name of ['fit','zoom','offsetX','offsetY','gap','speed','slideshow','fps','press']) $(name).addEventListener('change',()=>{
   send({canvasSettings:{[name]:['fit','press'].includes(name)?$(name).value:Number($(name).value)}});
 });
-$('showTitle').onchange=()=>{
-  const showTitle=$('showTitle').checked;
-  settings.appearance={...settings.appearance,showTitle};
-  send({settings:{appearance:settings.appearance}});
-};
 $('waitForAll').onchange=()=>send({canvasSettings:{waitForAll:$('waitForAll').checked}});
 $('append').onclick=()=>openLocalFile('append');
 $('previous').onclick=()=>send({advance:-1});

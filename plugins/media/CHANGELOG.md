@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.6.0 · Development
+
+Add per-tile **Show decoration** and a matching setup preview. Hiding the setup illustration enlarges and centers the position and instructions. Uploaded still and animated walls retain their pixels and shared timing.
+
 ## 0.5.5 · Development
 
 Let each tile hide its setup heading and enlarge the guide. Uploaded canvas frames are never affected.

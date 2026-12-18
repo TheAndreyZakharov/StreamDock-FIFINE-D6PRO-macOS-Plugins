@@ -1,4 +1,4 @@
-"""Title reflow through the native SDK: Spotify, Media Canvas and all RGB IDs."""
+"""Appearance reflow through the native SDK: Spotify, Media Canvas and RGB."""
 import argparse
 import hashlib
 import io
@@ -13,6 +13,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
 from protocol import ROOT, d6pro_coordinates, emit, handshake, png, run, wait
+from animated_wall import read_for, receive_walls
+from motion import collect
 
 appearance = {"motion": "off", "background": "#000000", "foreground": "#ffffff", "size": 100}
 
@@ -37,8 +39,8 @@ def preview(sock, action, context):
     return png(wait(sock, context, "sendToPropertyInspector", "keyPreview")["keyPreview"])
 
 
-def toggle(sock, action, context, initial, show):
-    expected = dict(initial, appearance=dict(initial["appearance"], showTitle=show))
+def toggle(sock, action, context, initial, show, field="showTitle"):
+    expected = dict(initial, appearance=dict(initial["appearance"], **{field:show}))
     emit(sock, action, context, "sendToPlugin", settings={"appearance": expected["appearance"]})
     actual = wait(sock, context, "setSettings")
     assert actual == expected, (actual,expected)
@@ -80,6 +82,14 @@ def test_spotify(fixture_bundle, home, track, art):
                     assert count(b,(4,70,122,124),lambda p:min(p)>160)>count(a,(4,70,122,124),lambda p:min(p)>160)
                 toggle(sock,action,context,settings,True)
                 assert preview(sock,action,context) == on
+                plain_settings = toggle(sock,action,context,settings,False,"showDecoration")
+                plain = image(preview(sock,action,context))
+                assert all(max(p)-min(p)<3 for p in plain.getdata()), (track,layout,"artwork/record leaked")
+                assert count(plain,(5,41,121,76),lambda p:min(p)>175)>55
+                if track in ("playing","paused"):
+                    assert count(plain,(5,77,121,95),lambda p:min(p)>175)>25
+                toggle(sock,action,context,plain_settings,True,"showDecoration")
+                assert preview(sock,action,context)==on, (track,layout,bars,"prior layout not restored")
                 emit(sock,action,context,"willDisappear")
     run(fixture_bundle,manifest,home,check)
 
@@ -108,13 +118,14 @@ def test_rgb(home):
     run(bundle,manifest,home,check)
 
 
-def test_media(home):
+def test_media(home, binary_bundle=None):
     folder=Path(home)/"Library/Application Support/FIFINEPluginSuite/media-canvas"
     canvas=Image.new("RGB",(630,378),(120,24,156))
     draw=ImageDraw.Draw(canvas)
     draw.rectangle((0,0,129,127),fill=(10,141,191))
     draw.rectangle((0,0,21,16),fill=(219,41,71))
     expected=canvas.crop((0,0,126,126))
+    next_canvas=Image.new("RGB",canvas.size,(18,89,37))
     formats={"still":"png","sequence":"gif"}
     if shutil.which("ffmpeg"):
         formats["movie"]="mp4"
@@ -125,7 +136,7 @@ def test_media(home):
         if ext=="png":
             canvas.save(target)
         elif ext=="gif":
-            canvas.save(target,save_all=True,append_images=[Image.new("RGB",canvas.size,(18,89,37))],
+            canvas.save(target,save_all=True,append_images=[next_canvas],
                         loop=0,duration=[110,200])
         else:
             subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-f","lavfi","-i",
@@ -133,6 +144,12 @@ def test_media(home):
         config=dict(mediaName=target.name,fit="stretch",zoom=1,offsetX=0,offsetY=0,gap=0,speed=1,playing=False)
         (directory/"canvas.json").write_text(json.dumps(config))
 
+    moving=folder/hashlib.sha256(b"unit-host:motion-test").hexdigest()
+    moving.mkdir(parents=True)
+    canvas.save(moving/"media.gif",save_all=True,append_images=[next_canvas],loop=0,duration=[350,350])
+    (moving/"canvas.json").write_text(json.dumps(dict(
+        mediaName="media.gif",fit="stretch",zoom=1,offsetX=0,offsetY=0,gap=0,
+        speed=1,playing=True,waitForAll=True,fps=5)))
     bundle,manifest=entry("media")
 
     def check(sock, manifest):
@@ -149,6 +166,17 @@ def test_media(home):
             assert count(image(off),(1,65,125,123))>count(image(on),(1,65,125,123))
             toggle(sock,action,context,settings,True)
             assert png(wait(sock,context,"setImage")["image"])==on
+            plain_options=dict(settings,appearance=dict(appearance,motion="experimental60",showDecoration=False))
+            emit(sock,action,context,"sendToPlugin",settings={"appearance":plain_options["appearance"]})
+            assert wait(sock,context,"setSettings")==plain_options
+            plain=png(wait(sock,context,"setImage")["image"])
+            assert plain!=on and count(image(plain),(20,52,106,90),lambda p:min(p)>175)>80
+            preview_state=wait(sock,context,"sendToPropertyInspector","guidePreview")
+            assert png(preview_state["guidePreview"])==plain
+            assert not collect(sock,0.22), "decorative guide kept animating"
+            emit(sock,action,context,"willDisappear")
+            emit(sock,action,context,"willAppear",settings=plain_options,coordinates=coordinates)
+            assert png(wait(sock,context,"setImage")["image"])==plain
             emit(sock,action,context,"willDisappear")
 
         emit(sock,action,context,"willAppear",settings=settings,coordinates=d6pro_coordinates(0,0))
@@ -171,26 +199,49 @@ def test_media(home):
             preview_state=wait(sock,context,"sendToPropertyInspector","mediaName")
             assert preview_state["mediaName"]=="media."+formats[name] and preview_state["items"]==1
             assert (preview_state["isVideo"] if name=="movie" else preview_state["frameCount"]>0)
+            assert preview_state["guidePreview"]=="", "loaded media was mistaken for the setup guide"
             off=toggle(sock,action,context,settings,False)
+            off=toggle(sock,action,context,off,False,"showDecoration")
             emit(sock,action,context,"willAppear",settings=off,coordinates=coords)
             assert png(wait(sock,context,"setImage")["image"])==on,name
             emit(sock,action,context,"willDisappear")
-    run(bundle,manifest,home,check)
+
+        # A single tile's preference must not pause or skew the 15-piece wall.
+        moving_settings=dict(canvasId="motion-test",appearance=appearance)
+        for n in range(15):
+            emit(sock,action,f"k{n}","willAppear",settings=moving_settings,coordinates=d6pro_coordinates(*divmod(n,5)))
+        emit(sock,action,"k0","sendToPlugin",refresh=True)
+        status=wait(sock,"k0","sendToPropertyInspector","ready")
+        assert status["ready"] and status["playing"] and not status["guidePreview"], status
+        toggle(sock,action,"k0",moving_settings,False,"showDecoration")
+        status=wait(sock,"k0","sendToPropertyInspector","ready")
+        assert status["ready"] and status["playing"] and not status["guidePreview"], status
+        if not status["motionSuppressed"]:
+            samples=receive_walls(read_for(sock,2.2),[canvas,next_canvas],"appearance-off GIF")
+            assert {s[2] for s in samples}=={0,1}, "one key's decoration setting froze or broke its wall"
+        else:
+            print("Media wall motion suppressed by macOS policy; checked still-frame integrity and shared play state.")
+        for n in range(15): emit(sock,action,f"k{n}","willDisappear")
+    run(binary_bundle or bundle,manifest,home,check)
     return ", ".join(formats.values())
 
 
 parser=argparse.ArgumentParser()
 parser.add_argument("--spotify-fixture",type=Path,help="run just the separately compiled Spotify fixture")
+parser.add_argument("--media-only",action="store_true")
+parser.add_argument("--media-bundle",type=Path,help="test a staged Media executable directory")
 args=parser.parse_args()
 if args.spotify_fixture:
     for track, art in (("playing",True),("playing",False),("paused",True),("closed",False)):
         with tempfile.TemporaryDirectory() as home:
             test_spotify(args.spotify_fixture,home,track,art)
-    print("126×126 Spotify SDK title on/off/restored: artwork, fallback text, pause, offline and equalizer.")
+    print("126×126 Spotify SDK title and decoration on/off/restored: artwork, fallback text, pause, offline and equalizer.")
 else:
+    if not args.media_only:
+        with tempfile.TemporaryDirectory() as home:
+            test_rgb(home)
+        print("126×126 SDK title on/off/restored: all four RGB keys.")
     with tempfile.TemporaryDirectory() as home:
-        test_rgb(home)
-    with tempfile.TemporaryDirectory() as home:
-        formats=test_media(home)
-    print("126×126 SDK title on/off/restored: all four RGB keys; "
-          f"Media setup/paused/unpositioned, identical loaded {formats} pixels.")
+        formats=test_media(home,args.media_bundle)
+    print("126×126 Media SDK title/decoration: positioned and unset guides, exact preview, "
+          f"identical loaded {formats} pixels and preserved shared GIF playback.")
