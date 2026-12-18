@@ -1,5 +1,9 @@
 # Spotify Now Playing changes
 
+## 0.3.1 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.3.0 · Development
 
 Add **Show decoration** to hide artwork and motion while enlarging track, artist and playback status. Restore the selected layout and equalizer preferences when decoration is turned back on.

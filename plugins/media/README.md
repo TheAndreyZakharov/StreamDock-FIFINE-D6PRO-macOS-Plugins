@@ -1,6 +1,6 @@
 # Media Canvas for FIFINE Control Deck
 
-In the inspector, **Show title** and **Show decoration** independently change the current tile’s setup guide and its 126px key preview. With decoration off, the larger guide number and instructions stay visible without the animated tile symbol. These settings leave the selected image, GIF or video and its shared playback unchanged; use the canvas Play/Pause controls to stop or resume the wall.
+In **Appearance**, **Show title** and **Show decoration** independently change the current tile’s setup guide and its 126px key preview. Upload and playback controls stay in **General**. With decoration off, the larger guide number and instructions stay visible without the animated tile symbol. These settings leave the selected image, GIF or video and its shared playback unchanged; use the canvas Play/Pause controls to stop or resume the wall.
 
 In the tile inspector, turn off **Show title** to enlarge the setup guide. Uploaded photos, GIFs and videos never display a title over the canvas.
 

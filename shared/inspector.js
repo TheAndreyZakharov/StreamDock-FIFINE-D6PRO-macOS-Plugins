@@ -85,12 +85,20 @@ const DeckUI = (() => {
     const media = about.folder === 'media';
     const css = document.createElement('style');
     css.textContent = [
-      'body{background:#0e131a;color:#edf2f9;padding:14px;margin:0;font:13px/1.45 -apple-system,sans-serif;color-scheme:dark}',
+      'html,body{height:100%;min-width:0} html{overflow:hidden}',
+      'body{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#0e131a;color:#edf2f9;padding:10px 12px;margin:0;font:13px/1.45 -apple-system,sans-serif;color-scheme:dark}',
+      '.deck-tab-panel{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}',
       '[hidden]{display:none!important} *{box-sizing:border-box} h2,h3{margin:10px 0 15px;font-size:16px;color:#dff8fa}',
       'body :is(select,button,input:not([type=checkbox]):not([type=radio]),textarea){padding:8px;border-radius:8px;background:#182531;color:inherit;border:1px solid #354550;width:100%;font:inherit}',
       'body button{cursor:pointer} body button:hover{border-color:#79cece} body input[type=color]{height:38px;padding:3px}',
-      '#deck-tabs,.deck-row{display:flex;gap:5px;align-items:center;margin:0 0 12px} .deck-row>*{flex:1;min-width:0}',
-      '#deck-tabs button{width:auto;flex:1;margin:0;padding:8px 2px;font-size:11px;border-color:transparent}',
+      '#deck-tabs,.deck-row{display:flex;gap:5px;align-items:center;margin:0 0 8px} .deck-row>*{flex:1;min-width:0}',
+      '#deck-tabs{flex:0 0 auto;flex-wrap:wrap}',
+      '#deck-tabs button{width:auto;min-width:0;flex:1 1 43px;margin:0;padding:7px 2px;font-size:11px;border-color:transparent;overflow-wrap:anywhere}',
+      '.deck-visibility{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 0 8px}',
+      '.deck-panel .deck-visibility label{display:flex;align-items:center;gap:6px;flex:1 1 108px;min-width:0;min-height:30px;padding:4px 6px;margin:0;border-radius:6px;background:#182531}',
+      '.deck-panel .deck-visibility input[type=checkbox]{flex:none;margin:0}',
+      '.deck-panel .deck-preview-status{margin:4px 0 9px}',
+      '.deck-panel .deck-key-preview{object-fit:contain}',
       '#deck-tabs button[aria-pressed=true]{background:#b0ece2;color:#0d2829;font-weight:700}',
       '.deck-panel label{display:block;margin:9px 0 5px}.deck-panel img{display:block;margin:12px auto;border-radius:12px;max-width:100%}',
       '.deck-panel p{color:#aec2d0} .deck-panel a{color:#84ebd5}.deck-panel input[type=checkbox]{width:auto;margin-right:10px}',
@@ -112,17 +120,29 @@ const DeckUI = (() => {
     const tabs = el('nav', '', document.body);
     tabs.id = 'deck-tabs';
     document.body.append(general);
-    const panels = { General: general };
-    if (!media) panels.Appearance = el('section','',document.body);
+    const panels = { General: general, Appearance: el('section','',document.body) };
+    const appearance = panels.Appearance;
+    if (media) {
+      const guide = document.getElementById('media-guide-appearance');
+      if (guide) appearance.append(guide);
+    }
     const advanced = panels.Advanced = el('section','',document.body);
     const details = panels.About = el('section','',document.body);
     let style = {}, lastTab = '', timer, socketReady = false, styleReady = false, savedSettings = null;
     let update = () => {};
+    const waiting = el('p', 'Waiting for this key’s settings…', appearance);
+    waiting.id = 'deck-appearance-wait';
+    waiting.className = 'deck-preview-status';
+    waiting.setAttribute('role','status');
     function send(payload) {
       if (socket.readyState === WebSocket.OPEN)
         socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
     }
-    function preview() { if (lastTab === 'Appearance' && socketReady) send({requestPreview:true}); }
+    function preview() {
+      if (lastTab === 'Appearance' && socketReady) {
+        send(media ? {refresh:true} : {requestPreview:true});
+      }
+    }
     function storeStyle() {
       if (!styleReady || socket.readyState !== WebSocket.OPEN) return;
       update();
@@ -130,18 +150,23 @@ const DeckUI = (() => {
       // snapshot even if the host does not immediately echo setSettings.
       if (savedSettings) savedSettings={...savedSettings,appearance:{...style}};
       send({settings:{appearance:style}});
-      preview();
+      if (!media) preview(); // Media's settings response includes the current guide image.
     }
     function button(parent,label,run) { const b=el('button',label,parent); b.type='button'; b.onclick=run; return b; }
     function choose(tab) {
       for (const [key, panel] of Object.entries(panels)) panel.hidden = tab !== key;
       for (const item of tabs.children) item.setAttribute('aria-pressed', String(tab === item.dataset.tab));
+      if (lastTab !== tab) panels[tab].scrollTop = 0;
       lastTab = tab;
       clearInterval(timer);
-      if (tab === 'Appearance') { preview(); timer=setInterval(preview, 5000); }
+      if (tab === 'Appearance') {
+        preview();
+        if (!media) timer=setInterval(preview, 5000);
+      }
     }
     for (const [key, panel] of Object.entries(panels)) {
-      if (key !== 'General') panel.className = 'deck-panel';
+      panel.classList.add('deck-tab-panel');
+      if (key !== 'General') panel.classList.add('deck-panel');
       button(tabs,key,()=>choose(key)).dataset.tab = key;
     }
     choose('General');
@@ -153,6 +178,8 @@ const DeckUI = (() => {
     const originals = new WeakMap(), initialOptions=new WeakSet(document.querySelectorAll('option'));
     function translate() {
       document.documentElement.lang = ru() ? 'ru' : 'en';
+      for (const image of document.querySelectorAll('img[data-deck-alt]'))
+        image.alt=t(image.dataset.deckAlt);
       for (const field of document.querySelectorAll('button,label,option,h2,h3,a,p,span')) {
         // Never reinterpret user-supplied names as translatable status text.
         if(field.closest('#devices,#eventSources,#reminderSources,#knownApps,#places,#results,#mediaName,#icons'))continue;
@@ -183,15 +210,7 @@ const DeckUI = (() => {
     socket.addEventListener('close',()=>observer.disconnect());
     language.onchange=()=>{lang=language.value;try{localStorage.setItem('fifine.ui.language',lang);}catch{}translate();};
     if (!media) {
-      const panel=panels.Appearance;
-      const image=el('img','',panel);
-      image.alt=t('Key preview'); image.width=126; image.height=126;
-      const row=el('div','',panel); row.className='deck-row';
-      button(row,'Refresh preview',preview);
-      const zoom=button(row,'Zoom',()=>{
-        image.width=image.width===126?210:126;image.height=image.width;
-        zoom.textContent=t(image.width===126?'Zoom':'Actual size');
-      });
+      const panel=appearance;
       const fields={};
       function field(parent,key,label,type) {
         const line=el('label',label,parent);
@@ -213,6 +232,30 @@ const DeckUI = (() => {
         };
         return fields[key]=input;
       }
+      // Put the actionable switches before the asynchronous preview, not
+      // below the fold in the vendor's small docked inspector pane.
+      const controls=el('div');
+      controls.className='deck-visibility';
+      panel.prepend(controls);
+      field(controls,'showTitle','Show title','checkbox').id='deck-show-title';
+      field(controls,'showDecoration','Show decoration','checkbox').id='deck-show-decoration';
+      const image=el('img','',panel);
+      image.className='deck-key-preview';
+      image.dataset.deckAlt='Key preview';
+      image.width=126; image.height=126; image.hidden=true;
+      const previewStatus=el('p','Waiting for key preview…',panel);
+      previewStatus.className='deck-preview-status';
+      image.addEventListener('load',()=>{image.hidden=false;previewStatus.hidden=true;});
+      image.addEventListener('error',()=>{image.hidden=true;previewStatus.hidden=false;});
+      const row=el('div','',panel); row.className='deck-row';
+      button(row,'Refresh preview',preview);
+      const zoom=button(row,'Zoom',()=>{
+        image.width=image.width===126?210:126;image.height=image.width;
+        zoom.textContent=t(image.width===126?'Zoom':'Actual size');
+      });
+      socket.addEventListener('close',()=>{
+        image.removeAttribute('src');image.hidden=true;previewStatus.hidden=false;
+      });
       const theme=field(panel,'theme','Theme','select');
       theme.add(new Option('—',''));theme.options[0].disabled=true;
       for (const name of Object.keys(themes)) theme.add(new Option(name,name));
@@ -225,8 +268,6 @@ const DeckUI = (() => {
       Object.assign(field(panel,'size','Text scale','range'),{min:75,max:120,step:5});
       if (['activity','ai_usage','battery','system','calendar','github','weather'].includes(about.folder))
         Object.assign(field(panel,'stroke','Stroke width','range'),{min:2,max:8});
-      field(panel,'showTitle','Show title','checkbox').id='deck-show-title';
-      field(panel,'showDecoration','Show decoration','checkbox').id='deck-show-decoration';
       field(panel,'title','Use original title if empty','text').maxLength = 20;
       el('p','Keep semantic colors for warnings and status.',panel);
       const reset=button(panel,'Reset appearance',()=>{if(styleReady){style={};storeStyle();}});
@@ -247,6 +288,7 @@ const DeckUI = (() => {
         const defaults={background,foreground,accent,palette,size:100,stroke:3,showTitle:true,
           showDecoration:true,theme:style.background?'':'Black',motion:'auto',title:''};
         reset.disabled=applyStyle.disabled=!styleReady;
+        waiting.hidden=styleReady;
         for(const [key,input] of Object.entries(fields)) {
           input.disabled=!styleReady;
           const value=style[key]??defaults[key];
@@ -263,7 +305,8 @@ const DeckUI = (() => {
           update();
         } else if(msg.event==='sendToPropertyInspector' && typeof msg.payload?.keyPreview==='string') {
           event.stopImmediatePropagation();
-          if (msg.payload.keyPreview.startsWith('data:image/png;base64,')) image.src=msg.payload.keyPreview;
+          const src=msg.payload.keyPreview;
+          if (src.startsWith('data:image/png;base64,') && image.getAttribute('src')!==src) image.src=src;
         }
       });
       update();
@@ -276,8 +319,9 @@ const DeckUI = (() => {
       const motion=el('select','',el('label','Setup icon motion',advanced));
       motion.id='deck-motion';
       for (const [name,id] of motionModes) motion.add(new Option(name,id));
-      // Keep Media's two setup controls in General, without giving them a
-      // second copy of appearance or touching its live canvas controls.
+      // The setup controls moved to Appearance. Uploaded media and the
+      // canvas controls stay in General, and all appearance options still
+      // write to one saved style object.
       const flags=['showTitle','showDecoration'].map(key=>[key,document.getElementById(key)]).filter(([,input])=>input);
       for(const [key,input] of flags) {
         input.onchange=()=>{if(styleReady){style[key]=input.checked;storeStyle();}};
@@ -285,6 +329,7 @@ const DeckUI = (() => {
       motion.onchange=()=>{if(styleReady){style.motion=motion.value;storeStyle();}};
       menu.onchange=()=>{if(styleReady){applyPalette(style,menu.value);storeStyle();}};
       update=()=>{
+        waiting.hidden=styleReady;
         for(const [key,input] of flags){input.checked=style[key]!==false;input.disabled=!styleReady;}
         menu.disabled=motion.disabled=!styleReady;
         menu.value=style.palette || (style.accent?'':'multicolor');
@@ -342,7 +387,11 @@ const DeckUI = (() => {
     const doc=el('a','Documentation',details);
     doc.href='https://github.com/TheAndreyZakharov/StreamDock-FIFINE-D6PRO-macOS-Plugins/tree/main/plugins/'+about.folder;
     doc.target='_blank'; doc.rel='noopener noreferrer';
-    socket.addEventListener('open',()=>{socketReady=true;});
+    socket.addEventListener('open',()=>{
+      socketReady=true;
+      // Let each plugin's SDK open handler register before asking for a preview.
+      queueMicrotask(preview);
+    });
     socket.addEventListener('close',()=>{
       socketReady=styleReady=false;
       update();exportProfile.disabled=applyProfile.disabled=true;

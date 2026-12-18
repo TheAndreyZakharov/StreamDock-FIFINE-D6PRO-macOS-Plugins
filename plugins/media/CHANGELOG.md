@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.6.1 · Development
+
+Move the setup title and decoration switches above the preview in Appearance. Keep file selection, playback and the full canvas preview in General.
+
 ## 0.6.0 · Development
 
 Add per-tile **Show decoration** and a matching setup preview. Hiding the setup illustration enlarges and centers the position and instructions. Uploaded still and animated walls retain their pixels and shared timing.

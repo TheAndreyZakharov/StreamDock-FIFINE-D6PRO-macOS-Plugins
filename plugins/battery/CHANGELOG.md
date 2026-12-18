@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.5.3 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.5.2 · Development
 
 Hide the equipment illustration and its animation independently of the title. Charge percentages, warning states, level colors and selected data charts are retained.

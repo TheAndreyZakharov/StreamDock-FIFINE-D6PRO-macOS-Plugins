@@ -1,5 +1,9 @@
 # System Monitor changes
 
+## 0.4.4 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.4.3 · Development
 
 Hide the animated illustration independently of the title. Live percentages keep a static bar, history plots get more room, and overview readings are larger.

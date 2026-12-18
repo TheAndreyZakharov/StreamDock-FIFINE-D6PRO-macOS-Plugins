@@ -1,5 +1,9 @@
 # Audio Switcher changes
 
+## 0.7.3 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.7.2 · Development
 
 Hide the animated equipment illustration independently of the title. Device names and status are larger, and the output toggle still identifies the current headphones or speakers in text.

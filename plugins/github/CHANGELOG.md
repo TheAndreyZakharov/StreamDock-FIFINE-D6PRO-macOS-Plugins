@@ -1,5 +1,9 @@
 # GitHub Contributions changes
 
+## 0.6.1 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.6.0 · Development
 
 Add per-key **Show decoration**. Hiding decoration replaces the mark with a larger total, removes incidental glyphs and freezes the current-day outline without changing data cells or warnings.

@@ -11,7 +11,7 @@
   "Description":"Control the D6 Pro's 23 LED ring with color, effects and brightness.",
   "Icon":"images/plugin.png",
   "CodePathMac":"bin/rgb",
-  "Version":"0.5.2",
+  "Version":"0.5.3",
   "OS":[{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software":{"MinimumVersion":"2.10"}
 }

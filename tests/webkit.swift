@@ -58,7 +58,10 @@ import WebKit
         };
         """
         config.userContentController.addUserScript(WKUserScript(source:transport,injectionTime:.atDocumentStart,forMainFrameOnly:true))
-        let view = WKWebView(frame:NSRect(x:0,y:0,width:340,height:720),configuration:config)
+        // Control Deck's docked inspector can be much shorter than a
+        // standalone WebView. The first appearance options must fit there.
+        let size = isPlugin ? NSSize(width:340,height:720) : NSSize(width:235,height:180)
+        let view = WKWebView(frame:NSRect(origin:.zero,size:size),configuration:config)
         view.loadFileURL(file, allowingReadAccessTo:file.deletingLastPathComponent())
         for _ in 0..<250 {
             try await Task.sleep(nanoseconds:20_000_000)
@@ -129,10 +132,33 @@ import WebKit
             const titleToggle=document.getElementById(media?'showTitle':'deck-show-title');
             const decorToggle=document.getElementById(media?'showDecoration':'deck-show-decoration');
             if(!titleToggle?.disabled||!decorToggle?.disabled)return 'appearance editable before key settings arrived';
+            const tabBar=document.getElementById('deck-tabs');
+            const appearanceMenu=tabBar?.querySelector('[data-tab=Appearance]');
+            if(!appearanceMenu)return 'no Appearance tab for '+action;
+            appearanceMenu.click();
+            const bounds=[titleToggle,decorToggle].map(control=>control.closest('label').getBoundingClientRect());
+            if(!bounds.every(r=>r.width>0 && r.height>0 && r.top>=0 && r.left>=0 &&
+                r.right<=innerWidth+1 && r.bottom<=innerHeight+1))
+              return 'appearance controls below fold in '+innerWidth+'×'+innerHeight+
+                ': '+bounds.map(r=>[Math.round(r.top),Math.round(r.bottom)].join('–')).join(', ');
+            const appearancePanel=titleToggle.closest('.deck-tab-panel');
+            if(!appearancePanel || !appearancePanel.contains(decorToggle) ||
+               getComputedStyle(appearancePanel).overflowY!=='auto')return 'Appearance cannot scroll inside the docked pane';
+            const picture=appearancePanel.querySelector('img');
+            if(!picture || picture.getClientRects().length || picture.hasAttribute('src'))
+              return 'empty key preview reserves docked viewport space';
+            if(media && (appearancePanel.contains(document.getElementById('mediaFile'))||
+                         appearancePanel.contains(document.getElementById('preview'))))
+              return 'Media moved its full canvas or file picker out of General';
+            const notice=document.getElementById('deck-appearance-wait');
+            if(!notice||notice.hidden)return 'missing settings-loading status before host handshake';
             const cold=events.length;
             decorToggle.click();titleToggle.click();
             if(events.length!==cold)return 'editing cold settings produced an SDK write';
             inbound('didReceiveSettings',{settings:{}});
+            if(!notice.hidden||titleToggle.disabled||decorToggle.disabled)
+              return 'empty saved settings left the switches disabled';
+            tabBar.querySelector('[data-tab=General]').click();
             if(!events.some(m=>m.event==='getSettings'))return 'no settings request';
             if(action.includes('.battery.')){
               const single=action.endsWith('.device');
@@ -275,8 +301,7 @@ import WebKit
             const tabs=document.getElementById('deck-tabs');
             if(!tabs)return 'no tabs';
             {
-              const appearanceTab=media?'General':'Appearance';
-              const enterAppearance=()=>tabs.querySelector('[data-tab='+appearanceTab+']').click();
+              const enterAppearance=()=>tabs.querySelector('[data-tab=Appearance]').click();
               enterAppearance();
               const language=document.getElementById('deck-language');
               const locale=code=>{language.value=code;language.dispatchEvent(new Event('change'));};
@@ -414,6 +439,18 @@ import WebKit
             if(action.endsWith('.spotify.track') && !document.getElementById('animateEqualizer').parentElement.textContent.includes('Equalizer animation'))
               return 'missing English Spotify equalizer label';
             if(!tabs.textContent.includes('General'))return 'English round trip failed';
+            // A disconnect cannot hide either switch or leave it writing to
+            // stale SDK state. Both retain their place while disabled.
+            tabs.querySelector('[data-tab=Appearance]').click();
+            ws.readyState=3;
+            ws.dispatchEvent(new Event('close'));
+            const closed=events.length;
+            titleToggle.click();decorToggle.click();
+            if(!notice || notice.hidden || !titleToggle.disabled || !decorToggle.disabled ||
+               ![titleToggle,decorToggle].every(c=>{
+                 const rect=c.getBoundingClientRect();
+                 return rect.height>0 && rect.bottom<=innerHeight;
+               }) || events.length!==closed)return 'disconnected Appearance can write, or hid its switches';
             tabs.querySelector('[data-tab=General]').click();
           }
           return errors.join(';');

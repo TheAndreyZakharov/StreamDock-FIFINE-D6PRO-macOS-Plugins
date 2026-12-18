@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.8.1 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.8.0 · Development
 
 Add an independent **Show decoration** switch. Hide and reflow the optional emblem on unavailable keys without changing quota bars, rings, semicircles, reset clocks or credit indicators.

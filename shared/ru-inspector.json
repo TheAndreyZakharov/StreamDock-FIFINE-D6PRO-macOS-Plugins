@@ -506,6 +506,8 @@
   "Weather Carousel": "Карусель погоды",
   "Weather Metric": "Показатель погоды",
   "Weather Overview": "Обзор погоды",
+  "Waiting for key preview…": "Ждём изображение кнопки…",
+  "Waiting for this key’s settings…": "Ждём настройки кнопки…",
   "Weather data by": "Данные погоды:",
   "Weekly": "Неделя",
   "When enabled, a missing or duplicate position holds the shared timeline. Host targets are not measured LCD rates.": "Если позиция отсутствует или повторяется, общие часы воспроизведения приостановлены. Целевая частота хоста не равна измеренной частоте LCD.",

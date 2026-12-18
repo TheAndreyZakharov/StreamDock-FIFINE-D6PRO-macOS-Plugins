@@ -1,5 +1,9 @@
 # RGB Controller changes
 
+## 0.5.3 · Development
+
+Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.
+
 ## 0.5.2 · Development
 
 Hide the LCD glow and stop cosmetic motion independently of the title. The key keeps a larger, static color/effect preview, and the physical LED ring continues to run the selected effect.
