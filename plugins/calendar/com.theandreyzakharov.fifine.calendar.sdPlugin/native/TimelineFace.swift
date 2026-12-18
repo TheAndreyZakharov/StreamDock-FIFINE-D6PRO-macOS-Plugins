@@ -2,7 +2,7 @@ import AppKit
 import CoreText
 
 enum TimelineFace {
-    static func draw(_ model: CalendarStats, range: CalendarTimeline.Range, on canvas: CGContext, style: KeyStyle) {
+    static func draw(_ model: CalendarStats, range: CalendarTimeline.Range, on canvas: CGContext, style: KeyStyle, stale: Bool) {
         let timeline = CalendarTimeline(model: model, range: range)
         let chartTop: CGFloat = style.showTitle ? 86 : 101
         let bottom: CGFloat = 5
@@ -89,6 +89,7 @@ enum TimelineFace {
                       x: x(index)+columnWidth/2, y: (bottom+chartTop)/2+3, size: 8, alpha: 0.66)
             }
         }
-        if !model.eventFeed.complete { label("PARTIAL", x: 63, y: 1, size: 5.8) }
+        let notes = [!model.eventFeed.complete ? "PARTIAL" : nil, stale ? "STALE" : nil].compactMap { $0 }
+        if !notes.isEmpty { label(notes.joined(separator: " · "), x: 63, y: 0, size: 5.8) }
     }
 }

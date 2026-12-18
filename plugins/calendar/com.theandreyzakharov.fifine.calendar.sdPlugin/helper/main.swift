@@ -7,7 +7,6 @@ let args = ProcessInfo.processInfo.arguments
 guard let flag = args.firstIndex(of: "--reply-socket"), args.indices.contains(flag + 1),
       let caller = try? CalendarReplySocket.Client(path: args[flag + 1], verify: CalendarPeerIdentity.isPlugin)
 else { exit(1) }
-let store = EKEventStore()
 let calendar = Calendar.current
 let iso = ISO8601DateFormatter()
 
@@ -22,61 +21,25 @@ func access(_ entity: EKEntityType) -> String {
     }
 }
 
-if args.contains("--watch-eventkit") {
-    // Watch mode only transmits fixed signals. No event/reminder objects,
-    // titles, or permissions requests travel over the notification stream.
-    let granted = { (access(.event) == "fullAccess", access(.reminder) == "fullAccess") }
-    var previous = granted()
-    guard previous.0 || previous.1 else { exit(1) }
-    final class Notifications: @unchecked Sendable {
-        private let lock = NSLock()
-        private var pending = false
-        func signal() { lock.withLock { pending = true } }
-        func take() -> Bool { lock.withLock { defer { pending = false }; return pending } }
-    }
-    let changes = Notifications()
-    let observation = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: nil) {
-        _ in changes.signal()
-    }
-    let clock = { ProcessInfo.processInfo.systemUptime }
-    let end = clock() + 175
-    var heartbeat = clock() + 5
-    var signalAfter = clock()
-    var pending = false
-    // Subscribe before acknowledging, so changes aren't lost during setup.
-    if caller.send(.ready) {
-        while clock() < end && !caller.stopped {
-            let now = clock()
-            if now >= heartbeat {
-                heartbeat = now + 5
-                let current = granted()
-                if current != previous {
-                    previous = current
-                    pending = true
-                }
-                if !caller.send(.heartbeat) { break }
-            }
-            if changes.take() { pending = true }
-            if pending && now >= signalAfter {
-                if !caller.send(.changed) { break }
-                if !previous.0 && !previous.1 { break }
-                signalAfter = now + 0.22
-                pending = false
-            }
-            if !RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.13)) {
-                Thread.sleep(forTimeInterval: 0.045)
-            }
-        }
-    }
-    NotificationCenter.default.removeObserver(observation)
-    exit(0)
+var authorization: (String, String)?
+func reportAuthorization() {
+    let rights = (access(.event), access(.reminder))
+    if authorization?.0 == rights.0 && authorization?.1 == rights.1 { return }
+    authorization = rights
+    guard caller.publish(["type":"auth", "events":rights.0, "reminders":rights.1]) else { exit(1) }
 }
+
+// Publish the authoritative decision before constructing or querying a
+// potentially slow EventKit store, so revocation is not held behind reads.
+reportAuthorization()
+let store = EKEventStore()
 
 /// EventKit may complete off the main thread while AppKit presents the prompt.
 final class Reply<T>: @unchecked Sendable {
     private let lock = NSLock()
     private var result: T?
     func give(_ value: T) { lock.withLock { result = value } }
+    var current: T? { lock.withLock { result } }
     func wait(seconds: Double) -> T? {
         let stop = ProcessInfo.processInfo.systemUptime + seconds
         repeat {
@@ -111,6 +74,7 @@ func request(_ entity: EKEntityType) -> String {
 
 let permissionKind = args.contains("--request-events") ? "events" : args.contains("--request-reminders") ? "reminders" : nil
 let permissionResult = permissionKind.map { request($0 == "events" ? .event : .reminder) }
+reportAuthorization()
 let today = calendar.startOfDay(for: Date())
 
 func colorHex(_ value: CGColor) -> String? {
@@ -125,21 +89,23 @@ func sourceRow(_ item: EKCalendar) -> [String: String] {
     return row
 }
 
-var eventSources: [[String: String]] = []
-var reminderSources: [[String: String]] = []
-var events: [[String: Any]] = []
-var reminders: [[String: Any]] = []
-var completedReminders: [[String: Any]] = []
-var eventsState = access(.event)
-var remindersState = access(.reminder)
-var completedState = remindersState
+func report(_ type: String, _ state: String, sources: [[String: String]] = [], rows: [[String: Any]] = [], titles: Bool = false) {
+    reportAuthorization()
+    let access = authorization.map { type == "events" ? $0.0 : $0.1 } ?? "unknown"
+    guard caller.publish(["type":type, "state":access == "fullAccess" ? state : access,
+                          "sources":access == "fullAccess" ? sources : [],
+                          "rows":access == "fullAccess" ? rows : [], "titles":titles]) else { exit(1) }
+}
 
-if eventsState == "fullAccess", let start = calendar.date(byAdding: .day, value: -7, to: today),
-   let end = calendar.date(byAdding: .day, value: 31, to: today) {
+func readEvents() {
     let includeTitles = args.contains("--include-event-titles")
+    guard access(.event) == "fullAccess",
+          let start = calendar.date(byAdding: .day, value: -7, to: today),
+          let end = calendar.date(byAdding: .day, value: 31, to: today) else {
+        report("events", "failed")
+        return
+    }
     func fetchEvents() -> ([[String: Any]], [[String: String]]) {
-        // All calendars from this store, including subscribed and shared
-        // calendars; explicit source choices are then applied per key.
         let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
         var observed: [String:[String:String]] = [:]
         let rows: [[String:Any]] = store.events(matching: predicate).compactMap { event in
@@ -149,8 +115,7 @@ if eventsState == "fullAccess", let start = calendar.date(byAdding: .day, value:
             if observed[id] == nil { observed[id] = sourceRow(source) }
             var row: [String: Any] = [
                 "id": event.eventIdentifier ?? event.calendarItemIdentifier,
-                "source": source.calendarIdentifier,
-                "start": iso.string(from: eventStart), "end": iso.string(from: eventEnd),
+                "source": id, "start": iso.string(from: eventStart), "end": iso.string(from: eventEnd),
                 "allDay": event.isAllDay,
                 "declined": event.attendees?.contains(where: { $0.isCurrentUser && $0.participantStatus == .declined }) ?? false
             ]
@@ -163,17 +128,13 @@ if eventsState == "fullAccess", let start = calendar.date(byAdding: .day, value:
     var sources = store.calendars(for: .event)
     var read = fetchEvents()
     if read.0.isEmpty {
-        // A waking or just-authorized store can be empty on its first query.
         store.reset()
         sources = store.calendars(for: .event)
         read = fetchEvents()
     }
-    events = read.0
     let enumerated = Set(sources.map(\.calendarIdentifier))
-    eventSources = sources.map(sourceRow) + read.1.filter { !enumerated.contains($0["id", default: ""]) }
-    eventsState = eventSources.isEmpty ? "noSources" : "ready"
-} else if eventsState == "fullAccess" {
-    eventsState = "failed"
+    let visible = sources.map(sourceRow) + read.1.filter { !enumerated.contains($0["id", default: ""]) }
+    report("events", visible.isEmpty ? "noSources" : "ready", sources: visible, rows: read.0, titles: includeTitles)
 }
 
 func reminderRow(_ reminder: EKReminder) -> [String: Any]? {
@@ -190,56 +151,59 @@ func reminderRow(_ reminder: EKReminder) -> [String: Any]? {
 }
 
 enum ReminderResult { case items([EKReminder]), failed }
-func fetch(_ predicate: NSPredicate) -> (String, [EKReminder]) {
-    let reply = Reply<ReminderResult>()
-    let token = store.fetchReminders(matching: predicate) { rows in reply.give(rows.map(ReminderResult.items) ?? .failed) }
-    switch reply.wait(seconds: 6) {
-    case .items(let rows)?: return ("ready", rows)
-    case .failed?: return ("failed", [])
-    case nil:
-        store.cancelFetchRequest(token)
-        return ("timeout", [])
+func readReminders() {
+    guard access(.reminder) == "fullAccess",
+          let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else {
+        report("reminders", "failed")
+        report("completed", "failed")
+        return
     }
-}
-
-if remindersState == "fullAccess", let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) {
     let sources = store.calendars(for: .reminder)
-    reminderSources = sources.map(sourceRow)
-    if sources.isEmpty {
-        remindersState = "noSources"
-        completedState = "noSources"
-    } else {
-        let incomplete = fetch(store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: sources))
-        remindersState = incomplete.0
-        reminders = incomplete.1.filter { !$0.isCompleted }.compactMap(reminderRow)
-        let finished = fetch(store.predicateForCompletedReminders(withCompletionDateStarting: today, ending: tomorrow, calendars: sources))
-        completedState = finished.0
-        completedReminders = finished.1.filter(\.isCompleted).compactMap(reminderRow)
+    guard !sources.isEmpty else {
+        report("reminders", "noSources")
+        report("completed", "noSources")
+        return
     }
-} else if remindersState == "fullAccess" {
-    remindersState = "failed"
-    completedState = "failed"
+    let inventory = sources.map(sourceRow)
+    let checks = [
+        ("reminders", store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: sources)),
+        ("completed", store.predicateForCompletedReminders(withCompletionDateStarting: today, ending: tomorrow, calendars: sources))
+    ]
+    // The two queries already have asynchronous EventKit callbacks. Let
+    // them share one deadline rather than blocking for two full timeouts.
+    var pending = checks.map { (kind, predicate) in
+        let reply = Reply<ReminderResult>()
+        let token = store.fetchReminders(matching: predicate) { rows in reply.give(rows.map(ReminderResult.items) ?? .failed) }
+        return (kind, reply, token)
+    }
+    let deadline = ProcessInfo.processInfo.systemUptime + 6
+    while !pending.isEmpty && ProcessInfo.processInfo.systemUptime < deadline {
+        pending = pending.filter { kind, reply, _ in
+            guard let result = reply.current else { return true }
+            switch result {
+            case .items(let rows):
+                report(kind, "ready", sources: inventory,
+                       rows: rows.filter { $0.isCompleted == (kind == "completed") }.compactMap(reminderRow))
+            case .failed: report(kind, "failed")
+            }
+            return false
+        }
+        if !pending.isEmpty && !RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.05)) {
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+    }
+    for (kind, _, token) in pending {
+        store.cancelFetchRequest(token)
+        report(kind, "timeout")
+    }
 }
 
-// Access may be revoked during a read. Do not disclose old rows or sources.
-let eventsAuthorized = access(.event) == "fullAccess"
-let remindersAuthorized = access(.reminder) == "fullAccess"
-if !eventsAuthorized { eventsState = access(.event); eventSources = []; events = [] }
-if !remindersAuthorized {
-    remindersState = access(.reminder); completedState = remindersState
-    reminderSources = []; reminders = []; completedReminders = []
-}
-
-var snapshot: [String: Any] = [
-    "eventsAuthorized": eventsAuthorized, "remindersAuthorized": remindersAuthorized,
-    "eventsState": eventsState, "remindersState": remindersState, "completedState": completedState,
-    "eventSources": eventSources, "reminderSources": reminderSources,
-    "events": events, "reminders": reminders, "completedReminders": completedReminders,
-    "eventTitlesIncluded": args.contains("--include-event-titles")
-]
+if args.contains("--reminders-first") { readReminders(); readEvents() }
+else { readEvents(); readReminders() }
+reportAuthorization()
+var completion: [String: Any] = ["type":"complete"]
 if let permissionResult, let permissionKind {
-    snapshot["permissionResult"] = permissionResult
-    snapshot["permissionKind"] = permissionKind
+    completion["permissionResult"] = permissionResult
+    completion["permissionKind"] = permissionKind
 }
-guard let json = try? JSONSerialization.data(withJSONObject: snapshot),
-      caller.send(json) else { exit(1) }
+guard caller.publish(completion) else { exit(1) }

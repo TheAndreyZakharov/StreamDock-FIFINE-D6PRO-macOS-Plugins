@@ -1,5 +1,9 @@
 # Calendar changes
 
+## 0.8.0 · Development
+
+Use a single local snapshot check about every ten minutes and when the key or inspector’s Refresh button is pressed. Replace overlapping helper observation with authenticated one-shot messages, bounded retry, and independent in-memory Calendar and Reminders snapshots. Mark last-known values stale; discard them when macOS confirms access or sources are gone.
+
 ## 0.7.0 · Development
 
 Expand Calendar Overview’s Micro Calendar to today, tomorrow, both days, or the current local calendar week. Use a full-width time grid with solid source-colored blocks, separate all-day events and no event titles. React to EventKit change signals through the authenticated helper, with a bounded polling fallback. Make decoration independent of titles on every Calendar action.

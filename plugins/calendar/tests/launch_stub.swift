@@ -18,16 +18,15 @@ import Foundation
             return CalendarPeerIdentity.matches(pid, executable: executable, cdHash: String(repeating: "0", count: 40))
         }
         guard let client else { exit(3) }
-        if flags.contains("--watch-eventkit") {
-            if flags.contains("--test-invalid-signal") {
-                guard client.send(Data([0xFF])) else { exit(4) }
-            } else {
-                guard client.send(.ready), client.send(.changed), client.send(.heartbeat) else { exit(4) }
-                let end = ProcessInfo.processInfo.systemUptime+6
-                while ProcessInfo.processInfo.systemUptime < end && !client.stopped {
-                    Thread.sleep(forTimeInterval: 0.03)
-                }
-            }
-        } else if !client.send(Data(#"{"fixture":true}"#.utf8)) { exit(3) }
+        if flags.contains("--test-invalid-frame") {
+            guard client.send(Data([0xFF, 0xFF, 0xFF, 0xFF])) else { exit(4) }
+            return
+        }
+        guard client.publish(["type":"auth","events":"fullAccess","reminders":"fullAccess"]),
+              client.publish(["type":"events","state":"ready","sources":[["id":"example"]],"rows":[]]) else { exit(5) }
+        if flags.contains("--test-stalled-reminders") { Thread.sleep(forTimeInterval: 4) }
+        guard client.publish(["type":"reminders","state":"ready","sources":[["id":"example-tasks"]],"rows":[]]),
+              client.publish(["type":"completed","state":"ready","sources":[["id":"example-tasks"]],"rows":[]]),
+              client.publish(["type":"complete"]) else { exit(6) }
     }
 }

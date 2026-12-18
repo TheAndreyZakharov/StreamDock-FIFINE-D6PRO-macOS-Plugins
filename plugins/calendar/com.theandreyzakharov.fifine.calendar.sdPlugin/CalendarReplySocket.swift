@@ -6,11 +6,10 @@ import Foundation
 enum CalendarReplySocket {
     static let limit = 8 * 1024 * 1024
 
-    enum Signal: UInt8 { case ready = 0x41, changed = 0x43, heartbeat = 0x48 }
-
     enum Failure: Error {
         case transport
         case timeout
+        case launchTimeout
         case launch
         case invalid
     }
@@ -110,7 +109,9 @@ enum CalendarReplySocket {
         private func authenticated<T>(until end: Double, stopped: () -> Bool, verify: (pid_t) -> Bool,
                                       consume: (Int32) throws -> T) throws -> T {
             while true {
-                try CalendarReplySocket.ready(fd, events: Int16(POLLIN), until: end, launchFailed: stopped)
+                do {
+                    try CalendarReplySocket.ready(fd, events: Int16(POLLIN), until: end, launchFailed: stopped)
+                } catch Failure.timeout { throw Failure.launchTimeout }
                 let client = accept(fd, nil, nil)
                 if client < 0 && errno == EINTR { continue }
                 guard client >= 0 else { throw Failure.transport }
@@ -129,45 +130,47 @@ enum CalendarReplySocket {
             }
         }
 
-        func receive(seconds: Double, stopped: () -> Bool, verify: (pid_t) -> Bool) throws -> Data {
-            let end = ProcessInfo.processInfo.systemUptime + seconds
-            return try authenticated(until: end, stopped: stopped, verify: verify) { client in
-                var data = Data()
-                var buffer = [UInt8](repeating: 0, count: 32_768)
-                let capacity = buffer.count
-                while true {
-                    try CalendarReplySocket.ready(client, events: Int16(POLLIN), until: end, launchFailed: stopped)
-                    let count = Darwin.read(client, &buffer, capacity)
-                    if count == -1 && errno == EINTR { continue }
-                    guard count >= 0 else { throw Failure.transport }
-                    if count == 0 { break }
-                    guard count <= CalendarReplySocket.limit - data.count else { throw Failure.invalid }
-                    data.append(contentsOf: buffer.prefix(count))
-                }
-                guard !data.isEmpty else { throw Failure.invalid }
-                return data
-            }
-        }
-
-        func observe(connectSeconds: Double, seconds: Double, stopped: () -> Bool, verify: (pid_t) -> Bool,
-                     signal: (Signal) -> Void) throws {
-            let now = { ProcessInfo.processInfo.systemUptime }
-            try authenticated(until: now()+connectSeconds, stopped: stopped, verify: verify) { client in
-                let end = now()+seconds
-                var sawReady = false
-                while now() < end && !stopped() {
-                    try CalendarReplySocket.ready(client, events: Int16(POLLIN), until: min(end, now()+12), launchFailed: stopped)
-                    var byte: UInt8 = 0
-                    let read = Darwin.read(client, &byte, 1)
-                    if read == -1 && errno == EINTR { continue }
-                    if read == 0 { break }
-                    guard read == 1, let next = Signal(rawValue: byte), sawReady != (next == .ready) else {
-                        throw Failure.invalid
+        func receive(launchSeconds: Double, readSeconds: Double, stopped: () -> Bool, verify: (pid_t) -> Bool,
+                     record: ([String: Any]) -> Void) throws {
+            let launchEnd = ProcessInfo.processInfo.systemUptime + launchSeconds
+            try authenticated(until: launchEnd, stopped: stopped, verify: verify) { client in
+                let readEnd = ProcessInfo.processInfo.systemUptime + readSeconds
+                func exact(_ size: Int, allowEnd: Bool = false) throws -> Data? {
+                    var bytes = Data(count: size)
+                    var offset = 0
+                    try bytes.withUnsafeMutableBytes { target in
+                        guard let start = target.baseAddress else { throw Failure.invalid }
+                        while offset < size {
+                            try CalendarReplySocket.ready(client, events: Int16(POLLIN), until: readEnd, launchFailed: stopped)
+                            let count = Darwin.read(client, start.advanced(by: offset), size-offset)
+                            if count == -1 && errno == EINTR { continue }
+                            guard count >= 0 else { throw Failure.transport }
+                            if count == 0 {
+                                if allowEnd && offset == 0 { return }
+                                throw Failure.invalid
+                            }
+                            offset += count
+                        }
                     }
-                    sawReady = true
-                    signal(next)
+                    return offset == 0 ? nil : bytes
                 }
-                guard sawReady else { throw Failure.invalid }
+
+                var remaining = CalendarReplySocket.limit
+                var frames = 0
+                var complete = false
+                while let header = try exact(4, allowEnd: true) {
+                    let count = header.reduce(0) { ($0 << 8) | Int($1) }
+                    frames += 1
+                    guard !complete, frames <= 12, count > 0, count <= remaining,
+                          let data = try exact(count),
+                          let value = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                          let type = value["type"] as? String,
+                          ["auth","events","reminders","completed","complete"].contains(type) else { throw Failure.invalid }
+                    if type == "complete" { complete = true }
+                    remaining -= count
+                    record(value)
+                }
+                guard complete else { throw Failure.invalid }
             }
         }
     }
@@ -207,18 +210,17 @@ enum CalendarReplySocket {
 
         deinit { Darwin.close(fd) }
 
-        // There are no further requests after the handshake. Readability,
-        // hangup, or an error means this observer is no longer wanted.
-        var stopped: Bool {
-            var status = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
-            let result = Darwin.poll(&status, 1, 0)
-            return result > 0 || (result < 0 && errno != EINTR)
+        func publish(_ object: [String: Any]) -> Bool {
+            guard let value = try? JSONSerialization.data(withJSONObject: object),
+                  !value.isEmpty, value.count <= CalendarReplySocket.limit else { return false }
+            let size = UInt32(value.count).bigEndian
+            var framed = withUnsafeBytes(of: size) { Data($0) }
+            framed.append(value)
+            return send(framed)
         }
 
-        func send(_ signal: Signal) -> Bool { send(Data([signal.rawValue])) }
-
         func send(_ data: Data) -> Bool {
-            guard !data.isEmpty, data.count <= CalendarReplySocket.limit else { return false }
+            guard !data.isEmpty, data.count <= CalendarReplySocket.limit + 4 else { return false }
             return data.withUnsafeBytes {
                 guard let buffer = $0.baseAddress else { return false }
                 let stop = ProcessInfo.processInfo.systemUptime + 5

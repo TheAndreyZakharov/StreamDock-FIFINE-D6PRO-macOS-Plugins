@@ -47,6 +47,16 @@ def close_sdk(sock):
             return
 
 
+def await_event_read(sock, key, after):
+    deadline = monotonic() + 7
+    while monotonic() < deadline:
+        row = receive(sock)
+        if row.get("context") == key and row.get("event") == "sendToPropertyInspector":
+            if row["payload"].get("eventsReadAt", 0) > after:
+                return
+    raise AssertionError("Calendar did not refetch names after opt-in")
+
+
 def check(sock, manifest):
     handshake(sock)
     action = next(x["UUID"] for x in manifest["Actions"] if x["UUID"].endswith(".tomorrow"))
@@ -70,7 +80,13 @@ def check(sock, manifest):
         return png(wait(sock, "fixture", "sendToPropertyInspector", "keyPreview")["keyPreview"])
     assert preview(content="events") != preview(content="tasks"), "available event count differs from reminder timeout"
     assert preview(content="events") != preview(content="events", eventSources=[]), "selected calendar cannot be treated as all"
-    assert preview(content="events", tomorrowDisplay="schedule") != preview(content="events", tomorrowDisplay="schedule", showFirstTitle=True)
+    concealed = preview(content="events", tomorrowDisplay="schedule")
+    emit(sock, action, "fixture", "didReceiveSettings",
+         settings={"content":"events","tomorrowDisplay":"schedule","showFirstTitle":True})
+    await_event_read(sock, "fixture", snapshot["eventsReadAt"])
+    emit(sock, action, "fixture", "sendToPlugin", requestPreview=True)
+    revealed = png(wait(sock, "fixture", "sendToPropertyInspector", "keyPreview")["keyPreview"])
+    assert concealed != revealed, "opted-in event title still not displayed after its own fetch"
 
     def edges(data):
         pixels = Image.open(BytesIO(data)).convert("RGB")
@@ -111,7 +127,7 @@ def title_check(sock, manifest, fixture, capture, variants):
     emit(sock, anchor_action, "anchor", "willAppear", settings=anchor_settings)
     status = wait(sock, "anchor", "sendToPropertyInspector", "eventsState")
     assert status["error"] == bool(fixture.get("error"))
-    assert status["eventsState"] == fixture.get("eventsState", "unknown")
+    assert status["eventsState"] == fixture.get("eventsState", "failed" if fixture.get("error") else "unknown")
     assert not any(k in status for k in ("events", "reminders", "completedReminders"))
     anchor = picture(sock, anchor_action, "anchor")
 
@@ -120,8 +136,18 @@ def title_check(sock, manifest, fixture, capture, variants):
         key = name + "-" + variant
         appearance = {"motion":"off", "size":120}
         settings = dict(settings, appearance=appearance)
+        requested_name = (name == "next" and settings.get("privateTitle") is not True or
+                          name == "tomorrow" and settings.get("showFirstTitle") is True)
+        can_load_name = requested_name and fixture.get("eventsAuthorized") is True
+        if can_load_name:
+            emit(sock, anchor_action, "anchor", "sendToPlugin", requestStatus=True)
+            previous_check = wait(sock, "anchor", "sendToPropertyInspector", "eventsReadAt")["eventsReadAt"]
         emit(sock, action, key, "willAppear", settings=settings)
-        on = decode(wait(sock, key, "setImage")["image"])
+        if can_load_name:
+            await_event_read(sock, key, previous_check)
+            on = picture(sock, action, key)
+        else:
+            on = decode(wait(sock, key, "setImage")["image"])
         emit(sock, action, key, "didReceiveSettings", settings=dict(settings, appearance=dict(appearance, showTitle=True)))
         explicit = decode(wait(sock, key, "setImage")["image"])
         assert not ImageChops.difference(on, explicit).getbbox(), ("legacy default not ON", key)
@@ -146,9 +172,16 @@ def title_check(sock, manifest, fixture, capture, variants):
         # Neither the edit nor a reconnect may clear the per-key setting.
         assert not ImageChops.difference(off, picture(sock, action, key)).getbbox(), key
         assert not ImageChops.difference(anchor, picture(sock, anchor_action, "anchor")).getbbox(), key
+        if can_load_name:
+            emit(sock, anchor_action, "anchor", "sendToPlugin", requestStatus=True)
+            previous_check = wait(sock, "anchor", "sendToPropertyInspector", "eventsReadAt")["eventsReadAt"]
         emit(sock, action, key, "willDisappear")
         emit(sock, action, key, "willAppear", settings=saved)
-        restored = decode(wait(sock, key, "setImage")["image"])
+        if can_load_name:
+            await_event_read(sock, key, previous_check)
+            restored = picture(sock, action, key)
+        else:
+            restored = decode(wait(sock, key, "setImage")["image"])
         assert not ImageChops.difference(off, restored).getbbox(), ("not restored", key)
         emit(sock, action, key, "didReceiveSettings", settings=dict(saved, appearance=dict(disabled, title="OTHER")))
         without = decode(wait(sock, key, "setImage")["image"])

@@ -2,8 +2,8 @@
 <style>body{margin:0;padding:18px;background:#080c12;color:#f4f9fb;font:14px system-ui,sans-serif}h2{font-size:17px;margin:0 0 16px}h3{font-size:14px;margin:18px 0 8px}button,select,input[type=date]{border:1px solid #36515e;border-radius:8px;background:#162733;color:#fff;padding:8px;margin:4px 0}button{cursor:pointer}label{display:block;padding:5px 0}label>select{display:block;width:100%}p{color:#a4b7c1;line-height:1.45}input[type=checkbox]{margin-right:7px}.source-dot{display:inline-block;width:10px;height:10px;border:1px solid #657180;border-radius:50%;margin-right:7px;vertical-align:baseline}[hidden]{display:none!important}</style></head>
 <body>
 <h2 id="title">Calendar</h2>
-<p id="eventsStatus">Calendar access unknown</p><button id="allowEvents">Allow Calendar Access</button>
-<p id="remindersStatus">Reminders access unknown</p><button id="allowReminders">Allow Reminders Access</button>
+<p id="eventsStatus">Calendar access unknown</p><p id="eventsChecked" hidden></p><button id="allowEvents">Allow Calendar Access</button>
+<p id="remindersStatus">Reminders access unknown</p><p id="remindersChecked" hidden></p><button id="allowReminders">Allow Reminders Access</button>
 <p id="permissionStatus" hidden></p>
 <label id="contentRow" data-modes="today tomorrow overview">Content<select id="content"><option value="both">Events and reminders</option><option value="events">Events only</option><option value="tasks">Reminders only</option></select></label>
 <label data-modes="today overview">Today count<select id="todayMode"><option value="remaining">Remaining</option><option value="total">Total events</option><option value="current">Current events</option><option value="elapsed">Elapsed events</option></select></label>

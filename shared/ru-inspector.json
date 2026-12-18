@@ -421,6 +421,8 @@
   "Show tasks completed today": "Показать выполненные сегодня задачи",
   "Show decoration": "Декор",
   "Show title": "Заголовок",
+  "Showing last successful Calendar check": "Показаны данные последней успешной проверки календаря",
+  "Showing last successful Reminders check": "Показаны данные последней успешной проверки напоминаний",
   "Skip offline devices": "Пропускать недоступные устройства",
   "Slideshow seconds (0 = manual)": "Интервал слайд-шоу в секундах (0 — вручную)",
   "Slow": "Медленно",

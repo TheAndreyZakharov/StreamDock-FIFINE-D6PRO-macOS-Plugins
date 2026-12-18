@@ -38,6 +38,8 @@ function sourceList(setting) {
 function status(kind) {
   const calendar = kind === 'events';
   const value = calendar ? (state.eventScope ?? state.eventsState) : (state.reminderScope ?? state.remindersState);
+  if (value === 'ready' && (calendar ? state.eventsStale : state.remindersStale))
+    return calendar ? 'Showing last successful Calendar check' : 'Showing last successful Reminders check';
   if (state.error) return state.helperState === 'timeout' ? 'Calendar helper timed out' : 'Calendar helper unavailable';
   const labels = {
     timeout: ['Calendar request timed out','Reminders request timed out'],
@@ -81,6 +83,11 @@ function render() {
   byId('allowEvents').hidden = state.eventsAuthorized === true || ['denied','restricted'].includes(state.eventsState);
   byId('allowReminders').hidden = timeline || state.remindersAuthorized === true || ['denied','restricted'].includes(state.remindersState);
   byId('remindersStatus').hidden = timeline;
+  for (const kind of ['events', 'reminders']) {
+    const checked = byId(kind + 'Checked'), seconds = Number(state[kind + 'ReadAt']);
+    checked.hidden = !state[kind + 'Stale'] || !(seconds > 0) || kind === 'reminders' && timeline;
+    checked.textContent = checked.hidden ? '' : new Date(seconds * 1000).toLocaleString();
+  }
   byId('allowEvents').disabled = state.permissionPending === '--request-events';
   byId('allowReminders').disabled = state.permissionPending === '--request-reminders';
   const calendarSettings = 'In System Settings, choose Privacy & Security, then Calendars. Enable Full Access for FIFINE Calendar Helper.';
@@ -103,7 +110,7 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({uuid,event}));
     socket.send(JSON.stringify({event:'getSettings',context}));
-    send({refresh:true});
+    send({requestStatus:true});
   });
   socket.addEventListener('message', ({data}) => {
     try {

@@ -11,7 +11,7 @@ enum CalendarHelperLaunch {
         private var failed = false
         private var canceled = false
 
-        var launchFailed: Bool { lock.withLock { failed } }
+        var launchFailed: Bool { lock.withLock { failed || canceled } }
 
         private var peer: pid_t?
 
@@ -41,17 +41,10 @@ enum CalendarHelperLaunch {
         }
     }
 
-    final class Cancellation: @unchecked Sendable {
-        private let lock = NSLock()
-        private var canceled = false
-        var stopped: Bool { lock.withLock { canceled } }
-        func cancel() { lock.withLock { canceled = true } }
-    }
-
-    // Blocking and bounded, always on a worker queue. Both runners use the
-    // same code-signing and peer-PID checks before the first byte is accepted.
-    private static func run<T>(app: URL, flags: [String], interactive: Bool, canceled: @escaping () -> Bool,
-                               reader: (CalendarReplySocket.Listener, () -> Bool, (pid_t) -> Bool) throws -> T) throws -> T {
+    // A single short-lived, authenticated app instance per serialized check.
+    // Both sides verify the live peer signature before any data is exchanged.
+    static func snapshot(app: URL, flags: [String], interactive: Bool, launchSeconds: Double = 8,
+                         readSeconds: Double, record: ([String: Any]) -> Void) throws {
         guard let hash = CalendarPeerIdentity.signature(at: app),
               let executable = Bundle(url: app)?.executableURL else { throw CalendarReplySocket.Failure.launch }
         let endpoint = try CalendarReplySocket.Listener()
@@ -62,7 +55,7 @@ enum CalendarHelperLaunch {
                 CalendarPeerIdentity.matches(pid, executable: executable, cdHash: hash)
         }
         DispatchQueue.main.async {
-            guard !canceled() else { return }
+            guard !state.launchFailed else { return }
             let settings = NSWorkspace.OpenConfiguration()
             settings.activates = interactive
             settings.addsToRecentItems = false
@@ -78,28 +71,13 @@ enum CalendarHelperLaunch {
             }
         }
         do {
-            return try reader(endpoint, { state.launchFailed || canceled() }, { verify($0) && state.accepts($0) })
+            try endpoint.receive(launchSeconds: launchSeconds, readSeconds: readSeconds,
+                                 stopped: { state.launchFailed }, verify: { verify($0) && state.accepts($0) },
+                                 record: record)
         } catch {
             state.cancel(verify: verify)
             throw error
         }
     }
 
-    static func snapshot(app: URL, flags: [String], interactive: Bool, seconds: Double) throws -> [String: Any] {
-        try run(app: app, flags: flags, interactive: interactive, canceled: { false }) { endpoint, stopped, verify in
-            let data = try endpoint.receive(seconds: seconds, stopped: stopped, verify: verify)
-            guard let value = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-                throw CalendarReplySocket.Failure.invalid
-            }
-            return value
-        }
-    }
-
-    static func observe(app: URL, cancellation: Cancellation, connectSeconds: Double = 9, seconds: Double = 180,
-                        flags: [String] = [], signal: (CalendarReplySocket.Signal) -> Void) throws {
-        try run(app: app, flags: ["--watch-eventkit"] + flags, interactive: false, canceled: { cancellation.stopped }) {
-            endpoint, stopped, verify in
-            try endpoint.observe(connectSeconds: connectSeconds, seconds: seconds, stopped: stopped, verify: verify, signal: signal)
-        }
-    }
 }

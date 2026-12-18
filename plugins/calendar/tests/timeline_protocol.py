@@ -1,5 +1,6 @@
 """Native offline tests for the two-day timeline and calendar source diagnostics."""
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
@@ -173,6 +174,82 @@ def auto_updates(sock, _manifest, home, original):
     raise AssertionError("visible synthetic update never reached the key")
 
 
+def replace_fixture(home, data):
+    temporary=Path(home)/"calendar-update.json"
+    temporary.write_text(json.dumps(data))
+    temporary.replace(Path(home)/"calendar-fixture.json")
+
+
+def scope_status(sock, context, matches):
+    deadline=monotonic()+8
+    while monotonic()<deadline:
+        message=receive(sock)
+        if message.get("context")==context and message.get("event")=="sendToPropertyInspector":
+            status=message["payload"]
+            if matches(status):
+                return status
+    raise AssertionError(f"No matching Calendar cache status for {context}")
+
+
+def cached_recovery(sock, _manifest, home, original):
+    handshake(sock)
+    calendar=ACTIONS["today"]
+    reminders=ACTIONS["reminders"]
+    appearance={"motion":"off","showDecoration":False}
+    emit(sock,calendar,"calendar-cache","willAppear",settings={"content":"events","appearance":appearance})
+    emit(sock,reminders,"reminders-cache","willAppear",settings={"appearance":appearance})
+    first=scope_status(sock,"calendar-cache",lambda x:x.get("eventsState")=="ready" and x.get("remindersState")=="ready")
+    before=preview(sock,calendar,"calendar-cache")
+    reminders_before=preview(sock,reminders,"reminders-cache")
+    time_before=first["eventsReadAt"]
+    assert time_before>0 and first["remindersReadAt"]>0
+
+    # Simulate a real late helper after a successful read. First update is
+    # automatic via the accelerated cadence, not a synthetic button press.
+    replace_fixture(home,{"_testFailure":"timeout","_testPhase":"launch"})
+    late=scope_status(sock,"calendar-cache",lambda x:x.get("helperPhase")=="launch" and x.get("eventsStale"))
+    assert not late["error"] and late["eventsReadAt"]==time_before and late["remindersStale"]
+    after=preview(sock,calendar,"calendar-cache")
+    assert ImageChops.difference(before.crop((12,29,114,110)),after.crop((12,29,114,110))).getbbox() is None, "cached count was lost"
+    assert ImageChops.difference(before.crop((85,4,114,18)),after.crop((85,4,114,18))).getbbox(), "stale label missing"
+
+    # Replace with a scope partial reply. Press must bypass the backoff.
+    frames=[{"type":"auth","events":"fullAccess","reminders":"fullAccess"},
+            {"type":"events","state":"ready","sources":original["eventSources"],"rows":[]},
+            {"type":"reminders","state":"timeout"},{"type":"completed","state":"timeout"},{"type":"complete"}]
+    before_press=monotonic()
+    replace_fixture(home,{"_testFrames":frames})
+    emit(sock,calendar,"calendar-cache","keyUp")
+    one=scope_status(sock,"calendar-cache",lambda x:x.get("eventsReadAt",0)>time_before and
+                     not x["eventsStale"] and x["remindersStale"])
+    assert monotonic()-before_press<1.5,"manual refresh waited for periodic tick"
+    assert one["remindersReadAt"]==first["remindersReadAt"]
+    assert ImageChops.difference(reminders_before.crop((12,29,114,110)),
+                                 preview(sock,reminders,"reminders-cache").crop((12,29,114,110))).getbbox() is None
+
+    # Report confirmed revocation first, then time out waiting for the related
+    # read. The last reminders stay private to that still-authorized scope.
+    revoked_frame={"type":"auth","events":"writeOnly","reminders":"fullAccess"}
+    replace_fixture(home,{"_testFrames":[revoked_frame],"_testFailure":"timeout","_testPhase":"read"})
+    emit(sock,calendar,"calendar-cache","sendToPlugin",refresh=True)
+    removed=scope_status(sock,"calendar-cache",lambda x:x.get("eventsState")=="writeOnly")
+    assert not removed["eventsAuthorized"] and not removed["eventsStale"] and not removed["eventSources"]
+    assert removed["remindersStale"] and removed["reminderSources"]==original["reminderSources"]
+
+    # No manual interaction: short auto-retry restores both domains.
+    replace_fixture(home,original)
+    good=scope_status(sock,"calendar-cache",lambda x:x.get("eventsState")=="ready" and
+                      x.get("remindersState")=="ready" and not x["eventsStale"] and not x["remindersStale"])
+    assert good["eventsReadAt"]>one["eventsReadAt"],"did not recover automatically"
+    emit(sock,calendar,"calendar-cache","willDisappear")
+    emit(sock,reminders,"reminders-cache","willDisappear")
+    replace_fixture(home,{"_testFailure":"timeout","_testPhase":"launch"})
+    emit(sock,calendar,"calendar-cache-restored","willAppear",settings={"content":"events","appearance":appearance})
+    already=preview(sock,calendar,"calendar-cache-restored")
+    assert ImageChops.difference(before,already).getbbox() is None, "cache lost during page switch"
+    return True
+
+
 def unavailable(sock, _manifest, scope):
     handshake(sock)
     action = ACTIONS["today"]
@@ -188,7 +265,16 @@ def invoke(data, test, expose_home=False):
         def session(sock, manifest):
             result.append(test(sock,manifest,home,data) if expose_home else test(sock,manifest))
             sock.sendall(bytes.fromhex("880203e8"))
-        run(BUNDLE,MANIFEST,home,session)
+        original_environment=os.environ.get("FIFINE_CALENDAR_TEST_INTERVAL")
+        if expose_home:
+            os.environ["FIFINE_CALENDAR_TEST_INTERVAL"]="3"
+        try:
+            run(BUNDLE,MANIFEST,home,session)
+        finally:
+            if original_environment is None:
+                os.environ.pop("FIFINE_CALENDAR_TEST_INTERVAL",None)
+            else:
+                os.environ["FIFINE_CALENDAR_TEST_INTERVAL"]=original_environment
     return result[0]
 
 
@@ -210,9 +296,12 @@ if __name__=="__main__":
         board.save(path)
     invoke(fixture,decorations)
     update_time=invoke(fixture,auto_updates,expose_home=True)
+    due=(TODAY+timedelta(hours=12)).astimezone(timezone.utc).isoformat()
+    cached_fixture=dict(fixture,reminders=[{"id":"due","source":"fixture-list","due":due}])
+    invoke(cached_fixture,cached_recovery,expose_home=True)
     zero=invoke(dict(fixture,events=[]),lambda sock,m:unavailable(sock,m,"ready"))
     for state in ("notDetermined","denied","restricted","writeOnly","timeout","noSources"):
         data=dict(fixture,events=[],eventsState=state,eventsAuthorized=state in ("timeout","noSources"))
         failure=invoke(data,lambda sock,m:unavailable(sock,m,state))
         assert ImageChops.difference(zero,failure).getbbox(), ("unavailable shows a zero",state)
-    print(f"Calendar: all four 126px ranges, privacy, all-day/overlaps/overnight, independent decor on five actions and automatic fixture refresh ({update_time:.2f}s) passed.")
+    print(f"Calendar: all four 126px ranges, privacy, all-day/overlaps/overnight, independent decor on five actions automatic fixture refresh ({update_time:.2f}s), timeout/cache retention, scoped revocation, manual refresh and automatic recovery passed.")

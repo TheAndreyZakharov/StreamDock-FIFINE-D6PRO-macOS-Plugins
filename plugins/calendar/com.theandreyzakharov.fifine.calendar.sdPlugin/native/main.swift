@@ -2,6 +2,7 @@ import AppKit
 import CoreText
 import Darwin
 import Foundation
+import os
 
 private let prefix = "com.theandreyzakharov.fifine.calendar."
 private let actions: Set<String> = ["today", "tomorrow", "next", "reminders", "overview"]
@@ -22,19 +23,14 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
     private var style = KeyStyle()
     private var contexts: [String: CalendarKey] = [:]
     private var snapshot: [String: Any] = [:]
+    private var cache = CalendarSnapshotCache()
+    private var plan = CalendarRefreshPlan()
     private var titlesInFlight: Bool?
     private var pendingPermissions: [String] = []
     private var activePermission: String?
-    private var observer: CalendarHelperLaunch.Cancellation?
-    private var observerReady = false
-    private var retryObserverAfter = 0.0
-    private var lastRefresh = 0.0
-    private var changed = false
-    private var changeTimer: DispatchWorkItem?
-    private var changeGeneration = 0
-    private var authorized: Bool {
-        snapshot["eventsAuthorized"] as? Bool == true || snapshot["remindersAuthorized"] as? Bool == true
-    }
+    private var activeManual = false
+    private var retryRemindersFirst: Bool?
+    private let diagnostics = Logger(subsystem: "com.theandreyzakharov.fifine.calendar", category: "snapshot")
     private var wantsEventTitles: Bool {
         contexts.values.contains { key in
             (key.action == "next" && key.settings["privateTitle"] as? Bool != true) ||
@@ -56,6 +52,11 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         helper = URL(fileURLWithPath: ProcessInfo.processInfo.arguments[0]).deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("helper/FIFINE Calendar Helper.app", isDirectory: true)
         super.init()
+        if DeckRuntime.isolated != nil,
+           let input = ProcessInfo.processInfo.environment["FIFINE_CALENDAR_TEST_INTERVAL"],
+           let seconds = Double(input), (1...30).contains(seconds) {
+            plan = CalendarRefreshPlan(period: seconds, retries: [1, 2, 4, 8])
+        }
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
@@ -72,96 +73,41 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func reanchor() {
         guard !contexts.isEmpty else { return }
-        dayStamp = Calendar.current.startOfDay(for: Date())
+        let now = Date()
+        dayStamp = Calendar.current.startOfDay(for: now)
         zoneStamp = TimeZone.current.identifier
-        stopObserver()
-        retryObserverAfter = 0
-        drawAll()
-        refresh()
+        publish(now: now, forceDraw: true)
+        if plan.ready(now: now) { refresh() }
     }
 
     private func tick() {
-        guard !contexts.isEmpty else { return }
         let now = Date()
+        cache.discardOldReads(now: now, calendar: .current)
+        guard !contexts.isEmpty else { return }
         if Calendar.current.startOfDay(for: now) != dayStamp || TimeZone.current.identifier != zoneStamp {
             reanchor()
             return
         }
-        ensureObserver()
-        let interval: Double = observerReady ? 45 : authorized || DeckRuntime.isolated != nil ? 5 : 15
-        if titlesInFlight == nil, ProcessInfo.processInfo.systemUptime - lastRefresh >= interval { refresh() }
-    }
-
-    private func stopObserver() {
-        observer?.cancel()
-        observer = nil
-        observerReady = false
-        changeGeneration += 1
-        changeTimer?.cancel()
-        changeTimer = nil
-        changed = false
-    }
-
-    private func ensureObserver() {
-        let now = ProcessInfo.processInfo.systemUptime
-        guard DeckRuntime.isolated == nil, observer == nil, !contexts.isEmpty,
-              authorized, activePermission == nil, now >= retryObserverAfter else { return }
-        let token = CalendarHelperLaunch.Cancellation()
-        observer = token
-        let app = helper
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            do {
-                try CalendarHelperLaunch.observe(app: app, cancellation: token) { signal in
-                    guard signal != .heartbeat else { return }
-                    DispatchQueue.main.async {
-                        guard let self, self.observer === token, !self.contexts.isEmpty else { return }
-                        switch signal {
-                        case .ready:
-                            self.observerReady = true
-                            // Resynchronize across the gap before subscription.
-                            self.noteChange()
-                        case .changed: self.noteChange()
-                        case .heartbeat: break
-                        }
-                    }
-                }
-            } catch { /* the visible-only polling fallback remains active */ }
-            DispatchQueue.main.async {
-                guard let self, self.observer === token else { return }
-                let lived = ProcessInfo.processInfo.systemUptime - now
-                self.observer = nil
-                self.observerReady = false
-                self.retryObserverAfter = ProcessInfo.processInfo.systemUptime + (lived >= 150 ? 0 : 10)
-            }
+        if titlesInFlight == nil {
+            publish(now: now)
+            if plan.ready(now: now) { refresh() }
         }
     }
 
-    private func noteChange() {
-        changed = true
-        guard changeTimer == nil else { return }
-        let generation = changeGeneration
-        let work = DispatchWorkItem { [weak self] in
-            guard let self, generation == self.changeGeneration else { return }
-            self.changeTimer = nil
-            guard self.changed, !self.contexts.isEmpty else { return }
-            self.changed = false
-            self.refresh()
+    private func publish(now: Date, forceDraw: Bool = false, forceStatus: Bool = false, notify: Bool = true) {
+        cache.discardOldReads(now: now, calendar: .current)
+        let next = cache.snapshot(now: now)
+        let changed = !NSDictionary(dictionary: snapshot).isEqual(to: next)
+        if changed {
+            let timestamp = { (key: String) -> Bool in key.hasSuffix("ReadAt") }
+            let oldFace = snapshot.filter { !timestamp($0.key) }
+            let newFace = next.filter { !timestamp($0.key) }
+            snapshot = next
+            if forceDraw || !NSDictionary(dictionary: oldFace).isEqual(to: newFace) { drawAll() }
+        } else if forceDraw {
+            drawAll()
         }
-        changeTimer = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24, execute: work)
-    }
-
-    private func withoutEventTitles(_ original: [String: Any]) -> [String: Any] {
-        guard !wantsEventTitles, original["eventTitlesIncluded"] as? Bool == true,
-              let rows = original["events"] as? [[String: Any]] else { return original }
-        var clean = original
-        clean["events"] = rows.map { row in
-            var safe = row
-            safe.removeValue(forKey: "title")
-            return safe
-        }
-        clean["eventTitlesIncluded"] = false
-        return clean
+        if notify && (changed || forceStatus) { for context in contexts.keys { sendSources(context) } }
     }
 
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
@@ -222,25 +168,29 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             let first = contexts.isEmpty
             let neededTitles = wantsEventTitles
             contexts[context] = CalendarKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
-            if first || (!neededTitles && wantsEventTitles && needsTitleRefresh) { refresh() }
+            if first {
+                publish(now: Date())
+                if snapshot.isEmpty || plan.ready(now: Date()) { refresh() }
+            }
+            if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh(force: true) }
             draw(context)
         case "willDisappear":
             contexts.removeValue(forKey: context)
             if contexts.isEmpty {
-                stopObserver()
                 pendingPermissions.removeAll()
                 pendingRefresh = false
-                snapshot.removeAll()
-            } else {
-                snapshot = withoutEventTitles(snapshot)
+            }
+            if !wantsEventTitles {
+                cache.dropEventTitles()
+                publish(now: Date())
             }
         case "didReceiveSettings":
             guard var key = contexts[context] else { return }
             let neededTitles = wantsEventTitles
             key.settings = payload["settings"] as? [String: Any] ?? [:]
             contexts[context] = key
-            if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh() }
-            if neededTitles && !wantsEventTitles { snapshot = withoutEventTitles(snapshot) }
+            if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh(force: true) }
+            if neededTitles && !wantsEventTitles { cache.dropEventTitles(); publish(now: Date()) }
             draw(context)
             sendSources(context)
         case "keyUp":
@@ -259,85 +209,107 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                     draw(context)
                 }
             }
-            refresh()
+            refresh(force: true)
         case "sendToPlugin":
             guard var key = contexts[context] else { return }
             if let settings = payload["settings"] as? [String: Any] {
                 let neededTitles = wantsEventTitles
                 key.settings.merge(settings) { _, new in new }
                 contexts[context] = key
-                if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh() }
-                if neededTitles && !wantsEventTitles { snapshot = withoutEventTitles(snapshot) }
+                if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh(force: true) }
+                if neededTitles && !wantsEventTitles { cache.dropEventTitles(); publish(now: Date()) }
                 send(["event": "setSettings", "context": context, "payload": key.settings])
                 draw(context)
             }
             if payload["requestEvents"] as? Bool == true { refresh(request: "--request-events") }
             else if payload["requestReminders"] as? Bool == true { refresh(request: "--request-reminders") }
-            else if payload["refresh"] as? Bool == true { refresh() }
+            else if payload["refresh"] as? Bool == true { refresh(force: true) }
             sendSources(context)
         default: break
         }
     }
 
-    private func runHelper(_ argument: String?, withTitles: Bool) -> [String: Any] {
+    private func runHelper(_ argument: String?, withTitles: Bool, remindersFirst: Bool,
+                           record: ([String: Any]) -> Void) -> (failure: String?, phase: String?) {
         if DeckRuntime.isolated != nil {
             guard argument == nil, let data = try? Data(contentsOf: DeckRuntime.home.appendingPathComponent("calendar-fixture.json")),
                   let value = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-            else { return ["error": true, "helperState": "invalid"] }
-            return value
+            else { return ("invalid", nil) }
+            if let delay = value["_testDelay"] as? Double, delay > 0 && delay <= 2 { Thread.sleep(forTimeInterval: delay) }
+            let fail = value["_testFailure"] as? String
+            if let frames = value["_testFrames"] as? [[String: Any]] {
+                frames.forEach(record)
+            } else if fail == nil && value["error"] as? Bool != true {
+                CalendarSnapshotCache.fixtureRecords(value).forEach(record)
+            }
+            return (fail ?? (value["error"] as? Bool == true ? "launch" : nil), value["_testPhase"] as? String)
         }
         do {
             let flags = (argument.map { [$0] } ?? []) + (withTitles ? ["--include-event-titles"] : [])
-            let result = try CalendarHelperLaunch.snapshot(app: helper, flags: flags,
-                                                            interactive: argument != nil, seconds: argument == nil ? 22 : 92)
-            guard result["eventsState"] is String, result["remindersState"] is String,
-                  result["eventsAuthorized"] is Bool, result["remindersAuthorized"] is Bool else {
-                return ["error": true, "helperState": "invalid"]
-            }
-            return result
+                + (remindersFirst ? ["--reminders-first"] : [])
+            try CalendarHelperLaunch.snapshot(app: helper, flags: flags, interactive: argument != nil,
+                                              readSeconds: argument == nil ? 20 : 90, record: record)
+            return (nil, nil)
+        } catch CalendarReplySocket.Failure.launchTimeout {
+            return ("timeout", "launch")
         } catch CalendarReplySocket.Failure.timeout {
-            return ["error": true, "helperState": "timeout"]
+            return ("timeout", "read")
         } catch CalendarReplySocket.Failure.invalid {
-            return ["error": true, "helperState": "invalid"]
+            return ("invalid", "reply")
         } catch {
-            return ["error": true, "helperState": "launch"]
+            return ("launch", "launch")
         }
     }
 
-    private func refresh(request: String? = nil) {
+    private func refresh(request: String? = nil, force: Bool = false) {
         if titlesInFlight != nil {
             if let request {
                 if activePermission != request && !pendingPermissions.contains(request) { pendingPermissions.append(request) }
-            } else { pendingRefresh = true }
+            } else if force && (!activeManual || wantsEventTitles && titlesInFlight == false) {
+                pendingRefresh = true
+            }
             return
         }
         guard !contexts.isEmpty else { return }
         let withTitles = wantsEventTitles
+        let remindersFirst = retryRemindersFirst ?? cache.preferReminders
+        let started = ProcessInfo.processInfo.systemUptime
+        cache.begin()
         titlesInFlight = withTitles
-        lastRefresh = ProcessInfo.processInfo.systemUptime
         activePermission = request
+        activeManual = force
         if request != nil { for context in contexts.keys { sendSources(context) } }
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
-            let result = self.runHelper(request, withTitles: withTitles)
+            let outcome = self.runHelper(request, withTitles: withTitles, remindersFirst: remindersFirst) { frame in
+                DispatchQueue.main.async {
+                    let now = Date()
+                    let hadEvents = self.snapshot["eventsAuthorized"] as? Bool == true
+                    let hadReminders = self.snapshot["remindersAuthorized"] as? Bool == true
+                    self.cache.receive(frame, now: now, allowTitles: self.wantsEventTitles)
+                    let revoked = frame["type"] as? String == "auth" &&
+                        ((hadEvents && CalendarSnapshotCache.revoked.contains(frame["events"] as? String ?? "")) ||
+                         (hadReminders && CalendarSnapshotCache.revoked.contains(frame["reminders"] as? String ?? "")))
+                    // Incomplete records can paint their own data immediately;
+                    // only explicit revocations need an early inspector update.
+                    self.publish(now: now, notify: revoked)
+                }
+            }
             DispatchQueue.main.async {
                 self.titlesInFlight = nil
                 self.activePermission = nil
-                self.lastRefresh = ProcessInfo.processInfo.systemUptime
-                guard !self.contexts.isEmpty else { return }
-                let permitted = self.withoutEventTitles(result)
-                let differs = !NSDictionary(dictionary: self.snapshot).isEqual(to: permitted)
-                self.snapshot = permitted
-                if !self.authorized { self.stopObserver() }
-                if differs || request != nil {
-                    self.drawAll()
-                    for context in self.contexts.keys { self.sendSources(context) }
-                }
-                self.ensureObserver()
+                self.activeManual = false
+                self.cache.finish(failure: outcome.failure, phase: outcome.phase)
+                let now = Date()
+                self.plan.checked(now: now, transient: self.cache.retrySuggested)
+                self.retryRemindersFirst = outcome.phase == "read" ? !remindersFirst : nil
+                let elapsed = Int((ProcessInfo.processInfo.systemUptime-started)*1000)
+                self.diagnostics.notice("check result=\(outcome.failure ?? "response", privacy: .public) phase=\(outcome.phase ?? "done", privacy: .public) duration_ms=\(elapsed, privacy: .public)")
+                self.publish(now: now, forceStatus: true)
                 if !self.pendingPermissions.isEmpty { self.refresh(request: self.pendingPermissions.removeFirst()) }
                 else if self.pendingRefresh {
                     self.pendingRefresh = false
-                    self.refresh()
+                    self.refresh(force: true)
                 }
             }
         }
@@ -347,11 +319,18 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         guard let key = contexts[context] else { return }
         let eventFeed = CalendarStats.Feed(snapshot: snapshot, settings: key.settings, stateKey: "eventsState",
                                            authorization: "eventsAuthorized", sourceKey: "eventSources")
-        let reminderFeed = CalendarStats.Feed(snapshot: snapshot, settings: key.settings, stateKey: "remindersState",
+        let completed = key.action == "reminders" && key.settings["reminderMode"] as? String == "completed"
+        let reminderScope = completed ? "completed" : "reminders"
+        let reminderFeed = CalendarStats.Feed(snapshot: snapshot, settings: key.settings, stateKey: reminderScope + "State",
                                               authorization: "remindersAuthorized", sourceKey: "reminderSources")
         send(["event": "sendToPropertyInspector", "context": context,
               "action": prefix + key.action,
               "payload": ["error": snapshot["error"] ?? false, "helperState": snapshot["helperState"] ?? "",
+                          "helperPhase": snapshot["helperPhase"] ?? "",
+                          "eventsStale": snapshot["eventsStale"] ?? false,
+                          "remindersStale": snapshot[reminderScope + "Stale"] ?? false,
+                          "eventsReadAt": snapshot["eventsReadAt"] ?? 0,
+                          "remindersReadAt": snapshot[reminderScope + "ReadAt"] ?? 0,
                           "permissionPending": activePermission ?? "",
                           "eventScope": eventFeed.state, "reminderScope": reminderFeed.state,
                           "missingCalendars": eventFeed.missingCount, "missingReminderLists": reminderFeed.missingCount,
@@ -435,6 +414,19 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         let todayOngoing = key.settings["includeOngoing"] as? Bool != false
         let todayMode = key.settings["todayMode"] as? String
             ?? (key.settings["includePast"] as? Bool).map { $0 ? "total" : "remaining" } ?? "total"
+        let overviewMode = key.settings["overviewMode"] as? String ?? "days"
+        let eventOnlyToday = key.action == "today" && useEvents && ["current", "elapsed"].contains(todayMode)
+        let eventsMatter = key.action == "next" || timelineRequested ||
+            (useEvents && key.action != "reminders" && !(key.action == "overview" && overviewMode == "deadline"))
+        let tasksMatter = (key.action == "reminders" && key.settings["reminderMode"] as? String != "completed") ||
+            (useTasks && !timelineRequested && key.action != "next" && key.action != "reminders" && !eventOnlyToday)
+        let completedMatter = (key.action == "reminders" && key.settings["reminderMode"] as? String == "completed") ||
+            (key.action == "today" && useTasks && !eventOnlyToday &&
+             (key.settings["todayDisplay"] as? String == "progress" || key.settings["showCompleted"] as? Bool == true))
+        let stale = (eventsMatter && model.eventsReady && snapshot["eventsStale"] as? Bool == true) ||
+            (tasksMatter && model.remindersReady && snapshot["remindersStale"] as? Bool == true) ||
+            (completedMatter && model.completedReady && snapshot["completedStale"] as? Bool == true)
+
 
         func expandedLabel(_ text: String, x: CGFloat = 63, y: CGFloat, size: CGFloat,
                            color: NSColor = .white, width: CGFloat = 108) {
@@ -654,7 +646,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 if mode == "timeline" {
                     guard model.eventsReady else { unavailable(true, false); break }
                     let range = CalendarTimeline.Range(rawValue: key.settings["timelineRange"] as? String ?? "") ?? .twoDays
-                    TimelineFace.draw(model, range: range, on: bitmap, style: style)
+                    TimelineFace.draw(model, range: range, on: bitmap, style: style, stale: stale)
                     timelineDrawn = true
                     break
                 }
@@ -700,6 +692,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         if !timelineDrawn && key.settings["showCalendarColor"] as? Bool != false {
             drawSourceBorder(bitmap, model.sourceSegments(events: borderEvents, tasks: borderTasks))
+        }
+        if stale && !timelineDrawn {
+            style.label(bitmap, "STALE", x: 101, y: 115, size: 6, color: .systemOrange)
         }
         guard let image = bitmap.makeImage() else { return nil }
         // Shift the icon into the vacated title area; leave the new larger

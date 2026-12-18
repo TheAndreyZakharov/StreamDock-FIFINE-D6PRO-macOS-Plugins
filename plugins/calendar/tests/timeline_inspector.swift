@@ -40,6 +40,10 @@ import WebKit
               data:JSON.stringify({event,context,action:id,payload})
             }));
             const by=id=>document.getElementById(id), changed=e=>e.dispatchEvent(new Event('change'));
+            if(sent.some(m=>m.payload?.refresh)||!sent.some(m=>m.payload?.requestStatus))
+              return 'opening the inspector refreshed EventKit';
+            by('refresh').click();
+            if(sent.at(-1)?.payload?.refresh!==true)return 'explicit Refresh missing';
             by('deck-language').value='en'; changed(by('deck-language'));
             inject('didReceiveSettings',{settings:{}});
             document.querySelector('#deck-tabs [data-tab=Appearance]').click();
@@ -88,6 +92,12 @@ import WebKit
             const before=sent.length;
             by('allEventSources').click();
             if(sent.length!==before+1||sent.at(-1).payload.settings.eventSources!==null)return 'explicit recovery did not clear selection';
+            inject('sendToPropertyInspector',{eventsState:'ready',eventScope:'ready',eventsStale:true,
+              eventsReadAt:1800000000,eventsAuthorized:true,remindersState:'ready',reminderScope:'ready',
+              remindersStale:true,remindersReadAt:1799999900});
+            if(by('eventsChecked').hidden||!by('eventsChecked').textContent||
+              !by('eventsStatus').textContent.startsWith('Showing last successful')||by('remindersChecked').hidden)
+              return 'last successful scope checks not visible';
             inject('sendToPropertyInspector',{eventsState:'denied',eventScope:'denied'});
             if(!by('allowEvents').hidden||!by('permissionStatus').textContent.includes('Full Access'))return 'wrong settings recovery';
             inject('sendToPropertyInspector',{eventsState:'notDetermined',eventScope:'notDetermined'});
