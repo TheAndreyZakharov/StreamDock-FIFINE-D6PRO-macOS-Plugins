@@ -1,5 +1,9 @@
 # RGB Controller changes
 
+## 0.5.4 · Development
+
+Stack TURN above a larger ON or OFF on the Power key. The text still shows what the next press will request, and the LED preview and connection status stay visible.
+
 ## 0.5.3 · Development
 
 Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.

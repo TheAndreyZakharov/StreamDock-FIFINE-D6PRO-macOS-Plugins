@@ -2,6 +2,11 @@ import Foundation
 
 @main struct PacketTest {
 static func main() {
+for active in [true, false] {
+    assert(RGBPowerCommand.turnsOn(mode: "toggle", active: active) == !active)
+    assert(RGBPowerCommand.turnsOn(mode: "on", active: active))
+    assert(!RGBPowerCommand.turnsOn(mode: "off", active: active))
+}
 let black = RGBEffects.frame(effect: "off", color: (255, 100, 30), brightness: 100, phase: 0)
 assert(black.count == 23 && black.allSatisfy { $0 == (0, 0, 0) })
 let solid = RGBEffects.frame(effect: "solid", color: (255, 100, 30), brightness: 50, phase: 0)
@@ -22,6 +27,6 @@ assert(Array(report[6..<9]) == [128, 50, 15])
 assert(Array(report[72..<75]) == [128, 50, 15])
 assert(report[75...].allSatisfy { $0 == 0 })
 assert(RGBHID.packet(Array(solid.dropLast())) == nil)
-print("RGB packet and effect tests passed")
+print("RGB power commands, packets and effects passed")
 }
 }

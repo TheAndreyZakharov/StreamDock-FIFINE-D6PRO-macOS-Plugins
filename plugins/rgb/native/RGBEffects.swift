@@ -1,5 +1,16 @@
 import Foundation
 
+enum RGBPowerCommand {
+    // The LCD shows what the next press requests, not a hardware readback.
+    static func turnsOn(mode: String, active: Bool) -> Bool {
+        switch mode {
+        case "on": return true
+        case "off": return false
+        default: return !active
+        }
+    }
+}
+
 enum RGBEffects {
     static let count = 23
 

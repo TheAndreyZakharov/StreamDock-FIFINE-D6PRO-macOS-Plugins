@@ -115,7 +115,7 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
         switch key.action {
         case "toggle":
             let mode = key.settings["mode"] as? String ?? "toggle"
-            let turnOn = mode == "on" || (mode != "off" && !active)
+            let turnOn = RGBPowerCommand.turnsOn(mode: mode, active: active)
             if !turnOn {
                 if active { lastEffect = effect }
                 effect = "off"
@@ -217,21 +217,28 @@ final class RGBPlugin: NSObject, URLSessionWebSocketDelegate {
             cg.setFillColor((pixel == (0,0,0) ? NSColor(white:0.18,alpha:1) : led).cgColor)
             cg.fillEllipse(in:CGRect(x:x-dot,y:y-dot,width:2*dot,height:2*dot))
         }
-        let title: String
-        switch key.action {
-        case "toggle":
-            let mode = key.settings["mode"] as? String ?? "toggle"
-            title = mode == "toggle" ? (active ? "TURN OFF" : "TURN ON") : (mode == "on" ? "ON" : "OFF")
-        case "preset": title = String((key.settings["name"] as? String ?? "COLOR").prefix(9)).uppercased()
-        case "effect": title = (key.settings["effect"] as? String ?? "rainbow").uppercased()
-        default: title = "\(brightness)%"
-        }
         style.label(cg, "RGB", y: 108, size: 9, color:tint)
-        let valueY = decorated ? (expanded ? 56.0 : 54.0) : centreY - 8
-        let valueSize: CGFloat = decorated ? (expanded ? (title.count > 8 ? 15 : 20) : (title.count > 8 ? 12 : 16))
-                                           : (title.count > 8 ? 18 : (expanded ? 29 : 24))
-        style.label(cg,title,y:valueY,size:valueSize,color:.white,
-                    maxWidth:decorated ? (expanded ? 65 : 54) : 2 * radius - 16)
+        if key.action == "toggle" {
+            let powerMode = key.settings["mode"] as? String ?? "toggle"
+            let turnOn = RGBPowerCommand.turnsOn(mode: powerMode, active: active)
+            let width = 2 * radius - 16
+            style.label(cg, "TURN", y: centreY + (expanded ? 9 : 8),
+                        size: expanded ? 18 : 16, color: .white, maxWidth: width)
+            style.label(cg, turnOn ? "ON" : "OFF", y: centreY - (expanded ? 22 : 20),
+                        size: expanded ? 32 : 28, color: .white, maxWidth: width)
+        } else {
+            let title: String
+            switch key.action {
+            case "preset": title = String((key.settings["name"] as? String ?? "COLOR").prefix(9)).uppercased()
+            case "effect": title = (key.settings["effect"] as? String ?? "rainbow").uppercased()
+            default: title = "\(brightness)%"
+            }
+            let valueY = decorated ? (expanded ? 56.0 : 54.0) : centreY - 8
+            let valueSize: CGFloat = decorated ? (expanded ? (title.count > 8 ? 15 : 20) : (title.count > 8 ? 12 : 16))
+                                               : (title.count > 8 ? 18 : (expanded ? 29 : 24))
+            style.label(cg,title,y:valueY,size:valueSize,color:.white,
+                        maxWidth:decorated ? (expanded ? 65 : 54) : 2 * radius - 16)
+        }
         let failed = status.contains("failed") || status.contains("unavailable")
         let footer = failed ? "HID ERROR" : key.action == "effect" ? "PREVIEW" : custom ? mode.uppercased() : key.action == "brightness" ? "BRIGHTNESS" : "D6 PRO"
         style.label(cg,footer,y:expanded || !decorated ? 6 : 9,size:expanded || !decorated ? 11 : 10,
