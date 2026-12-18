@@ -27,6 +27,8 @@ def stage(folder, name):
     dest = folder / source.name
     dest.mkdir()
     shutil.copy2(source / 'manifest.json', dest / 'manifest.json')
+    if name == 'image_key':
+        shutil.copy2(source / 'ru.json', dest / 'ru.json')
     manifest = json.loads((source / 'manifest.json').read_text())
     for sub in ['inspector', 'images', 'plugin']:
         if (source / sub).is_dir():
@@ -40,7 +42,7 @@ def stage(folder, name):
         entry = manifest['CodePathMac']
         (dest / 'bin').mkdir()
         shutil.copy2(source / entry, dest / entry)
-    for helper in (() if name == 'media' else (source / 'helper').glob('*.app')):
+    for helper in (() if name in ('media', 'image_key') else (source / 'helper').glob('*.app')):
         shutil.copytree(helper, dest / 'helper' / helper.name,
                         ignore=shutil.ignore_patterns('*.dSYM', '.DS_Store'))
     return dest

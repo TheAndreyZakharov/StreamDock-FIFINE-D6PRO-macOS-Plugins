@@ -422,6 +422,8 @@ Ad-hoc подпись не является Developer ID и не заменяе�
 | 08 | RGB Controller | Управление подсветкой корпуса |
 | 09 | AI Usage Monitor | Лимиты Codex и других нейросетей |
 | 10 | Audio Switcher | Управление аудиоустройствами |
+| 11 | Spotify Now Playing | Локальные сведения о воспроизведении и обложка |
+| 12 | Image Key | Одно собственное изображение на клавишу, без действия при нажатии |
 
 Каждый плагин должен иметь:
 
@@ -1015,6 +1017,9 @@ Ad-hoc подпись не является Developer ID и не заменяе�
 
     Media Canvas
       └── Canvas Tile
+
+    Image Key
+      └── Image
 
     RGB Controller
       ├── RGB Toggle

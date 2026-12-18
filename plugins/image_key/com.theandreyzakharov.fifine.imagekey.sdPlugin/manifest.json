@@ -1,0 +1,22 @@
+{
+  "Actions": [
+    {
+      "Icon": "images/image.png",
+      "Name": "Image Key",
+      "States": [{"Image":"images/image.png"}],
+      "Controllers": ["Keypad"],
+      "Tooltip": "Show one image on this key. Pressing it does nothing.",
+      "UUID": "com.theandreyzakharov.fifine.imagekey.image",
+      "PropertyInspectorPath": "inspector/index.html"
+    }
+  ],
+  "SDKVersion": 1,
+  "Author": "TheAndreyZakharov",
+  "Name": "Image Key",
+  "Description": "Your picture on one LCD key. No action when pressed.",
+  "Icon": "images/plugin.png",
+  "CodePathMac": "bin/imagekey",
+  "Version": "0.1.0",
+  "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
+  "Software": {"MinimumVersion":"2.10"}
+}

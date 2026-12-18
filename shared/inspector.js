@@ -193,6 +193,7 @@ const DeckUI = (() => {
     const bus = new EventTarget();
     let route=connection;
     const media = about.folder === 'media';
+    const imageOnly = about.folder === 'image_key';
     const css = document.createElement('style');
     css.textContent = [
       'html,body{height:100%;min-width:0} html{overflow:hidden}',
@@ -230,8 +231,10 @@ const DeckUI = (() => {
     const tabs = el('nav', '', document.body);
     tabs.id = 'deck-tabs';
     document.body.append(general);
-    const panels = { General: general, Appearance: el('section','',document.body) };
-    const appearance = panels.Appearance;
+    const panels = { General: general };
+    // A still-image key has no style overlays or portable appearance choices.
+    const appearance = imageOnly ? null : el('section','',document.body);
+    if(appearance) panels.Appearance=appearance;
     if (media) {
       const guide = document.getElementById('media-guide-appearance');
       if (guide) appearance.append(guide);
@@ -239,14 +242,18 @@ const DeckUI = (() => {
     const advanced = panels.Advanced = el('section','',document.body);
     const details = panels.About = el('section','',document.body);
     let style = {}, lastTab = '', timer, styleReady = false, savedSettings = null;
-    let update = () => {}, updatePreview = () => {}, clearPreview = () => {};
-    const waiting = el('p', 'Waiting for this key’s settings…', appearance);
-    waiting.id = 'deck-appearance-wait';
-    waiting.className = 'deck-preview-status';
-    waiting.setAttribute('role','status');
-    const retry = button(appearance, 'Retry key settings', ()=>route.retrySettings());
-    retry.id='deck-appearance-retry';
+    let update = () => {}, updatePreview = () => {}, clearPreview = () => {}, resetProfile = () => {};
+    let waiting, retry;
+    if(appearance) {
+      waiting = el('p', 'Waiting for this key’s settings…', appearance);
+      waiting.id = 'deck-appearance-wait';
+      waiting.className = 'deck-preview-status';
+      waiting.setAttribute('role','status');
+      retry = button(appearance, 'Retry key settings', ()=>route.retrySettings());
+      retry.id='deck-appearance-retry';
+    }
     function updateReadiness() {
+      if(!appearance)return;
       const state=route.getStatus();
       waiting.hidden=styleReady;
       waiting.textContent=t(state==='closed' || (state==='missing' && !route.isOpen())
@@ -327,7 +334,7 @@ const DeckUI = (() => {
       lang=language.value;try{localStorage.setItem('fifine.ui.language',lang);}catch{}
       updateReadiness();translate();
     };
-    if (!media) {
+    if (appearance && !media) {
       const panel=appearance;
       const fields={};
       function field(parent,key,label,type) {
@@ -462,46 +469,49 @@ const DeckUI = (() => {
       };
       update();
     }
-    el('label','Portable action profile',advanced).htmlFor='deck-profile';
-    const profile=el('textarea','',advanced);profile.id='deck-profile';profile.maxLength=16384;
-    el('p','Appearance and supported display options for this action only. Accounts, device bindings, locations, media, access and custom titles stay local.',advanced);
-    const outcome=el('p','',advanced);outcome.setAttribute('role','status');
-    const exportProfile=button(advanced,'Export saved profile',()=>{
-      try {
-        const fields=portable(savedSettings,route.action);fields.appearance??={};
-        profile.value=JSON.stringify({format:'fifine.action-profile',version:1,action:route.action,settings:fields},null,2);
-        profile.select();outcome.textContent=t('Profile ready to copy');
-      } catch { outcome.textContent=t('Invalid or incompatible profile'); }
-    });
-    exportProfile.id='deck-profile-export';exportProfile.disabled=true;
-    const applyProfile=button(advanced,'Apply action profile',()=>{
-      try {
-        if(profile.value.length>16384 || !savedSettings || !route.isOpen())throw new Error();
-        const input=JSON.parse(profile.value);
-        if(input?.format!=='fifine.action-profile'||input.version!==1||input.action!==route.action)throw new Error();
-        const fields=portable(input.settings,route.action,true);
-        if(!Object.keys(fields).length)throw new Error();
-        if(fields.appearance){
-          if(typeof style.title==='string')fields.appearance.title=style.title.slice(0,20);
-          style={...fields.appearance};
-          update();
-        }
-        savedSettings={...savedSettings,...fields};
-        send({settings:fields});outcome.textContent=t('Profile sent to key');
-      } catch {outcome.textContent=t('Invalid or incompatible profile');}
-    });
-    applyProfile.id='deck-profile-apply';applyProfile.disabled=true;
-    bus.addEventListener('message',event=>{
-      const m=JSON.parse(event.data);
-      if(m.event!=='didReceiveSettings')return;
-      const first=!styleReady;
-      savedSettings=m.payload.settings;
-      try{style=safeStyle(savedSettings.appearance||{});}catch{style={};}
-      styleReady=true;
-      exportProfile.disabled=applyProfile.disabled=false;
-      update();
-      if(first)preview();
-    });
+    if(appearance) {
+      el('label','Portable action profile',advanced).htmlFor='deck-profile';
+      const profile=el('textarea','',advanced);profile.id='deck-profile';profile.maxLength=16384;
+      el('p','Appearance and supported display options for this action only. Accounts, device bindings, locations, media, access and custom titles stay local.',advanced);
+      const outcome=el('p','',advanced);outcome.setAttribute('role','status');
+      const exportProfile=button(advanced,'Export saved profile',()=>{
+        try {
+          const fields=portable(savedSettings,route.action);fields.appearance??={};
+          profile.value=JSON.stringify({format:'fifine.action-profile',version:1,action:route.action,settings:fields},null,2);
+          profile.select();outcome.textContent=t('Profile ready to copy');
+        } catch { outcome.textContent=t('Invalid or incompatible profile'); }
+      });
+      exportProfile.id='deck-profile-export';exportProfile.disabled=true;
+      const applyProfile=button(advanced,'Apply action profile',()=>{
+        try {
+          if(profile.value.length>16384 || !savedSettings || !route.isOpen())throw new Error();
+          const input=JSON.parse(profile.value);
+          if(input?.format!=='fifine.action-profile'||input.version!==1||input.action!==route.action)throw new Error();
+          const fields=portable(input.settings,route.action,true);
+          if(!Object.keys(fields).length)throw new Error();
+          if(fields.appearance){
+            if(typeof style.title==='string')fields.appearance.title=style.title.slice(0,20);
+            style={...fields.appearance};
+            update();
+          }
+          savedSettings={...savedSettings,...fields};
+          send({settings:fields});outcome.textContent=t('Profile sent to key');
+        } catch {outcome.textContent=t('Invalid or incompatible profile');}
+      });
+      applyProfile.id='deck-profile-apply';applyProfile.disabled=true;
+      bus.addEventListener('message',event=>{
+        const m=JSON.parse(event.data);
+        if(m.event!=='didReceiveSettings')return;
+        const first=!styleReady;
+        savedSettings=m.payload.settings;
+        try{style=safeStyle(savedSettings.appearance||{});}catch{style={};}
+        styleReady=true;
+        exportProfile.disabled=applyProfile.disabled=false;
+        update();
+        if(first)preview();
+      });
+      resetProfile=()=>{profile.value='';exportProfile.disabled=applyProfile.disabled=true;};
+    }
     el('h3',about.name+' · '+about.version,details);
     el('p',about.description,details);
     el('p',about.source,details);
@@ -523,8 +533,8 @@ const DeckUI = (() => {
       styleReady=false;style={};savedSettings=null;
       clearInterval(timer);timer=null;
       clearPreview();
-      profile.value='';
-      update();exportProfile.disabled=applyProfile.disabled=true;
+      resetProfile();
+      update();
     }
     bus.addEventListener('close',()=>{
       observer.disconnect();

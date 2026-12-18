@@ -36,11 +36,11 @@ import WebKit
             print("WebKit \(plugin) OK")
         }
         if pluginFilter == nil {
-            precondition(total == 43)
-            print("43 inspectors: FIFINE context routing, reconnect and EN/RU visibility; 5 Weather canvas actions OK")
+            precondition(total == 44)
+            print("44 inspectors: FIFINE context routing, reconnect, EN/RU visibility and static picture import; 5 Weather canvas actions OK")
         } else {
             precondition(total > 0)
-            print("\(total) title/decoration inspectors (English and Russian) OK")
+            print("\(total) inspectors (English and Russian) OK")
         }
     }
 
@@ -67,6 +67,10 @@ import WebKit
         for _ in 0..<250 {
             try await Task.sleep(nanoseconds:20_000_000)
             if !view.isLoading, view.url != nil { break }
+        }
+        if !isPlugin && action.hasSuffix(".imagekey.image") {
+            try await checkImageKey(view,action:action)
+            return
         }
         let script = """
         (() => {
@@ -526,6 +530,161 @@ import WebKit
             fputs("\(action) \(file.lastPathComponent): \((error as NSError).userInfo)\n", stderr)
             exit(1)
         }
+    }
+
+    // Exercise the shipped static-picture inspector with a real browser File
+    // and the same selected-key routing as Control Deck. This host supplies
+    // bounded ACKs only; the separate native harness decodes/renders the PNG.
+    @MainActor static func checkImageKey(_ view:WKWebView, action:String) async throws {
+        let result = try await view.callAsyncJavaScript("""
+        const check=(value,message)=>{if(!value)throw new Error(message);};
+        const wait=async(predicate,message)=>{
+          for(let i=0;i<160;i++){
+            if(predicate())return;
+            await new Promise(resolve=>setTimeout(resolve,15));
+          }
+          throw new Error(message);
+        };
+        const key='photo-key',reg='photo-inspector';
+        const deliver=(wire,event,payload,context=key)=>wire.dispatchEvent(new MessageEvent('message',{
+          data:JSON.stringify({event,context,action,payload})}));
+        const connect=(uuid,context)=> {
+          connectElgatoStreamDeckSocket(1234,uuid,'registerPropertyInspector','{}',JSON.stringify({action,context}));
+          ws.dispatchEvent(new Event('open'));
+          return ws;
+        };
+        const wire=connect(reg,key);
+        check(events[0]?.event==='registerPropertyInspector'&&events[0]?.uuid===reg,'incorrect inspector registration');
+        check(events[1]?.event==='getSettings'&&events[1]?.context===reg,'wrong settings request route');
+        const input=document.getElementById('imageFile'),dropzone=document.getElementById('dropzone');
+        const choose=document.getElementById('choose'),placement=document.getElementById('placement');
+        const clear=document.getElementById('clear'),cancel=document.getElementById('cancelUpload');
+        const preview=document.getElementById('preview'),language=document.getElementById('deck-language');
+        const clearDialog=document.getElementById('clearConfirm'),confirmClear=document.getElementById('confirmClear');
+        const cancelClear=document.getElementById('cancelClear'),uploadStatus=document.getElementById('uploadStatus');
+        const tabs=document.getElementById('deck-tabs');
+        check(input?.type==='file'&&dropzone&&choose&&placement&&clear&&cancel&&preview&&language&&tabs&&clearDialog&&confirmClear&&cancelClear&&uploadStatus,'missing shipped key controls');
+        check(!tabs.querySelector('[data-tab=Appearance]')&&!document.getElementById('deck-profile'),
+              'image-only key exposes an appearance or portable profile');
+        check(choose.disabled,'chooser accepted an upload before the selected key was known');
+        deliver(wire,'didReceiveSettings',{settings:{placement:'fill'}});
+        check(choose.disabled,'settings alone did not establish native key readiness');
+        deliver(wire,'sendToPropertyInspector',{imageKey:{status:'empty',placement:'fill',canClear:false}});
+        check(!choose.disabled&&placement.value==='fill','saved fill mode/native readiness were not loaded');
+        const inGeneral=tabs.querySelector('[data-tab=General]'),inAdvanced=tabs.querySelector('[data-tab=Advanced]');
+        const topVisible=element=>{
+          const r=element.getBoundingClientRect();
+          return r.width>0&&r.height>0&&r.top>=0&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight;
+        };
+        inAdvanced.click();language.value='ru';language.dispatchEvent(new Event('change'));inGeneral.click();
+        check(document.documentElement.lang==='ru'&&choose.textContent.trim()==='Выбрать изображение','Russian chooser text missing');
+        check(topVisible(choose),'Russian chooser is clipped in the docked inspector');
+        inAdvanced.click();language.value='en';language.dispatchEvent(new Event('change'));inGeneral.click();
+        check(choose.textContent.trim()==='Choose image','English chooser text missing');
+        check(topVisible(choose),'English chooser is clipped in the docked inspector');
+        let inputClicks=0,otherWindows=0;
+        window.open=()=>{otherWindows++;return null;};
+        input.addEventListener('click',e=>{e.preventDefault();inputClicks++;});
+        choose.click();
+        check(inputClicks===1&&otherWindows===0,'chooser is not the existing panel file input');
+
+        const rawCanvas=document.createElement('canvas');
+        rawCanvas.width=191;rawCanvas.height=147;
+        const pixels=rawCanvas.getContext('2d').createImageData(rawCanvas.width,rawCanvas.height);
+        let random=48101;
+        for(let i=0;i<pixels.data.length;i+=4){
+          random=(Math.imul(random,1664525)+1013904223)>>>0;
+          pixels.data[i]=random>>>24;pixels.data[i+1]=random>>>16&255;pixels.data[i+2]=random>>>8&255;pixels.data[i+3]=255;
+        }
+        rawCanvas.getContext('2d').putImageData(pixels,0,0);
+        const blob=await new Promise(resolve=>rawCanvas.toBlob(resolve,'image/png'));
+        let expected=new Uint8Array(await blob.arrayBuffer());
+        const mockImage=document.createElement('canvas');
+        mockImage.width=mockImage.height=126;
+        mockImage.getContext('2d').drawImage(rawCanvas,0,0,126,126);
+        const viewPNG=mockImage.toDataURL('image/png');
+        const dispatchFile=(name,type,content=blob)=>{
+          const transfer=new DataTransfer();
+          transfer.items.add(new File([content],name,{type}));
+          dropzone.dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true,cancelable:true}));
+        };
+        const sent=wire.send.bind(wire), operations=[];
+        let expectedOffset=0,currentID,finished=false,stall=false,badBytes=false,rejectFile=false;
+        wire.send=raw=>{
+          sent(raw);
+          const message=JSON.parse(raw),u=message.payload?.imageUpload;
+          if(!u)return;
+          if(message.context!==reg||message.action!==action||Object.hasOwnProperty.call(u,'name')||raw.includes('sensitive-fixture'))badBytes=true;
+          operations.push(u);
+          let ack={id:u.id,request:u.request};
+          if(u.type==='begin'){
+            currentID=u.id;expectedOffset=0;
+            if(u.size!==expected.length)badBytes=true;
+            ack.offset=0;
+          }else if(u.type==='chunk'){
+            const bytes=atob(u.data);
+            if(u.id!==currentID||u.offset!==expectedOffset||!bytes.length||bytes.length>65536||
+              [...bytes].some((x,i)=>x.charCodeAt(0)!==expected[expectedOffset+i]))badBytes=true;
+            expectedOffset+=bytes.length;ack.offset=expectedOffset;
+          }else if(u.type==='finish'){
+            if(u.id!==currentID||expectedOffset!==expected.length)badBytes=true;
+            if(rejectFile)ack.error='decode';else {ack.offset=expectedOffset;ack.completed=true;finished=true;}
+          }
+          if(!stall)queueMicrotask(()=>deliver(wire,'sendToPropertyInspector',{imageUploadAck:ack}));
+        };
+        dispatchFile('sensitive-fixture.png','image/png');
+        await wait(()=>finished,'actual DOM drop did not finish');
+        await wait(()=>!choose.disabled,'upload controls did not recover after ACK');
+        check(!badBytes&&operations[0]?.type==='begin'&&operations.at(-1)?.type==='finish'&&
+          operations.filter(u=>u.type==='chunk').length>=2,'file bytes, bounded offsets, privacy or completion incorrect');
+        check(!events.some(m=>m.payload?.path||m.payload?.filename),'inspector disclosed a file path');
+        deliver(wire,'sendToPropertyInspector',{keyPreview:viewPNG});
+        await wait(()=>preview.getAttribute('src')===viewPNG&&preview.naturalWidth===126,'selected key preview did not load');
+        const beforeForeign=preview.getAttribute('src');
+        deliver(wire,'sendToPropertyInspector',{keyPreview:'data:image/png;base64,bogus'},'other-key');
+        check(preview.getAttribute('src')===beforeForeign,'another key changed this preview');
+        placement.value='fit';placement.dispatchEvent(new Event('change'));
+        check(events.some(m=>m.context===reg&&m.action===action&&m.payload?.settings?.placement==='fit'),'fit did not update selected key only');
+
+        rejectFile=true;
+        const bad=new Blob(['not a real image']);
+        expected=new Uint8Array(await bad.arrayBuffer());
+        dispatchFile('bad-file.mp4','video/mp4',bad);
+        await wait(()=>!choose.disabled&&uploadStatus.textContent.includes('not a supported image'),
+          'native file error was not delivered into the inspector');
+        check(!badBytes&&preview.getAttribute('src')===viewPNG,'failed import replaced current picture');
+
+        const count=operations.length;
+        stall=true;
+        expected=new Uint8Array(await blob.arrayBuffer());
+        dispatchFile('disconnect.png','image/png');
+        await wait(()=>operations.length>count&&operations.at(-1)?.type==='begin','could not start interrupted upload');
+        wire.close();
+        await wait(()=>cancel.hidden,'disconnect left upload controls stuck');
+        const pending=operations.at(-1);
+        deliver(wire,'sendToPropertyInspector',{imageUploadAck:{id:pending.id,request:pending.request,offset:0}});
+        const next=connect('second-inspector','second-key');
+        check(!preview.hasAttribute('src'),'old picture stayed in the newly selected key');
+        deliver(next,'didReceiveSettings',{settings:{placement:'fit'}},'second-key');
+        deliver(next,'sendToPropertyInspector',{imageKey:{status:'still',placement:'fit',canClear:true}},'second-key');
+        deliver(next,'sendToPropertyInspector',{keyPreview:viewPNG},'second-key');
+        await wait(()=>preview.getAttribute('src')===viewPNG,'reopened key failed to preview');
+        check(placement.value==='fit'&&!operations.slice(count).some(u=>u.type==='finish')&&otherWindows===0,
+          'late upload finished in another inspector, or saved placement was lost');
+        clear.click();
+        check(!clearDialog.hidden&&!events.some(m=>m.payload?.clearImage),'Clear acted without in-panel confirmation');
+        cancelClear.click();
+        check(clearDialog.hidden&&!events.some(m=>m.payload?.clearImage),'Cancel cleared the image');
+        clear.click();confirmClear.click();
+        const removals=events.filter(m=>m.payload?.clearImage);
+        check(removals.length===1&&removals[0].context==='second-inspector'&&removals[0].action===action,
+          'confirmed Clear did not affect just the selected key');
+        document.querySelector('[data-tab=Advanced]').click();
+        language.value='auto';language.dispatchEvent(new Event('change'));
+        next.close();
+        return errors.join(';');
+        """, arguments:["action":action], in:nil, contentWorld:.page) as? String
+        if result != "" { throw NSError(domain:action,code:1,userInfo:[NSLocalizedDescriptionKey:result ?? "No Image Key result"]) }
     }
 
     // The mounted CEF-shaped transport stays open but sends nothing. Give

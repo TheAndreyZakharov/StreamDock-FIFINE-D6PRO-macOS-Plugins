@@ -94,6 +94,23 @@ def test(sock, manifest):
         media = action.endswith('.media.tile')
         emit(sock, action, context, 'willAppear', settings={}, coordinates=d6pro_coordinates(0, 0))
         original = png(wait(sock, context, 'setImage')['image'])
+        if action.endswith('.imagekey.image'):
+            # A still picture has no appearance controls or press binding.
+            # The deeper upload and persistence cases run in its own harness.
+            emit(sock, action, context, 'keyDown')
+            emit(sock, action, context, 'keyUp')
+            emit(sock, action, context, 'sendToPlugin', requestPreview=True)
+            for _ in range(16):
+                event = receive(sock)
+                assert event.get('event') not in {'setImage', 'setSettings', 'setState', 'setTitle', 'switchToProfile', 'showOk', 'showAlert'}, event
+                preview = event.get('payload', {}).get('keyPreview')
+                if event.get('context') == context and preview:
+                    assert png(preview) == original, 'Image Key press changed its picture'
+                    break
+            else:
+                raise AssertionError('Image Key did not send a preview after the no-op press')
+            emit(sock, action, context, 'willDisappear')
+            continue
         appearance = {'background': '#231022', 'accent': '#1ee4aa', 'size': 90}
         settings = {'canvasId': 'wall'} if media else {'appearance': appearance}
         emit(sock, action, context, 'sendToPlugin', settings=settings)
@@ -158,5 +175,5 @@ if __name__ == '__main__':
                 print(manifest['Name'], 'OK', flush=True)
         subprocess.run(['python3', str(ROOT / 'plugins/media/tests/native_protocol_test.py')],
                        env=dict(os.environ, FIFINE_ISOLATED_HOME=home), check=True, timeout=30)
-    assert count == 38
-    print(f'{count} native actions: registration, 126x126 PNGs, settings, previews and host loss OK')
+    assert count == 39
+    print(f'{count} native actions: registration, 126x126 PNGs, settings or static no-op, previews and host loss OK')

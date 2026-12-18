@@ -10,6 +10,7 @@ sources = {
     'battery': 'IOKit • HID • Connected Bluetooth',
     'calendar': 'EventKit • Calendar / Reminders permission',
     'github': 'GitHub GraphQL • Keychain',
+    'imagekey': 'ImageIO • Local images and GIFs',
     'media': 'ImageIO • AVFoundation',
     'rgb': 'D6 Pro HID • Experimental',
     'spotify': 'Spotify desktop • Automation • HTTPS artwork',
@@ -25,7 +26,7 @@ metadata = {
     'name': manifest['Name'], 'version': manifest['Version'],
     'description': manifest['Description'], 'source': sources[name],
     'minimum': manifest['OS'][0]['MinimumVersion'],
-    'folder': 'ai_usage' if name == 'aiusage' else name,
+    'folder': {'aiusage': 'ai_usage', 'imagekey': 'image_key'}.get(name, name),
 }
 script = (Path(__file__).resolve().parents[1] / 'shared/inspector.js').read_text()
 (bundle / 'inspector/deck.js').write_text(script.replace('/* METADATA */ null', json.dumps(metadata)))

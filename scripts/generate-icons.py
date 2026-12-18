@@ -24,6 +24,7 @@ PALETTE = {
     'battery': ('#65e5aa', '#d8f775'),
     'calendar': ('#ff776f', '#ffc48a'),
     'github': ('#5fdb82', '#b1ef7d'),
+    'image_key': ('#5ce4d2', '#ffc182'),
     'media': ('#ff81ba', '#b2a0ff'),
     'rgb': ('#a17bff', '#6bffdc'),
     'spotify': ('#35e78f', '#affb77'),
@@ -327,6 +328,16 @@ def icon(family, symbol, variant=None):
             for y in [35,49,63]:
                 stroke([(76,y),(96,y)],PAPER,5)
             stroke([(29,91),(47,80),(68,90),(95,78)],b,6)
+    elif family == 'image_key':
+        if c == 'plugin':
+            rect(23,32,103,94,a,12,6)
+            circle(76,49,7,b)
+            stroke([(35,81),(53,62),(66,75),(75,68),(91,81)],PAPER,5)
+        elif c == 'image':
+            rect(26,26,100,100,b,9,6)
+            circle(75,47,7,PAPER)
+            polygon([(37,86),(54,62),(75,86)],a)
+            polygon([(65,86),(79,69),(89,86)],PAPER)
     elif family == 'media':
         if c == 'plugin':
             rect(24,33,102,93,a,12,6)
@@ -442,7 +453,8 @@ def entries(folder):
 def sheet(rows):
     # Labels belong to the documentation only, never the plugin bitmaps.
     width = max(1130, 62 + 154 * max(len(row)-1 for _,row in rows) + SIZE)
-    sheet = Image.new('RGB',(width,1904),'#080c14')
+    height = max(1904, 82 + len(rows)*164)
+    sheet = Image.new('RGB',(width,height),'#080c14')
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',14)
     heading = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',27)
@@ -503,7 +515,7 @@ def main():
         if family!='poc':
             rows.append((family,row))
     if args.family=='all':
-        assert len(seen)==55
+        assert len(seen)==57
         if not args.check:
             sheet(rows)
     print(('Verified' if args.check else 'Generated'),len(seen),'unique 126x126 icons and',sum(len(row) for _,row in rows)*7,'collection PNGs')

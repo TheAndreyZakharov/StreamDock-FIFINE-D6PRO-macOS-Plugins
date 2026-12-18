@@ -10,6 +10,7 @@ plugins/calendar/*.sdPlugin/helper/*.app/
 plugins/github/*.sdPlugin/bin/github
 plugins/github/*.sdPlugin/helper/*.app/
 plugins/media/*.sdPlugin/bin/media
+plugins/image_key/*.sdPlugin/bin/imagekey
 plugins/audio/*.sdPlugin/bin/audio
 plugins/ai_usage/*.sdPlugin/bin/aiusage
 plugins/rgb/*.sdPlugin/bin/rgb

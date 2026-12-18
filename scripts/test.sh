@@ -60,6 +60,7 @@ python3 tests/protocol.py
 python3 -B tests/media_wall.py
 python3 -B plugins/media/tests/upload_protocol.py
 python3 -B plugins/media/tests/reflow_protocol.py
+python3 -B plugins/image_key/tests/native_protocol_test.py
 swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,KeyMotion}.swift \
   tests/decoration.swift -o "$TMPDIR/decoration"
 "$TMPDIR/decoration"

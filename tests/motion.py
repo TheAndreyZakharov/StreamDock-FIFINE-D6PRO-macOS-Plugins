@@ -43,7 +43,9 @@ def test(sock, manifest):
         assert stream, 'No frame: ' + action
         frame = Image.open(io.BytesIO(stream[0][1])).convert('RGB')
         assert all(frame.getpixel(pt)==(0,0,0) for pt in ((0,0),(0,125),(125,0),(125,125))), action
-        if not args.reduced:
+        if group=='imagekey':
+            assert len(stream)==1, 'Static Image Key sent a cosmetic frame'
+        elif not args.reduced:
             assert len(set(data for t,data in stream)) >= 2, 'No motion: ' + action
         elif group=='audio' and key=='selectInput':
             assert len(set(data for _,data in stream))==1, 'Motion while reduced'
@@ -169,4 +171,4 @@ if __name__=='__main__':
                 run(bundle,manifest,home,test)
     if args.preview:
         preview_gif(args.preview)
-    print('38 native black LCD states, bounded animation and hidden-key cleanup OK')
+    print('39 native LCD states: one static Image Key, bounded animation and hidden-key cleanup OK')

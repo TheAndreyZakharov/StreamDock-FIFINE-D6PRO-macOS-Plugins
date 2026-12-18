@@ -11,7 +11,7 @@ from pathlib import Path
 
 EXPECTED = {
     'activity', 'ai_usage', 'audio', 'battery', 'calendar',
-    'github', 'media', 'rgb', 'spotify', 'system', 'weather',
+    'github', 'image_key', 'media', 'rgb', 'spotify', 'system', 'weather',
 }
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -118,6 +118,11 @@ def check_bundle(bundle, name, seen, errors):
             errors.append(f'{name}: Media Canvas must not contain a picker helper')
     else:
         Page(bundle / code, errors)
+    if name == 'image_key':
+        if manifest.get('CodePathMac') != 'bin/imagekey':
+            errors.append(f'{name}: expected bin/imagekey')
+        if (bundle / 'helper').exists():
+            errors.append(f'{name}: the inspector must not use a picker helper')
     if 'Icon' in manifest:
         image(bundle, manifest['Icon'], errors)
     else:
@@ -126,6 +131,17 @@ def check_bundle(bundle, name, seen, errors):
     if not isinstance(actions, list) or not actions:
         errors.append(f'{name}: actions missing')
         return
+    if name == 'image_key':
+        action_id = f'{bundle.stem}.image'
+        if len(actions) != 1 or actions[0].get('UUID') != action_id or len(actions[0].get('States') or []) != 1:
+            errors.append(f'{name}: expected one single-state Image action ({action_id})')
+        try:
+            russian = json.loads((bundle / 'ru.json').read_text())
+            assert set(russian) == {'Name', 'Description', action_id}
+            assert all(isinstance(text, str) and text.strip() for text in
+                       (russian['Name'], russian['Description'], russian[action_id]['Name'], russian[action_id]['Tooltip']))
+        except (OSError, ValueError, TypeError, KeyError, AssertionError):
+            errors.append(f'{name}: missing or malformed Russian vendor catalogue (ru.json)')
     pages = set()
     for action in actions:
         uuid = action.get('UUID', '')
@@ -172,6 +188,8 @@ def main() -> int:
     seen: set[str] = set()
     for name in names:
         validate(name, seen, errors)
+    if sys.argv[1] == 'all' and len(seen) != 44:
+        errors.append(f'expected 44 distinct actions, found {len(seen)}')
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         return 1
