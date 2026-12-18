@@ -1,4 +1,5 @@
 import AppKit
+import CoreFoundation
 import CoreText
 import Foundation
 
@@ -45,6 +46,7 @@ struct KeyStyle {
     let stroke: CGFloat
     let title: String
     let showTitle: Bool
+    let showDecoration: Bool
     let motion: String
 
     init(_ settings: [String: Any] = [:]) {
@@ -64,6 +66,13 @@ struct KeyStyle {
         stroke = CGFloat(min(8, max(2, (style["stroke"] as? NSNumber)?.intValue ?? 3)))
         title = String((style["title"] as? String ?? "").prefix(20))
         showTitle = style["showTitle"] as? Bool ?? true
+        // Match the inspector and JS renderer: only an explicit boolean false
+        // hides decoration. Do not bridge a legacy numeric field to Bool.
+        if let flag = style["showDecoration"] as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID() {
+            showDecoration = flag.boolValue
+        } else {
+            showDecoration = true
+        }
     }
 
     func label(_ canvas: CGContext, _ raw: String, x: CGFloat = 63, y: CGFloat,

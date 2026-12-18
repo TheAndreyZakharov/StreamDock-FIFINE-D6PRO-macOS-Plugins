@@ -24,7 +24,8 @@ struct KeyFace {
     var glyphTransform = CGAffineTransform.identity
     var drawsEqualizer = true
 
-    var motionMode: String { drawsGlyph ? style.motion : "off" }
+    private var displaysGlyph: Bool { drawsGlyph && style.showDecoration }
+    var motionMode: String { displaysGlyph ? style.motion : "off" }
 
     func png(_ seconds: Double) -> Data? {
         guard let c = CGContext(data:nil, width:126, height:126, bitsPerComponent:8, bytesPerRow:0,
@@ -32,7 +33,7 @@ struct KeyFace {
                                 bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         c.draw(base, in:CGRect(x:0,y:0,width:126,height:126))
         let theta = CGFloat(seconds.truncatingRemainder(dividingBy: 4)) * .pi / 2
-        if drawsGlyph { glyph(c, theta) }
+        if displaysGlyph { glyph(c, theta) }
         guard let image = c.makeImage() else { return nil }
         return NSBitmapImageRep(cgImage:image).representation(using:.png, properties:[:])
     }

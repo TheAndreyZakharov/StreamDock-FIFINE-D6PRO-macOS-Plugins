@@ -30,14 +30,16 @@ const DeckUI = (() => {
   const safeStyle = value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
     const clean = {};
-    for (const key of ['background','foreground','accent']) {
+    for (const key of ['background','foreground','accent','secondary']) {
       if (/^#[0-9a-f]{6}$/i.test(value[key])) clean[key] = value[key];
     }
     if (typeof value.theme==='string' && themes[value.theme] && Object.hasOwnProperty.call(themes,value.theme)) clean.theme = value.theme;
     if (Object.hasOwnProperty.call(palettes,value.palette)) applyPalette(clean,value.palette);
     if (motionModes.some(([,id])=>id===value.motion)) clean.motion=value.motion;
     if (typeof value.title === 'string') clean.title = value.title.slice(0,20);
-    if (typeof value.showTitle === 'boolean') clean.showTitle = value.showTitle;
+    for (const key of ['showTitle','showDecoration']) {
+      if (typeof value[key] === 'boolean') clean[key] = value[key];
+    }
     for (const [field,min,max] of [['size',75,120],['stroke',2,8]]) {
       if (Number.isFinite(value[field])) clean[field] = Math.max(min, Math.min(max, value[field]));
     }
@@ -56,9 +58,12 @@ const DeckUI = (() => {
     weather:{metric:'metric',dayOffset:[0,6],unit:'unit',wind:'wind',hour:[0,23],hour12:true,
       inches:true,mmHg:true,carouselInterval:[3,60]}
   };
-  function portable(raw, importing=false) {
+  function portable(raw, action, importing=false) {
     if(!raw || typeof raw!=='object' || Array.isArray(raw)) throw new Error();
-    const fields=profileFields[about.folder]||{}, clean={};
+    const fields={...profileFields[about.folder]}, clean={};
+    if(about.folder==='calendar' && action.endsWith('.overview')){
+      Object.assign(fields,{overviewMode:'overviewMode',timelineRange:'timelineRange'});
+    }
     if(importing && Object.keys(raw).some(k=>k!=='appearance' && !Object.hasOwnProperty.call(fields,k)))
       throw new Error();
     if(Object.hasOwnProperty.call(raw,'appearance')){
@@ -111,13 +116,22 @@ const DeckUI = (() => {
     if (!media) panels.Appearance = el('section','',document.body);
     const advanced = panels.Advanced = el('section','',document.body);
     const details = panels.About = el('section','',document.body);
-    let style = {}, lastTab = '', timer, socketReady = false;
+    let style = {}, lastTab = '', timer, socketReady = false, styleReady = false, savedSettings = null;
     let update = () => {};
     function send(payload) {
       if (socket.readyState === WebSocket.OPEN)
         socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
     }
     function preview() { if (lastTab === 'Appearance' && socketReady) send({requestPreview:true}); }
+    function storeStyle() {
+      if (!styleReady || socket.readyState !== WebSocket.OPEN) return;
+      update();
+      // Keep the shared palette, flags and exported view on the same local
+      // snapshot even if the host does not immediately echo setSettings.
+      if (savedSettings) savedSettings={...savedSettings,appearance:{...style}};
+      send({settings:{appearance:style}});
+      preview();
+    }
     function button(parent,label,run) { const b=el('button',label,parent); b.type='button'; b.onclick=run; return b; }
     function choose(tab) {
       for (const [key, panel] of Object.entries(panels)) panel.hidden = tab !== key;
@@ -184,6 +198,7 @@ const DeckUI = (() => {
         const input=el(type==='select'?'select':'input','',line);
         if (type!=='select') input.type=type;
         input.onchange=()=>{
+          if (!styleReady) return;
           if (key==='palette') {
             applyPalette(style,input.value);
           } else if (key==='theme' && Object.hasOwnProperty.call(themes,input.value)) {
@@ -194,7 +209,7 @@ const DeckUI = (() => {
             style[key]=type==='range'?Number(input.value):type==='checkbox'?input.checked:input.value;
             if(type==='color') { delete style.theme; delete style.palette; delete style.secondary; }
           }
-          save();
+          storeStyle();
         };
         return fields[key]=input;
       }
@@ -210,38 +225,41 @@ const DeckUI = (() => {
       Object.assign(field(panel,'size','Text scale','range'),{min:75,max:120,step:5});
       if (['activity','ai_usage','battery','system','calendar','github','weather'].includes(about.folder))
         Object.assign(field(panel,'stroke','Stroke width','range'),{min:2,max:8});
-      field(panel,'showTitle','Show title','checkbox');
+      field(panel,'showTitle','Show title','checkbox').id='deck-show-title';
+      field(panel,'showDecoration','Show decoration','checkbox').id='deck-show-decoration';
       field(panel,'title','Use original title if empty','text').maxLength = 20;
       el('p','Keep semantic colors for warnings and status.',panel);
-      button(panel,'Reset appearance',()=>{style={};save();});
+      const reset=button(panel,'Reset appearance',()=>{if(styleReady){style={};storeStyle();}});
+      reset.id='deck-style-reset';
       el('label','Appearance JSON',advanced).htmlFor='deck-style';
       const json=el('textarea','',advanced);json.id='deck-style';
       const report=el('p','',advanced);report.setAttribute('role','status');
-      button(advanced,'Apply colors and type',()=>{
+      const applyStyle=button(advanced,'Apply colors and type',()=>{
+        if (!styleReady) return;
         try {
-          style=safeStyle(JSON.parse(json.value));save();
+          style=safeStyle(JSON.parse(json.value));storeStyle();
           report.textContent=t('Style saved');
         } catch {report.textContent=t('Invalid appearance');}
       });
       update=()=>{
         const [background,foreground,accent]=themes.Black;
         const palette=style.accent||style.background?'':'multicolor';
-        const defaults={background,foreground,accent,palette,size:100,stroke:3,showTitle:true,theme:style.background?'':'Black',motion:'auto',title:''};
+        const defaults={background,foreground,accent,palette,size:100,stroke:3,showTitle:true,
+          showDecoration:true,theme:style.background?'':'Black',motion:'auto',title:''};
+        reset.disabled=applyStyle.disabled=!styleReady;
         for(const [key,input] of Object.entries(fields)) {
+          input.disabled=!styleReady;
           const value=style[key]??defaults[key];
           if(input.type==='checkbox')input.checked=value;else input.value=String(value);
         }
         if(document.activeElement!==json)json.value=JSON.stringify(style,null,2);
       };
-      function save() {
-        update();
-        send({settings:{appearance:style}});
-        preview();
-      }
       socket.addEventListener('message',event=>{
         let msg;try{msg=JSON.parse(event.data);}catch{return;}
+        if (msg.context && msg.context!==context) return;
         if (msg.event==='didReceiveSettings') {
           try { style=safeStyle(msg.payload?.settings?.appearance || {}); } catch {style={};}
+          styleReady=true;
           update();
         } else if(msg.event==='sendToPropertyInspector' && typeof msg.payload?.keyPreview==='string') {
           event.stopImmediatePropagation();
@@ -258,24 +276,36 @@ const DeckUI = (() => {
       const motion=el('select','',el('label','Setup icon motion',advanced));
       motion.id='deck-motion';
       for (const [name,id] of motionModes) motion.add(new Option(name,id));
-      motion.onchange=()=>{style.motion=motion.value;send({settings:{appearance:style}});};
-      menu.onchange=()=>{applyPalette(style,menu.value);send({settings:{appearance:style}});};
-      socket.addEventListener('message',event=>{
-        let msg;try{msg=JSON.parse(event.data);}catch{return;}
-        if(msg.event!=='didReceiveSettings')return;
-        try{style=safeStyle(msg.payload?.settings?.appearance||{});}catch{style={};}
+      // Keep Media's two setup controls in General, without giving them a
+      // second copy of appearance or touching its live canvas controls.
+      const flags=['showTitle','showDecoration'].map(key=>[key,document.getElementById(key)]).filter(([,input])=>input);
+      for(const [key,input] of flags) {
+        input.onchange=()=>{if(styleReady){style[key]=input.checked;storeStyle();}};
+      }
+      motion.onchange=()=>{if(styleReady){style.motion=motion.value;storeStyle();}};
+      menu.onchange=()=>{if(styleReady){applyPalette(style,menu.value);storeStyle();}};
+      update=()=>{
+        for(const [key,input] of flags){input.checked=style[key]!==false;input.disabled=!styleReady;}
+        menu.disabled=motion.disabled=!styleReady;
         menu.value=style.palette || (style.accent?'':'multicolor');
         motion.value=style.motion || 'auto';
+      };
+      socket.addEventListener('message',event=>{
+        let msg;try{msg=JSON.parse(event.data);}catch{return;}
+        if(msg.event!=='didReceiveSettings' || (msg.context && msg.context!==context))return;
+        try{style=safeStyle(msg.payload?.settings?.appearance||{});}catch{style={};}
+        styleReady=true;
+        update();
       });
+      update();
     }
     el('label','Portable action profile',advanced).htmlFor='deck-profile';
     const profile=el('textarea','',advanced);profile.id='deck-profile';profile.maxLength=16384;
     el('p','Appearance and supported display options for this action only. Accounts, device bindings, locations, media, access and custom titles stay local.',advanced);
     const outcome=el('p','',advanced);outcome.setAttribute('role','status');
-    let savedSettings=null;
     const exportProfile=button(advanced,'Export saved profile',()=>{
       try {
-        const fields=portable(savedSettings);fields.appearance??={};
+        const fields=portable(savedSettings,action);fields.appearance??={};
         profile.value=JSON.stringify({format:'fifine.action-profile',version:1,action,settings:fields},null,2);
         profile.select();outcome.textContent=t('Profile ready to copy');
       } catch { outcome.textContent=t('Invalid or incompatible profile'); }
@@ -286,17 +316,21 @@ const DeckUI = (() => {
         if(profile.value.length>16384 || !savedSettings || socket.readyState!==WebSocket.OPEN)throw new Error();
         const input=JSON.parse(profile.value);
         if(input?.format!=='fifine.action-profile'||input.version!==1||input.action!==action)throw new Error();
-        const fields=portable(input.settings,true);
+        const fields=portable(input.settings,action,true);
         if(!Object.keys(fields).length)throw new Error();
-        if(fields.appearance && typeof savedSettings.appearance?.title==='string')
-          fields.appearance.title=savedSettings.appearance.title.slice(0,20);
+        if(fields.appearance){
+          if(typeof style.title==='string')fields.appearance.title=style.title.slice(0,20);
+          style={...fields.appearance};
+          update();
+        }
+        savedSettings={...savedSettings,...fields};
         send({settings:fields});outcome.textContent=t('Profile sent to key');
       } catch {outcome.textContent=t('Invalid or incompatible profile');}
     });
     applyProfile.id='deck-profile-apply';applyProfile.disabled=true;
     socket.addEventListener('message',event=>{
       let m;try{m=JSON.parse(event.data);}catch{return;}
-      if(m.event==='didReceiveSettings'){
+      if(m.event==='didReceiveSettings' && (!m.context || m.context===context)){
         savedSettings=m.payload?.settings||{};exportProfile.disabled=false;applyProfile.disabled=false;
       }
     });
@@ -309,7 +343,11 @@ const DeckUI = (() => {
     doc.href='https://github.com/TheAndreyZakharov/StreamDock-FIFINE-D6PRO-macOS-Plugins/tree/main/plugins/'+about.folder;
     doc.target='_blank'; doc.rel='noopener noreferrer';
     socket.addEventListener('open',()=>{socketReady=true;});
-    socket.addEventListener('close',()=>{socketReady=false;clearInterval(timer);});
+    socket.addEventListener('close',()=>{
+      socketReady=styleReady=false;
+      update();exportProfile.disabled=applyProfile.disabled=true;
+      clearInterval(timer);
+    });
     translate();
   }
   return {bind};
