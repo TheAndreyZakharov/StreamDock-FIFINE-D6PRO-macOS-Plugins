@@ -1,5 +1,9 @@
 # Battery Monitor changes
 
+## 0.5.2 · Development
+
+Hide the equipment illustration and its animation independently of the title. Charge percentages, warning states, level colors and selected data charts are retained.
+
 ## 0.5.1 · Development
 
 Right-align charge values and give device names more space in the semicircle legend.

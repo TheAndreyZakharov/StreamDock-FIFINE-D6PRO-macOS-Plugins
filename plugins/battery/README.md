@@ -19,3 +19,5 @@ Choose display order with the arrows, optionally skip offline devices, and set a
 ## Verification
 
 `python3 plugins/battery/tests/native_protocol_test.py` checks the native WebSocket handshake, image output, device response, and saved key selection against a local test host. The local Mac's IOKit source returned 100% charge with a stable serial ID, and FIFINE Control Deck's log confirms that the native plugin connected. Visual assignment to a key, the physical LCD, and key presses still need direct verification.
+
+Under **Appearance**, **Show decoration** controls the optional illustration and its animation for that key. Hide the equipment illustration and its animation independently of the title. Charge percentages, warning states, level colors and selected data charts are retained. **Show title** is a separate setting. Both are on by default.

@@ -12,6 +12,9 @@ enum BatteryOverview: String {
         let rows = Array(devices.prefix(4))
         guard !rows.isEmpty else { return }
         let expanded = !style.showTitle
+        // These charts and their color coding are readings, not decoration.
+        // In the simpler view, give the data labels more visual weight.
+        let emphasis: CGFloat = style.showDecoration ? 0 : 1
         let crowded = rows.count > 2
         let light = style.background.usingColorSpace(.sRGB).map {
             0.213 * $0.redComponent + 0.715 * $0.greenComponent + 0.072 * $0.blueComponent > 0.55
@@ -63,7 +66,7 @@ enum BatteryOverview: String {
                 ring(row,CGPoint(x:x,y:y),r,style.stroke)
                 style.label(canvas,val(row),x:x,y:y-(expanded && !crowded ? 6 : 5),size:crowded ? 10 : (expanded ? 16 : 13),color:.white)
                 style.label(canvas,row.label(limit:9),x:x,y:crowded ? y-r-12 : (expanded ? 42 : 39),
-                            size:crowded ? 8 : (expanded ? 10 : 9),color:.white)
+                            size:(crowded ? 8 : (expanded ? 10 : 9)) + emphasis,color:.white)
                 if !crowded && row.charging && row.connected {
                     style.label(canvas,"CHARGING",x:x,y:expanded ? 23 : 22,size:8,color:.white)
                 }
@@ -76,7 +79,7 @@ enum BatteryOverview: String {
                 let width: CGFloat = expanded ? 106 : 100
                 let height: CGFloat = expanded ? 9 : 7
                 let labelY = min(99,y+(crowded ? 6 : (expanded ? 14 : 8)))
-                let size: CGFloat = expanded ? 12 : 10
+                let size: CGFloat = (expanded ? 12 : 10) + emphasis
                 if crowded {
                     titleAndValue(row,y:labelY,size:size)
                 } else {
@@ -101,9 +104,9 @@ enum BatteryOverview: String {
                 if crowded {
                     let y = CGFloat(20 - i/2 * 12)
                     style.label(canvas,row.label(limit:5),x:i % 2 == 0 ? 23 : 84,y:y,size:8,color:.white,maxWidth:28)
-                    style.label(canvas,val(row),x:i % 2 == 0 ? 49 : 109,y:y,size:8,color:.white,maxWidth:28)
+                    style.label(canvas,val(row),x:i % 2 == 0 ? 49 : 109,y:y,size:8+emphasis,color:.white,maxWidth:28)
                 } else {
-                    titleAndValue(row,y:CGFloat(expanded ? 72 - i*21 : 65 - i*18),size:expanded ? 13 : 10,maxWidth:expanded ? 54 : 126)
+                    titleAndValue(row,y:CGFloat(expanded ? 72 - i*21 : 65 - i*18),size:(expanded ? 13 : 10)+emphasis,maxWidth:expanded ? 54 : 126)
                 }
             }
         case .semicircles:
@@ -117,7 +120,7 @@ enum BatteryOverview: String {
             }
             // Measure one percentage column at the actual appearance scale.
             // Reserve at least 100%, and include any actual stale marker.
-            let valueSize: CGFloat = crowded ? 10 : (expanded ? 18 : 16)
+            let valueSize: CGFloat = (crowded ? 10 : (expanded ? 18 : 16)) + emphasis
             let nameSize: CGFloat = crowded ? 8 : (expanded ? 10 : 9)
             let nameFont = NSFont.systemFont(ofSize:nameSize * style.scale,weight:.semibold)
             let ink = legendInk(style)

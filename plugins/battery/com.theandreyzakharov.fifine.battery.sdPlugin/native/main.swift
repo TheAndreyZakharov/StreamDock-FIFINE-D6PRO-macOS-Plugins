@@ -306,14 +306,21 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
 
         let layout = state.action == "overview" ? BatteryOverview.layout(state.settings["overviewLayout"]) : .animated
         let expanded = !style.showTitle
+        let bare = !style.showDecoration
         if state.action == "overview" {
-            if layout == .animated {
+            if devices.isEmpty {
+                if layout == .animated { style.label(bitmap, "BATTERIES", y:106,size:12,color:.white) }
+                if layout == .animated || bare {
+                    style.label(bitmap, "NO DEVICES", y: bare ? (expanded ? 57 : 52) : (expanded ? 61 : 57),
+                                size: bare ? 18 : (expanded ? 16 : 14), color: .gray)
+                }
+            } else if layout == .animated {
                 style.label(bitmap, "BATTERIES", y: 106, size: 12, color: .white)
-                if devices.isEmpty { style.label(bitmap, "NO DEVICES", y: expanded ? 61 : 57, size: expanded ? 16 : 14, color: .gray) }
                 for (index, device) in devices.prefix(3).enumerated() {
                     let text = (device.connected && device.stale != true ? "" : "LAST ") + "\(device.label(limit:8).uppercased())  \(device.level.map { "\($0)%" } ?? "—")"
-                    style.label(bitmap, text, y: CGFloat(expanded ? 64 - index*25 : 57 - index*22),
-                                size: expanded ? 14 : 12, color: device.connected ? .white : .gray)
+                    let y = CGFloat(bare ? (expanded ? 83 : 76) - index*27 : expanded ? 64 - index*25 : 57 - index*22)
+                    style.label(bitmap, text, y:y,size:bare ? 16 : (expanded ? 14 : 12),
+                                color: device.connected ? .white : .gray)
                 }
             } else {
                 if !devices.isEmpty { style.label(bitmap, "BATTERIES", y: 108, size: 11, color: .white) }
@@ -333,17 +340,26 @@ final class BatteryPlugin: NSObject, URLSessionWebSocketDelegate {
                 : (level ?? 0) < 60 ? .systemYellow : .systemGreen)
             style.label(bitmap, name.uppercased(), y: 106, size: 11, color: .white)
             if connected, let level { charge = CGFloat(level) }
-            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—", y: expanded ? 41 : 34,
-                  size: expanded ? 30 : 25, color: connected ? .white : .gray)
+            if bare, let charge {
+                // Keep the charging/low-level signal and gauge even with the artwork off.
+                let bar = CGRect(x:13,y:expanded ? 34 : 30,width:100,height:8)
+                bitmap.setFillColor(style.foreground.withAlphaComponent(0.22).cgColor)
+                bitmap.fill(bar)
+                bitmap.setFillColor(tint.cgColor)
+                bitmap.fill(CGRect(x:bar.minX,y:bar.minY,width:bar.width*max(0,min(1,charge/100)),height:bar.height))
+            }
+            style.label(bitmap, connected ? level.map { "\($0)%" } ?? "—" : "—",
+                        y:bare ? (expanded ? 56 : 50) : (expanded ? 41 : 34),
+                        size:bare ? 38 : (expanded ? 30 : 25),color:connected ? .white : .gray)
             let footer = !connected ? (level.map { "LAST \($0)%" } ?? (device?.connected == true ? "NO LEVEL" : "OFFLINE"))
                 : (device?.charging == true ? "CHARGING" : (level ?? 100) < warning ? "LOW BATTERY" : "CONNECTED")
             style.label(bitmap, footer, y: expanded ? 11 : 9, size: expanded ? 10 : 9, color: tint)
             if state.action == "carousel", !devices.isEmpty {
-                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", x: 18, y: expanded ? 88 : 80, size: expanded ? 8 : 7, color: .systemCyan)
+                style.label(bitmap, "\(state.index % devices.count + 1)/\(devices.count)", x:18,y:bare ? 17 : (expanded ? 88 : 80),size:expanded ? 8 : 7,color:.systemCyan)
             }
         }
         guard let image = bitmap.makeImage() else { return nil }
-        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment, drawsGlyph: layout == .animated,
+        return KeyFace(base:image, family:.battery, action:state.action, style:style, value: charge, compact: state.action == "overview", equipment: equipment, drawsGlyph: style.showDecoration && layout == .animated,
                        glyphTransform: expanded ? CGAffineTransform(a:1.15,b:0,c:0,d:1.15,tx:0,ty:9) : .identity)
     }
 
