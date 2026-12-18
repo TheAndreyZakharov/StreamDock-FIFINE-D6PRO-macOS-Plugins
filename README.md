@@ -288,7 +288,7 @@ The result below combines one received frame from every tile into a single anima
 
 ### One GIF on one key
 
-Image Key fits the same GIF into the centre key, with fourteen black neighbours. Fit keeps the full picture and Fill crops the edges as needed.
+Image Key displays the same GIF on the centre key in **Fill** mode. The animation fills the entire square, with the sides cropped around the centre. The other fourteen keys are black.
 
 <div align="center">
 
@@ -393,13 +393,3 @@ bash scripts/uninstall.sh calendar
 ```
 
 Archives are written to `dist/`. The uninstall command moves the selected bundle to the Trash and preserves saved data and credentials.
-
-## License
-
-The source is distributed under the [Apache License 2.0](LICENSE).
-
-## Commit rules
-
-Every commit must use `TheAndreyZakharov <andrey.connections@gmail.com>` as the sole author and committer. Co-authors, `Co-authored-by` trailers and AI attribution are excluded. The owner’s signing key is used for each commit and its signature is verified before pushing.
-
-Every completed fix, feature, documentation change, configuration change and refactor requires a commit with a clear English subject. Each completed commit is pushed to the tracked remote branch and the push is verified.

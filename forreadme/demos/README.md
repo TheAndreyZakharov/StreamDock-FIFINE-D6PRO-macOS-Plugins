@@ -377,7 +377,7 @@ The example for each action compares all four combinations of **Show title** and
 
 ## Image Key
 
-Image Key displays only its selected media. The two states are an empty key and a GIF on the centre key. / Image Key выводит выбранный файл целиком. Ниже показана пустая клавиша и GIF на центральной клавише.
+The example shows an empty key and a GIF on the centre key in **Fill** mode. The GIF fills the square with a centred crop. / В примере показаны пустая клавиша и GIF на центральной клавише в режиме **Fill**. GIF заполняет весь квадрат и обрезается по центру.
 
 <table>
   <tr>
