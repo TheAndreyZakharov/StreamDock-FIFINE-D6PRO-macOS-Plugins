@@ -530,27 +530,36 @@ final class AudioPlugin: NSObject, URLSessionWebSocketDelegate {
             footer = "IN: " + (devices.first(where: { $0.isDefaultInput })?.name ?? "NONE")
         }
         let expanded = !style.showTitle
+        let bare = !style.showDecoration
         style.label(canvas, heading, y: 106, size: 11, color: tint)
-        let wrapsName = expanded && main.count > 14
+        let wrapsName = (bare || expanded) && main.count > 14
         if wrapsName {
             let split = main.prefix(14).lastIndex(of: " ").flatMap { main.distance(from:main.startIndex,to:$0) >= 6 ? $0 : nil }
                 ?? main.index(main.startIndex,offsetBy:14)
             let second = main[split...].trimmingCharacters(in:.whitespacesAndNewlines)
-            style.label(canvas, String(main[..<split]), y: 46, size: 13, color: .white)
+            style.label(canvas, String(main[..<split]), y:bare ? (expanded ? 72 : 67) : 46,
+                        size:bare ? 19 : 13,color:.white)
             style.label(canvas, second.count > 14 ? String(second.prefix(13)) + "…" : second,
-                        y: 30, size: 13, color: .white)
+                        y:bare ? (expanded ? 51 : 46) : 30,size:bare ? 19 : 13,color:.white)
         } else {
-            style.label(canvas, String(main.prefix(18)), y: expanded ? 44 : 37,
-                        size: expanded ? 20 : (main.count > 12 ? 12 : 15), color: .white)
+            style.label(canvas, String(main.prefix(18)), y:bare ? (expanded ? 58 : 52) : (expanded ? 44 : 37),
+                        size:bare ? 25 : (expanded ? 20 : (main.count > 12 ? 12 : 15)),color:.white)
         }
         let detail = key.currentMessage.isEmpty ? footer : key.currentMessage
-        let shownDetail = expanded && detail == "TAP FOR HEADPHONES" ? "TO HEADPHONES" : detail
+        let shownDetail = (expanded || bare) && detail == "TAP FOR HEADPHONES" ? "TO HEADPHONES" : detail
+        var role: String?
+        if bare, key.action == "toggleOutput" {
+            if equipment == .headphones { role = "HEADPHONES ACTIVE" }
+            if equipment == .speaker { role = "SPEAKERS ACTIVE" }
+        }
+        if let role { style.label(canvas,role,y:26,size:11,color:tint) }
         style.label(canvas, String(shownDetail.prefix(20)).uppercased(),
-                    y: wrapsName ? 12 : 17, size: expanded ? 10 : 9,
+                    y: bare ? (role == nil ? 17 : 9) : (wrapsName ? 12 : 17),
+                    size: bare ? 12 : (expanded ? 10 : 9),
                     color: key.currentMessage.contains("unavailable") ? .systemOrange : tint)
         guard let image = canvas.makeImage() else { return nil }
         return KeyFace(base:image, family:.audio, action:key.action, style:style, equipment:equipment,
-                       glyphTransform:expanded ? CGAffineTransform(a:1.22,b:0,c:0,d:1.22,tx:0,ty:7) : .identity)
+                       drawsGlyph:style.showDecoration, glyphTransform:expanded ? CGAffineTransform(a:1.22,b:0,c:0,d:1.22,tx:0,ty:7) : .identity)
     }
 
 

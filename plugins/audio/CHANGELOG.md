@@ -1,5 +1,9 @@
 # Audio Switcher changes
 
+## 0.7.2 · Development
+
+Hide the animated equipment illustration independently of the title. Device names and status are larger, and the output toggle still identifies the current headphones or speakers in text.
+
 ## 0.7.1 · Development
 
 Reflow key content when the per-key Appearance title is hidden.
