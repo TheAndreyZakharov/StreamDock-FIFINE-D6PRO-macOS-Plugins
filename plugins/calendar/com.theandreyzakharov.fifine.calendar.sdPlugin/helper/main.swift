@@ -22,6 +22,56 @@ func access(_ entity: EKEntityType) -> String {
     }
 }
 
+if args.contains("--watch-eventkit") {
+    // Watch mode only transmits fixed signals. No event/reminder objects,
+    // titles, or permissions requests travel over the notification stream.
+    let granted = { (access(.event) == "fullAccess", access(.reminder) == "fullAccess") }
+    var previous = granted()
+    guard previous.0 || previous.1 else { exit(1) }
+    final class Notifications: @unchecked Sendable {
+        private let lock = NSLock()
+        private var pending = false
+        func signal() { lock.withLock { pending = true } }
+        func take() -> Bool { lock.withLock { defer { pending = false }; return pending } }
+    }
+    let changes = Notifications()
+    let observation = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: nil) {
+        _ in changes.signal()
+    }
+    let clock = { ProcessInfo.processInfo.systemUptime }
+    let end = clock() + 175
+    var heartbeat = clock() + 5
+    var signalAfter = clock()
+    var pending = false
+    // Subscribe before acknowledging, so changes aren't lost during setup.
+    if caller.send(.ready) {
+        while clock() < end && !caller.stopped {
+            let now = clock()
+            if now >= heartbeat {
+                heartbeat = now + 5
+                let current = granted()
+                if current != previous {
+                    previous = current
+                    pending = true
+                }
+                if !caller.send(.heartbeat) { break }
+            }
+            if changes.take() { pending = true }
+            if pending && now >= signalAfter {
+                if !caller.send(.changed) { break }
+                if !previous.0 && !previous.1 { break }
+                signalAfter = now + 0.22
+                pending = false
+            }
+            if !RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.13)) {
+                Thread.sleep(forTimeInterval: 0.045)
+            }
+        }
+    }
+    NotificationCenter.default.removeObserver(observation)
+    exit(0)
+}
+
 /// EventKit may complete off the main thread while AppKit presents the prompt.
 final class Reply<T>: @unchecked Sendable {
     private let lock = NSLock()

@@ -4,7 +4,7 @@ const actions = {today:'Calendar Today',tomorrow:'Calendar Tomorrow',next:'Next 
   reminders:'Reminders Due',overview:'Calendar Overview'};
 const defaults = {content:'both',todayMode:'total',todayDisplay:'count',showCompleted:false,
   tomorrowDisplay:'count',showFirstTime:true,showFirstTitle:false,nextDisplay:'both',nextDays:14,
-  privateTitle:false,showCalendarColor:true,reminderMode:'today',overviewMode:'days',customDate:'',
+  privateTitle:false,showCalendarColor:true,reminderMode:'today',overviewMode:'days',timelineRange:'twoDays',customDate:'',
   allDay:false,includeDeclined:false,includeOngoing:true,includeOverdue:true,cycleOnPress:false};
 let socket, context, action, settings = {}, sources = {eventSources:[], reminderSources:[]};
 let state = {};
@@ -61,6 +61,7 @@ function render() {
   const timeline = mode === 'overview' && settings.overviewMode === 'timeline';
   byId('customDateRow').hidden = mode !== 'overview' || settings.overviewMode !== 'custom';
   byId('timelineNote').hidden = !timeline;
+  byId('timelineRangeRow').hidden = !timeline;
   if (timeline) {
     byId('contentRow').hidden = true;
     byId('reminderSourcesRow').hidden = true;

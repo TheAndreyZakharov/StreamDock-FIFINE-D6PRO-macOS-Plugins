@@ -1,5 +1,9 @@
 # Calendar changes
 
+## 0.7.0 · Development
+
+Expand Calendar Overview’s Micro Calendar to today, tomorrow, both days, or the current local calendar week. Use a full-width time grid with solid source-colored blocks, separate all-day events and no event titles. React to EventKit change signals through the authenticated helper, with a bounded polling fallback. Make decoration independent of titles on every Calendar action.
+
 ## 0.6.0 · Development
 
 Launch the signed Calendar app through macOS Launch Services with a mutually authenticated local-only reply socket. Distinguish denied, write-only, missing, partial and empty sources. Default unspecific Today keys to the full day. Add an opt-in, source-colored two-day calendar timeline.

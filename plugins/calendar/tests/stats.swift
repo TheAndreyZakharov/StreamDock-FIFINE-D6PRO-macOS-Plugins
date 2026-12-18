@@ -91,6 +91,11 @@ import Foundation
                      event("second", "2026-11-01T06:20:00Z", "2026-11-01T06:48:00Z")]
         let autumn = CalendarStats(snapshot: snapshot.merging(["events": falls]) { _, new in new },
                                   settings: [:], now: stamp("2026-11-01T14:00:00Z"), calendar: calendar)
+        let localWeek = CalendarTimeline(model: m, range: .week).days
+        precondition(localWeek.count == 7)
+        precondition(localWeek.first?.date == m.week(0)?.start && localWeek.last?.date == m.today?.start)
+        precondition(CalendarTimeline(model: m, range: .today).days.map(\.date) == [m.today?.start])
+        precondition(CalendarTimeline(model: m, range: .tomorrow).days.map(\.date) == [m.tomorrow?.start])
         let repeatHour = CalendarTimeline(model: autumn).days[0].timed
         precondition(autumn.today?.duration == 25*3600 && repeatHour.map(\.start) == [70, 80])
         precondition(repeatHour.map(\.lane) == [0, 1] && repeatHour.allSatisfy { $0.lanes == 2 })

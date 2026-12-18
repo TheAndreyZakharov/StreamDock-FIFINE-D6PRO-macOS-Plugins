@@ -25,6 +25,16 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
     private var titlesInFlight: Bool?
     private var pendingPermissions: [String] = []
     private var activePermission: String?
+    private var observer: CalendarHelperLaunch.Cancellation?
+    private var observerReady = false
+    private var retryObserverAfter = 0.0
+    private var lastRefresh = 0.0
+    private var changed = false
+    private var changeTimer: DispatchWorkItem?
+    private var changeGeneration = 0
+    private var authorized: Bool {
+        snapshot["eventsAuthorized"] as? Bool == true || snapshot["remindersAuthorized"] as? Bool == true
+    }
     private var wantsEventTitles: Bool {
         contexts.values.contains { key in
             (key.action == "next" && key.settings["privateTitle"] as? Bool != true) ||
@@ -50,22 +60,108 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         socket = session.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)")!)
         socket.resume()
         receive()
-        Timer.scheduledTimer(withTimeInterval: 120, repeats: true) { [weak self] _ in if self?.contexts.isEmpty == false { self?.refresh() } }
-        Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
-            guard let self else { return }
-            let day = Calendar.current.startOfDay(for: Date())
-            let zone = TimeZone.current.identifier
-            if day != self.dayStamp || zone != self.zoneStamp {
-                self.dayStamp = day
-                self.zoneStamp = zone
-                if !self.contexts.isEmpty { self.refresh() }
-            }
-            self.drawAll()
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.drawAll() }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
+            [weak self] _ in self?.reanchor()
         }
-        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            guard let self, !self.contexts.isEmpty else { return }
+        for event in [NSNotification.Name.NSSystemTimeZoneDidChange, .NSCalendarDayChanged] {
+            NotificationCenter.default.addObserver(forName: event, object: nil, queue: .main) { [weak self] _ in self?.reanchor() }
+        }
+    }
+
+    private func reanchor() {
+        guard !contexts.isEmpty else { return }
+        dayStamp = Calendar.current.startOfDay(for: Date())
+        zoneStamp = TimeZone.current.identifier
+        stopObserver()
+        retryObserverAfter = 0
+        drawAll()
+        refresh()
+    }
+
+    private func tick() {
+        guard !contexts.isEmpty else { return }
+        let now = Date()
+        if Calendar.current.startOfDay(for: now) != dayStamp || TimeZone.current.identifier != zoneStamp {
+            reanchor()
+            return
+        }
+        ensureObserver()
+        let interval: Double = observerReady ? 45 : authorized || DeckRuntime.isolated != nil ? 5 : 15
+        if titlesInFlight == nil, ProcessInfo.processInfo.systemUptime - lastRefresh >= interval { refresh() }
+    }
+
+    private func stopObserver() {
+        observer?.cancel()
+        observer = nil
+        observerReady = false
+        changeGeneration += 1
+        changeTimer?.cancel()
+        changeTimer = nil
+        changed = false
+    }
+
+    private func ensureObserver() {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard DeckRuntime.isolated == nil, observer == nil, !contexts.isEmpty,
+              authorized, activePermission == nil, now >= retryObserverAfter else { return }
+        let token = CalendarHelperLaunch.Cancellation()
+        observer = token
+        let app = helper
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            do {
+                try CalendarHelperLaunch.observe(app: app, cancellation: token) { signal in
+                    guard signal != .heartbeat else { return }
+                    DispatchQueue.main.async {
+                        guard let self, self.observer === token, !self.contexts.isEmpty else { return }
+                        switch signal {
+                        case .ready:
+                            self.observerReady = true
+                            // Resynchronize across the gap before subscription.
+                            self.noteChange()
+                        case .changed: self.noteChange()
+                        case .heartbeat: break
+                        }
+                    }
+                }
+            } catch { /* the visible-only polling fallback remains active */ }
+            DispatchQueue.main.async {
+                guard let self, self.observer === token else { return }
+                let lived = ProcessInfo.processInfo.systemUptime - now
+                self.observer = nil
+                self.observerReady = false
+                self.retryObserverAfter = ProcessInfo.processInfo.systemUptime + (lived >= 150 ? 0 : 10)
+            }
+        }
+    }
+
+    private func noteChange() {
+        changed = true
+        guard changeTimer == nil else { return }
+        let generation = changeGeneration
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, generation == self.changeGeneration else { return }
+            self.changeTimer = nil
+            guard self.changed, !self.contexts.isEmpty else { return }
+            self.changed = false
             self.refresh()
         }
+        changeTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24, execute: work)
+    }
+
+    private func withoutEventTitles(_ original: [String: Any]) -> [String: Any] {
+        guard !wantsEventTitles, original["eventTitlesIncluded"] as? Bool == true,
+              let rows = original["events"] as? [[String: Any]] else { return original }
+        var clean = original
+        clean["events"] = rows.map { row in
+            var safe = row
+            safe.removeValue(forKey: "title")
+            return safe
+        }
+        clean["eventTitlesIncluded"] = false
+        return clean
     }
 
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
@@ -128,13 +224,23 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             contexts[context] = CalendarKey(action: action, settings: payload["settings"] as? [String: Any] ?? [:])
             if first || (!neededTitles && wantsEventTitles && needsTitleRefresh) { refresh() }
             draw(context)
-        case "willDisappear": contexts.removeValue(forKey: context)
+        case "willDisappear":
+            contexts.removeValue(forKey: context)
+            if contexts.isEmpty {
+                stopObserver()
+                pendingPermissions.removeAll()
+                pendingRefresh = false
+                snapshot.removeAll()
+            } else {
+                snapshot = withoutEventTitles(snapshot)
+            }
         case "didReceiveSettings":
             guard var key = contexts[context] else { return }
             let neededTitles = wantsEventTitles
             key.settings = payload["settings"] as? [String: Any] ?? [:]
             contexts[context] = key
             if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh() }
+            if neededTitles && !wantsEventTitles { snapshot = withoutEventTitles(snapshot) }
             draw(context)
             sendSources(context)
         case "keyUp":
@@ -161,6 +267,7 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 key.settings.merge(settings) { _, new in new }
                 contexts[context] = key
                 if !neededTitles && wantsEventTitles && needsTitleRefresh { refresh() }
+                if neededTitles && !wantsEventTitles { snapshot = withoutEventTitles(snapshot) }
                 send(["event": "setSettings", "context": context, "payload": key.settings])
                 draw(context)
             }
@@ -204,19 +311,29 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             } else { pendingRefresh = true }
             return
         }
+        guard !contexts.isEmpty else { return }
         let withTitles = wantsEventTitles
         titlesInFlight = withTitles
+        lastRefresh = ProcessInfo.processInfo.systemUptime
         activePermission = request
         if request != nil { for context in contexts.keys { sendSources(context) } }
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
             let result = self.runHelper(request, withTitles: withTitles)
             DispatchQueue.main.async {
-                self.snapshot = result
                 self.titlesInFlight = nil
                 self.activePermission = nil
-                self.drawAll()
-                for context in self.contexts.keys { self.sendSources(context) }
+                self.lastRefresh = ProcessInfo.processInfo.systemUptime
+                guard !self.contexts.isEmpty else { return }
+                let permitted = self.withoutEventTitles(result)
+                let differs = !NSDictionary(dictionary: self.snapshot).isEqual(to: permitted)
+                self.snapshot = permitted
+                if !self.authorized { self.stopObserver() }
+                if differs || request != nil {
+                    self.drawAll()
+                    for context in self.contexts.keys { self.sendSources(context) }
+                }
+                self.ensureObserver()
                 if !self.pendingPermissions.isEmpty { self.refresh(request: self.pendingPermissions.removeFirst()) }
                 else if self.pendingRefresh {
                     self.pendingRefresh = false
@@ -297,7 +414,10 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         bitmap.setFillColor(style.background.cgColor)
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
-        let expanded = !style.showTitle
+        let decoration = style.showDecoration
+        let titleless = !style.showTitle
+        let expanded = titleless || !decoration
+        let timelineRequested = key.action == "overview" && key.settings["overviewMode"] as? String == "timeline"
         let accent = style.accent ?? NSColor(srgbRed: 1, green: 0.48, blue: 0.44, alpha: 1)
         let now = Date()
         var modelSettings = key.settings
@@ -332,7 +452,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                    off: (y: CGFloat, size: CGFloat)? = nil) {
             if expanded {
                 let placement = off ?? (y, size)
-                expandedLabel(text, y: placement.0, size: placement.1, color: color)
+                let lift: CGFloat = !decoration && placement.0 >= 37 ? (titleless ? 10 : 7) : 0
+                let extra: CGFloat = lift > 0 && placement.1 > 12 ? 2 : 0
+                expandedLabel(text, y: placement.0 + lift, size: placement.1 + extra, color: color)
             } else {
                 style.label(bitmap, text, y: y, size: size, color: color)
             }
@@ -375,8 +497,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
         func expandedRow(_ title: String, _ value: String, y: CGFloat) {
             // Give the number an independent column so a long label never
             // pushes it off the key, even at the 120% text setting.
-            expandedLabel(title, x: 44, y: y + 3, size: 11, width: 68)
-            expandedLabel(value, x: 94, y: y, size: 22, width: 43)
+            let lift: CGFloat = decoration ? 0 : y > 45 ? (titleless ? 12 : 8) : 4
+            expandedLabel(title, x: 44, y: y + lift + 3, size: decoration ? 11 : 13, width: 68)
+            expandedLabel(value, x: 94, y: y + lift, size: decoration ? 22 : 25, width: 43)
         }
         func totalReading(_ pair: (Int?, Int?)) -> String {
             if !useTasks { return model.eventFeed.reading(pair.0) }
@@ -410,7 +533,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
             return "PARTIAL DATA"
         }
 
-        if !expanded { label(key.action.uppercased(), 105, 11, accent) }
+        if style.showTitle && !(timelineRequested && model.eventsReady && snapshot["error"] as? Bool != true) {
+            style.label(bitmap, timelineRequested ? "MICRO CALENDAR" : key.action.uppercased(), y: 105, size: 11, color: accent)
+        }
         if snapshot.isEmpty {
             label("LOADING", 40, 14, off: (53, 21))
         } else if snapshot["error"] as? Bool == true {
@@ -528,9 +653,9 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 let mode = key.settings["overviewMode"] as? String ?? "days"
                 if mode == "timeline" {
                     guard model.eventsReady else { unavailable(true, false); break }
-                    TimelineFace.draw(model, on: bitmap, style: style)
+                    let range = CalendarTimeline.Range(rawValue: key.settings["timelineRange"] as? String ?? "") ?? .twoDays
+                    TimelineFace.draw(model, range: range, on: bitmap, style: style)
                     timelineDrawn = true
-                    borderEvents = model.events(in: model.today) + model.events(in: model.tomorrow)
                     break
                 }
                 if !(useEvents && model.eventsReady) && !(useTasks && model.remindersReady) { unavailable(useEvents, useTasks); break }
@@ -573,15 +698,15 @@ final class CalendarPlugin: NSObject, URLSessionWebSocketDelegate {
                 }
             }
         }
-        if key.settings["showCalendarColor"] as? Bool != false {
+        if !timelineDrawn && key.settings["showCalendarColor"] as? Bool != false {
             drawSourceBorder(bitmap, model.sourceSegments(events: borderEvents, tasks: borderTasks))
         }
         guard let image = bitmap.makeImage() else { return nil }
         // Shift the icon into the vacated title area; leave the new larger
         // text and the existing source-colored frame on their own rows.
-        let glyph = expanded ? CGAffineTransform(a: 0.90, b: 0, c: 0, d: 0.90, tx: 0, ty: 17) : .identity
+        let glyph = titleless ? CGAffineTransform(a: 0.90, b: 0, c: 0, d: 0.90, tx: 0, ty: 17) : .identity
         return KeyFace(base: image, family: .calendar, action: key.action, style: style,
-                       drawsGlyph: !timelineDrawn, glyphTransform: glyph)
+                       drawsGlyph: decoration && !timelineDrawn, glyphTransform: glyph)
     }
 
 

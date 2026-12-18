@@ -41,8 +41,17 @@ enum CalendarHelperLaunch {
         }
     }
 
-    // This is a blocking, bounded operation and must run off the main queue.
-    static func snapshot(app: URL, flags: [String], interactive: Bool, seconds: Double) throws -> [String: Any] {
+    final class Cancellation: @unchecked Sendable {
+        private let lock = NSLock()
+        private var canceled = false
+        var stopped: Bool { lock.withLock { canceled } }
+        func cancel() { lock.withLock { canceled = true } }
+    }
+
+    // Blocking and bounded, always on a worker queue. Both runners use the
+    // same code-signing and peer-PID checks before the first byte is accepted.
+    private static func run<T>(app: URL, flags: [String], interactive: Bool, canceled: @escaping () -> Bool,
+                               reader: (CalendarReplySocket.Listener, () -> Bool, (pid_t) -> Bool) throws -> T) throws -> T {
         guard let hash = CalendarPeerIdentity.signature(at: app),
               let executable = Bundle(url: app)?.executableURL else { throw CalendarReplySocket.Failure.launch }
         let endpoint = try CalendarReplySocket.Listener()
@@ -53,6 +62,7 @@ enum CalendarHelperLaunch {
                 CalendarPeerIdentity.matches(pid, executable: executable, cdHash: hash)
         }
         DispatchQueue.main.async {
+            guard !canceled() else { return }
             let settings = NSWorkspace.OpenConfiguration()
             settings.activates = interactive
             settings.addsToRecentItems = false
@@ -68,15 +78,28 @@ enum CalendarHelperLaunch {
             }
         }
         do {
-            let data = try endpoint.receive(seconds: seconds, launchFailed: { state.launchFailed },
-                                            verify: { pid, _ in verify(pid) && state.accepts(pid) })
+            return try reader(endpoint, { state.launchFailed || canceled() }, { verify($0) && state.accepts($0) })
+        } catch {
+            state.cancel(verify: verify)
+            throw error
+        }
+    }
+
+    static func snapshot(app: URL, flags: [String], interactive: Bool, seconds: Double) throws -> [String: Any] {
+        try run(app: app, flags: flags, interactive: interactive, canceled: { false }) { endpoint, stopped, verify in
+            let data = try endpoint.receive(seconds: seconds, stopped: stopped, verify: verify)
             guard let value = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
                 throw CalendarReplySocket.Failure.invalid
             }
             return value
-        } catch {
-            state.cancel(verify: verify)
-            throw error
+        }
+    }
+
+    static func observe(app: URL, cancellation: Cancellation, connectSeconds: Double = 9, seconds: Double = 180,
+                        flags: [String] = [], signal: (CalendarReplySocket.Signal) -> Void) throws {
+        try run(app: app, flags: ["--watch-eventkit"] + flags, interactive: false, canceled: { cancellation.stopped }) {
+            endpoint, stopped, verify in
+            try endpoint.observe(connectSeconds: connectSeconds, seconds: seconds, stopped: stopped, verify: verify, signal: signal)
         }
     }
 }

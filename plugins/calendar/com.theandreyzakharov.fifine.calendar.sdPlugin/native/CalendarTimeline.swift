@@ -1,6 +1,6 @@
 import Foundation
 
-/// A shared, local wall-clock axis for two calendar days, even when the
+/// A shared, local wall-clock axis for the selected calendar days, even when the
 /// elapsed lengths differ because of a time-zone transition. No event titles.
 struct CalendarTimeline {
     struct Block {
@@ -8,7 +8,9 @@ struct CalendarTimeline {
         let color: String?
         let lane, lanes: Int
     }
+    enum Range: String { case today, tomorrow, twoDays, week }
     struct Day {
+        let date: Date?
         let allDay: [String?]
         let timed: [Block]
     }
@@ -18,11 +20,26 @@ struct CalendarTimeline {
     }
     let days: [Day]
 
-    init(model: CalendarStats) {
+    static func intervals(for range: Range, model: CalendarStats) -> [DateInterval?] {
+        switch range {
+        case .today: return [model.today]
+        case .tomorrow: return [model.tomorrow]
+        case .twoDays: return [model.today, model.tomorrow]
+        case .week:
+            let calendar = model.calendar
+            let start = model.week(0)?.start
+            return (0..<7).map { offset in
+                start.flatMap { calendar.date(byAdding: .day, value: offset, to: $0) }
+                    .flatMap { calendar.dateInterval(of: .day, for: $0) }
+            }
+        }
+    }
+
+    init(model: CalendarStats, range: Range = .twoDays) {
         let calendar = model.calendar
 
         func drawDay(_ day: DateInterval?) -> Day {
-            guard let day else { return Day(allDay: [], timed: []) }
+            guard let day else { return Day(date: nil, allDay: [], timed: []) }
             let rows = model.events(in: day, mode: "total")
             func minute(_ date: Date) -> Double {
                 if date <= day.start { return 0 }
@@ -81,8 +98,8 @@ struct CalendarTimeline {
                 groupEnd = max(groupEnd, end)
             }
             emit()
-            return Day(allDay: rows.filter(\.allDay).map(model.color(for:)), timed: output)
+            return Day(date: day.start, allDay: rows.filter(\.allDay).map(model.color(for:)), timed: output)
         }
-        days = [drawDay(model.today), drawDay(model.tomorrow)]
+        days = Self.intervals(for: range, model: model).map(drawDay)
     }
 }
