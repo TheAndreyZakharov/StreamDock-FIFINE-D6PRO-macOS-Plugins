@@ -1,5 +1,9 @@
 # GitHub Contributions changes
 
+## 0.6.0 · Development
+
+Add per-key **Show decoration**. Hiding decoration replaces the mark with a larger total, removes incidental glyphs and freezes the current-day outline without changing data cells or warnings.
+
 ## 0.5.0 · Development
 
 Reflow count, streak, graph and overview when the title is hidden. Keep 7×7 cells and status legible, and support explicit custom graph headings without changing the legacy layout.

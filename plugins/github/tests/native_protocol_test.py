@@ -13,6 +13,7 @@ from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tests"))
 from protocol import emit, handshake, png, run, wait
+from motion import collect
 
 SOURCE_BUNDLE, = (ROOT / "plugins/github").glob("*.sdPlugin")
 MANIFEST = json.loads((SOURCE_BUNDLE / "manifest.json").read_text())
@@ -129,6 +130,34 @@ def sdk(sock, _manifest, fixture, cases, capture):
             assert lit(off,(17,43,109,90)) > 35, ("enlarged label absent",key)
             if name != "overview" or fixture["status"] not in ("ready","partial","offline"):
                 assert lit(off,(10,96,116,113)) > 12, ("caption clipped",key)
+        # Decoration is independent of the title and the selected data source.
+        # Leave a high motion rate selected: a plain key must still stop sending.
+        plain_style = dict(off_style, showDecoration=False, motion="experimental60")
+        emit(sock, action, key, "sendToPlugin", settings={"appearance":plain_style})
+        plain_saved = dict(settings, appearance=plain_style)
+        assert wait(sock, key, "setSettings") == plain_saved, key
+        plain = frame(sock,key)
+        same(plain,preview(sock,action,key),("plain preview",key))
+        same(anchor_before,preview(sock,anchor,"anchor"),("plain sibling changed",key))
+        if variant in ("grid","commits","sunday","12-weeks") and fixture["status"] == "ready":
+            check_grid(plain, commits=variant=="commits", sunday=variant=="sunday",
+                       columns=12 if variant=="12-weeks" else 7)
+        elif variant == "logo" and fixture["status"] == "ready":
+            assert lit(plain,(30,7,96,37)) == 0, "mark remains"
+            assert lit(plain,(20,40,106,72)) > 120 and lit(plain,(15,84,111,102)) > 30
+        elif variant == "overlay" and fixture["status"] == "ready":
+            assert lit(plain,(37,51,89,75)) > 95
+        elif name == "graph" and fixture["status"] in {"partial", "offline"} and fixture.get("days"):
+            assert lit(plain,(34,111,92,124)) > 10, ("plain status lost",key)
+        else:
+            assert lit(plain,(17,43,109,90)) > 40, ("plain reading missing",key)
+        emit(sock, action, key, "willDisappear")
+        emit(sock, action, key, "willAppear", settings=plain_saved)
+        same(plain,frame(sock,key),("plain restored",key))
+        assert not collect(sock,0.18), ("plain animation still running",key)
+        emit(sock,action,key,"didReceiveSettings",settings=saved)
+        same(off,frame(sock,key),("decorations did not restore",key))
+
         if capture:
             on.save(capture / f"github-{key}-on.png")
             off.save(capture / f"github-{key}-off.png")
@@ -158,7 +187,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix="fifine-github-fixture-") as home:
             (Path(home)/"github-fixture.json").write_text(json.dumps(fixture))
             run(args.fixture_bundle,MANIFEST,home,lambda sock,m:sdk(sock,m,fixture,cases,args.capture))
-    print("GitHub native: all four title reflows, 49 filled/outlined cells, logo, total, commits and status; no Keychain account accessed.")
+    print("GitHub native: all four title and decoration reflows; quiet grids, totals, commits and status kept without Keychain access.")
 
 
 if __name__=="__main__":

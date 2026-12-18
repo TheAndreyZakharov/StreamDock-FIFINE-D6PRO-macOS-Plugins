@@ -26,7 +26,14 @@ struct GraphBoard {
         let customTitle = style.showTitle && !style.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         var live: CGRect?
         var glyph = CGAffineTransform.identity
-        if mode == "logo" {
+        if mode == "logo", !style.showDecoration {
+            if style.showTitle { style.label(canvas, "GITHUB", y: 108, size: 11, color: .white) }
+            style.label(canvas, text, y: expanded ? 56 : 50, size: expanded ? 40 : 36, color: .white)
+            style.label(canvas, commits ? "COMMITS" : "CONTRIBUTIONS", y: 29, size: 11, color: .white)
+            if !warning.isEmpty {
+                style.label(canvas, warning, y: 10, size: 10, color: .white)
+            }
+        } else if mode == "logo" {
             if let mark {
                 let size: CGFloat = expanded ? 58 : customTitle ? 48 : 52
                 let center: CGFloat = expanded ? 86 : customTitle ? 82 : 85
@@ -87,8 +94,19 @@ struct GraphBoard {
                             size: min(expanded ? 29 : 25, 104 / CGFloat(max(1,text.count))), color: .white)
             }
         }
-        if customTitle { style.label(canvas, "GITHUB", y: 112, size: 10, color: .white, maxWidth: 108) }
+        if customTitle && (mode != "logo" || style.showDecoration) {
+            style.label(canvas, "GITHUB", y: 112, size: 10, color: .white, maxWidth: 108)
+        }
+        if !style.showDecoration, let live {
+            // Today is a chart reading, not decoration. Keep its outline,
+            // but paint it once instead of animating it through KeyMotion.
+            canvas.setLineWidth(1.6)
+            canvas.setStrokeColor(ink.withAlphaComponent(0.55).cgColor)
+            canvas.addPath(CGPath(roundedRect: live, cornerWidth: 2, cornerHeight: 2, transform: nil))
+            canvas.strokePath()
+        }
         guard let image = canvas.makeImage() else { return nil }
-        return KeyFace(base: image, family: .github, action: mode, style: style, liveCell: live, glyphTransform: glyph)
+        return KeyFace(base: image, family: .github, action: mode, style: style, liveCell: live,
+                       drawsGlyph: style.showDecoration, glyphTransform: glyph)
     }
 }

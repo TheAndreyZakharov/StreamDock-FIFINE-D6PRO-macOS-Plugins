@@ -268,17 +268,20 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         bitmap.fill(CGRect(x: 0, y: 0, width: 126, height: 126))
         let tint = style.accent ?? NSColor(calibratedRed: 0.38, green: 0.82, blue: 0.52, alpha: 1)
         let expanded = !style.showTitle
+        let plain = !style.showDecoration
         let glyph = expanded ? CGAffineTransform(a: 0.90, b: 0, c: 0, d: 0.90, tx: 0, ty: 17) : .identity
         let state = snapshot["status"] as? String ?? "loading"
         func heading(_ title: String) {
             if !expanded { style.label(bitmap, title, y: 106, size: 11, color: tint) }
         }
         func metric(_ value: String, size: CGFloat, expandedSize: CGFloat) {
-            style.label(bitmap, value, y: expanded ? 48 : 34,
-                        size: expanded ? expandedSize : size, color: .white)
+            style.label(bitmap, value, y: plain ? (expanded ? 55 : 49) : (expanded ? 48 : 34),
+                        size: plain && expanded ? expandedSize + 2 : (plain || expanded ? expandedSize : size),
+                        color: .white)
         }
         func caption(_ text: String, size: CGFloat = 9) {
-            style.label(bitmap, text, y: expanded ? 15 : 9, size: expanded ? 11 : size, color: tint)
+            style.label(bitmap, text, y: plain ? (expanded ? 25 : 21) : (expanded ? 15 : 9),
+                        size: plain || expanded ? 11 : size, color: tint)
         }
         if key.action == "graph" && ["ready","partial","offline"].contains(state) {
             let requested = key.commits ? 7 : (key.settings["weeks"] as? Int ?? 7)
@@ -292,12 +295,14 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
             metric("N/A", size: 22, expandedSize: 29)
             caption(state == "offline" ? "OFFLINE" : "NO DAILY DATA", size: 10)
             guard let image = bitmap.makeImage() else { return nil }
-            return KeyFace(base: image, family: .github, action: "count", style: style, glyphTransform: glyph)
+            return KeyFace(base: image, family: .github, action: "count", style: style,
+                           drawsGlyph: style.showDecoration, glyphTransform: glyph)
         }
         let warning = state == "offline" ? "OFFLINE" : state == "partial" ? "PARTIAL" : nil
         if expanded, let warning {
-            // A data warning is not a title; put it beside the icon.
-            style.label(bitmap, warning, x: 99, y: 101, size: 8, color: tint)
+            // A data warning is not a heading and must remain readable.
+            style.label(bitmap, warning, x: plain ? 63 : 99, y: plain ? 106 : 101,
+                        size: plain ? 11 : 8, color: tint)
         } else {
             heading(warning ?? "GITHUB")
         }
@@ -313,9 +318,11 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
                 caption(longest ? "LONGEST DAYS" : "CURRENT DAYS")
             } else if key.action == "overview" {
                 for (index, period) in ["today", "week", "year"].enumerated() {
+                    let top = plain ? (expanded && warning == nil ? 85 : 79) : (expanded ? 72 : 58)
+                    let step = plain || expanded ? 28 : 21
                     style.label(bitmap, "\(period.uppercased())  \(count(period, days: values).map(String.init) ?? "—")",
-                                y: CGFloat(expanded ? 72 - index * 28 : 58 - index * 21),
-                                size: expanded ? 16 : 13, color: .white)
+                                y: CGFloat(top - index * step),
+                                size: plain ? 17 : expanded ? 16 : 13, color: .white)
                 }
             } else {
                 let configured = key.settings["period"] as? String ?? "last365"
@@ -328,7 +335,8 @@ final class GitHubPlugin: NSObject, URLSessionWebSocketDelegate {
         }
         guard let image = bitmap.makeImage() else { return nil }
         return KeyFace(base: image, family: .github, action: key.action, style: style,
-                       compact: key.action == "graph" || key.action == "overview", glyphTransform: glyph)
+                       compact: key.action == "graph" || key.action == "overview",
+                       drawsGlyph: style.showDecoration, glyphTransform: glyph)
     }
 
 }

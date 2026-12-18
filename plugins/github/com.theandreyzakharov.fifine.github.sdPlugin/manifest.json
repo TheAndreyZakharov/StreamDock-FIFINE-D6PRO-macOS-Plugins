@@ -11,7 +11,7 @@
   "Description": "GraphQL contribution counts, graph and streak with Keychain token storage.",
   "Icon": "images/plugin.png",
   "CodePathMac": "bin/github",
-  "Version": "0.5.0",
+  "Version": "0.6.0",
   "OS": [{"Platform":"mac","MinimumVersion":"14.0"}],
   "Software": {"MinimumVersion":"2.10"}
 }
