@@ -3,6 +3,6 @@ Right-click its icon → Upload Local File → choose a GIF inside icons/.
 If GIF is rejected or stays still, pick the equally named PNG.
 The .sdIconPack folder also follows the upstream Stream Dock icon library format.
 If your FIFINE build does not recognize that format, use Upload Local File.
-The artwork does not execute actions or sense VPN state. Pick VPN on/off manually
-or assign the two pictures as separate states of a compatible action.
+The artwork does not execute actions or sense device state. Pick Power or VPN
+on/off manually, or use the matching images as states of a compatible action.
 See README.md in the source repository for details.

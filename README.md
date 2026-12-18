@@ -20,7 +20,7 @@ Independent plugins for FIFINE Control Deck on macOS. Each plugin is packaged as
 
 ### Black LCD artwork and motion
 
-For native folders, page arrows, scene switches and app launchers, use the standalone [animated key-art library](icons/key-art/): 89 original GIF/PNG pairs in each of seven palettes. No plugin installation is required to apply one of these covers.
+For native folders, page arrows, scene switches and app launchers, use the standalone [animated key-art library](icons/key-art/): 91 original GIF/PNG pairs in each of seven palettes, including [power ON and OFF](icons/key-art/#power-on-and-off). No plugin installation is required to apply one of these covers.
 
 The picker uses a static 126 × 126 PNG on pure black. Visible LCD keys animate via the ordinary `setImage` interface, not an animated manifest format. Motion is independent of provider updates: animating a microphone symbol never opens a microphone, a gauge never invents a reading, and RGB preview never writes to the device. Weather uses its canvas, including moving clouds, night highlights, falling precipitation and drifting fog. Media only animates its setup grid; an actual image, GIF or video occupies the tile without an overlay. Existing custom theme colors are preserved.
 

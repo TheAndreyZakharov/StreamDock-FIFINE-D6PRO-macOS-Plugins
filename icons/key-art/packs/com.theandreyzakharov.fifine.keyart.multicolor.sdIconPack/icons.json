@@ -628,6 +628,50 @@
     ]
   },
   {
+    "path": "device/power-on.gif",
+    "name": "Power on • solid power symbol",
+    "tags": [
+      "Device and network",
+      "multicolor",
+      "animated",
+      "power",
+      "on"
+    ]
+  },
+  {
+    "path": "device/power-on.png",
+    "name": "Power on • solid power symbol (still)",
+    "tags": [
+      "Device and network",
+      "multicolor",
+      "static",
+      "power",
+      "on"
+    ]
+  },
+  {
+    "path": "device/power-off.gif",
+    "name": "Power off • split power symbol",
+    "tags": [
+      "Device and network",
+      "multicolor",
+      "animated",
+      "power",
+      "off"
+    ]
+  },
+  {
+    "path": "device/power-off.png",
+    "name": "Power off • split power symbol (still)",
+    "tags": [
+      "Device and network",
+      "multicolor",
+      "static",
+      "power",
+      "off"
+    ]
+  },
+  {
     "path": "device/settings.gif",
     "name": "Settings",
     "tags": [

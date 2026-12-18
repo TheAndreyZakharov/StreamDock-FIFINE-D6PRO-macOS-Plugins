@@ -277,6 +277,43 @@ class Art:
             self.arc(x,y,radius,head-length+length*i/16,head-length+length*p,
                      mix(track,peak,.26+.74*fade),width)
 
+    def power(self,on):
+        # Put a standard standby symbol above a fixed, large label. The
+        # broken lower rail and thinner stem distinguish OFF without color.
+        x,y,r=64,48,29
+        track=mix(self.a,INK,.24 if on else .50)
+        peak=mix(self.b,PAPER,.55 if on else .20)
+        arcs=[(-47,227)] if on else [(-47,76),(104,227)]
+        for start,end in arcs:
+            width=7 if on else 5
+            self.arc(x,y,r,start,end,track,width)
+            steps=math.ceil((end-start)/3)
+            for i in range(steps):
+                angle=start+(end-start)*i/steps
+                nxt=start+(end-start)*(i+1)/steps
+                rad=math.radians((angle+nxt)/2)
+                if on:
+                    light=((1+math.cos(rad-self.phase+math.pi/2))/2)**7
+                    if light>.015:
+                        self.arc(x,y,r+6,angle,nxt,mix(INK,self.b,.58*light),2.3)
+                else:
+                    # A softer, counter-moving glint on the split rails.
+                    light=.65*((1+math.cos(rad+self.phase))/2)**3
+                self.arc(x,y,r,angle,nxt,mix(track,peak,light),width)
+        stem=mix(self.b,PAPER,.50) if on else mix(self.a,PAPER,.22)
+        self.line([(64,19 if on else 23),(64,48 if on else 43)],stem,8 if on else 6)
+
+        def letter_o(left,width):
+            self.box(left,88,left+width,112,PAPER,5.2,8)
+        if on:
+            letter_o(41,20)
+            self.line([(70,109),(70,91),(85,109),(85,91)],PAPER,5.6)
+        else:
+            letter_o(32,18)
+            for left in (59,81):
+                self.line([(left,109),(left,91),(left+13,91)],PAPER,5.6)
+                self.line([(left,100),(left+10,100)],PAPER,5.6)
+
     def server(self,x,y,z=1):
         s=lambda a,b:(x+a*z,y+b*z)
         for i in range(3):
@@ -356,6 +393,8 @@ class Art:
                 self.star(x-26,y+19,7+2*v,a)
         elif n in ("vpn-on","vpn-off"):
             self.vpn(x,y,n=="vpn-on")
+        elif n in ("power-on","power-off"):
+            self.power(n=="power-on")
         elif n=="settings":
             self.gear(x,y)
         elif n=="maps":

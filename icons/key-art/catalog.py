@@ -5,7 +5,7 @@ GROUPS = {
     "Folders": """folder-battery folder-system folder-calendar folder-network folder-audio
         folder-work folder-study folder-dev folder-media folder-games folder-home folder-security
         folder-server folder-automation folder-apps""",
-    "Device and network": """vpn-on vpn-off settings server battery monitor cpu memory network
+    "Device and network": """vpn-on vpn-off power-on power-off settings server battery monitor cpu memory network
         bandwidth thermometer wifi bluetooth headphones speaker mic""",
     "Apps and utilities": """siri assistant maps calendar reminders notes clock mail messages
         telegram discord slack browser safari chrome firefox finder files terminal code vscode
@@ -25,6 +25,7 @@ NAMES = {
     "folder-server":"Folder • servers", "folder-automation":"Folder • automation",
     "folder-apps":"Folder • apps", "up":"Scroll up", "down":"Scroll down",
     "vpn-on":"VPN on • shield and solid ring", "vpn-off":"VPN off • shield and dashed ring",
+    "power-on":"Power on • solid power symbol", "power-off":"Power off • split power symbol",
     "mic":"Microphone", "maps":"Maps", "cpu":"CPU", "memory":"Memory / RAM",
     "monitor":"Activity Monitor", "wifi":"Wi-Fi", "mail":"Mail",
     "vscode":"VS Code", "github":"GitHub", "spotify":"Spotify", "obs":"OBS Studio",
@@ -40,7 +41,7 @@ ACCENTS = {
 TINTS = {
     "sky": """page-prev page-next folder-system folder-dev browser safari cpu
         monitor mail telegram finder files vscode zoom bluetooth""",
-    "mint": """folder-battery folder-home battery vpn-on messages reminders github
+    "mint": """folder-battery folder-home battery vpn-on power-on messages reminders github
         spotify lock smart-home download""",
     "grape": """scene-prev scene-next scene-grid folder-games folder-automation discord
         focus game memory podcasts assistant obs settings""",
@@ -49,7 +50,7 @@ TINTS = {
     "sun": """folder-work folder-study books clock maps weather thermometer firefox calculator""",
     "sea": """folder-network folder-server folder-audio network wifi bandwidth server
         headphones speaker terminal docker cloud upload search code""",
-    "ruby": """vpn-off folder-security youtube trash""",
+    "ruby": """vpn-off power-off folder-security youtube trash""",
 }
 TINT_BY_ID = {key:style for style,ids in TINTS.items() for key in ids.split()}
 SPECIAL = {"siri":("#4dd9ff","#f26dff"),"chrome":("#54e494","#ffd170"),
