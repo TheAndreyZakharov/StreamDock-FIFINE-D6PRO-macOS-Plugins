@@ -24,7 +24,7 @@ NAMES = {
     "folder-home":"Folder • smart home", "folder-security":"Folder • security & VPN",
     "folder-server":"Folder • servers", "folder-automation":"Folder • automation",
     "folder-apps":"Folder • apps", "up":"Scroll up", "down":"Scroll down",
-    "vpn-on":"VPN on • shield + check", "vpn-off":"VPN off • crossed shield",
+    "vpn-on":"VPN on • shield and solid ring", "vpn-off":"VPN off • shield and dashed ring",
     "mic":"Microphone", "maps":"Maps", "cpu":"CPU", "memory":"Memory / RAM",
     "monitor":"Activity Monitor", "wifi":"Wi-Fi", "mail":"Mail",
     "vscode":"VS Code", "github":"GitHub", "spotify":"Spotify", "obs":"OBS Studio",

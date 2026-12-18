@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -76,11 +77,13 @@ def render_one(job):
 def check_asset(gif,poster,fps):
     assert gif.stat().st_size<500_000, gif
     sizes,changes,holds=[],[],[]
+    vpn=[] if gif.stem in ('vpn-on','vpn-off') else None
     prev=None
     with Image.open(gif) as im:
         assert im.info.get("loop")==0 and im.size==(SIZE,SIZE),gif
         for frame in ImageSequence.Iterator(im):
             creation=frame.convert("RGB")
+            if vpn is not None: vpn.append(creation)
             assert all(not strip.getbbox() for strip in (
                 creation.crop((0,0,128,8)),creation.crop((0,120,128,128)),
                 creation.crop((0,0,8,128)),creation.crop((120,0,128,128)))), gif
@@ -96,7 +99,74 @@ def check_asset(gif,poster,fps):
     assert sum(ImageStat.Stat(ImageChops.difference(first,prev)).mean)<=max(changes,default=0)*1.25, gif
     assert len(holds)>=fps*2//3 and all(h%10==0 and h>0 for h in holds), (gif,len(holds))
     assert sum(holds)==1600 and all(changes) and all(sizes),(gif,sum(holds))
+    if vpn is not None: check_vpn(gif,vpn,poster,fps)
     return gif.stat().st_size,len(holds)
+
+def check_vpn(gif, frames, poster, fps):
+    """Check the actual quantized animation in geometry and luma, not source timing."""
+    n=len(frames)
+    assert n==fps*8//5, (gif, "missing sweep frame")
+    x,y=64,63
+    gap=[(u,v) for v in range(SIZE) for u in range(SIZE)
+         if 40.5<=math.hypot(u-x,v-y)<=43.5]
+    word=(41,49,88,72)
+    first_word=frames[0].crop(word).tobytes()
+    for image in [poster,*frames]:
+        pixels=image.load()
+        assert all(pixels[p]==(0,0,0) for p in gap), (gif,"shield meets orbit")
+    assert all(image.crop(word).tobytes()==first_word for image in frames), (gif,"moving lettering")
+
+    # Three large separated ink components, at the V, P and N positions.
+    paper=poster.crop(word)
+    remaining={(i,j) for j in range(paper.height) for i in range(paper.width)
+               if min(paper.getpixel((i,j)))>=205}
+    letters=[]
+    while remaining:
+        queue=[remaining.pop()]
+        component=[]
+        while queue:
+            i,j=queue.pop()
+            component.append((i,j))
+            for p in ((i-1,j),(i+1,j),(i,j-1),(i,j+1)):
+                if p in remaining:
+                    remaining.remove(p)
+                    queue.append(p)
+        if len(component)>30:
+            left=min(p[0] for p in component)+word[0]
+            right=max(p[0] for p in component)+word[0]
+            letters.append((left+right)/2)
+    assert len(letters)==3 and all(abs(a-b)<=1.5 for a,b in zip(sorted(letters),(49,64,79))), (gif,letters)
+
+    angles=[math.radians(degrees) for degrees in range(360)]
+    samples=[[(round(x+r*math.cos(theta)),round(y+r*math.sin(theta))) for r in (48.4,49,49.6)]
+             for theta in angles]
+    ring=[]
+    for image in frames:
+        gray=image.convert("L").load()
+        ring.append([sum(gray[q] for q in points)/len(points) for points in samples])
+    track=[min(light) for light in zip(*ring)]
+    maximum=max(track)
+    assert maximum>32, (gif,"no visible rail")
+    gaps=sum(value<maximum*.45 for value in track)
+    on=gif.stem=="vpn-on"
+    assert (gaps==0 if on else gaps>=65), (gif,"indistinct solid/dashed track",gaps)
+
+    phases=[]
+    for ring_frame in ring:
+        residual=[value-quiet for value,quiet in zip(ring_frame,track)]
+        floor=.18*max(residual)
+        weight=[max(0,value-floor) for value in residual]
+        run=longest=0
+        for value in weight*2: # the moving segment may cross 0 degrees
+            run=run+1 if value>0 else 0
+            longest=max(longest,run)
+        assert 52<=longest<=132 and max(weight)>19, (gif,"not a visible moving arc",longest)
+        phases.append(math.degrees(math.atan2(sum(w*math.sin(a) for w,a in zip(weight,angles)),
+                                             sum(w*math.cos(a) for w,a in zip(weight,angles)))))
+    steps=[(b-a+180)%360-180 for a,b in zip(phases,phases[1:]+phases[:1])]
+    nominal=360/n
+    assert abs(sum(steps)-360)<.01 and all(.5*nominal<step<1.5*nominal for step in steps), (gif,"arc didn't make one smooth revolution",steps)
+
 
 def write_pack(base,palette,fps,jobs,check):
     dest=base/f"{ID_BASE}.{palette}.sdIconPack"
@@ -149,7 +219,39 @@ def write_pack(base,palette,fps,jobs,check):
           f"min {min(q[2] for q in results)} frames",flush=True)
     return dest
 
+def vpn_preview(base,palette,check):
+    path=base/"vpn-preview.gif"
+    if check:
+        with Image.open(path) as sheet:
+            assert sheet.size==(300,167) and sheet.n_frames>=30 and sheet.info.get("loop")==0
+            assert sum(frame.info["duration"] for frame in ImageSequence.Iterator(sheet))==1600
+        return
+    columns=[]
+    durations=[]
+    for state in ("on","off"):
+        with Image.open(base/f"{ID_BASE}.{palette}.sdIconPack"/"icons/device"/f"vpn-{state}.gif") as asset:
+            durations.append([frame.info["duration"] for frame in ImageSequence.Iterator(asset)])
+            columns.append([frame.convert("RGB") for frame in ImageSequence.Iterator(asset)])
+    assert durations[0]==durations[1], "VPN GIFs must loop in sync"
+    frames=[]
+    for tiles in zip(*columns):
+        sheet=Image.new("RGB",(300,167),(12,15,22))
+        d=ImageDraw.Draw(sheet)
+        for i,(tile,label) in enumerate(zip(tiles,("VPN ON","VPN OFF"))):
+            x=11+i*150
+            sheet.paste(tile,(x,10))
+            d.text((x+64-d.textlength(label)/2,145),label,fill=(225,234,250))
+        frames.append(sheet)
+    strip=Image.new("RGB",(sheet.width,sheet.height*8))
+    for i in range(8):
+        strip.paste(frames[i*len(frames)//8],(0,sheet.height*i))
+    palette_image=strip.quantize(colors=240,method=Image.Quantize.FASTOCTREE)
+    encoded=[im.quantize(palette=palette_image,dither=Image.Dither.NONE) for im in frames]
+    encoded[0].save(path,save_all=True,append_images=encoded[1:],duration=durations[0],loop=0,optimize=True,disposal=1)
+
+
 def preview(base, palettes, check):
+    vpn_preview(base,palettes[0],check)
     labels=["page-prev","scene-next","back","folder-battery","folder-system",
             "folder-calendar","folder-network","folder-media","siri","vpn-on","vpn-off",
             "settings","maps","server","spotify"]
@@ -199,6 +301,19 @@ def archive(path, base, files):
         assert bundle.testzip() is None, path
     return f"{sha256(path.read_bytes()).hexdigest()}  {path.name}"
 
+def zip_packs(base,packs,palettes,dest):
+    dest.mkdir(parents=True,exist_ok=True)
+    all_files=[]
+    checks=[]
+    for pack,palette in zip(packs,palettes):
+        members=json.loads((pack/"icons.json").read_text())
+        files=[pack/name for name in ("manifest.json","icons.json","icon.png","license.txt","HOW-TO.txt")]
+        files += [pack/"icons"/item["path"] for item in members]
+        checks.append(archive(dest/f"fifine-key-art-{palette}.zip",base,files))
+        all_files.extend(files)
+    checks.append(archive(dest/"fifine-key-art-all.zip",base,all_files+[base/"preview.png",base/"motion-preview.gif",base/"vpn-preview.gif"]))
+    (dest/"SHA256SUMS").write_text("\n".join(checks)+"\n",encoding="ascii")
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output",type=Path,default=SOURCE/"packs")
@@ -215,17 +330,7 @@ def main():
     packs=[write_pack(base,palette,a.fps,a.jobs,a.check) for palette in palettes]
     preview(base,palettes,a.check)
     if a.zip_dir is not None:
-        a.zip_dir.mkdir(parents=True,exist_ok=True)
-        all_files=[]
-        checks=[]
-        for pack,palette in zip(packs,palettes):
-            members=json.loads((pack/"icons.json").read_text())
-            files=[pack/name for name in ("manifest.json","icons.json","icon.png","license.txt","HOW-TO.txt")]
-            files += [pack/"icons"/item["path"] for item in members]
-            checks.append(archive(a.zip_dir/f"fifine-key-art-{palette}.zip",base,files))
-            all_files.extend(files)
-        checks.append(archive(a.zip_dir/"fifine-key-art-all.zip",base,all_files+[base/"preview.png",base/"motion-preview.gif"]))
-        (a.zip_dir/"SHA256SUMS").write_text("\n".join(checks)+"\n",encoding="ascii")
+        zip_packs(base,packs,palettes,a.zip_dir)
 
 if __name__=="__main__":
     main()

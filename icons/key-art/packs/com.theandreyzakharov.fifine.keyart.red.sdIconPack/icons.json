@@ -585,7 +585,7 @@
   },
   {
     "path": "device/vpn-on.gif",
-    "name": "VPN on • shield + check",
+    "name": "VPN on • shield and solid ring",
     "tags": [
       "Device and network",
       "red",
@@ -596,7 +596,7 @@
   },
   {
     "path": "device/vpn-on.png",
-    "name": "VPN on • shield + check (still)",
+    "name": "VPN on • shield and solid ring (still)",
     "tags": [
       "Device and network",
       "red",
@@ -607,7 +607,7 @@
   },
   {
     "path": "device/vpn-off.gif",
-    "name": "VPN off • crossed shield",
+    "name": "VPN off • shield and dashed ring",
     "tags": [
       "Device and network",
       "red",
@@ -618,7 +618,7 @@
   },
   {
     "path": "device/vpn-off.png",
-    "name": "VPN off • crossed shield (still)",
+    "name": "VPN off • shield and dashed ring (still)",
     "tags": [
       "Device and network",
       "red",

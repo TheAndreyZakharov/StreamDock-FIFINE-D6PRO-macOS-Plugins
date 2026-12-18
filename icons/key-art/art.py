@@ -243,6 +243,40 @@ class Art:
             self.line([s(-24,23),s(24,-24)],self.light,6*z)
             self.circle(*s(21,25),4*z,PAPER)
 
+
+    def vpn(self,x,y,on):
+        # A lone shield (including lettering) must read even on a monochrome
+        # key. Keep the separate orbit well outside the shield at every angle.
+        def v(points):
+            return [(x+a,y+b) for a,b in points]
+        outline=v([(0,-33),(27,-22),(26,2),(22,13),(14,23),(0,33),
+                   (-14,23),(-22,13),(-26,2),(-27,-22),(0,-33)])
+        self.poly(outline,mix(self.a,INK,.87 if on else .94))
+        self.line(outline,PAPER if on else mix(mix(PAPER,self.a,.24),INK,.29),4.3)
+        self.line(v([(-20,-11),(-15,5),(-10,-11)]),PAPER,3.8)
+        self.line(v([(-5,5),(-5,-11),(1.5,-11),(5,-8),(5,-4),(2,-1),(-5,-1)]),PAPER,3.8)
+        self.line(v([(10,5),(10,-11),(20,5),(20,-11)]),PAPER,3.8)
+
+        radius=49
+        if on:
+            track=mix(self.a,INK,.57)
+            self.arc(x,y,radius,0,360,track,3.6)
+            length, width, peak=114,5.0,mix(self.b,PAPER,.31)
+        else:
+            track=mix(self.a,INK,.62)
+            for angle in range(0,360,30):
+                self.arc(x,y,radius,angle+4,angle+22,track,2.8)
+            # An actual moving crescent as well as the dashed idle track;
+            # OFF is not a dot, reverse checkmark, or a color-only distinction.
+            length, width, peak=96,3.8,mix(self.b,INK,.19)
+
+        head=-90+self.t*360
+        for i in range(16):
+            p=(i+1)/16
+            fade=(1-math.cos(p*math.pi))/2
+            self.arc(x,y,radius,head-length+length*i/16,head-length+length*p,
+                     mix(track,peak,.26+.74*fade),width)
+
     def server(self,x,y,z=1):
         s=lambda a,b:(x+a*z,y+b*z)
         for i in range(3):
@@ -320,8 +354,8 @@ class Art:
                 self.star(x-2,y+2,22+3*v,PAPER)
                 self.star(x+24,y-19,10-2*v,l)
                 self.star(x-26,y+19,7+2*v,a)
-        elif n.startswith("vpn-"):
-            self.shield(x,y,1,n=="vpn-on")
+        elif n in ("vpn-on","vpn-off"):
+            self.vpn(x,y,n=="vpn-on")
         elif n=="settings":
             self.gear(x,y)
         elif n=="maps":
