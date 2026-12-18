@@ -1,5 +1,7 @@
 # Key artwork
 
+[Full gallery of individual PNGs and GIFs](gallery/multicolor.md) · [Artwork shipped in the plugin bundles](gallery/bundled.md)
+
 Looking for covers for built-in folders, pages, scenes or app launchers? The [standalone animated key-art library](key-art/) contains separate GIF and PNG files in these same seven palettes.
 
 Each collection includes the 12 emblems and 44 action PNGs, organized by plugin. All are 126 × 126, with pure black negative space. Pick a folder for static artwork, or choose **Appearance → Icon palette** for the corresponding animated LCD key. The static files do not animate by themselves. Display data stays legible in white; use the Text color for an explicit override. Actual album art, canvas files and Image Key pictures are never recolored.

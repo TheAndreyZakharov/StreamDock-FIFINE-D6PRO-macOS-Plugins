@@ -4,7 +4,7 @@
 
 ![Ten examples in motion](packs/motion-preview.gif)
 
-[Static preview and all seven palettes](packs/preview.png)
+[Static preview and all seven palettes](packs/preview.png) · [Individual PNGs and GIFs](../gallery/multicolor.md)
 
 | Ready-to-use palette | Sample |
 | --- | --- |
