@@ -80,8 +80,118 @@ const DeckUI = (() => {
     return clean;
   }
 
-  function bind(socket, action, context) {
-    if (document.getElementById("deck-tabs")) return;
+  const dictionary = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  let currentConnection, routeUI;
+
+  // FIFINE's second argument routes requests from the registered inspector.
+  // The fifth argument names the selected key; replies carry that key's
+  // context, not the registration ID. Do not learn this from random replies.
+  function connect(port, uuid, registration, rawInfo) {
+    let info;
+    try { info = typeof rawInfo === 'string' ? JSON.parse(rawInfo) : rawInfo; } catch { return null; }
+    const name = 'com.theandreyzakharov.fifine.' + about.folder.replace('_','') + '.';
+    if(!dictionary(info) || typeof info.action!=='string' || !info.action.startsWith(name) ||
+       typeof uuid!=='string' || !uuid || typeof registration!=='string' || !registration ||
+       !/^[0-9]{1,5}$/.test(String(port)) || Number(port)<1 || Number(port)>65535) return null;
+    const hasKey = typeof info.context==='string' && !!info.context;
+    const key = hasKey ? info.context : uuid;
+    const initial = dictionary(info.payload?.settings) ? info.payload.settings : null;
+    const raw = new WebSocket('ws://127.0.0.1:'+port);
+    const events = new EventTarget();
+    let settingsKnown=false, opened=false, ended=false, timer, attempts=0;
+    let state='connecting';
+    const connection = Object.assign(events,{
+      action:info.action,
+      getStatus:()=>state,
+      isOpen:()=>opened && raw.readyState===WebSocket.OPEN && !ended,
+      send(payload) {
+        // Appearance and action-specific settings may share one object.
+        // Do not allow either panel to overwrite the key before it is read.
+        if(!connection.isOpen() || (Object.hasOwnProperty.call(payload,'settings') && !settingsKnown)) return false;
+        return transmit({event:'sendToPlugin',action:info.action,context:uuid,payload});
+      },
+      retrySettings() {
+        if(!connection.isOpen() || settingsKnown) return;
+        clearTimeout(timer);
+        attempts=0;
+        indicate('waiting');
+        requestSettings();
+      },
+      close() {
+        end();
+        if(raw.readyState<=WebSocket.OPEN && typeof raw.close==='function')raw.close();
+      }
+    });
+    function indicate(next) {
+      if(state===next)return;
+      state=next;
+      events.dispatchEvent(new Event('settingsstate'));
+    }
+    function transmit(message) {
+      try {raw.send(JSON.stringify(message));return true;} catch {end();return false;}
+    }
+    function requestSettings() {
+      if(!connection.isOpen() || settingsKnown)return;
+      if(attempts>=3){indicate('missing');return;}
+      if(!transmit({event:'getSettings',context:uuid}))return;
+      attempts++;
+      if(!settingsKnown)timer=setTimeout(requestSettings,attempts===1 ? 650 : 1100);
+    }
+    function accept(message) {
+      if(!dictionary(message) ||
+         (message.action != null && message.action!==info.action) ||
+         (message.context!==key && message.context!==uuid && (hasKey || message.context!=null)))return;
+      if(message.event==='didReceiveSettings') {
+        if(!dictionary(message.payload?.settings))return;
+        settingsKnown=true;
+        clearTimeout(timer);
+        indicate('ready');
+      } else if(message.event!=='sendToPropertyInspector')return;
+      const event = typeof message.payload?.keyPreview==='string' ? 'keypreview' : 'message';
+      events.dispatchEvent(new MessageEvent(event,{data:JSON.stringify(message)}));
+    }
+    function end() {
+      if(ended)return;
+      ended=true;
+      settingsKnown=opened=false;
+      clearTimeout(timer);
+      indicate('closed');
+      events.dispatchEvent(new Event('close'));
+    }
+    timer=setTimeout(()=>{if(!opened && !ended)indicate('missing');},3500);
+    raw.addEventListener('open',()=>{
+      if(ended)return;
+      clearTimeout(timer);
+      opened=true;
+      if(!transmit({event:registration,uuid}))return;
+      if(!settingsKnown)indicate('waiting');
+      // The scoped bootstrap snapshot is usable without a getSettings
+      // echo. An explicit {} counts; a missing payload does not.
+      if(!settingsKnown && initial!==null)accept({event:'didReceiveSettings',action:info.action,context:key,
+                               payload:{settings:initial}});
+      if(settingsKnown)transmit({event:'getSettings',context:uuid});
+      else requestSettings();
+      events.dispatchEvent(new Event('open'));
+    });
+    raw.addEventListener('message',event=>{
+      if(!connection.isOpen())return;
+      let message;
+      try {message=JSON.parse(event.data);} catch {return;}
+      accept(message);
+    });
+    raw.addEventListener('close',end);
+    raw.addEventListener('error',end);
+    // An embedded view can be reused when switching keys. Retire all
+    // callbacks and timers from the earlier selected key immediately.
+    if(currentConnection)currentConnection.close();
+    currentConnection=connection;
+    return connection;
+  }
+
+  function bind(connection) {
+    if(routeUI){routeUI(connection);return;}
+    const bus = new EventTarget();
+    let route=connection;
     const media = about.folder === 'media';
     const css = document.createElement('style');
     css.textContent = [
@@ -128,23 +238,29 @@ const DeckUI = (() => {
     }
     const advanced = panels.Advanced = el('section','',document.body);
     const details = panels.About = el('section','',document.body);
-    let style = {}, lastTab = '', timer, socketReady = false, styleReady = false, savedSettings = null;
-    let update = () => {};
+    let style = {}, lastTab = '', timer, styleReady = false, savedSettings = null;
+    let update = () => {}, updatePreview = () => {}, clearPreview = () => {};
     const waiting = el('p', 'Waiting for this key’s settings…', appearance);
     waiting.id = 'deck-appearance-wait';
     waiting.className = 'deck-preview-status';
     waiting.setAttribute('role','status');
-    function send(payload) {
-      if (socket.readyState === WebSocket.OPEN)
-        socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
+    const retry = button(appearance, 'Retry key settings', ()=>route.retrySettings());
+    retry.id='deck-appearance-retry';
+    function updateReadiness() {
+      const state=route.getStatus();
+      waiting.hidden=styleReady;
+      waiting.textContent=t(state==='closed' || (state==='missing' && !route.isOpen())
+        ? 'Inspector disconnected. Select the key again.'
+        : state==='missing' ? 'Control Deck did not return this key’s settings.'
+        : 'Waiting for this key’s settings…');
+      retry.hidden=state!=='missing'||!route.isOpen();
     }
+    function send(payload) {return route.send(payload);}
     function preview() {
-      if (lastTab === 'Appearance' && socketReady) {
-        send(media ? {refresh:true} : {requestPreview:true});
-      }
+      if (lastTab === 'Appearance' && send(media ? {refresh:true} : {requestPreview:true})) updatePreview();
     }
     function storeStyle() {
-      if (!styleReady || socket.readyState !== WebSocket.OPEN) return;
+      if (!styleReady || !route.isOpen()) return;
       update();
       // Keep the shared palette, flags and exported view on the same local
       // snapshot even if the host does not immediately echo setSettings.
@@ -158,10 +274,10 @@ const DeckUI = (() => {
       for (const item of tabs.children) item.setAttribute('aria-pressed', String(tab === item.dataset.tab));
       if (lastTab !== tab) panels[tab].scrollTop = 0;
       lastTab = tab;
-      clearInterval(timer);
+      clearInterval(timer);timer=null;
       if (tab === 'Appearance') {
         preview();
-        if (!media) timer=setInterval(preview, 5000);
+        if (!media && route.isOpen()) timer=setInterval(preview, 5000);
       }
     }
     for (const [key, panel] of Object.entries(panels)) {
@@ -207,8 +323,10 @@ const DeckUI = (() => {
       scheduledTranslation=true;queueMicrotask(()=>{scheduledTranslation=false;translate();});
     });
     observer.observe(general,{subtree:true,childList:true,characterData:true});
-    socket.addEventListener('close',()=>observer.disconnect());
-    language.onchange=()=>{lang=language.value;try{localStorage.setItem('fifine.ui.language',lang);}catch{}translate();};
+    language.onchange=()=>{
+      lang=language.value;try{localStorage.setItem('fifine.ui.language',lang);}catch{}
+      updateReadiness();translate();
+    };
     if (!media) {
       const panel=appearance;
       const fields={};
@@ -245,16 +363,32 @@ const DeckUI = (() => {
       image.width=126; image.height=126; image.hidden=true;
       const previewStatus=el('p','Waiting for key preview…',panel);
       previewStatus.className='deck-preview-status';
-      image.addEventListener('load',()=>{image.hidden=false;previewStatus.hidden=true;});
-      image.addEventListener('error',()=>{image.hidden=true;previewStatus.hidden=false;});
+      let previewDeadline;
+      function unavailablePreview() {
+        clearTimeout(previewDeadline);previewDeadline=null;
+        image.hidden=true;previewStatus.hidden=false;
+        previewStatus.textContent=t('Key preview unavailable. Appearance settings are separate.');
+      }
+      image.addEventListener('load',()=>{
+        if(!route.isOpen() || !image.hasAttribute('src'))return;
+        clearTimeout(previewDeadline);previewDeadline=null;
+        image.hidden=false;previewStatus.hidden=true;
+      });
+      image.addEventListener('error',unavailablePreview);
+      updatePreview=()=>{
+        if(!previewDeadline && !image.hasAttribute('src'))previewDeadline=setTimeout(unavailablePreview,3200);
+      };
+      clearPreview=()=>{
+        clearTimeout(previewDeadline);previewDeadline=null;
+        image.removeAttribute('src');image.hidden=true;previewStatus.hidden=false;
+        previewStatus.textContent=t(['closed','missing'].includes(route.getStatus()) && !route.isOpen()
+          ? 'Key preview unavailable. Appearance settings are separate.' : 'Waiting for key preview…');
+      };
       const row=el('div','',panel); row.className='deck-row';
       button(row,'Refresh preview',preview);
       const zoom=button(row,'Zoom',()=>{
         image.width=image.width===126?210:126;image.height=image.width;
         zoom.textContent=t(image.width===126?'Zoom':'Actual size');
-      });
-      socket.addEventListener('close',()=>{
-        image.removeAttribute('src');image.hidden=true;previewStatus.hidden=false;
       });
       const theme=field(panel,'theme','Theme','select');
       theme.add(new Option('—',''));theme.options[0].disabled=true;
@@ -288,7 +422,7 @@ const DeckUI = (() => {
         const defaults={background,foreground,accent,palette,size:100,stroke:3,showTitle:true,
           showDecoration:true,theme:style.background?'':'Black',motion:'auto',title:''};
         reset.disabled=applyStyle.disabled=!styleReady;
-        waiting.hidden=styleReady;
+        updateReadiness();
         for(const [key,input] of Object.entries(fields)) {
           input.disabled=!styleReady;
           const value=style[key]??defaults[key];
@@ -296,18 +430,9 @@ const DeckUI = (() => {
         }
         if(document.activeElement!==json)json.value=JSON.stringify(style,null,2);
       };
-      socket.addEventListener('message',event=>{
-        let msg;try{msg=JSON.parse(event.data);}catch{return;}
-        if (msg.context && msg.context!==context) return;
-        if (msg.event==='didReceiveSettings') {
-          try { style=safeStyle(msg.payload?.settings?.appearance || {}); } catch {style={};}
-          styleReady=true;
-          update();
-        } else if(msg.event==='sendToPropertyInspector' && typeof msg.payload?.keyPreview==='string') {
-          event.stopImmediatePropagation();
-          const src=msg.payload.keyPreview;
-          if (src.startsWith('data:image/png;base64,') && image.getAttribute('src')!==src) image.src=src;
-        }
+      bus.addEventListener('keypreview',event=>{
+        const src=JSON.parse(event.data).payload.keyPreview;
+        if (src.startsWith('data:image/png;base64,') && image.getAttribute('src')!==src) image.src=src;
       });
       update();
     }
@@ -329,19 +454,12 @@ const DeckUI = (() => {
       motion.onchange=()=>{if(styleReady){style.motion=motion.value;storeStyle();}};
       menu.onchange=()=>{if(styleReady){applyPalette(style,menu.value);storeStyle();}};
       update=()=>{
-        waiting.hidden=styleReady;
+        updateReadiness();
         for(const [key,input] of flags){input.checked=style[key]!==false;input.disabled=!styleReady;}
         menu.disabled=motion.disabled=!styleReady;
         menu.value=style.palette || (style.accent?'':'multicolor');
         motion.value=style.motion || 'auto';
       };
-      socket.addEventListener('message',event=>{
-        let msg;try{msg=JSON.parse(event.data);}catch{return;}
-        if(msg.event!=='didReceiveSettings' || (msg.context && msg.context!==context))return;
-        try{style=safeStyle(msg.payload?.settings?.appearance||{});}catch{style={};}
-        styleReady=true;
-        update();
-      });
       update();
     }
     el('label','Portable action profile',advanced).htmlFor='deck-profile';
@@ -350,18 +468,18 @@ const DeckUI = (() => {
     const outcome=el('p','',advanced);outcome.setAttribute('role','status');
     const exportProfile=button(advanced,'Export saved profile',()=>{
       try {
-        const fields=portable(savedSettings,action);fields.appearance??={};
-        profile.value=JSON.stringify({format:'fifine.action-profile',version:1,action,settings:fields},null,2);
+        const fields=portable(savedSettings,route.action);fields.appearance??={};
+        profile.value=JSON.stringify({format:'fifine.action-profile',version:1,action:route.action,settings:fields},null,2);
         profile.select();outcome.textContent=t('Profile ready to copy');
       } catch { outcome.textContent=t('Invalid or incompatible profile'); }
     });
     exportProfile.id='deck-profile-export';exportProfile.disabled=true;
     const applyProfile=button(advanced,'Apply action profile',()=>{
       try {
-        if(profile.value.length>16384 || !savedSettings || socket.readyState!==WebSocket.OPEN)throw new Error();
+        if(profile.value.length>16384 || !savedSettings || !route.isOpen())throw new Error();
         const input=JSON.parse(profile.value);
-        if(input?.format!=='fifine.action-profile'||input.version!==1||input.action!==action)throw new Error();
-        const fields=portable(input.settings,action,true);
+        if(input?.format!=='fifine.action-profile'||input.version!==1||input.action!==route.action)throw new Error();
+        const fields=portable(input.settings,route.action,true);
         if(!Object.keys(fields).length)throw new Error();
         if(fields.appearance){
           if(typeof style.title==='string')fields.appearance.title=style.title.slice(0,20);
@@ -373,11 +491,16 @@ const DeckUI = (() => {
       } catch {outcome.textContent=t('Invalid or incompatible profile');}
     });
     applyProfile.id='deck-profile-apply';applyProfile.disabled=true;
-    socket.addEventListener('message',event=>{
-      let m;try{m=JSON.parse(event.data);}catch{return;}
-      if(m.event==='didReceiveSettings' && (!m.context || m.context===context)){
-        savedSettings=m.payload?.settings||{};exportProfile.disabled=false;applyProfile.disabled=false;
-      }
+    bus.addEventListener('message',event=>{
+      const m=JSON.parse(event.data);
+      if(m.event!=='didReceiveSettings')return;
+      const first=!styleReady;
+      savedSettings=m.payload.settings;
+      try{style=safeStyle(savedSettings.appearance||{});}catch{style={};}
+      styleReady=true;
+      exportProfile.disabled=applyProfile.disabled=false;
+      update();
+      if(first)preview();
     });
     el('h3',about.name+' · '+about.version,details);
     el('p',about.description,details);
@@ -387,17 +510,37 @@ const DeckUI = (() => {
     const doc=el('a','Documentation',details);
     doc.href='https://github.com/TheAndreyZakharov/StreamDock-FIFINE-D6PRO-macOS-Plugins/tree/main/plugins/'+about.folder;
     doc.target='_blank'; doc.rel='noopener noreferrer';
-    socket.addEventListener('open',()=>{
-      socketReady=true;
-      // Let each plugin's SDK open handler register before asking for a preview.
-      queueMicrotask(preview);
+    bus.addEventListener('open',()=>{
+      // The transport has already registered before any panel request.
+      preview();
+      if(lastTab==='Appearance'&&!media&&!timer)timer=setInterval(preview,5000);
     });
-    socket.addEventListener('close',()=>{
-      socketReady=styleReady=false;
+    bus.addEventListener('settingsstate',()=>{
+      updateReadiness();
+      if(route.getStatus()==='missing' && !route.isOpen())clearPreview();
+    });
+    function resetStyle() {
+      styleReady=false;style={};savedSettings=null;
+      clearInterval(timer);timer=null;
+      clearPreview();
+      profile.value='';
       update();exportProfile.disabled=applyProfile.disabled=true;
-      clearInterval(timer);
+    }
+    bus.addEventListener('close',()=>{
+      observer.disconnect();
+      resetStyle();
     });
+    routeUI=next=>{
+      route=next;
+      resetStyle();
+      observer.observe(general,{subtree:true,childList:true,characterData:true});
+      for(const type of ['open','settingsstate','close','message','keypreview'])next.addEventListener(type,event=>{
+        if(route!==next)return;
+        bus.dispatchEvent(typeof event.data==='string' ? new MessageEvent(type,{data:event.data}) : new Event(type));
+      });
+    };
+    routeUI(connection);
     translate();
   }
-  return {bind};
+  return {connect,bind};
 })();

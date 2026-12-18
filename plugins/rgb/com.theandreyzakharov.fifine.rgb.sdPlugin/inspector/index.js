@@ -1,9 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let socket,context,action,settings={};
-function send(settingsPatch){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload:settingsPatch?{settings:settingsPatch}:{refresh:true}}));}
+let socket,action,settings={};
+function send(settingsPatch){socket?.send(settingsPatch?{settings:settingsPatch}:{refresh:true});}
 function connectElgatoStreamDeckSocket(port,uuid,event,app,info){
-  context=uuid;action=JSON.parse(info).action;
+  const connection=DeckUI.connect(port,uuid,event,info);
+  if(!connection)return;
+  socket=connection;action=connection.action;settings={};
   const kind=action.split('.').pop();
   $('toggleField').hidden=kind!=='toggle';
   $('nameField').hidden=kind!=='preset';
@@ -12,9 +14,8 @@ function connectElgatoStreamDeckSocket(port,uuid,event,app,info){
   $('presetBrightnessField').hidden=kind!=='preset';
   $('speedField').hidden=!['preset','effect'].includes(kind);
   $('brightnessField').hidden=kind!=='brightness';
-  socket=new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
-  socket.addEventListener('open',()=>{socket.send(JSON.stringify({uuid,event}));socket.send(JSON.stringify({event:'getSettings',context}));send();});
+  DeckUI.bind(connection);
+  socket.addEventListener('open',()=>send());
   socket.addEventListener('message',({data})=>{try{
     const message=JSON.parse(data);
     if(message.event==='didReceiveSettings'){

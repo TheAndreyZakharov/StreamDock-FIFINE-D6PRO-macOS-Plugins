@@ -12,12 +12,13 @@ const unit = document.getElementById('unit');
 const interval = document.getElementById('interval');
 const hint = document.getElementById('hint');
 let socket;
-let context;
 let action;
 
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
-  context = uuid;
-  action = JSON.parse(info).action;
+  const connection = DeckUI.connect(port, uuid, event, info);
+  if (!connection) return;
+  socket = connection;
+  action = connection.action;
   const mode = action.split('.').pop();
   const titles = { current: 'Current Weather', metric: 'Weather Metric', forecast: 'Forecast', overview: 'Weather Overview', carousel: 'Weather Carousel' };
   heading.textContent = titles[mode] || 'Weather';
@@ -27,11 +28,8 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
     : mode === 'carousel' ? 'Press the key to switch view immediately.'
       : 'Press the key to refresh.';
   updateDayVisibility();
-  socket = new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
+  DeckUI.bind(connection);
   socket.addEventListener('open', () => {
-    socket.send(JSON.stringify({ uuid, event }));
-    socket.send(JSON.stringify({ event: 'getSettings', context }));
     send({ places: true });
   });
   socket.addEventListener('message', ({ data }) => {
@@ -80,11 +78,11 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
 }
 
 function send(payload) {
-  if (socket?.readyState !== WebSocket.OPEN) {
+  if (!socket?.isOpen()) {
     status.textContent = 'Connection unavailable.';
     return;
   }
-  socket.send(JSON.stringify({ event: 'sendToPlugin', action, context, payload }));
+  socket.send(payload);
 }
 
 function searchCity() {

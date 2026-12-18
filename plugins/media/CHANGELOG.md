@@ -1,5 +1,9 @@
 # Media Canvas changes
 
+## 0.6.2 · Development
+
+Load Appearance settings and previews for the selected key when Control Deck uses a different inspector registration ID. Preserve saved settings when switching keys or reconnecting.
+
 ## 0.6.1 · Development
 
 Move the setup title and decoration switches above the preview in Appearance. Keep file selection, playback and the full canvas preview in General.

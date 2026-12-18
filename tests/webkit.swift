@@ -37,7 +37,7 @@ import WebKit
         }
         if pluginFilter == nil {
             precondition(total == 43)
-            print("43 title/decoration inspectors (English and Russian) and 5 Weather canvas actions OK")
+            print("43 inspectors: FIFINE context routing, reconnect and EN/RU visibility; 5 Weather canvas actions OK")
         } else {
             precondition(total > 0)
             print("\(total) title/decoration inspectors (English and Russian) OK")
@@ -55,6 +55,7 @@ import WebKit
           static OPEN=1;
           constructor(){super();window.ws=this;this.readyState=1;}
           send(s){window.events.push(JSON.parse(s));}
+          close(){this.readyState=3;this.dispatchEvent(new Event('close'));}
         };
         """
         config.userContentController.addUserScript(WKUserScript(source:transport,injectionTime:.atDocumentStart,forMainFrameOnly:true))
@@ -69,10 +70,12 @@ import WebKit
         }
         let script = """
         (() => {
-          const action='\(action)',context='test',plugin=\(isPlugin ? "true" : "false");
-          const inbound=(event,payload)=>ws.dispatchEvent(new MessageEvent('message',{
-            data:JSON.stringify({event,context,action,payload})}));
-          connectElgatoStreamDeckSocket(1234,context,'register', '{}', JSON.stringify({action}));
+          const action='\(action)',context='selected-key',plugin=\(isPlugin ? "true" : "false");
+          const inspector=plugin ? context : 'inspector-registration';
+          const deliver=(wire,event,payload,address=context,id=action)=>wire.dispatchEvent(new MessageEvent('message',{
+            data:JSON.stringify({event,context:address,action:id,payload})}));
+          const inbound=(event,payload)=>deliver(ws,event,payload);
+          connectElgatoStreamDeckSocket(1234,inspector,'register','{}',JSON.stringify({action,context}));
           ws.dispatchEvent(new Event('open'));
           if(!events.some(m=>m.event==='register'))return 'registration failed';
           if(plugin){
@@ -155,6 +158,24 @@ import WebKit
             const cold=events.length;
             decorToggle.click();titleToggle.click();
             if(events.length!==cold)return 'editing cold settings produced an SDK write';
+            if(events[0]?.event!=='register'||events[0].uuid!==inspector||
+               events[1]?.event!=='getSettings'||events[1].context!==inspector)
+              return 'registration and settings requests must go through the inspector UUID';
+            for(const [address,id,payload] of [
+              ['other-key',action,{settings:{appearance:{showDecoration:false}}}],
+              [context,action+'.other',{settings:{appearance:{showTitle:false}}}],
+              [context,action,{}],
+              [null,action,{settings:{}}]
+            ])deliver(ws,'didReceiveSettings',payload,address,id);
+            if(!titleToggle.disabled||!decorToggle.disabled)return 'foreign or missing settings enabled edits';
+            if(!media){
+              deliver(ws,'sendToPropertyInspector',{keyPreview:'data:image/png;base64,foreign'},'other-key');
+              if(picture.hasAttribute('src'))return 'preview from another key leaked';
+              inbound('sendToPropertyInspector',{keyPreview:'data:image/png;base64,placeholder'});
+              if(picture.getAttribute('src')!=='data:image/png;base64,placeholder'||
+                 !titleToggle.disabled||!decorToggle.disabled)
+                return 'current-key preview did not arrive independently of settings';
+            }
             inbound('didReceiveSettings',{settings:{}});
             if(!notice.hidden||titleToggle.disabled||decorToggle.disabled)
               return 'empty saved settings left the switches disabled';
@@ -319,7 +340,7 @@ import WebKit
               let saved=appearance;
               const updateSince=(start,key,value)=>{
                 const changed=events.slice(start);
-                const updates=changed.filter(m=>m.event==='sendToPlugin'&&m.action===action&&m.context===context&&
+                const updates=changed.filter(m=>m.event==='sendToPlugin'&&m.action===action&&m.context===inspector&&
                   m.payload?.settings?.appearance?.[key]===value);
                 if(updates.length!==1||Object.keys(updates[0].payload.settings).join()!=='appearance'||
                    changed.some(m=>m.event==='setTitle'||m.event==='setGlobalSettings'))return null;
@@ -332,7 +353,7 @@ import WebKit
                 control.click();
                 const next=updateSince(start,field,value);
                 if(!next||titleToggle.checked!==titleOn||decorToggle.checked!==decorOn)return false;
-                if(!media&&!events.slice(start).some(m=>m.context===context&&m.payload?.requestPreview===true))return false;
+                if(!media&&!events.slice(start).some(m=>m.context===inspector&&m.payload?.requestPreview===true))return false;
                 saved=next;
                 return next.title==='Custom heading'&&next.accent==='#44aa66'&&next.secondary==='#778899'&&next.size===110;
               };
@@ -451,6 +472,24 @@ import WebKit
                  const rect=c.getBoundingClientRect();
                  return rect.height>0 && rect.bottom<=innerHeight;
                }) || events.length!==closed)return 'disconnected Appearance can write, or hid its switches';
+            // FIFINE can present another selected key in the same inspector.
+            const previous=ws, newKey='new-key', newInspector='new-registration';
+            connectElgatoStreamDeckSocket(1234,newInspector,'register','{}',JSON.stringify({
+              action,context:newKey,payload:{settings:{appearance:{showTitle:false,showDecoration:true,accent:'#22aa66'}}}
+            }));
+            ws.dispatchEvent(new Event('open'));
+            if(titleToggle.disabled||titleToggle.checked||!decorToggle.checked||notice.hidden!==true)
+              return 'selected key bootstrap settings did not restore';
+            for(const [wire,address] of [[previous,context],[ws,context]])deliver(wire,'didReceiveSettings',
+              {settings:{appearance:{showTitle:true,showDecoration:false}}},address);
+            if(titleToggle.checked||!decorToggle.checked)return 'late settings restored the previous key';
+            const before=events.length;
+            decorToggle.click();
+            const newSave=events.slice(before).find(m=>m.payload?.settings?.appearance);
+            if(newSave?.context!==newInspector||newSave.payload.settings.appearance.showDecoration!==false||
+               newSave.payload.settings.appearance.showTitle!==false||newSave.payload.settings.appearance.accent!=='#22aa66')
+              return 'reused inspector did not save the intended key without a preview';
+            ws.close();
             tabs.querySelector('[data-tab=General]').click();
           }
           return errors.join(';');
@@ -480,9 +519,50 @@ import WebKit
                 }
             }
             if result != "" { throw NSError(domain: action, code: 1, userInfo:[NSLocalizedDescriptionKey:result ?? "No result"]) }
+            if !isPlugin && action.hasSuffix(".rgb.preset") {
+                try await checkMissingReplies(view, action:action)
+            }
         } catch {
             fputs("\(action) \(file.lastPathComponent): \((error as NSError).userInfo)\n", stderr)
             exit(1)
         }
+    }
+
+    // The mounted CEF-shaped transport stays open but sends nothing. Give
+    // actual browser timers time to expire, then simulate a late valid reply.
+    @MainActor static func checkMissingReplies(_ view:WKWebView, action:String) async throws {
+        try await view.evaluateJavaScript("""
+        (() => {
+          events.length=0;
+          connectElgatoStreamDeckSocket(1234,'quiet-inspector','register','{}',
+            JSON.stringify({action:'\(action)',context:'quiet-key'}));
+          ws.dispatchEvent(new Event('open'));
+          document.querySelector('[data-tab=Appearance]').click();
+        })()
+        """)
+        try await Task.sleep(for:.milliseconds(3900))
+        let result = try await view.evaluateJavaScript("""
+        (() => {
+          const button=document.getElementById('deck-appearance-retry');
+          const notice=document.getElementById('deck-appearance-wait');
+          const title=document.getElementById('deck-show-title');
+          const decoration=document.getElementById('deck-show-decoration');
+          const reads=()=>events.filter(m=>m.event==='getSettings' && m.context==='quiet-inspector').length;
+          if(reads()!==3||button.hidden||!title.disabled||!decoration.disabled||
+             !notice.textContent.includes('did not return'))return 'settings wait did not terminate after bounded retries';
+          if(!document.querySelector('.deck-preview-status:not(#deck-appearance-wait)').textContent.includes('unavailable'))
+            return 'missing preview left a perpetual loading label';
+          button.click();
+          if(reads()!==4||!button.hidden)return 'retry did not request the same selected key';
+          ws.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({
+            event:'didReceiveSettings',context:'quiet-key',action:'\(action)',payload:{settings:{appearance:{showTitle:false}}}
+          })}));
+          if(title.disabled||title.checked||decoration.disabled||!decoration.checked||!notice.hidden)
+            return 'late valid settings did not recover without a preview';
+          ws.close();
+          return 'ok';
+        })()
+        """) as? String
+        if result != "ok" {throw NSError(domain:action,code:1,userInfo:[NSLocalizedDescriptionKey:result ?? "No timeout result"])}
     }
 }

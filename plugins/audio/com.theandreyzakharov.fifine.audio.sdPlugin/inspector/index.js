@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let socket,context,action,settings={},devices=[];
-function send(payload){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));}
+let socket,action,settings={},devices=[];
+function send(payload){socket?.send(payload);}
 function render(payload){
   devices=payload.devices||[];
   const display=d=>d.name+(d.offline?' (offline)':'');
@@ -94,9 +94,11 @@ function render(payload){
   $('message').textContent=payload.message||'';
 }
 function connectElgatoStreamDeckSocket(port,uuid,event,app,info){
-  context=uuid;action=JSON.parse(info).action;socket=new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
-  socket.addEventListener('open',()=>{socket.send(JSON.stringify({uuid,event}));socket.send(JSON.stringify({event:'getSettings',context}));send({refresh:true});});
+  const connection=DeckUI.connect(port,uuid,event,info);
+  if(!connection)return;
+  socket=connection;action=connection.action;settings={};
+  DeckUI.bind(connection);
+  socket.addEventListener('open',()=>send({refresh:true}));
   socket.addEventListener('message',({data})=>{try{const message=JSON.parse(data);if(message.event==='didReceiveSettings'){settings=message.payload?.settings||{};send({refresh:true});}if(message.event==='sendToPropertyInspector' && Array.isArray(message.payload?.devices))render(message.payload);}catch(error){console.error('Audio inspector error',error);}});
 }
 $('cycleKind').onchange=e=>{settings.cycleKind=e.target.value;settings.uids=[];send({settings:{cycleKind:settings.cycleKind,uids:[]}});};

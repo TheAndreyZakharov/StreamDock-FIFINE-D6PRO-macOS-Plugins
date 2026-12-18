@@ -5,10 +5,8 @@ const controlSection = document.getElementById('control');
 const bundle = document.getElementById('bundle');
 const afk = document.getElementById('afk');
 const $ = id => document.getElementById(id);
-let socket, context, action, settings = {}, bundles = [];
-function send(payload) {
-  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
-}
+let socket, action, settings = {}, bundles = [];
+function send(payload) { socket?.send(payload); }
 function render() {
   afk.value = String(settings.afkMinutes || 5);
   $('period').value = settings.period || 'today';
@@ -20,8 +18,11 @@ function render() {
   bundle.value = settings.bundle || '';
 }
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
-  context = uuid;
-  action = JSON.parse(info).action;
+  const connection = DeckUI.connect(port, uuid, event, info);
+  if (!connection) return;
+  socket = connection;
+  action = connection.action;
+  settings = {}; bundles = [];
   const mode = action.split('.').pop();
   title.textContent = {time:'Activity Time',application:'Application Time',goal:'Activity Goal',graph:'Activity Graph',control:'Activity Control'}[mode] || 'Activity Tracker';
   appSection.hidden = mode !== 'application';
@@ -29,11 +30,8 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   $('periodField').hidden = !['time','application'].includes(mode);
   $('timeField').hidden = mode !== 'time';
   $('goalField').hidden = mode !== 'goal';
-  socket = new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
+  DeckUI.bind(connection);
   socket.addEventListener('open', () => {
-    socket.send(JSON.stringify({uuid,event}));
-    socket.send(JSON.stringify({event:'getSettings',context}));
     send({request:'bundles'});
   });
   socket.addEventListener('message', ({data}) => {

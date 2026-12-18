@@ -6,11 +6,9 @@ const defaults = {content:'both',todayMode:'total',todayDisplay:'count',showComp
   tomorrowDisplay:'count',showFirstTime:true,showFirstTitle:false,nextDisplay:'both',nextDays:14,
   privateTitle:false,showCalendarColor:true,reminderMode:'today',overviewMode:'days',timelineRange:'twoDays',customDate:'',
   allDay:false,includeDeclined:false,includeOngoing:true,includeOverdue:true,cycleOnPress:false};
-let socket, context, action, settings = {}, sources = {eventSources:[], reminderSources:[]};
+let socket, action, settings = {}, sources = {eventSources:[], reminderSources:[]};
 let state = {};
-function send(payload) {
-  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
-}
+function send(payload) { socket?.send(payload); }
 function save(key, value) { settings[key] = value; send({settings:{[key]:value}}); }
 function keyAction() { return action?.split('.').pop(); }
 function sourceList(setting) {
@@ -102,20 +100,19 @@ function render() {
   byId('permissionStatus').textContent = hint ?? '';
 }
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
-  context = uuid;
-  action = JSON.parse(info).action;
+  const connection = DeckUI.connect(port, uuid, event, info);
+  if (!connection) return;
+  socket = connection;
+  action = connection.action;
+  settings = {}; state = {}; sources = {eventSources:[],reminderSources:[]};
   byId('title').textContent = actions[keyAction()] ?? 'Calendar';
-  socket = new WebSocket('ws://127.0.0.1:' + port);
-  DeckUI.bind(socket, action, context);
+  DeckUI.bind(connection);
   socket.addEventListener('open', () => {
-    socket.send(JSON.stringify({uuid,event}));
-    socket.send(JSON.stringify({event:'getSettings',context}));
     send({requestStatus:true});
   });
   socket.addEventListener('message', ({data}) => {
     try {
       const message = JSON.parse(data);
-      if (message.context && message.context !== context) return;
       if (message.event === 'didReceiveSettings') { settings = message.payload?.settings || {}; render(); }
       if (message.event === 'sendToPropertyInspector' && !message.payload?.keyPreview && message.payload) {
         state = message.payload;

@@ -13,7 +13,6 @@ const saved = document.getElementById('saved');
 const savedMetrics = document.getElementById('savedMetrics');
 const defaultMetrics = ['cpu', 'ram', 'diskFree', 'download'];
 let socket;
-let context;
 let action;
 let settings = {};
 let interfaces = [];
@@ -22,14 +21,10 @@ let live = new Set();
 let gotSettings = false;
 let gotAvailability = false;
 
-function send(payload) {
-  if (socket?.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ event: 'sendToPlugin', action, context, payload }));
-  }
-}
+function send(payload) { socket?.send(payload); }
 
 function save(values) {
-  if (!gotSettings || socket?.readyState !== WebSocket.OPEN) return;
+  if (!gotSettings || !socket?.isOpen()) return;
   settings = { ...settings, ...values };
   send({ settings: values });
 }
@@ -96,28 +91,24 @@ function render() {
 }
 
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
-  context = uuid;
-  action = JSON.parse(info).action;
+  const connection = DeckUI.connect(port, uuid, event, info);
+  if (!connection) return;
+  socket = connection;
+  action = connection.action;
   const mode = action.split('.').pop();
   title.textContent = { metric: 'System Metric', overview: 'System Overview', graph: 'Metric Graph', carousel: 'Metric Carousel' }[mode] || 'System Monitor';
   single.hidden = mode === 'overview' || mode === 'carousel';
   carousel.hidden = !['overview','carousel'].includes(mode);
   document.getElementById('rotation').hidden=mode!=='carousel';
   document.getElementById('history').hidden=mode!=='graph';
-  const previous = socket;
-  const connection = new WebSocket(`ws://127.0.0.1:${port}`);
-  socket = connection;
-  if (previous?.readyState === WebSocket.OPEN) previous.close();
   settings = {};
   interfaces = [];
   available = new Set();
   live = new Set();
   gotSettings = gotAvailability = false;
-  DeckUI.bind(connection, action, context);
+  DeckUI.bind(connection);
   connection.addEventListener('open', () => {
     if (socket !== connection) return;
-    connection.send(JSON.stringify({ uuid, event }));
-    connection.send(JSON.stringify({ event: 'getSettings', context }));
     send({ request: 'metrics' });
   });
   connection.addEventListener('close', () => {

@@ -11,17 +11,12 @@ const interval = document.getElementById('interval');
 const status = document.getElementById('status');
 const overviewLayout = document.getElementById('overviewLayout');
 let socket;
-let context;
 let action;
 let settings = {};
 let known = [], bindings = {};
 let gotSettings = false, gotDevices = false;
 
-function send(payload) {
-  if (socket?.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ event: 'sendToPlugin', action, context, payload }));
-  }
-}
+function send(payload) { socket?.send(payload); }
 
 function save(values) {
   settings = { ...settings, ...values };
@@ -100,8 +95,10 @@ function render() {
 }
 
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
-  context = uuid;
-  action = JSON.parse(info).action;
+  const connection = DeckUI.connect(port, uuid, event, info);
+  if (!connection) return;
+  socket = connection;
+  action = connection.action;
   const mode = action.split('.').pop();
   title.textContent = { device: 'Battery Device', carousel: 'Battery Carousel', overview: 'Battery Overview' }[mode] || 'Battery Monitor';
   single.hidden = mode !== 'device';
@@ -111,11 +108,8 @@ function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   gotSettings = gotDevices = false;
   settings = {}; known = []; bindings = {};
   render();
-  socket = new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
+  DeckUI.bind(connection);
   socket.addEventListener('open', () => {
-    socket.send(JSON.stringify({ uuid, event }));
-    socket.send(JSON.stringify({ event: 'getSettings', context }));
     send({ request: 'devices' });
   });
   socket.addEventListener('message', ({ data }) => {

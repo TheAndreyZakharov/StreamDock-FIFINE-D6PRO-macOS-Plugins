@@ -3,22 +3,20 @@ const title = document.getElementById('title');
 const status = document.getElementById('status');
 const count = document.getElementById('count');
 const period = document.getElementById('period');
-let socket, context, action, settings = {};
-function send(payload) {
-  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
-}
+let socket, action, settings = {};
+function send(payload) { socket?.send(payload); }
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
-  context = uuid;
-  action = JSON.parse(info).action;
+  const connection = DeckUI.connect(port, uuid, event, info);
+  if (!connection) return;
+  socket = connection;
+  action = connection.action;
+  settings = {};
   const mode = action.split('.').pop();
   title.textContent = {count:'Contribution Count',graph:'Contribution Graph',streak:'Contribution Streak',overview:'GitHub Overview'}[mode] || 'GitHub Contributions';
   count.hidden = mode !== 'count';
   for (const id of ['graph','streak']) document.getElementById(id).hidden=mode!==id;
-  socket = new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
+  DeckUI.bind(connection);
   socket.addEventListener('open', () => {
-    socket.send(JSON.stringify({uuid,event}));
-    socket.send(JSON.stringify({event:'getSettings',context}));
     send({refresh:true});
   });
   socket.addEventListener('message', ({data}) => {

@@ -4,6 +4,8 @@
 
 Stack TURN above a larger ON or OFF on the Power key. The text still shows what the next press will request, and the LED preview and connection status stay visible.
 
+Load Appearance settings and previews for the selected key when Control Deck uses a different inspector registration ID. Preserve saved settings when switching keys or reconnecting.
+
 ## 0.5.3 · Development
 
 Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.

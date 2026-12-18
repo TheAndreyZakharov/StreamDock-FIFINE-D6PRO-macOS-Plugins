@@ -1,5 +1,9 @@
 # Calendar changes
 
+## 0.8.1 · Development
+
+Load Appearance settings and previews for the selected key when Control Deck uses a different inspector registration ID. Preserve saved settings when switching keys or reconnecting.
+
 ## 0.8.0 · Development
 
 Use a single local snapshot check about every ten minutes and when the key or inspector’s Refresh button is pressed. Replace overlapping helper observation with authenticated one-shot messages, bounded retry, and independent in-memory Calendar and Reminders snapshots. Mark last-known values stale; discard them when macOS confirms access or sources are gone.

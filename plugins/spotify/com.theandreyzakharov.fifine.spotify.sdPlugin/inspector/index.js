@@ -1,9 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let context, action, socket, settings={};
-function send(payload) {
-  if(socket?.readyState===WebSocket.OPEN) socket.send(JSON.stringify({event:'sendToPlugin',context,action,payload}));
-}
+let action, socket, settings={};
+function send(payload) { socket?.send(payload); }
 function display() {
   $('layout').value=settings.layout || 'combined';
   $('hidePaused').checked=!!settings.hidePaused;
@@ -17,13 +15,11 @@ function change(values) {
   send({settings:values});
 }
 function connectElgatoStreamDeckSocket(port,uuid,event,app,info) {
-  context=uuid;
-  action=JSON.parse(info).action;
-  socket=new WebSocket('ws://127.0.0.1:'+port);
-  DeckUI.bind(socket,action,context);
+  const connection=DeckUI.connect(port,uuid,event,info);
+  if(!connection)return;
+  socket=connection;action=connection.action;settings={};
+  DeckUI.bind(connection);
   socket.addEventListener('open',()=>{
-    socket.send(JSON.stringify({uuid,event}));
-    socket.send(JSON.stringify({event:'getSettings',context}));
     send({status:true});
   });
   socket.addEventListener('message',({data})=>{

@@ -95,3 +95,20 @@ A mock GraphQL session verified a two-year lifetime total of five contributions,
 The [StreamDock SDK event reference](https://deepwiki.com/MiraboxSpace/StreamDock-Plugin-SDK/2.1-websocket-communication-protocol) documents `willAppear.payload.coordinates` with `column` and `row`. ImageIO returned full 40 × 40 frames for a locally generated optimized GIF whose red square moved between frames; the old square was absent from the second decoded frame. This justified one shared ImageIO source for the first GIF implementation.
 
 A 630 × 378 striped PNG was split into 15 126 × 126 tiles; the first-column tiles returned red, green, and blue in row order. A gap test generated a 670-pixel-wide full canvas when the horizontal gap was ten pixels. A two-frame GIF test verified frame selection and compositing. The native WebSocket test produced 15 distinct PNG tile images from the numbered black setup pattern. The physical D6 Pro layout, live file picker, and frame timing on the LCDs remain unverified.
+
+## Property Inspector routing on FIFINE Control Deck 2.10.179.426
+
+The bundled Streamlabs and Discord inspectors distinguish the registration
+UUID from the selected action's context in the fifth callback argument.
+A redacted diagnostic against the already-open RGB inspector in CEF 109
+confirmed that a settings request and an LCD preview request sent with
+the registration UUID both returned under the selected key's context.
+One settings query using the reply's selected context did not receive a
+matching reply. No settings values, images or key identifiers were recorded.
+No setting or HID action was changed.
+
+The previous mock equated the two identifiers and missed the stalled
+Appearance filter. The shared inspector now routes with the registration UUID
+and checks the selected key on replies. It accepts a valid per-key bootstrap
+snapshot and retries missing settings reads a bounded number of times.
+An unavailable preview does not prohibit editing known settings.

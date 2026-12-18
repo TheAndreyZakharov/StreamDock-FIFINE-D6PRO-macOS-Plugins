@@ -1,5 +1,9 @@
 # Spotify Now Playing changes
 
+## 0.3.2 · Development
+
+Load Appearance settings and previews for the selected key when Control Deck uses a different inspector registration ID. Preserve saved settings when switching keys or reconnecting.
+
 ## 0.3.1 · Development
 
 Show the per-key title and decoration switches above the preview in compact Appearance panes. Keep preferences independent and hide the preview until a frame is available.

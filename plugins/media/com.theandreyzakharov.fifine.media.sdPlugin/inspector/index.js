@@ -1,11 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let socket, context, action, settings = {};
-function send(payload) {
-  if (socket?.readyState !== WebSocket.OPEN) return false;
-  socket.send(JSON.stringify({event:'sendToPlugin',action,context,payload}));
-  return true;
-}
+let socket, settings = {};
+function send(payload) { return socket?.send(payload) ?? false; }
 function renderGrid(positions, duplicate, ready, unpositioned=0) {
   $('grid').replaceChildren();
   const cells=Array(15).fill(0), missing=[], repeated=[];
@@ -59,14 +55,11 @@ function render(payload) {
 }
 function connectElgatoStreamDeckSocket(port, uuid, event, app, info) {
   if(activeUpload)stopUpload(true);
-  if(socket?.readyState===WebSocket.OPEN)socket.close();
-  context=uuid;
-  action=JSON.parse(info).action;
-  socket=new WebSocket(`ws://127.0.0.1:${port}`);
-  DeckUI.bind(socket, action, context);
+  const connection=DeckUI.connect(port,uuid,event,info);
+  if(!connection)return;
+  socket=connection;settings={};
+  DeckUI.bind(connection);
   socket.addEventListener('open',()=>{
-    socket.send(JSON.stringify({uuid,event}));
-    socket.send(JSON.stringify({event:'getSettings',context}));
     send({refresh:true});
   });
   const connectedSocket=socket;
