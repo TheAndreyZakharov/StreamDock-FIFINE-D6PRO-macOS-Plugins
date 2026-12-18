@@ -244,9 +244,8 @@ class Art:
             self.circle(*s(21,25),4*z,PAPER)
 
 
-    def vpn(self,x,y,on,slash=True):
-        # A lone shield (including lettering) must read even on a monochrome
-        # key. Keep the separate orbit well outside the shield at every angle.
+    def vpn_still(self,x,y,on):
+        # Keep the original standalone PNG artwork available as a still.
         def v(points):
             return [(x+a,y+b) for a,b in points]
         outline=v([(0,-33),(27,-22),(26,2),(22,13),(14,23),(0,33),
@@ -256,7 +255,7 @@ class Art:
                  v([(10,5),(10,-11),(20,5),(20,-11)])]
         self.poly(outline,mix(self.a,INK,.87 if on else .94))
         self.line(outline,PAPER if on else mix(mix(PAPER,self.a,.24),INK,.29),4.3)
-        if not on and slash:
+        if not on:
             stroke=v([(-24,-23),(20,23)])
             self.line(stroke,INK,8.7)
             self.line(stroke,mix(self.a,INK,.24),5.6)
@@ -284,6 +283,52 @@ class Art:
             fade=(1-math.cos(p*math.pi))/2
             self.arc(x,y,radius,head-length+length*i/16,head-length+length*p,
                      mix(track,peak,.26+.74*fade),width)
+
+    def vpn_motion(self,on):
+        x,y=64,53
+        def place(points):
+            return [(x+a,y+b) for a,b in points]
+        outline=place([(0,-33),(27,-22),(26,2),(22,13),(14,23),(0,33),
+                       (-14,23),(-22,13),(-26,2),(-27,-22),(0,-33)])
+        self.poly(outline,mix(self.a,INK,.94))
+        base=mix(self.a,INK,.33 if on else .40)
+        accent=mix(self.b,PAPER,.56)
+        self.line(outline,base,4.3)
+        # Traverse the actual shield perimeter at a steady rate, with a short,
+        # low-contrast highlight. There is no second ring or glow outside it.
+        spans=[(a,b,math.dist(a,b)) for a,b in zip(outline,outline[1:])]
+        perimeter=sum(length for _,_,length in spans)
+        offset=0
+        for (ax,ay),(bx,by),length in spans:
+            steps=math.ceil(length/2.4)
+            for i in range(steps):
+                lo,hi=i/steps,(i+1)/steps
+                position=(offset+(lo+hi)*length/2)/perimeter
+                glint=((1+math.cos(TAU*(position-self.t)))/2)**10
+                tint=mix(base,accent,glint*(.34 if on else .28))
+                self.line([(ax+(bx-ax)*lo,ay+(by-ay)*lo),
+                           (ax+(bx-ax)*hi,ay+(by-ay)*hi)],tint,4.1)
+            offset+=length
+        letters=[place([(-20,-11),(-15,5),(-10,-11)]),
+                 place([(-5,5),(-5,-11),(1.5,-11),(5,-8),(5,-4),(2,-1),(-5,-1)]),
+                 place([(10,5),(10,-11),(20,5),(20,-11)])]
+        if not on:
+            stroke=place([(-24,-23),(20,23)])
+            self.line(stroke,INK,8.7)
+            self.line(stroke,mix(self.a,INK,.22),5.6)
+            for letter in letters: self.line(letter,INK,6)
+        for letter in letters: self.line(letter,PAPER,3.8)
+
+        # Keep the smaller state fixed and bright below the shield in every
+        # palette, not tied to the travelling accent.
+        left=49 if on else 43
+        self.box(left,98,left+11,111,PAPER,2.9,4)
+        if on:
+            self.line([(66,109),(66,100),(77,109),(77,100)],PAPER,3)
+        else:
+            for left in (60,76):
+                self.line([(left,109),(left,100),(left+8,100)],PAPER,3)
+                self.line([(left,104.5),(left+6,104.5)],PAPER,3)
 
     def power(self,on):
         # Put a standard standby symbol above a fixed, large label. The
@@ -380,7 +425,7 @@ class Art:
                 self.line([(32,y),(32+l+(4*v if i==1 else 0),y)],PAPER if i%2==0 else self.light,5)
         else: raise ValueError(n)
 
-    def glyph(self,n,*,vpn_slash=True):
+    def glyph(self,n,*,still=False):
         x,y=64,63
         a,b,l,v=self.a,self.b,self.light,self.pulse
         if n in ("siri","assistant"):
@@ -400,7 +445,8 @@ class Art:
                 self.star(x+24,y-19,10-2*v,l)
                 self.star(x-26,y+19,7+2*v,a)
         elif n in ("vpn-on","vpn-off"):
-            self.vpn(x,y,n=="vpn-on",slash=vpn_slash)
+            if still: self.vpn_still(x,y,n=="vpn-on")
+            else: self.vpn_motion(n=="vpn-on")
         elif n in ("power-on","power-off"):
             self.power(n=="power-on")
         elif n=="settings":

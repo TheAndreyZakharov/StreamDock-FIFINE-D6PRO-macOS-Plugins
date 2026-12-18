@@ -5,7 +5,6 @@ from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 from io import BytesIO
 import json
-import math
 from pathlib import Path
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -23,6 +22,7 @@ PALETTES = {"multicolor":None, **json.loads((ROOT/"icons/palettes.json").read_te
 SLUG = {"Navigation":"navigation","Folders":"folders","Device and network":"device",
         "Apps and utilities":"apps"}
 ID_BASE = "com.theandreyzakharov.fifine.keyart"
+ANIMATED_NAMES = {"vpn-on":"VPN on • traced shield", "vpn-off":"VPN off • traced crossed shield"}
 HOWTO = """\
 FIFINE Control Deck → configure your normal Folder, Page or Scene Shift action.
 Right-click its icon → Upload Local File → choose a GIF inside icons/.
@@ -42,11 +42,11 @@ def png(im):
     im.save(bio, format="PNG", optimize=True)
     return bio.getvalue()
 
-def render(group,key,pair,i,n,*,vpn_slash=True):
+def render(group,key,pair,i,n,*,still=False):
     art=Art(*pair,i/n)
     if group=="Navigation": art.nav(key)
     elif group=="Folders": art.folder(key.removeprefix("folder-"))
-    else: art.glyph(key,vpn_slash=vpn_slash)
+    else: art.glyph(key,still=still)
     return art.finish()
 
 def render_one(job):
@@ -58,11 +58,7 @@ def render_one(job):
     images=[render(group,key,pair,i,n) for i in range(n)]
     strip=Image.new("RGB",(SIZE,SIZE*8))
     for i in range(8):
-        # Keep the VPN OFF orbit's existing quantized colors exactly; the
-        # static slash must not change its palette or its moving highlight.
-        at=i*n//8
-        frame=render(group,key,pair,at,n,vpn_slash=False) if key=="vpn-off" else images[at]
-        strip.paste(frame,(0,SIZE*i))
+        strip.paste(images[i*n//8],(0,SIZE*i))
     q=strip.quantize(colors=144,method=Image.Quantize.FASTOCTREE)
     # Force black to be exactly black, not a near-black centroid.
     palette_rgb=q.getpalette()
@@ -74,8 +70,10 @@ def render_one(job):
     gif=target/(key+".gif")
     frames[0].save(gif, save_all=True,append_images=frames[1:],duration=holds,loop=0,
                    optimize=True,disposal=1)
-    (target/(key+".png")).write_bytes(png(images[0]))
-    gif_sizes=check_asset(gif,images[0],fps)
+    # VPN's original ring artwork remains in the still files only.
+    poster=render(group,key,pair,0,n,still=True) if key in ("vpn-on","vpn-off") else images[0]
+    (target/(key+".png")).write_bytes(png(poster))
+    gif_sizes=check_asset(gif,poster,fps)
     return (key,*gif_sizes)
 
 def check_asset(gif,poster,fps):
@@ -105,33 +103,56 @@ def check_asset(gif,poster,fps):
     assert sum(ImageStat.Stat(ImageChops.difference(first,prev)).mean)<=max(changes,default=0)*1.25, gif
     assert len(holds)>=fps*2//3 and all(h%10==0 and h>0 for h in holds), (gif,len(holds))
     assert sum(holds)==1600 and all(changes) and all(sizes),(gif,sum(holds))
-    if vpn is not None: check_vpn(gif,vpn,poster,fps)
+    if vpn is not None: check_vpn(gif,vpn,fps)
     if power is not None: check_power(gif,power,poster,fps)
     return gif.stat().st_size,len(holds)
 
-def check_vpn(gif, frames, poster, fps):
-    """Check the actual quantized animation in geometry and luma, not source timing."""
+def check_vpn(gif, frames, fps):
+    """Check the quantized shield, stationary lettering and restrained motion."""
     n=len(frames)
-    assert n==fps*8//5, (gif, "missing sweep frame")
-    x,y=64,63
-    gap=[(u,v) for v in range(SIZE) for u in range(SIZE)
-         if 40.5<=math.hypot(u-x,v-y)<=43.5]
-    word=(41,49,88,72)
-    first_word=frames[0].crop(word).tobytes()
-    for image in [poster,*frames]:
-        pixels=image.load()
-        assert all(pixels[p]==(0,0,0) for p in gap), (gif,"shield meets orbit")
+    assert n==fps*8//5, (gif,"missing trace frame")
+    word=(41,39,88,62)
+    caption=(39,95,88,114)
+    def letters_mask(image):
+        return image.crop(word).convert("L").point(lambda light: 255 if light>205 else 0)
+    first_word=letters_mask(frames[0]).tobytes()
+    first_caption=frames[0].crop(caption).tobytes()
+    allowed=Image.new("L",(SIZE,SIZE))
+    draw=ImageDraw.Draw(allowed)
+    shield=[(64,20),(91,31),(90,55),(86,66),(78,76),(64,86),
+            (50,76),(42,66),(38,55),(37,31),(64,20)]
+    draw.polygon(shield,fill=255)
+    draw.line(shield,fill=255,width=14,joint="curve")
+    for x,y in shield: draw.ellipse((x-7,y-7,x+7,y+7),fill=255)
+    draw.rectangle(caption,fill=255)
+    moving_area=allowed.copy()
+    if gif.stem=="vpn-off":
+        draw.line([(40,30),(84,76)],fill=255,width=14)
+        for x,y in ((40,30),(84,76)): draw.ellipse((x-7,y-7,x+7,y+7),fill=255)
+    outer=ImageChops.invert(allowed)
+    static_area=ImageChops.invert(moving_area)
+    glints=[]
+    for image in frames:
+        gray=image.convert("L")
+        assert not ImageChops.multiply(gray,outer).getbbox(), (gif,"shape outside shield")
+        delta=ImageChops.difference(gray,frames[0].convert("L"))
+        assert not ImageChops.multiply(delta,static_area).getbbox(), (gif,"motion outside shield")
+        glints.append([gray.getpixel(p) for p in ((64,21),(38,46),(90,46),(64,85))])
         if gif.stem=="vpn-off":
-            gray=image.convert("L").load()
-            # The clean diagonal ends stay bright above and below the words;
-            # its dark knockout keeps it distinct from the shield outline.
-            for row in (44,46,48,75,78,81):
-                col=round(40+(row-40)*44/46)
-                assert gray[col,row]>62 and gray[col,row]-gray[col+5,row]>30, (gif,"missing slash",row)
-    assert all(image.crop(word).tobytes()==first_word for image in frames), (gif,"moving lettering")
+            pixels=gray.load()
+            for row in (34,36,38,65,68,71):
+                col=round(40+(row-30)*44/46)
+                assert pixels[col,row]>62 and pixels[col,row]-pixels[col+5,row]>30, (gif,"missing slash",row)
+    assert all(letters_mask(image).tobytes()==first_word for image in frames), (gif,"moving lettering")
+    assert all(image.crop(caption).tobytes()==first_caption for image in frames), (gif,"moving caption")
+    ranges=[max(level)-min(level) for level in zip(*glints)]
+    assert min(ranges)>8 and max(ranges)<56, (gif,"motion missing or too bright",ranges)
+    label=frames[0].crop(caption).convert("L")
+    columns=[max(label.crop((x,0,x+1,label.height)).getdata())>195 for x in range(label.width)]
+    assert sum(v and (i==0 or not columns[i-1]) for i,v in enumerate(columns))==(3 if gif.stem=="vpn-off" else 2), (gif,"illegible caption")
 
     # Three large separated ink components, at the V, P and N positions.
-    paper=poster.crop(word)
+    paper=frames[0].crop(word)
     remaining={(i,j) for j in range(paper.height) for i in range(paper.width)
                if min(paper.getpixel((i,j)))>=205}
     letters=[]
@@ -150,37 +171,6 @@ def check_vpn(gif, frames, poster, fps):
             right=max(p[0] for p in component)+word[0]
             letters.append((left+right)/2)
     assert len(letters)==3 and all(abs(a-b)<=1.5 for a,b in zip(sorted(letters),(49,64,79))), (gif,letters)
-
-    angles=[math.radians(degrees) for degrees in range(360)]
-    samples=[[(round(x+r*math.cos(theta)),round(y+r*math.sin(theta))) for r in (48.4,49,49.6)]
-             for theta in angles]
-    ring=[]
-    for image in frames:
-        gray=image.convert("L").load()
-        ring.append([sum(gray[q] for q in points)/len(points) for points in samples])
-    track=[min(light) for light in zip(*ring)]
-    maximum=max(track)
-    assert maximum>32, (gif,"no visible rail")
-    gaps=sum(value<maximum*.45 for value in track)
-    on=gif.stem=="vpn-on"
-    assert (gaps==0 if on else gaps>=65), (gif,"indistinct solid/dashed track",gaps)
-
-    phases=[]
-    for ring_frame in ring:
-        residual=[value-quiet for value,quiet in zip(ring_frame,track)]
-        floor=.18*max(residual)
-        weight=[max(0,value-floor) for value in residual]
-        run=longest=0
-        for value in weight*2: # the moving segment may cross 0 degrees
-            run=run+1 if value>0 else 0
-            longest=max(longest,run)
-        assert 52<=longest<=132 and max(weight)>19, (gif,"not a visible moving arc",longest)
-        phases.append(math.degrees(math.atan2(sum(w*math.sin(a) for w,a in zip(weight,angles)),
-                                             sum(w*math.cos(a) for w,a in zip(weight,angles)))))
-    steps=[(b-a+180)%360-180 for a,b in zip(phases,phases[1:]+phases[:1])]
-    nominal=360/n
-    assert abs(sum(steps)-360)<.01 and all(.5*nominal<step<1.5*nominal for step in steps), (gif,"arc didn't make one smooth revolution",steps)
-
 
 def check_power(gif, frames, poster, fps):
     """The solid/broken glyph and fixed white word must survive quantization."""
@@ -246,7 +236,7 @@ def write_pack(base,palette,fps,jobs,check,only):
         for group,key,label in rows:
             for ext in ("gif","png"):
                 entries.append({"path":f"{SLUG[group]}/{key}.{ext}",
-                                "name":label if ext=="gif" else label+" (still)",
+                                "name":ANIMATED_NAMES.get(key,label) if ext=="gif" else label+" (still)",
                                 "tags":[group, palette, "animated" if ext=="gif" else "static",*key.split("-")]})
         dump(dest/"icons.json",entries)
         (dest/"HOW-TO.txt").write_text(HOWTO,encoding="utf-8")

@@ -585,7 +585,7 @@
   },
   {
     "path": "device/vpn-on.gif",
-    "name": "VPN on • shield and solid ring",
+    "name": "VPN on • traced shield",
     "tags": [
       "Device and network",
       "white",
@@ -607,7 +607,7 @@
   },
   {
     "path": "device/vpn-off.gif",
-    "name": "VPN off • crossed shield and dashed ring",
+    "name": "VPN off • traced crossed shield",
     "tags": [
       "Device and network",
       "white",
