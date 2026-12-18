@@ -1,5 +1,9 @@
 # Spotify Now Playing changes
 
+## 0.3.0 · Development
+
+Add **Show decoration** to hide artwork and motion while enlarging track, artist and playback status. Restore the selected layout and equalizer preferences when decoration is turned back on.
+
 ## 0.2.3 · Development
 
 Use the space from a hidden heading for centered album art or larger track and artist text. Leave the equalizer choice unchanged.

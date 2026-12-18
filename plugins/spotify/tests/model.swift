@@ -35,6 +35,13 @@ import AppKit
         var images = Set<Data>()
         for layout in TrackKey.modes {
             let key = TrackKey(settings:["layout":layout,"enabled":true])
+            precondition(key.wantsArtwork(a) == (layout != "text"))
+            let plain = TrackKey(settings:["layout":layout,"enabled":true,
+                                           "appearance":["showDecoration":false,"motion":"experimental60"]])
+            precondition(!plain.wantsArtwork(a))
+            let words = plain.render(a,cover:image)!
+            precondition(words.motionMode == "off")
+            precondition(words.png(0) == words.png(0.9) && words.png(0) == plain.render(a,cover:nil)?.png(0))
             let face = key.render(a,cover:image)!
             precondition(face.png(0) != face.png(0.9))
             images.insert(face.png(0)!)

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 
+from io import BytesIO
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
@@ -54,6 +55,25 @@ def check(sock, _manifest):
     emit(sock, action, other, "willAppear", settings=settings)
     assert preview(other) == on
     assert preview() == off
+    plain_style = dict(settings["appearance"], showDecoration=False)
+    emit(sock, action, context, "sendToPlugin", settings={"appearance":plain_style})
+    saved = wait(sock, context, "setSettings")
+    assert saved == dict(settings, appearance=plain_style, animateEqualizer=False)
+    plain = preview()
+    assert plain != off and on == preview(other)
+    pixels = Image.open(BytesIO(plain)).convert("RGB")
+    assert all(max(p)-min(p) < 3 for p in pixels.getdata()), "cover or colored decoration leaked"
+    for box in ((8,46,117,65),(8,74,117,91),(8,101,117,115)):
+        assert sum(min(p)>180 for p in pixels.crop(box).getdata()) > 18, box
+    emit(sock, action, context, "sendToPlugin", settings={"animateEqualizer": True})
+    assert wait(sock, context, "setSettings") == dict(saved, animateEqualizer=True)
+    assert preview() == plain, "equalizer bypassed decoration preference"
+    emit(sock, action, context, "willDisappear")
+    emit(sock, action, context, "willAppear", settings=saved)
+    assert preview() == plain
+    emit(sock, action, context, "sendToPlugin", settings={"appearance":settings["appearance"]})
+    assert wait(sock, context, "setSettings") == dict(settings, animateEqualizer=False)
+    assert preview() == off, "old equalizer choice lost when showing decoration"
     emit(sock, action, context, "sendToPlugin", settings={"animateEqualizer": True})
     assert wait(sock, context, "setSettings") == dict(settings, animateEqualizer=True)
     assert preview() == on
@@ -78,4 +98,4 @@ with tempfile.TemporaryDirectory() as directory:
     Image.new("RGB", (160, 160), (112, 43, 140)).save(root / "spotify-fixture-cover.png")
     run(bundle, manifest, directory, check_release)
     run(fixture_bundle, manifest, directory, check)
-print("Spotify equalizer: production ignored fixture; disposable cover, live off/on, per-key settings and no recurring disabled frames.")
+print("Spotify: production ignored fixture; per-key album art/decoration and equalizer restore independently; no recurring disabled cover frames.")

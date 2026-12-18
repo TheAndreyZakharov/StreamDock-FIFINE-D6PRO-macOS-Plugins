@@ -157,11 +157,18 @@ struct TrackKey {
     var enabled: Bool { settings["enabled"] as? Bool == true }
     var equalizer: Bool { settings["animateEqualizer"] as? Bool != false }
 
+    func wantsArtwork(_ playback: Playback) -> Bool {
+        KeyStyle(settings).showDecoration && mode != "text" && visible(playback).hasTrack
+    }
+
     func visible(_ playback:Playback) -> Playback {
         guard enabled else { return Playback(state:"disabled") }
         if playback.state == "paused", settings["hidePaused"] as? Bool == true { return Playback(state:"pausedHidden") }
         return playback
     }
+
+    private static let statusDetails = ["denied":"MACOS AUTOMATION", "disabled":"OPEN SETTINGS",
+                                        "closed":"DESKTOP PLAYER", "unavailable":"RETRY IN SETTINGS"]
 
     func render(_ playback: Playback, cover: CGImage?) -> KeyFace? {
         let style = KeyStyle(settings)
@@ -173,12 +180,29 @@ struct TrackKey {
         canvas.fill(CGRect(x:0,y:0,width:126,height:126))
         style.label(canvas,"Spotify",y:110,size:11,color:.white)
         let expanded = !style.showTitle
+        if !style.showDecoration {
+            // The layout and equalizer choices are still saved. A plain face
+            // uses the album-art area for metadata, never an empty cover tile.
+            if track.hasTrack {
+                style.label(canvas, track.title, y: expanded ? 67 : 60, size: expanded ? 26 : 23,
+                            color: .white, minimum: 14)
+                style.label(canvas, track.artist, y: expanded ? 41 : 35, size: expanded ? 17 : 16,
+                            color: .white, minimum: 11)
+                style.label(canvas, track.description.uppercased(), y: 14, size: 10, color: .white)
+            } else {
+                style.label(canvas, track.description, y: expanded ? 61 : 52, size: expanded ? 22 : 20,
+                            color: .white, minimum: 13)
+                let detail = Self.statusDetails[track.state] ?? ""
+                style.label(canvas, detail, y: expanded ? 30 : 24, size: 11, color: .white)
+            }
+            guard let base = canvas.makeImage() else { return nil }
+            return KeyFace(base: base, family: .spotify, action: "text", style: style, drawsGlyph: false)
+        }
         var layout = track.hasTrack || track.state == "pausedHidden" ? "text" : "idle"
         if !track.hasTrack {
             style.label(canvas,track.state == "pausedHidden" ? "Paused" : track.description,
                         y:expanded ? 35 : 34,size:expanded ? 20 : 15,color:.white)
-            let detail = ["denied":"MACOS AUTOMATION", "disabled":"OPEN SETTINGS",
-                          "closed":"DESKTOP PLAYER", "unavailable":"RETRY IN SETTINGS"][track.state] ?? ""
+            let detail = Self.statusDetails[track.state] ?? ""
             style.label(canvas,detail,y:expanded ? 10 : 12,size:expanded ? 12 : 10,color:.white)
         } else {
             if let cover, mode != "text" {

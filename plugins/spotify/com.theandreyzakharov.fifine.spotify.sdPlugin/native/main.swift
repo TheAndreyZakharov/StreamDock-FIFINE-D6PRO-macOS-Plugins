@@ -148,7 +148,7 @@ final class SpotifyPlugin: NSObject, URLSessionWebSocketDelegate {
 
     private func renderAll() {
         #if !FIFINE_SPOTIFY_EQUALIZER_TEST
-        let wantsArt = keys.values.contains { $0.mode != "text" && $0.visible(playback).hasTrack }
+        let wantsArt = keys.values.contains { $0.wantsArtwork(playback) }
         cover.update(playback,wanted:wantsArt) { [weak self] in self?.renderAll() }
         #endif
         for (context,key) in keys {
