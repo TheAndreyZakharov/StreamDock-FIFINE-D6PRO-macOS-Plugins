@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.8.0 · Development
+
+Add an independent **Show decoration** switch. Hide and reflow the optional emblem on unavailable keys without changing quota bars, rings, semicircles, reset clocks or credit indicators.
+
 ## 0.7.0 · Development
 
 Use the existing per-key **Show title** option to enlarge and reflow the content of all four Codex actions when the title is hidden. Match the original Battery Overview gradient on quota meters without tinting their text or reset-credit markers.

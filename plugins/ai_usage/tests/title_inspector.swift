@@ -15,7 +15,7 @@ import WebKit
             try await check(bundle.appendingPathComponent(action["PropertyInspectorPath"] as! String),
                             action: action["UUID"] as! String)
         }
-        print("Codex titles: four inspectors passed in real WebKit (English and Russian).")
+        print("Codex title and decoration: four inspectors passed in real WebKit (English and Russian).")
     }
 
     @MainActor static func check(_ file: URL, action: String) async throws {
@@ -83,8 +83,24 @@ import WebKit
           if(!box.checked||!sent.some(m=>m.payload?.settings?.appearance?.showTitle===true))return 'Russian click did not re-enable';
           incoming('didReceiveSettings',{settings:{}});
           if(!box.checked)return 'legacy/missing value not default on';
+          const decor=document.getElementById('deck-show-decoration');
+          if(!decor?.checked||option('Декор').length!==1)return 'Russian decoration control did not default on';
+          incoming('didReceiveSettings',{settings:{appearance:{showTitle:false,accent:'#44aa66',motion:'fluid'}}});
+          const since=sent.length;
+          decor.click();
+          const plain=sent.slice(since).find(m=>m.payload?.settings?.appearance?.showDecoration===false);
+          const saved=plain?.payload?.settings?.appearance;
+          if(decor.checked||plain?.action!==action||plain?.context!==context||saved?.showTitle!==false||
+             saved?.accent!=='#44aa66'||saved?.motion!=='fluid'||
+             !sent.slice(since).some(m=>m.payload?.requestPreview))return 'decoration save was not isolated';
+          incoming('didReceiveSettings',{settings:plain.payload.settings});
+          if(decor.checked||box.checked)return 'saved decoration or title not restored';
           locale('en');
-          if(option('Show title').length!==1||errors.length)return 'locale switch failed or script errors: '+errors.join(';');
+          if(option('Show title').length!==1||option('Show decoration').length!==1||errors.length)
+              return 'locale switch failed or script errors: '+errors.join(';');
+          decor.click();
+          if(!decor.checked||!sent.some(m=>m.payload?.settings?.appearance?.showDecoration===true))
+              return 'English decoration did not switch back on';
           ws.dispatchEvent(new Event('close'));
           return 'ok';
         })()

@@ -297,9 +297,12 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                 style.label(canvas, String(client.status.prefix(22)).uppercased(), y: 3, size: 7, color: .white)
             }
         } else if snapshot == nil {
-            style.label(canvas, "N/A", y: showTitle ? 36 : 58, size: showTitle ? 25 : 34, color: .gray)
+            let showEmblem = showTitle && style.showDecoration
+            style.label(canvas, "N/A", y: showEmblem ? 36 : showTitle ? 50 : 58,
+                        size: showEmblem ? 25 : 34, color: .gray)
             style.label(canvas, String(client.status.prefix(19)).uppercased(),
-                        y: showTitle ? 17 : 31, size: showTitle ? 9 : 11, color: .gray)
+                        y: showEmblem ? 17 : showTitle ? 25 : 31,
+                        size: showEmblem ? 9 : 11, color: .gray)
         } else if key.action == "dual", key.settings["layout"] as? String == "bars" {
             for (i, window) in [short,long].enumerated() {
                 let y = CGFloat(showTitle ? 69 - i * 44 : 78 - i * 50)
@@ -371,7 +374,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         // The headed no-data face retains its emblem. In the expanded view
         // the enlarged unavailable/status lines use that space instead.
         return KeyFace(base: image, family: .ai, action: key.action, style: style,
-                       drawsGlyph: snapshot == nil && !semicircles && showTitle)
+                       drawsGlyph: snapshot == nil && !semicircles && showTitle && style.showDecoration)
     }
 
 

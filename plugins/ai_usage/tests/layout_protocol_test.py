@@ -313,6 +313,42 @@ def check_titles(sock, manifest, short, long, count, capture, stale=False):
     emit(sock, anchor_action, anchor, "willDisappear")
 
 
+def check_decoration(sock, manifest, available):
+    from motion import collect
+
+    handshake(sock)
+    variants = [(a["UUID"], {}) for a in manifest["Actions"]]
+    variants += [(ACTION, {"layout": layout}) for layout in ("bars", "concentric", LAYOUT)]
+    for action, options in variants:
+        base = dict(options, **BASE)
+        key, other = "decoration-key", "decoration-sibling"
+        for context in (key, other):
+            emit(sock, action, context, "willAppear", settings=base)
+        on = image(wait(sock, other, "setImage")["image"])
+        plain = dict(BASE["appearance"], showDecoration=False, motion="experimental60")
+        emit(sock, action, key, "sendToPlugin", settings={"appearance": plain})
+        saved = wait(sock, key, "setSettings")
+        assert saved == dict(base, appearance=plain)
+        off = image(wait(sock, key, "setImage")["image"])
+        assert frame_status(sock, key) == ((58,29,2) if available else (None,None,None))
+        name = action.rsplit(".", 1)[1]
+        if available or options.get("layout") == LAYOUT:
+            equal_face(on, off, (name, options, "functional meters/credits changed"))
+        else:
+            assert white_pixels(off, (30, 49, 96, 75)) > white_pixels(on, (30, 49, 96, 75))
+            assert white_pixels(off, (14, 88, 113, 103)) > 25, (name, "status missing")
+        for context, expected in ((key, off), (other, on)):
+            emit(sock, action, context, "sendToPlugin", requestPreview=True)
+            preview = image(wait(sock, context, "sendToPropertyInspector", "keyPreview")["keyPreview"])
+            equal_face(expected, preview, (name, context))
+        emit(sock, action, key, "willDisappear")
+        emit(sock, action, key, "willAppear", settings=saved)
+        equal_face(off, image(wait(sock, key, "setImage")["image"]), (name, "restored"))
+        assert not collect(sock, 0.21), (name, "decoration-free frames repeated")
+        emit(sock, action, key, "willDisappear")
+        emit(sock, action, other, "willDisappear")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("fixture_bundle", type=Path)
@@ -350,6 +386,10 @@ def main():
                     handshake(sock)
                     check_titles(sock, m, short, long, credits, args.capture)
                 run(args.fixture_bundle, manifest, home, title_check)
+        if (short, long, credits) in ((58, 29, 2), (None, None, None)):
+            with tempfile.TemporaryDirectory(prefix="fifine-codex-decoration-") as home:
+                run(args.fixture_bundle, manifest, home,
+                    lambda sock, m: check_decoration(sock, m, short is not None))
 
     short, long = 58, 29
     os.environ["FIFINE_CODEX_LAYOUT_FIXTURE"] = json.dumps(dict(
@@ -362,7 +402,7 @@ def main():
             check_titles(sock, m, short, long, None, args.capture, stale=True)
         run(args.fixture_bundle, manifest, home, stale_check)
     os.environ.pop("FIFINE_CODEX_LAYOUT_FIXTURE")
-    print("Codex Limits: 126px reflow, persistent title/preview, original Battery colors and reset-credit badges passed.")
+    print("Codex Limits: all four actions, 126px title/decoration reflow and persistence, intact quota layouts and credit badges, no plain-key animation.")
 
 
 if __name__ == "__main__":
