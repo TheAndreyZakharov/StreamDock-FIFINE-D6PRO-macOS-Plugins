@@ -61,16 +61,13 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         return Date()
     }
 
-    private func countdown(now: Date, settings: [String: Any]) -> ResetCountdown {
+    private func countdown(now: Date) -> ResetCountdown {
         #if FIFINE_CODEX_LAYOUT_TEST
         if DeckRuntime.isolated != nil && fixtureExecutable == nil {
-            let fallback: ResetCountdown.Language = fixture?["_fixtureLanguage"] as? String == "ru" ? .ru : .en
-            let language = ResetCountdown.Language.setting(settings["countdownLanguage"],fallback:fallback)
-            return ResetCountdown(snapshot:fixtureReset,now:now,language:language)
+            return ResetCountdown(snapshot:fixtureReset,now:now)
         }
         #endif
-        return ResetCountdown(snapshot:client.resetCountdown,now:now,
-                              language:.setting(settings["countdownLanguage"]),failedRead:client.resetCountdownStale)
+        return ResetCountdown(snapshot:client.resetCountdown,now:now,failedRead:client.resetCountdownStale)
     }
 
     init(port: String, uuid: String, registerEvent: String) {
@@ -207,7 +204,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
                           "resetCreditsAvailable": snapshot?.availableResetCredits(now: now) as Any? ?? NSNull(),
                           "updatedAt": snapshot?.updatedAt.timeIntervalSince1970 as Any? ?? NSNull()]
         if key.action == "countdown" {
-            let clock = countdown(now:now,settings:key.settings)
+            let clock = countdown(now:now)
             payload["resetCountdown"] = clock.inspector
             payload["updatedAt"] = clock.updatedAt?.timeIntervalSince1970 as Any? ?? NSNull()
         }
@@ -320,7 +317,7 @@ final class UsagePlugin: NSObject, URLSessionWebSocketDelegate {
         }
         if key.action == "countdown" {
             let layout = (key.settings["layout"] as? String).flatMap(ResetCountdown.Layout.init) ?? .rings
-            countdown(now:now,settings:key.settings).draw(canvas,layout:layout,style:style,emphasizeDate:key.exactTime)
+            countdown(now:now).draw(canvas,layout:layout,style:style,emphasizeDate:key.exactTime)
             guard let image = canvas.makeImage() else { return nil }
             return KeyFace(base:image,family:.ai,action:key.action,style:style,drawsGlyph:false)
         }

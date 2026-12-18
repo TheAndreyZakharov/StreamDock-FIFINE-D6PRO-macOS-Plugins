@@ -1,5 +1,9 @@
 # AI Usage Monitor changes
 
+## 0.9.1 · Development
+
+Use English built-in text and time units on the Reset Countdown key regardless of macOS language or old per-key language settings. Keep the inspector’s language choice and numeric local reset times.
+
 ## 0.9.0 · Development
 
 Show both 5-hour and 7-day reset countdowns on one key, with blue and lavender meters, four per-key layouts, and exact local dates/times. The two clocks stay visible on tap; refresh remains read-only. Keep unknown or stale timing distinct from a confirmed deadline, and support automatic, English, or Russian key labels.

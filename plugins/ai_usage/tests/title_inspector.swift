@@ -15,7 +15,7 @@ import WebKit
             try await check(bundle.appendingPathComponent(action["PropertyInspectorPath"] as! String),
                             action: action["UUID"] as! String)
         }
-        print("Codex: four compact inspectors passed title/decoration plus Countdown layouts and key languages in real EN/RU WebKit.")
+        print("Codex: four compact inspectors passed title/decoration plus Countdown layouts and legacy settings in real EN/RU WebKit.")
     }
 
     @MainActor static func check(_ file: URL, action: String) async throws {
@@ -56,47 +56,37 @@ import WebKit
           }
           const general=tabs.querySelector('[data-tab=General]');
           const layout=document.getElementById('layout'), row=document.getElementById('layoutRow');
-          const choice=document.getElementById('countdownLanguage');
-          const langRow=document.getElementById('countdownLanguageRow');
           const windowRow=document.getElementById('windowRow');
           const values=document.getElementById('values');
           const countdown=action.endsWith('.countdown'),dual=action.endsWith('.dual'),single=action.endsWith('.single');
-          if(row.hidden===(countdown||dual)||windowRow.hidden===single||langRow.hidden===countdown)
+          if(row.hidden===(countdown||dual)||windowRow.hidden===single)
             return 'wrong action-specific inspector controls';
-          if(!layout.disabled||!choice.disabled||!windowRow.querySelector('select').disabled)return 'editable before bootstrap';
+          if(document.getElementById('countdownLanguage')||document.getElementById('countdownLanguageRow'))
+            return 'obsolete LCD language choice is still exposed';
+          if(!layout.disabled||!windowRow.querySelector('select').disabled)return 'editable before bootstrap';
           if(countdown){
             const bounds=layout.getBoundingClientRect();
             if(bounds.top<0||bounds.bottom>innerHeight||bounds.height===0)return 'countdown menu below compact inspector fold';
             const n=sent.length;
             layout.value='concentric';layout.dispatchEvent(new Event('change'));
-            choice.value='ru';choice.dispatchEvent(new Event('change'));
             if(sent.length!==n)return 'write before known key';
             incoming('didReceiveSettings',{settings:{window:'long'}});
-            if(layout.disabled||layout.value!=='rings'||choice.disabled||choice.value!=='auto'||!windowRow.hidden)
+            if(layout.disabled||layout.value!=='rings'||!windowRow.hidden)
                return 'legacy countdown default/readonly setting failed';
             if(sent.slice(n).some(m=>m.payload?.settings))return 'opening Countdown saved defaults';
             incoming('didReceiveSettings',{settings:{window:'long',layout:'bars',countdownLanguage:'ru'}});
-            if(layout.value!=='bars'||choice.value!=='ru')return 'saved countdown layout and language not restored';
-            const languages=['auto','ru','en'];
+            if(layout.value!=='bars'||sent.slice(n).some(m=>m.payload?.settings))return 'saved legacy Countdown layout changed on open';
             const modes=['rings','bars','concentric','semicircles'];
-            if([...layout.options].map(o=>o.value).join()!==modes.join()||
-               [...choice.options].map(o=>o.value).join()!==languages.join())return 'unexpected menu choices';
+            if([...layout.options].map(o=>o.value).join()!==modes.join())return 'unexpected menu choices';
             for(const value of modes){
               layout.value=value;layout.dispatchEvent(new Event('change'));
               const latest=sent.at(-1);
               if(latest?.context!==route||latest.action!==action||
                  JSON.stringify(latest.payload.settings)!==JSON.stringify({layout:value}))return 'layout not scoped to selected key';
             }
-            for(const value of languages){
-              choice.value=value;choice.dispatchEvent(new Event('change'));
-              const latest=sent.at(-1);
-              if(latest?.context!==route||latest.action!==action||
-                 JSON.stringify(latest.payload.settings)!==JSON.stringify({countdownLanguage:value}))return 'LCD language save not scoped';
-            }
             const resetCountdown={shortReset:'27.12 15:42',longReset:'31.12 01:17',stale:false};
             locale('ru');incoming('sendToPropertyInspector',{resetCountdown});
             if(values.textContent!=='5ч: 27.12 15:42 · 7д: 31.12 01:17'||
-               choice.options[0].text!=='Авто'||langRow.querySelector('span').textContent!=='Подписи на кнопке'||
                [...layout.options].map(o=>o.text).join()!=='Два кольца,Полосы,Вложенные кольца,Вложенные полукруги')
                return 'Russian controls/clock legend missing';
             locale('en');incoming('sendToPropertyInspector',{resetCountdown});
@@ -156,7 +146,7 @@ import WebKit
           const old=ws;
           old.close();
           if(countdown){
-            if(values.textContent||!layout.disabled||!choice.disabled)return 'closed inspector retained clocks or writable control';
+            if(values.textContent||!layout.disabled)return 'closed inspector retained clocks or writable control';
             const second='another-key';
             connectElgatoStreamDeckSocket(1234,'another-inspector','registerPropertyInspector','{}',JSON.stringify({action,context:second}));
             ws.dispatchEvent(new Event('open'));general.click();
@@ -165,7 +155,7 @@ import WebKit
             incoming('sendToPropertyInspector',snapshot,context);
             if(values.textContent||!layout.disabled)return 'late foreign reply crossed key boundary';
             incoming('didReceiveSettings',{settings:{layout:'semicircles',countdownLanguage:'ru'}},second);
-            if(layout.value!=='semicircles'||choice.value!=='ru'||layout.disabled)return 'second key did not restore its own controls';
+            if(layout.value!=='semicircles'||layout.disabled)return 'second key did not restore its own controls';
             ws.close();
           }
           return 'ok';

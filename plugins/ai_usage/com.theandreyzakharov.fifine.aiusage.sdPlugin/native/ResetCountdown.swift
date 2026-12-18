@@ -5,19 +5,6 @@ import CoreText
 /// authored timestamps survive deadline, stale snapshots, and focus changes.
 struct ResetCountdown {
     enum Layout: String { case rings, bars, concentric, semicircles }
-    enum Language {
-        case en, ru
-        static var automatic: Self {
-            Locale.preferredLanguages.contains { $0.lowercased().split(separator:"-").first == "ru" } ? .ru : .en
-        }
-        static func setting(_ raw: Any?, fallback: Self = .automatic) -> Self {
-            switch raw as? String {
-            case "en": return .en
-            case "ru": return .ru
-            default: return fallback
-            }
-        }
-    }
     enum State { case ready, partial, unavailable, stale }
 
     struct Row {
@@ -29,14 +16,11 @@ struct ResetCountdown {
 
     let rows: [Row]
     let state: State
-    let language: Language
     let updatedAt: Date?
 
-    init(snapshot: ResetCountdownSnapshot?, now: Date, language: Language = .automatic,
-         timeZone: TimeZone = .autoupdatingCurrent, failedRead: Bool = false) {
-        self.language = language
+    init(snapshot: ResetCountdownSnapshot?, now: Date, timeZone: TimeZone = .autoupdatingCurrent,
+         failedRead: Bool = false) {
         updatedAt = snapshot?.updatedAt
-        let ru = language == .ru
         let dates = [snapshot?.short,snapshot?.long]
         if let updatedAt, failedRead || now.timeIntervalSince(updatedAt) > 300 { state = .stale }
         else if dates.allSatisfy({ $0 == nil }) { state = .unavailable }
@@ -50,21 +34,20 @@ struct ResetCountdown {
         formatter.dateFormat = "dd.MM HH:mm"
 
         rows = dates.enumerated().map { index, date in
-            let period = index == 0 ? (ru ? "5ч" : "5h") : (ru ? "7д" : "7d")
+            let period = index == 0 ? "5h" : "7d"
             guard let date else { return Row(period:period,remaining:"—",reset:nil,fraction:nil) }
             let seconds = date.timeIntervalSince(now)
             let fraction = CGFloat(min(1,max(0,seconds / (index == 0 ? 18_000 : 604_800))))
             guard seconds > 0 else {
-                return Row(period:period,remaining:ru ? "ПОРА" : "DUE",reset:formatter.string(from:date),fraction:fraction)
+                return Row(period:period,remaining:"DUE",reset:formatter.string(from:date),fraction:fraction)
             }
             let minutes = Int(ceil(seconds / 60))
-            let days = ru ? "д" : "d", hours = ru ? "ч" : "h", mins = ru ? "м" : "m"
             let remaining: String
             if minutes >= 1440 {
-                remaining = "\(minutes / 1440)\(days) \(minutes / 60 % 24)\(hours)"
+                remaining = "\(minutes / 1440)d \(minutes / 60 % 24)h"
             } else if minutes >= 60 {
-                remaining = "\(minutes / 60)\(hours) \(minutes % 60)\(mins)"
-            } else { remaining = "\(minutes)\(mins)" }
+                remaining = "\(minutes / 60)h \(minutes % 60)m"
+            } else { remaining = "\(minutes)m" }
             return Row(period:period,remaining:remaining,reset:formatter.string(from:date),fraction:fraction)
         }
     }
@@ -206,15 +189,14 @@ struct ResetCountdown {
                  weight:emphasizeDate ? .bold : .semibold)
         }
 
-        let ru = language == .ru
         switch state {
         case .ready: break
-        case .partial: text(ru ? "ЧАСТИЧНО" : "PARTIAL",63,3,6.5,width:100,height:5.5,weight:.medium)
-        case .unavailable: text(ru ? "НЕТ ДАННЫХ" : "NO DATA",63,3,6.5,width:100,height:5.5,weight:.medium)
+        case .partial: text("PARTIAL",63,3,6.5,width:100,height:5.5,weight:.medium)
+        case .unavailable: text("NO DATA",63,3,6.5,width:100,height:5.5,weight:.medium)
         case .stale:
             let warning: NSColor = light ? .init(srgbRed:0.56,green:0.25,blue:0,alpha:1)
                                          : .init(srgbRed:1,green:0.65,blue:0.33,alpha:1)
-            text(ru ? "УСТАРЕЛО" : "STALE",63,3,6.5,width:100,height:5.5,weight:.bold,color:warning)
+            text("STALE",63,3,6.5,width:100,height:5.5,weight:.bold,color:warning)
         }
     }
 

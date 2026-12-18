@@ -1,8 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let socket,action,settings={},ready=false,lastStatus;
-const layout=$('layout'), windowChoice=$('window'), keyLanguage=$('countdownLanguage');
-for(const [label,value] of [['Auto','auto'],['Русский','ru'],['English','en']])keyLanguage.add(new Option(label,value));
+const layout=$('layout'), windowChoice=$('window');
 const isCountdown=()=>action?.endsWith('.countdown')===true;
 const ru=()=>document.documentElement.lang==='ru';
 function send(payload){return socket?.send(payload);}
@@ -11,18 +10,14 @@ function controls(){
   if(row.nextElementSibling!==anchor)anchor.before(row);
   row.hidden=!(countdown||action?.endsWith('.dual'));
   $('windowRow').hidden=!action?.endsWith('.single');
-  $('countdownLanguageRow').hidden=!countdown;
-  layout.disabled=windowChoice.disabled=keyLanguage.disabled=!ready;
+  layout.disabled=windowChoice.disabled=!ready;
   layout.value=[...layout.options].some(option=>option.value===settings.layout)?settings.layout:'rings';
   windowChoice.value=settings.window||'short';
-  keyLanguage.value=[...keyLanguage.options].some(o=>o.value===settings.countdownLanguage)?settings.countdownLanguage:'auto';
   $('usagePressHelp').hidden=countdown;
   $('countdownPressHelp').hidden=!countdown;
 }
 function render(){
   if(isCountdown()){
-    $('countdownLanguageLabel').textContent=ru()?'Подписи на кнопке':'Key labels';
-    keyLanguage.options[0].text=ru()?'Авто':'Auto';
     const clocks=lastStatus?.resetCountdown;
     const short=ru()?'5ч':'5h', long=ru()?'7д':'7d';
     $('countdownPressHelp').textContent=ru()
@@ -87,10 +82,6 @@ layout.onchange=()=>{
 windowChoice.onchange=()=>{
   if(!ready||windowChoice.disabled||$('windowRow').hidden)return;
   if(send({settings:{window:windowChoice.value}}))settings.window=windowChoice.value;
-};
-keyLanguage.onchange=()=>{
-  if(!ready||!isCountdown()||keyLanguage.disabled||!['auto','ru','en'].includes(keyLanguage.value))return;
-  if(send({settings:{countdownLanguage:keyLanguage.value}}))settings.countdownLanguage=keyLanguage.value;
 };
 $('refresh').addEventListener('click',()=>send({refresh:true}));
 $('chooseExecutable').addEventListener('click',()=>send({chooseExecutable:true}));

@@ -96,7 +96,7 @@ def mode_regions(frame,mode,headed):
 
 def all_modes(sock,manifest,capture):
     handshake(sock)
-    base={"window":"long","appearance":APPEARANCE}
+    base={"window":"long","appearance":APPEARANCE,"countdownLanguage":"ru"}
     anchor=appear(sock,"stable",dict(base,layout="semicircles"))
     prior=appear(sock,"edited",base)
     assert equal(prior,draw(sock,"edited",dict(base,layout="invalid"))), "default must remain rings"
@@ -110,13 +110,21 @@ def all_modes(sock,manifest,capture):
         for headed in (True,False):
             # Largest text/stroke also exercised in the headed state.
             style=dict(APPEARANCE,showTitle=headed,size=120,stroke=8)
-            saved=dict(base,layout=mode,appearance=style,countdownLanguage="en")
-            emit(sock,ACTION,"edited","sendToPlugin",settings={"layout":mode,"appearance":style,"countdownLanguage":"en"})
+            saved=dict(base,layout=mode,appearance=style)
+            emit(sock,ACTION,"edited","sendToPlugin",settings={"layout":mode,"appearance":style})
             assert wait(sock,"edited","setSettings")==saved
             frame=image(wait(sock,"edited","setImage")["image"])
             assert clock(sock,"edited")==expected
             assert equal(frame,preview(sock,"edited")) and equal(anchor,preview(sock,"stable"))
             legend(frame);mode_regions(frame,mode,headed)
+            # A previously saved Russian choice must produce the exact
+            # same pixels as English, Auto, or a newly created key.
+            for legacy in ("en","auto",None):
+                variation=saved.copy()
+                if legacy is None: variation.pop("countdownLanguage")
+                else: variation["countdownLanguage"]=legacy
+                assert equal(frame,draw(sock,"edited",variation)),(mode,headed,legacy)
+            assert equal(frame,draw(sock,"edited",saved))
             styles[headed]=frame
             shown.add(frame.tobytes())
             assert equal(frame,draw(sock,"edited",dict(saved,appearance=dict(style,showDecoration=False))))
@@ -135,15 +143,6 @@ def all_modes(sock,manifest,capture):
         assert glyphs(styles[False],(34,4,92,14))==0
         assert not equal(styles[True],styles[False])
     assert len(shown)==8
-    russian=draw(sock,"edited",dict(base,appearance=dict(APPEARANCE,showTitle=False),
-                 layout="semicircles",countdownLanguage="ru"))
-    legend(russian);mode_regions(russian,"semicircles",False)
-    assert clock(sock,"edited")==expected
-    english=draw(sock,"edited",dict(base,appearance=dict(APPEARANCE,showTitle=False),
-                 layout="semicircles",countdownLanguage="en"))
-    assert not equal(russian.crop((16,92,36,121)),english.crop((16,92,36,121)))
-    assert equal(russian.crop((38,92,118,121)),english.crop((38,92,118,121)))
-    if capture: russian.save(capture/"countdown-semicircles-ru.png")
     light=draw(sock,"edited",dict(base,layout="bars",appearance=dict(APPEARANCE,background="#ffffff",size=120,stroke=8)))
     legend(light,light=True)
     assert light.getpixel((0,0))==(255,255,255)
@@ -155,8 +154,10 @@ def optional(sock,manifest,expected,known,capture,tag):
     for mode in MODES:
         for show in (True,False):
             settings={"layout":mode,"appearance":dict(APPEARANCE,showTitle=show,size=120,stroke=8)}
-            frame=appear(sock,"partial",settings)
+            frame=appear(sock,"partial",dict(settings,countdownLanguage="ru"))
             assert clock(sock,"partial")==expected
+            assert equal(frame,draw(sock,"partial",dict(settings,countdownLanguage="en"))),(mode,tag)
+            assert equal(frame,draw(sock,"partial",settings)),(mode,tag)
             legend(frame,known)
             assert equal(frame,preview(sock,"partial"))
             # Status occupies its own bottom line, never either legend row.
@@ -212,7 +213,7 @@ def passive(bundle,manifest):
 
         def check(sock,_):
             handshake(sock)
-            appear(sock,"passive",{"appearance":{"motion":"off"}})
+            appear(sock,"passive",{"appearance":{"motion":"off"},"countdownLanguage":"ru"})
             emit(sock,ACTION,"passive","propertyInspectorDidAppear")
             def expect(short,long,stale,status="Usage unavailable"):
                 want={"shortReset":short,"longReset":long,"stale":stale}
@@ -290,7 +291,7 @@ def main():
     os.environ["TZ"]="UTC"
     os.environ["FIFINE_CODEX_LAYOUT_FIXTURE"]=json.dumps({"_fixtureNow":EPOCH})
     passive(args.fixture_bundle,manifest)
-    print("Codex Countdown: 4 dual-time layouts, 126px legends, restored settings, calendar/DST, sparse/stale data and read-only RPC passed.")
+    print("Codex Countdown: 4 dual-time layouts, 126px legends, restored settings, English-only legacy LCDs, calendar/DST, sparse/stale data and read-only RPC passed.")
 
 
 if __name__=="__main__":main()
