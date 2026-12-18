@@ -5,7 +5,7 @@
 <p id="eventsStatus">Calendar access unknown</p><button id="allowEvents">Allow Calendar Access</button>
 <p id="remindersStatus">Reminders access unknown</p><button id="allowReminders">Allow Reminders Access</button>
 <p id="permissionStatus" hidden></p>
-<label data-modes="today tomorrow overview">Content<select id="content"><option value="both">Events and reminders</option><option value="events">Events only</option><option value="tasks">Reminders only</option></select></label>
+<label id="contentRow" data-modes="today tomorrow overview">Content<select id="content"><option value="both">Events and reminders</option><option value="events">Events only</option><option value="tasks">Reminders only</option></select></label>
 <label data-modes="today overview">Today count<select id="todayMode"><option value="remaining">Remaining</option><option value="total">Total events</option><option value="current">Current events</option><option value="elapsed">Elapsed events</option></select></label>
 <label data-modes="today">Today display<select id="todayDisplay"><option value="count">Large count</option><option value="split">Separate counts</option><option value="progress">Completed task progress</option></select></label>
 <label data-modes="today"><input type="checkbox" id="showCompleted">Show tasks completed today</label>
@@ -17,14 +17,14 @@
 <label data-modes="next"><input type="checkbox" id="privateTitle">Hide event titles</label>
 <label data-modes="today tomorrow next reminders overview"><input type="checkbox" id="showCalendarColor">Use source colors on the key border</label>
 <label data-modes="reminders">Reminder view<select id="reminderMode"><option value="today">Due today</option><option value="tomorrow">Due tomorrow</option><option value="all">All incomplete</option><option value="completed">Completed today</option><option value="overdue">Overdue</option><option value="next">Next deadline</option></select></label>
-<label data-modes="overview">Overview range<select id="overviewMode"><option value="days">Today and tomorrow</option><option value="week">This week</option><option value="weekLeft">Remaining this week</option><option value="nextWeek">Next week</option><option value="deadline">Next deadline</option><option value="custom">Selected date</option></select></label>
-<label data-modes="overview" id="customDateRow">Custom date <input type="date" id="customDate"></label>
+<label data-modes="overview">Overview range<select id="overviewMode"><option value="days">Today and tomorrow</option><option value="timeline">Today and tomorrow timeline</option><option value="week">This week</option><option value="weekLeft">Remaining this week</option><option value="nextWeek">Next week</option><option value="deadline">Next deadline</option><option value="custom">Selected date</option></select></label>
+<p id="timelineNote" hidden>Timeline shows events by local time and never shows event titles.</p><label data-modes="overview" id="customDateRow">Custom date <input type="date" id="customDate"></label>
 <label data-modes="today tomorrow next overview"><input type="checkbox" id="allDay">Include all-day events</label>
 <label data-modes="today tomorrow next overview"><input type="checkbox" id="includeDeclined">Include declined events</label>
 <label data-modes="today next overview"><input type="checkbox" id="includeOngoing">Include meetings in progress</label>
 <label data-modes="today overview reminders"><input type="checkbox" id="includeOverdue">Include overdue tasks</label>
 <label data-modes="today tomorrow reminders overview"><input type="checkbox" id="cycleOnPress">Switch view on key press</label>
 <section data-modes="today tomorrow next overview"><h3>Calendar sources</h3><button id="allEventSources">Use all calendars</button><div id="eventSources"></div></section>
-<section data-modes="today tomorrow reminders overview"><h3>Reminder lists</h3><button id="allReminderSources">Use all reminder lists</button><div id="reminderSources"></div></section>
+<section id="reminderSourcesRow" data-modes="today tomorrow reminders overview"><h3>Reminder lists</h3><button id="allReminderSources">Use all reminder lists</button><div id="reminderSources"></div></section>
 <button id="refresh">Refresh</button><p>Data stays on this Mac. Each access request is separate. A denied request can be changed in macOS Privacy &amp; Security settings.</p>
 <script src="deck.js"></script><script src="index.js"></script></body></html>

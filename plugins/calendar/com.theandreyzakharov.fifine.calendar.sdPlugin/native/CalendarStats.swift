@@ -15,7 +15,7 @@ struct CalendarStats {
                   row["cancelled"] as? Bool != true else { return nil }
             id = row["id"] as? String ?? ""
             source = src
-            title = row["title"] as? String ?? "Event"
+            title = row["title"] as? String ?? ""
             self.start = start
             self.end = end
             allDay = row["allDay"] as? Bool == true
@@ -42,10 +42,45 @@ struct CalendarStats {
         }
     }
 
+    struct Feed {
+        let state: String
+        let sourceCount: Int
+        let missingCount: Int
+        let ids: Set<String>
+        var canRead: Bool { state == "ready" || state == "selectionPartial" }
+        var complete: Bool { state == "ready" }
+
+        init(snapshot: [String: Any], settings: [String: Any], stateKey: String,
+             authorization: String, sourceKey: String) {
+            let all = Set((snapshot[sourceKey] as? [[String: String]] ?? []).compactMap { $0["id"] })
+            let selected = (settings[sourceKey] as? [String]).map(Set.init)
+            let raw = snapshot[stateKey] as? String ?? "unknown"
+            sourceCount = all.count
+            missingCount = selected?.subtracting(all).count ?? 0
+            ids = selected.map { $0.intersection(all) } ?? all
+            if raw != "ready" { state = raw }
+            else if snapshot[authorization] as? Bool != true { state = "denied" }
+            else if all.isEmpty { state = "noSources" }
+            else if selected?.isEmpty == true { state = "noneSelected" }
+            else if ids.isEmpty { state = "selectionMissing" }
+            else if missingCount > 0 { state = "selectionPartial" }
+            else { state = "ready" }
+        }
+
+        func reading(_ value: Int?) -> String {
+            guard let value, canRead else { return "—" }
+            if !complete { return value > 0 ? "\(value)+" : "—" }
+            return String(value)
+        }
+    }
+
     let calendar: Calendar
     let now: Date
     let settings: [String: Any]
-    let eventsReady, remindersReady, completedReady: Bool
+    let eventFeed, reminderFeed, completedFeed: Feed
+    var eventsReady: Bool { eventFeed.canRead }
+    var remindersReady: Bool { reminderFeed.canRead }
+    var completedReady: Bool { completedFeed.canRead }
     let events: [Event]
     let tasks: [Task]
     let completed: [Task]
@@ -55,9 +90,15 @@ struct CalendarStats {
         self.calendar = calendar
         self.now = now
         self.settings = settings
-        eventsReady = snapshot["eventsAuthorized"] as? Bool == true && snapshot["eventsState"] as? String == "ready"
-        remindersReady = snapshot["remindersAuthorized"] as? Bool == true && snapshot["remindersState"] as? String == "ready"
-        completedReady = snapshot["remindersAuthorized"] as? Bool == true && snapshot["completedState"] as? String == "ready"
+        let eventFeed = Feed(snapshot: snapshot, settings: settings, stateKey: "eventsState",
+                             authorization: "eventsAuthorized", sourceKey: "eventSources")
+        let reminderFeed = Feed(snapshot: snapshot, settings: settings, stateKey: "remindersState",
+                                authorization: "remindersAuthorized", sourceKey: "reminderSources")
+        let completedFeed = Feed(snapshot: snapshot, settings: settings, stateKey: "completedState",
+                                 authorization: "remindersAuthorized", sourceKey: "reminderSources")
+        self.eventFeed = eventFeed
+        self.reminderFeed = reminderFeed
+        self.completedFeed = completedFeed
         func colors(_ key: String) -> [String: String] {
             var mapped: [String: String] = [:]
             for row in snapshot[key] as? [[String: String]] ?? [] {
@@ -68,31 +109,30 @@ struct CalendarStats {
         eventColors = colors("eventSources")
         taskColors = colors("reminderSources")
         let parser = ISO8601DateFormatter()
-        func selected(_ source: String, _ key: String) -> Bool {
-            (settings[key] as? [String]).map { $0.contains(source) } ?? true
-        }
         var occurrences = Set<[String]>()
-        let eventRows = eventsReady ? (snapshot["events"] as? [[String: Any]] ?? []) : []
+        let eventRows = eventFeed.canRead ? (snapshot["events"] as? [[String: Any]] ?? []) : []
         events = eventRows.compactMap { row in
-            guard let event = Event(row, parser: parser), selected(event.source, "eventSources"),
+            guard let event = Event(row, parser: parser), eventFeed.ids.contains(event.source),
                   !event.allDay || settings["allDay"] as? Bool == true,
                   row["declined"] as? Bool != true || settings["includeDeclined"] as? Bool == true else { return nil }
             if !event.id.isEmpty && !occurrences.insert([event.source, event.id, String(event.start.timeIntervalSince1970), String(event.end.timeIntervalSince1970)]).inserted { return nil }
             return event
         }.sorted { $0.start == $1.start ? $0.end < $1.end : $0.start < $1.start }
-        func taskRows(_ key: String, ready: Bool, needsCompletion: Bool) -> [Task] {
-            guard ready else { return [] }
+        func taskRows(_ key: String, feed: Feed, needsCompletion: Bool) -> [Task] {
+            guard feed.canRead else { return [] }
             var identifiers = Set<[String]>()
             return (snapshot[key] as? [[String: Any]] ?? []).compactMap { row in
-                guard let task = Task(row, parser: parser), selected(task.source, "reminderSources"),
+                guard let task = Task(row, parser: parser), feed.ids.contains(task.source),
                       (task.completed != nil) == needsCompletion else { return nil }
                 if !task.id.isEmpty && !identifiers.insert([task.source, task.id]).inserted { return nil }
                 return task
             }
         }
-        tasks = taskRows("reminders", ready: remindersReady, needsCompletion: false)
-        completed = taskRows("completedReminders", ready: completedReady, needsCompletion: true)
+        tasks = taskRows("reminders", feed: reminderFeed, needsCompletion: false)
+        completed = taskRows("completedReminders", feed: completedFeed, needsCompletion: true)
     }
+
+    func color(for event: Event) -> String? { eventColors[event.source] ?? event.color }
 
     /// Most represented colors first, with stable tie ordering. Any unusually
     /// large palette is capped at LCD legibility; the tail gets a neutral segment.

@@ -4,6 +4,6 @@ cd "$(dirname "$0")/../../.."
 mkdir -p dist
 scratch=$(mktemp -d "$PWD/dist/calendar-stats.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
-swiftc -parse-as-library -module-cache-path "$scratch/cache" plugins/calendar/*.sdPlugin/native/CalendarStats.swift \
+swiftc -parse-as-library -module-cache-path "$scratch/cache" plugins/calendar/*.sdPlugin/native/{CalendarStats,CalendarTimeline}.swift \
   plugins/calendar/tests/stats.swift -o "$scratch/stats"
 "$scratch/stats"

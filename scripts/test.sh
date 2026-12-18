@@ -50,6 +50,9 @@ swiftc -module-cache-path "$TMPDIR/fifine-swift-modules" shared/{DeckRuntime,Key
 bash plugins/spotify/tests/run_equalizer_test.sh
 bash plugins/calendar/tests/run_stats.sh
 python3 -B plugins/calendar/tests/snapshot_protocol.py
+bash plugins/calendar/tests/run_launch_test.sh
+python3 -B plugins/calendar/tests/timeline_protocol.py
+bash plugins/calendar/tests/run_inspector_test.sh
 python3 tests/protocol.py
 python3 -B tests/media_wall.py
 python3 -B plugins/media/tests/upload_protocol.py

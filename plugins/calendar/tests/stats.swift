@@ -30,6 +30,8 @@ import Foundation
             event("boundary", "2026-03-09T04:00:00Z", "2026-03-09T04:00:00Z"),
         ]
         let snapshot: [String:Any] = [
+            "eventSources":[["id":"work","name":"Fixture work","color":"#ff2200"]],
+            "reminderSources":[["id":"tasks","name":"Fixture reminders"]],
             "eventsAuthorized":true,"eventsState":"ready","events":events,
             "remindersAuthorized":true,"remindersState":"ready","completedState":"ready",
             "reminders":[task("yesterday","2026-03-07T18:00:00Z"), task("today","2026-03-08T16:00:00Z"),
@@ -67,6 +69,31 @@ import Foundation
         precondition(timedOut.eventsReady && !timedOut.remindersReady && timedOut.tasks.isEmpty && timedOut.completedReady)
         let denied = model(overriding:["eventsAuthorized":false,"remindersAuthorized":false])
         precondition(!denied.eventsReady && !denied.remindersReady && !denied.completedReady && denied.events.isEmpty && denied.tasks.isEmpty)
-        print("Calendar model: daylight saving, midnight/multi-day, recurrence/dedup, attendance, overlaps, due/completed, source filter and true unavailable OK")
+        precondition(model(["eventSources": []]).eventFeed.state == "noneSelected")
+        precondition(model(["eventSources": ["stale"]]).eventFeed.state == "selectionMissing")
+        let mixed = model(["eventSources": ["work", "stale"]])
+        precondition(mixed.eventsReady && !mixed.eventFeed.complete && mixed.eventFeed.missingCount == 1)
+        precondition(mixed.eventFeed.reading(0) == "—" && mixed.eventFeed.reading(2) == "2+")
+        precondition(model(overriding: ["eventSources": []]).eventFeed.state == "noSources")
+        precondition(model(overriding: ["eventsState": "writeOnly"]).events.isEmpty)
+        let completeEmpty = model(overriding: ["events": []])
+        precondition(completeEmpty.eventFeed.reading(0) == "0")
+
+        let spring = event("spring", "2026-03-08T06:30:00Z", "2026-03-08T07:30:00Z")
+        let timeline = CalendarTimeline(model: model(["allDay": true], overriding: ["events": events + [spring]]))
+        let springDay = timeline.days[0].timed
+        precondition(springDay.contains { abs($0.start - 90) < 0.01 && abs($0.end - 120) < 0.01 })
+        precondition(springDay.contains { abs($0.start - 180) < 0.01 && abs($0.end - 210) < 0.01 })
+        precondition(timeline.days[1].allDay.count == 1)
+        precondition(timeline.days[1].timed.contains { $0.start == 0 && $0.end == 60 && $0.color == "#ff2200" })
+        precondition(timeline.days[1].timed.contains { $0.lanes == 2 })
+        let falls = [event("first", "2026-11-01T05:10:00Z", "2026-11-01T05:54:00Z"),
+                     event("second", "2026-11-01T06:20:00Z", "2026-11-01T06:48:00Z")]
+        let autumn = CalendarStats(snapshot: snapshot.merging(["events": falls]) { _, new in new },
+                                  settings: [:], now: stamp("2026-11-01T14:00:00Z"), calendar: calendar)
+        let repeatHour = CalendarTimeline(model: autumn).days[0].timed
+        precondition(autumn.today?.duration == 25*3600 && repeatHour.map(\.start) == [70, 80])
+        precondition(repeatHour.map(\.lane) == [0, 1] && repeatHour.allSatisfy { $0.lanes == 2 })
+        print("Calendar model: daylight saving, midnight/multi-day, recurrence/dedup, attendance, overlaps, due/completed, source states, true unavailable, local two-day timeline and DST lanes OK")
     }
 }

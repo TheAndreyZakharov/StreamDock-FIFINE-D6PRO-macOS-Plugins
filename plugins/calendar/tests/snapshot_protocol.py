@@ -33,6 +33,20 @@ data = {
     "reminders": [], "completedReminders": [],
 }
 
+def close_sdk(sock):
+    # Finish the close handshake rather than closing a TCP socket with
+    # queued unread PNG/status frames, which can replace the close with a
+    # reset before URLSession sees it.
+    sock.sendall(b"\x88\x02\x03\xe8")
+    deadline = monotonic() + 8
+    while True:
+        remaining = deadline - monotonic()
+        assert remaining > 0, "Calendar did not close the SDK connection"
+        sock.settimeout(remaining)
+        if not sock.recv(65536):
+            return
+
+
 def check(sock, manifest):
     handshake(sock)
     action = next(x["UUID"] for x in manifest["Actions"] if x["UUID"].endswith(".tomorrow"))
@@ -74,6 +88,7 @@ def check(sock, manifest):
     assert mixed[0] > 50 and mixed[1] > 50, f"both source colors must be visible: {mixed}"
     assert keep_work[0] > 120 and keep_work[1] == 0, f"unselected source color must disappear: {keep_work}"
     assert disabled == (0,0), f"border must be toggleable: {disabled}"
+    close_sdk(sock)
 
 def decode(value):
     return Image.open(BytesIO(png(value))).convert("RGB")
@@ -156,6 +171,10 @@ def title_check(sock, manifest, fixture, capture, variants):
             on.save(capture / f"calendar-{key}-on.png")
             off.save(capture / f"calendar-{key}-off.png")
         emit(sock, action, key, "willDisappear")
+
+
+    # End the WebSocket explicitly rather than racing pending status frames.
+    close_sdk(sock)
 
 
 def main():
