@@ -42,85 +42,85 @@
 
 ### Разноцветная
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/weather/plugin.png)<br>Weather | ![](icons/multicolor/weather/carousel.png)<br>Weather Carousel | ![](icons/multicolor/weather/current.png)<br>Current Weather | ![](icons/multicolor/weather/forecast.png)<br>Forecast | ![](icons/multicolor/weather/metric.png)<br>Weather Metric |
 | ![](icons/multicolor/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/battery/plugin.png)<br>Battery Monitor | ![](icons/multicolor/battery/carousel.png)<br>Battery Carousel | ![](icons/multicolor/battery/device.png)<br>Battery Device | ![](icons/multicolor/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/system/plugin.png)<br>System Monitor | ![](icons/multicolor/system/carousel.png)<br>Metric Carousel | ![](icons/multicolor/system/graph.png)<br>Metric Graph | ![](icons/multicolor/system/metric.png)<br>System Metric | ![](icons/multicolor/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/activity/plugin.png)<br>Activity Tracker | ![](icons/multicolor/activity/application.png)<br>Application Time | ![](icons/multicolor/activity/control.png)<br>Activity Control | ![](icons/multicolor/activity/goal.png)<br>Activity Goal | ![](icons/multicolor/activity/graph.png)<br>Activity Graph |
 | ![](icons/multicolor/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/calendar/plugin.png)<br>Calendar | ![](icons/multicolor/calendar/next.png)<br>Next Event | ![](icons/multicolor/calendar/overview.png)<br>Calendar Overview | ![](icons/multicolor/calendar/reminders.png)<br>Reminders Due | ![](icons/multicolor/calendar/today.png)<br>Calendar Today |
 | ![](icons/multicolor/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/github/plugin.png)<br>GitHub Contributions | ![](icons/multicolor/github/count.png)<br>Contribution Count | ![](icons/multicolor/github/graph.png)<br>Contribution Graph | ![](icons/multicolor/github/overview.png)<br>GitHub Overview | ![](icons/multicolor/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/multicolor/media/plugin.png)<br>Media Canvas | ![](icons/multicolor/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/multicolor/image_key/plugin.png)<br>Image Key | ![](icons/multicolor/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/audio/plugin.png)<br>Audio Switcher | ![](icons/multicolor/audio/cycle.png)<br>Cycle Outputs | ![](icons/multicolor/audio/input.png)<br>Select Microphone | ![](icons/multicolor/audio/lock.png)<br>Microphone Lock | ![](icons/multicolor/audio/output.png)<br>Select Output |
 | ![](icons/multicolor/audio/profile.png)<br>Audio Profile | ![](icons/multicolor/audio/status.png)<br>Audio Status | ![](icons/multicolor/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/multicolor/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/multicolor/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/multicolor/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/multicolor/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/multicolor/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/multicolor/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/multicolor/rgb/plugin.png)<br>RGB Controller | ![](icons/multicolor/rgb/brightness.png)<br>RGB Brightness | ![](icons/multicolor/rgb/effect.png)<br>RGB Effect | ![](icons/multicolor/rgb/preset.png)<br>RGB Color | ![](icons/multicolor/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -129,7 +129,7 @@
 
 [Полный набор обложек](icons/gallery/multicolor.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -139,85 +139,85 @@
 
 ### Сиреневая
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/weather/plugin.png)<br>Weather | ![](icons/lilac/weather/carousel.png)<br>Weather Carousel | ![](icons/lilac/weather/current.png)<br>Current Weather | ![](icons/lilac/weather/forecast.png)<br>Forecast | ![](icons/lilac/weather/metric.png)<br>Weather Metric |
 | ![](icons/lilac/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/battery/plugin.png)<br>Battery Monitor | ![](icons/lilac/battery/carousel.png)<br>Battery Carousel | ![](icons/lilac/battery/device.png)<br>Battery Device | ![](icons/lilac/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/system/plugin.png)<br>System Monitor | ![](icons/lilac/system/carousel.png)<br>Metric Carousel | ![](icons/lilac/system/graph.png)<br>Metric Graph | ![](icons/lilac/system/metric.png)<br>System Metric | ![](icons/lilac/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/activity/plugin.png)<br>Activity Tracker | ![](icons/lilac/activity/application.png)<br>Application Time | ![](icons/lilac/activity/control.png)<br>Activity Control | ![](icons/lilac/activity/goal.png)<br>Activity Goal | ![](icons/lilac/activity/graph.png)<br>Activity Graph |
 | ![](icons/lilac/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/calendar/plugin.png)<br>Calendar | ![](icons/lilac/calendar/next.png)<br>Next Event | ![](icons/lilac/calendar/overview.png)<br>Calendar Overview | ![](icons/lilac/calendar/reminders.png)<br>Reminders Due | ![](icons/lilac/calendar/today.png)<br>Calendar Today |
 | ![](icons/lilac/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/github/plugin.png)<br>GitHub Contributions | ![](icons/lilac/github/count.png)<br>Contribution Count | ![](icons/lilac/github/graph.png)<br>Contribution Graph | ![](icons/lilac/github/overview.png)<br>GitHub Overview | ![](icons/lilac/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/lilac/media/plugin.png)<br>Media Canvas | ![](icons/lilac/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/lilac/image_key/plugin.png)<br>Image Key | ![](icons/lilac/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/audio/plugin.png)<br>Audio Switcher | ![](icons/lilac/audio/cycle.png)<br>Cycle Outputs | ![](icons/lilac/audio/input.png)<br>Select Microphone | ![](icons/lilac/audio/lock.png)<br>Microphone Lock | ![](icons/lilac/audio/output.png)<br>Select Output |
 | ![](icons/lilac/audio/profile.png)<br>Audio Profile | ![](icons/lilac/audio/status.png)<br>Audio Status | ![](icons/lilac/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/lilac/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/lilac/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/lilac/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/lilac/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/lilac/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/lilac/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/lilac/rgb/plugin.png)<br>RGB Controller | ![](icons/lilac/rgb/brightness.png)<br>RGB Brightness | ![](icons/lilac/rgb/effect.png)<br>RGB Effect | ![](icons/lilac/rgb/preset.png)<br>RGB Color | ![](icons/lilac/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -226,7 +226,7 @@
 
 [Полный набор обложек](icons/gallery/lilac.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -236,85 +236,85 @@
 
 ### Синяя
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/weather/plugin.png)<br>Weather | ![](icons/blue/weather/carousel.png)<br>Weather Carousel | ![](icons/blue/weather/current.png)<br>Current Weather | ![](icons/blue/weather/forecast.png)<br>Forecast | ![](icons/blue/weather/metric.png)<br>Weather Metric |
 | ![](icons/blue/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/blue/battery/plugin.png)<br>Battery Monitor | ![](icons/blue/battery/carousel.png)<br>Battery Carousel | ![](icons/blue/battery/device.png)<br>Battery Device | ![](icons/blue/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/system/plugin.png)<br>System Monitor | ![](icons/blue/system/carousel.png)<br>Metric Carousel | ![](icons/blue/system/graph.png)<br>Metric Graph | ![](icons/blue/system/metric.png)<br>System Metric | ![](icons/blue/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/activity/plugin.png)<br>Activity Tracker | ![](icons/blue/activity/application.png)<br>Application Time | ![](icons/blue/activity/control.png)<br>Activity Control | ![](icons/blue/activity/goal.png)<br>Activity Goal | ![](icons/blue/activity/graph.png)<br>Activity Graph |
 | ![](icons/blue/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/calendar/plugin.png)<br>Calendar | ![](icons/blue/calendar/next.png)<br>Next Event | ![](icons/blue/calendar/overview.png)<br>Calendar Overview | ![](icons/blue/calendar/reminders.png)<br>Reminders Due | ![](icons/blue/calendar/today.png)<br>Calendar Today |
 | ![](icons/blue/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/github/plugin.png)<br>GitHub Contributions | ![](icons/blue/github/count.png)<br>Contribution Count | ![](icons/blue/github/graph.png)<br>Contribution Graph | ![](icons/blue/github/overview.png)<br>GitHub Overview | ![](icons/blue/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/blue/media/plugin.png)<br>Media Canvas | ![](icons/blue/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/blue/image_key/plugin.png)<br>Image Key | ![](icons/blue/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/audio/plugin.png)<br>Audio Switcher | ![](icons/blue/audio/cycle.png)<br>Cycle Outputs | ![](icons/blue/audio/input.png)<br>Select Microphone | ![](icons/blue/audio/lock.png)<br>Microphone Lock | ![](icons/blue/audio/output.png)<br>Select Output |
 | ![](icons/blue/audio/profile.png)<br>Audio Profile | ![](icons/blue/audio/status.png)<br>Audio Status | ![](icons/blue/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/blue/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/blue/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/blue/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/blue/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/blue/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/blue/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/blue/rgb/plugin.png)<br>RGB Controller | ![](icons/blue/rgb/brightness.png)<br>RGB Brightness | ![](icons/blue/rgb/effect.png)<br>RGB Effect | ![](icons/blue/rgb/preset.png)<br>RGB Color | ![](icons/blue/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -323,7 +323,7 @@
 
 [Полный набор обложек](icons/gallery/blue.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -333,85 +333,85 @@
 
 ### Розовая
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/weather/plugin.png)<br>Weather | ![](icons/pink/weather/carousel.png)<br>Weather Carousel | ![](icons/pink/weather/current.png)<br>Current Weather | ![](icons/pink/weather/forecast.png)<br>Forecast | ![](icons/pink/weather/metric.png)<br>Weather Metric |
 | ![](icons/pink/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/pink/battery/plugin.png)<br>Battery Monitor | ![](icons/pink/battery/carousel.png)<br>Battery Carousel | ![](icons/pink/battery/device.png)<br>Battery Device | ![](icons/pink/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/system/plugin.png)<br>System Monitor | ![](icons/pink/system/carousel.png)<br>Metric Carousel | ![](icons/pink/system/graph.png)<br>Metric Graph | ![](icons/pink/system/metric.png)<br>System Metric | ![](icons/pink/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/activity/plugin.png)<br>Activity Tracker | ![](icons/pink/activity/application.png)<br>Application Time | ![](icons/pink/activity/control.png)<br>Activity Control | ![](icons/pink/activity/goal.png)<br>Activity Goal | ![](icons/pink/activity/graph.png)<br>Activity Graph |
 | ![](icons/pink/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/calendar/plugin.png)<br>Calendar | ![](icons/pink/calendar/next.png)<br>Next Event | ![](icons/pink/calendar/overview.png)<br>Calendar Overview | ![](icons/pink/calendar/reminders.png)<br>Reminders Due | ![](icons/pink/calendar/today.png)<br>Calendar Today |
 | ![](icons/pink/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/github/plugin.png)<br>GitHub Contributions | ![](icons/pink/github/count.png)<br>Contribution Count | ![](icons/pink/github/graph.png)<br>Contribution Graph | ![](icons/pink/github/overview.png)<br>GitHub Overview | ![](icons/pink/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/pink/media/plugin.png)<br>Media Canvas | ![](icons/pink/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/pink/image_key/plugin.png)<br>Image Key | ![](icons/pink/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/audio/plugin.png)<br>Audio Switcher | ![](icons/pink/audio/cycle.png)<br>Cycle Outputs | ![](icons/pink/audio/input.png)<br>Select Microphone | ![](icons/pink/audio/lock.png)<br>Microphone Lock | ![](icons/pink/audio/output.png)<br>Select Output |
 | ![](icons/pink/audio/profile.png)<br>Audio Profile | ![](icons/pink/audio/status.png)<br>Audio Status | ![](icons/pink/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/pink/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/pink/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/pink/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/pink/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/pink/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/pink/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/pink/rgb/plugin.png)<br>RGB Controller | ![](icons/pink/rgb/brightness.png)<br>RGB Brightness | ![](icons/pink/rgb/effect.png)<br>RGB Effect | ![](icons/pink/rgb/preset.png)<br>RGB Color | ![](icons/pink/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -420,7 +420,7 @@
 
 [Полный набор обложек](icons/gallery/pink.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -430,85 +430,85 @@
 
 ### Красная
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/weather/plugin.png)<br>Weather | ![](icons/red/weather/carousel.png)<br>Weather Carousel | ![](icons/red/weather/current.png)<br>Current Weather | ![](icons/red/weather/forecast.png)<br>Forecast | ![](icons/red/weather/metric.png)<br>Weather Metric |
 | ![](icons/red/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/red/battery/plugin.png)<br>Battery Monitor | ![](icons/red/battery/carousel.png)<br>Battery Carousel | ![](icons/red/battery/device.png)<br>Battery Device | ![](icons/red/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/system/plugin.png)<br>System Monitor | ![](icons/red/system/carousel.png)<br>Metric Carousel | ![](icons/red/system/graph.png)<br>Metric Graph | ![](icons/red/system/metric.png)<br>System Metric | ![](icons/red/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/activity/plugin.png)<br>Activity Tracker | ![](icons/red/activity/application.png)<br>Application Time | ![](icons/red/activity/control.png)<br>Activity Control | ![](icons/red/activity/goal.png)<br>Activity Goal | ![](icons/red/activity/graph.png)<br>Activity Graph |
 | ![](icons/red/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/calendar/plugin.png)<br>Calendar | ![](icons/red/calendar/next.png)<br>Next Event | ![](icons/red/calendar/overview.png)<br>Calendar Overview | ![](icons/red/calendar/reminders.png)<br>Reminders Due | ![](icons/red/calendar/today.png)<br>Calendar Today |
 | ![](icons/red/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/github/plugin.png)<br>GitHub Contributions | ![](icons/red/github/count.png)<br>Contribution Count | ![](icons/red/github/graph.png)<br>Contribution Graph | ![](icons/red/github/overview.png)<br>GitHub Overview | ![](icons/red/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/red/media/plugin.png)<br>Media Canvas | ![](icons/red/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/red/image_key/plugin.png)<br>Image Key | ![](icons/red/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/audio/plugin.png)<br>Audio Switcher | ![](icons/red/audio/cycle.png)<br>Cycle Outputs | ![](icons/red/audio/input.png)<br>Select Microphone | ![](icons/red/audio/lock.png)<br>Microphone Lock | ![](icons/red/audio/output.png)<br>Select Output |
 | ![](icons/red/audio/profile.png)<br>Audio Profile | ![](icons/red/audio/status.png)<br>Audio Status | ![](icons/red/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/red/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/red/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/red/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/red/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/red/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/red/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/red/rgb/plugin.png)<br>RGB Controller | ![](icons/red/rgb/brightness.png)<br>RGB Brightness | ![](icons/red/rgb/effect.png)<br>RGB Effect | ![](icons/red/rgb/preset.png)<br>RGB Color | ![](icons/red/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -517,7 +517,7 @@
 
 [Полный набор обложек](icons/gallery/red.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -527,85 +527,85 @@
 
 ### Зелёная
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/weather/plugin.png)<br>Weather | ![](icons/green/weather/carousel.png)<br>Weather Carousel | ![](icons/green/weather/current.png)<br>Current Weather | ![](icons/green/weather/forecast.png)<br>Forecast | ![](icons/green/weather/metric.png)<br>Weather Metric |
 | ![](icons/green/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/green/battery/plugin.png)<br>Battery Monitor | ![](icons/green/battery/carousel.png)<br>Battery Carousel | ![](icons/green/battery/device.png)<br>Battery Device | ![](icons/green/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/system/plugin.png)<br>System Monitor | ![](icons/green/system/carousel.png)<br>Metric Carousel | ![](icons/green/system/graph.png)<br>Metric Graph | ![](icons/green/system/metric.png)<br>System Metric | ![](icons/green/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/activity/plugin.png)<br>Activity Tracker | ![](icons/green/activity/application.png)<br>Application Time | ![](icons/green/activity/control.png)<br>Activity Control | ![](icons/green/activity/goal.png)<br>Activity Goal | ![](icons/green/activity/graph.png)<br>Activity Graph |
 | ![](icons/green/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/calendar/plugin.png)<br>Calendar | ![](icons/green/calendar/next.png)<br>Next Event | ![](icons/green/calendar/overview.png)<br>Calendar Overview | ![](icons/green/calendar/reminders.png)<br>Reminders Due | ![](icons/green/calendar/today.png)<br>Calendar Today |
 | ![](icons/green/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/github/plugin.png)<br>GitHub Contributions | ![](icons/green/github/count.png)<br>Contribution Count | ![](icons/green/github/graph.png)<br>Contribution Graph | ![](icons/green/github/overview.png)<br>GitHub Overview | ![](icons/green/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/green/media/plugin.png)<br>Media Canvas | ![](icons/green/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/green/image_key/plugin.png)<br>Image Key | ![](icons/green/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/audio/plugin.png)<br>Audio Switcher | ![](icons/green/audio/cycle.png)<br>Cycle Outputs | ![](icons/green/audio/input.png)<br>Select Microphone | ![](icons/green/audio/lock.png)<br>Microphone Lock | ![](icons/green/audio/output.png)<br>Select Output |
 | ![](icons/green/audio/profile.png)<br>Audio Profile | ![](icons/green/audio/status.png)<br>Audio Status | ![](icons/green/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/green/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/green/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/green/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/green/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/green/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/green/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/green/rgb/plugin.png)<br>RGB Controller | ![](icons/green/rgb/brightness.png)<br>RGB Brightness | ![](icons/green/rgb/effect.png)<br>RGB Effect | ![](icons/green/rgb/preset.png)<br>RGB Color | ![](icons/green/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -614,7 +614,7 @@
 
 [Полный набор обложек](icons/gallery/green.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -624,85 +624,85 @@
 
 ### Белая
 
-#### Иконки плагинов
+<p><strong>Иконки плагинов</strong></p>
 
-##### Weather
+<p><strong>Weather</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/weather/plugin.png)<br>Weather | ![](icons/white/weather/carousel.png)<br>Weather Carousel | ![](icons/white/weather/current.png)<br>Current Weather | ![](icons/white/weather/forecast.png)<br>Forecast | ![](icons/white/weather/metric.png)<br>Weather Metric |
 | ![](icons/white/weather/overview.png)<br>Weather Overview |  |  |  |  |
 
-##### Battery Monitor
+<p><strong>Battery Monitor</strong></p>
 
 |   |   |   |   |
 | :-: | :-: | :-: | :-: |
 | ![](icons/white/battery/plugin.png)<br>Battery Monitor | ![](icons/white/battery/carousel.png)<br>Battery Carousel | ![](icons/white/battery/device.png)<br>Battery Device | ![](icons/white/battery/overview.png)<br>Battery Overview |
 
-##### System Monitor
+<p><strong>System Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/system/plugin.png)<br>System Monitor | ![](icons/white/system/carousel.png)<br>Metric Carousel | ![](icons/white/system/graph.png)<br>Metric Graph | ![](icons/white/system/metric.png)<br>System Metric | ![](icons/white/system/overview.png)<br>System Overview |
 
-##### Activity Tracker
+<p><strong>Activity Tracker</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/activity/plugin.png)<br>Activity Tracker | ![](icons/white/activity/application.png)<br>Application Time | ![](icons/white/activity/control.png)<br>Activity Control | ![](icons/white/activity/goal.png)<br>Activity Goal | ![](icons/white/activity/graph.png)<br>Activity Graph |
 | ![](icons/white/activity/time.png)<br>Activity Time |  |  |  |  |
 
-##### Calendar
+<p><strong>Calendar</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/calendar/plugin.png)<br>Calendar | ![](icons/white/calendar/next.png)<br>Next Event | ![](icons/white/calendar/overview.png)<br>Calendar Overview | ![](icons/white/calendar/reminders.png)<br>Reminders Due | ![](icons/white/calendar/today.png)<br>Calendar Today |
 | ![](icons/white/calendar/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
 
-##### GitHub Contributions
+<p><strong>GitHub Contributions</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/github/plugin.png)<br>GitHub Contributions | ![](icons/white/github/count.png)<br>Contribution Count | ![](icons/white/github/graph.png)<br>Contribution Graph | ![](icons/white/github/overview.png)<br>GitHub Overview | ![](icons/white/github/streak.png)<br>Contribution Streak |
 
-##### Media Canvas
+<p><strong>Media Canvas</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/white/media/plugin.png)<br>Media Canvas | ![](icons/white/media/tile.png)<br>Canvas Tile |
 
-##### Image Key
+<p><strong>Image Key</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/white/image_key/plugin.png)<br>Image Key | ![](icons/white/image_key/image.png)<br>Image Key |
 
-##### Audio Switcher
+<p><strong>Audio Switcher</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/audio/plugin.png)<br>Audio Switcher | ![](icons/white/audio/cycle.png)<br>Cycle Outputs | ![](icons/white/audio/input.png)<br>Select Microphone | ![](icons/white/audio/lock.png)<br>Microphone Lock | ![](icons/white/audio/output.png)<br>Select Output |
 | ![](icons/white/audio/profile.png)<br>Audio Profile | ![](icons/white/audio/status.png)<br>Audio Status | ![](icons/white/audio/toggle.png)<br>Headphones ↔ Speakers |  |  |
 
-##### AI Usage Monitor
+<p><strong>AI Usage Monitor</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/ai_usage/plugin.png)<br>AI Usage Monitor | ![](icons/white/ai_usage/countdown.png)<br>Codex Reset Countdown | ![](icons/white/ai_usage/dual.png)<br>Codex Dual Limits | ![](icons/white/ai_usage/overview.png)<br>Codex Usage Overview | ![](icons/white/ai_usage/single.png)<br>Codex Single Limit |
 
-##### Spotify Now Playing
+<p><strong>Spotify Now Playing</strong></p>
 
 |   |   |
 | :-: | :-: |
 | ![](icons/white/spotify/plugin.png)<br>Spotify Now Playing | ![](icons/white/spotify/track.png)<br>Now Playing |
 
-##### RGB Controller
+<p><strong>RGB Controller</strong></p>
 
 |   |   |   |   |   |
 | :-: | :-: | :-: | :-: | :-: |
 | ![](icons/white/rgb/plugin.png)<br>RGB Controller | ![](icons/white/rgb/brightness.png)<br>RGB Brightness | ![](icons/white/rgb/effect.png)<br>RGB Effect | ![](icons/white/rgb/preset.png)<br>RGB Color | ![](icons/white/rgb/toggle.png)<br>RGB Power |
 
-#### Отдельные обложки для клавиш
+<p><strong>Отдельные обложки для клавиш</strong></p>
 
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
@@ -711,7 +711,7 @@
 
 [Полный набор обложек](icons/gallery/white.md)
 
-#### Значок набора
+<p><strong>Значок набора</strong></p>
 
 <table>
 <tr>
@@ -756,7 +756,7 @@
 
 ### Weather
 
-#### Current Weather
+<p><strong>Current Weather</strong></p>
 
 <table>
 <tr>
@@ -777,7 +777,7 @@
 </tr>
 </table>
 
-#### Weather Metric
+<p><strong>Weather Metric</strong></p>
 
 <table>
 <tr>
@@ -798,7 +798,7 @@
 </tr>
 </table>
 
-#### Forecast
+<p><strong>Forecast</strong></p>
 
 <table>
 <tr>
@@ -819,7 +819,7 @@
 </tr>
 </table>
 
-#### Weather Overview
+<p><strong>Weather Overview</strong></p>
 
 <table>
 <tr>
@@ -840,7 +840,7 @@
 </tr>
 </table>
 
-#### Weather Carousel
+<p><strong>Weather Carousel</strong></p>
 
 <table>
 <tr>
@@ -863,7 +863,7 @@
 
 ### Battery Monitor
 
-#### Battery Device
+<p><strong>Battery Device</strong></p>
 
 <table>
 <tr>
@@ -884,7 +884,7 @@
 </tr>
 </table>
 
-#### Battery Carousel
+<p><strong>Battery Carousel</strong></p>
 
 <table>
 <tr>
@@ -905,7 +905,7 @@
 </tr>
 </table>
 
-#### Battery Overview
+<p><strong>Battery Overview</strong></p>
 
 <table>
 <tr>
@@ -928,7 +928,7 @@
 
 ### System Monitor
 
-#### System Metric
+<p><strong>System Metric</strong></p>
 
 <table>
 <tr>
@@ -949,7 +949,7 @@
 </tr>
 </table>
 
-#### System Overview
+<p><strong>System Overview</strong></p>
 
 <table>
 <tr>
@@ -970,7 +970,7 @@
 </tr>
 </table>
 
-#### Metric Graph
+<p><strong>Metric Graph</strong></p>
 
 <table>
 <tr>
@@ -991,7 +991,7 @@
 </tr>
 </table>
 
-#### Metric Carousel
+<p><strong>Metric Carousel</strong></p>
 
 <table>
 <tr>
@@ -1014,7 +1014,7 @@
 
 ### Activity Tracker
 
-#### Activity Time
+<p><strong>Activity Time</strong></p>
 
 <table>
 <tr>
@@ -1035,7 +1035,7 @@
 </tr>
 </table>
 
-#### Application Time
+<p><strong>Application Time</strong></p>
 
 <table>
 <tr>
@@ -1056,7 +1056,7 @@
 </tr>
 </table>
 
-#### Activity Goal
+<p><strong>Activity Goal</strong></p>
 
 <table>
 <tr>
@@ -1077,7 +1077,7 @@
 </tr>
 </table>
 
-#### Activity Graph
+<p><strong>Activity Graph</strong></p>
 
 <table>
 <tr>
@@ -1098,7 +1098,7 @@
 </tr>
 </table>
 
-#### Activity Control
+<p><strong>Activity Control</strong></p>
 
 <table>
 <tr>
@@ -1121,7 +1121,7 @@
 
 ### Calendar
 
-#### Calendar Today
+<p><strong>Calendar Today</strong></p>
 
 <table>
 <tr>
@@ -1142,7 +1142,7 @@
 </tr>
 </table>
 
-#### Calendar Tomorrow
+<p><strong>Calendar Tomorrow</strong></p>
 
 <table>
 <tr>
@@ -1163,7 +1163,7 @@
 </tr>
 </table>
 
-#### Next Event
+<p><strong>Next Event</strong></p>
 
 <table>
 <tr>
@@ -1184,7 +1184,7 @@
 </tr>
 </table>
 
-#### Reminders Due
+<p><strong>Reminders Due</strong></p>
 
 <table>
 <tr>
@@ -1205,7 +1205,7 @@
 </tr>
 </table>
 
-#### Calendar Overview
+<p><strong>Calendar Overview</strong></p>
 
 <table>
 <tr>
@@ -1228,7 +1228,7 @@
 
 ### GitHub Contributions
 
-#### Contribution Count
+<p><strong>Contribution Count</strong></p>
 
 <table>
 <tr>
@@ -1249,7 +1249,7 @@
 </tr>
 </table>
 
-#### Contribution Graph
+<p><strong>Contribution Graph</strong></p>
 
 <table>
 <tr>
@@ -1270,7 +1270,7 @@
 </tr>
 </table>
 
-#### Contribution Streak
+<p><strong>Contribution Streak</strong></p>
 
 <table>
 <tr>
@@ -1291,7 +1291,7 @@
 </tr>
 </table>
 
-#### GitHub Overview
+<p><strong>GitHub Overview</strong></p>
 
 <table>
 <tr>
@@ -1314,7 +1314,7 @@
 
 ### Media Canvas
 
-#### Canvas Tile
+<p><strong>Canvas Tile</strong></p>
 
 <table>
 <tr>
@@ -1348,7 +1348,7 @@ Image Key выводит выбранный файл. Рядом показан�
 
 ### Audio Switcher
 
-#### Select Microphone
+<p><strong>Select Microphone</strong></p>
 
 <table>
 <tr>
@@ -1369,7 +1369,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Select Output
+<p><strong>Select Output</strong></p>
 
 <table>
 <tr>
@@ -1390,7 +1390,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Cycle Outputs
+<p><strong>Cycle Outputs</strong></p>
 
 <table>
 <tr>
@@ -1411,7 +1411,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Headphones ↔ Speakers
+<p><strong>Headphones ↔ Speakers</strong></p>
 
 <table>
 <tr>
@@ -1432,7 +1432,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Audio Profile
+<p><strong>Audio Profile</strong></p>
 
 <table>
 <tr>
@@ -1453,7 +1453,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Microphone Lock
+<p><strong>Microphone Lock</strong></p>
 
 <table>
 <tr>
@@ -1474,7 +1474,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Audio Status
+<p><strong>Audio Status</strong></p>
 
 <table>
 <tr>
@@ -1497,7 +1497,7 @@ Image Key выводит выбранный файл. Рядом показан�
 
 ### AI Usage Monitor
 
-#### Codex Dual Limits
+<p><strong>Codex Dual Limits</strong></p>
 
 <table>
 <tr>
@@ -1518,7 +1518,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Codex Single Limit
+<p><strong>Codex Single Limit</strong></p>
 
 <table>
 <tr>
@@ -1539,7 +1539,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Codex Reset Countdown
+<p><strong>Codex Reset Countdown</strong></p>
 
 <table>
 <tr>
@@ -1560,7 +1560,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### Codex Usage Overview
+<p><strong>Codex Usage Overview</strong></p>
 
 <table>
 <tr>
@@ -1583,7 +1583,7 @@ Image Key выводит выбранный файл. Рядом показан�
 
 ### Spotify Now Playing
 
-#### Now Playing
+<p><strong>Now Playing</strong></p>
 
 <table>
 <tr>
@@ -1606,7 +1606,7 @@ Image Key выводит выбранный файл. Рядом показан�
 
 ### RGB Controller
 
-#### RGB Power
+<p><strong>RGB Power</strong></p>
 
 <table>
 <tr>
@@ -1627,7 +1627,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### RGB Color
+<p><strong>RGB Color</strong></p>
 
 <table>
 <tr>
@@ -1648,7 +1648,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### RGB Effect
+<p><strong>RGB Effect</strong></p>
 
 <table>
 <tr>
@@ -1669,7 +1669,7 @@ Image Key выводит выбранный файл. Рядом показан�
 </tr>
 </table>
 
-#### RGB Brightness
+<p><strong>RGB Brightness</strong></p>
 
 <table>
 <tr>
