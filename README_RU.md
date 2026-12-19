@@ -1451,14 +1451,6 @@ bash scripts/uninstall.sh calendar
 </tr>
 </table>
 
-<p><strong>Пятнадцать отдельных GIF в порядке LCD-клавиш</strong></p>
-
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/demos/pig-tiles/01.gif)<br>01 | ![](forreadme/demos/pig-tiles/02.gif)<br>02 | ![](forreadme/demos/pig-tiles/03.gif)<br>03 | ![](forreadme/demos/pig-tiles/04.gif)<br>04 | ![](forreadme/demos/pig-tiles/05.gif)<br>05 |
-| ![](forreadme/demos/pig-tiles/06.gif)<br>06 | ![](forreadme/demos/pig-tiles/07.gif)<br>07 | ![](forreadme/demos/pig-tiles/08.gif)<br>08 | ![](forreadme/demos/pig-tiles/09.gif)<br>09 | ![](forreadme/demos/pig-tiles/10.gif)<br>10 |
-| ![](forreadme/demos/pig-tiles/11.gif)<br>11 | ![](forreadme/demos/pig-tiles/12.gif)<br>12 | ![](forreadme/demos/pig-tiles/13.gif)<br>13 | ![](forreadme/demos/pig-tiles/14.gif)<br>14 | ![](forreadme/demos/pig-tiles/15.gif)<br>15 |
-
 <p><strong>Stretch · синхронные кадры на всём деке</strong></p>
 
 <table>
