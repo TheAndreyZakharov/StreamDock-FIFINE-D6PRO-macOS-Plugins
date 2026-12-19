@@ -11,11 +11,15 @@
 [![Русский](https://img.shields.io/badge/README_Language-Русский-blue)](README_RU.md)
 [![English](https://img.shields.io/badge/README_Language-English-brightgreen)](README.md)
 
+<img src="forreadme/FIFINE-ampligame-D6-stream-controller-black-right-side-view-2.png" alt="FIFINE AmpliGame D6 Pro" width="350"/>
+
 </div>
 
 This repository contains twelve independent plugins for FIFINE Control Deck on macOS. They display live information on the LCD keys, switch audio devices, play local media and control the RGB ring on the AmpliGame D6 Pro. Each plugin is installed as a separate `.sdPlugin` bundle.
 
 The project includes animated and static covers for native folders, pages and application shortcuts. The galleries below show the original files and the examples show how individual keys and the full deck look in use.
+
+FIFINE Control Deck is a separate app required to use the D6. Download the macOS version from the [FIFINE Software Ecosystem](https://fifinemicrophone.com/pages/fifine-software-ecosystem-own-your-sound) or the [D6 software download and troubleshooting page](https://help.fifinedesign.com/en/articles/13242882-fifine-d6-software-download-trouble-shooting).
 
 ## Plugins
 
@@ -41,6 +45,7 @@ The project includes animated and static covers for native folders, pages and ap
 - A Mac with **Apple Silicon**, **macOS 14 or later** and **FIFINE Control Deck 2.10 or later** is required for the complete suite.
 - The project targets **FIFINE AmpliGame D6 Pro**. Media Canvas uses its 5 × 3 key layout and RGB Controller uses its RGB hardware.
 - Building from source requires Xcode Command Line Tools with Swift 5.9 or later and Python 3.9 or later. The ZIP packages contain the built plugins.
+- If connection is unstable, first connect directly to the Mac. FIFINE recommends a direct USB 3.0 port and avoiding extensions, hubs and docks during troubleshooting. If a hub is needed, UGREEN CM615 has been confirmed working in this setup. See the [FIFINE troubleshooting guide](https://help.fifinedesign.com/en/articles/13242882-fifine-d6-software-download-trouble-shooting).
 
 ### Installation from GitHub Releases
 
@@ -89,6 +94,10 @@ The installer validates each bundle and keeps a dated backup when replacing an e
 | **AI Usage Monitor** | Codex limits are read through a local Codex App Server session. |
 | **Spotify Now Playing** | Spotify for macOS and the corresponding Automation permission are required for live track details. |
 | **RGB Controller** | With RGB lighting on, double-press the physical RGB button to switch to plugin control. The RGB plugin is experimental. |
+
+### FIFINE Control Deck in the macOS Dock
+
+While Control Deck is running, its icon remains in the Dock. This setup uses `fifine_mask.png` in place of the default app icon. Changing the icon is a local macOS customization; the plugin installers do not modify the FIFINE app.
 
 ### Appearance and motion
 
@@ -3434,5 +3443,6 @@ Each palette displays all plugin emblems and action icons by plugin, followed by
 <td><img src="forreadme/fifine-orig.png" width="125" alt="Original"/><br/><sub>Original</sub></td>
 <td><img src="forreadme/fifine_mask.png" width="125" alt="Masked icon"/><br/><sub>Masked icon</sub></td>
 <td><img src="research/poc/com.theandreyzakharov.fifine.poc.sdPlugin/images/action.png" width="125" alt="Connection Test"/><br/><sub>Connection Test</sub></td>
+<td><img src="forreadme/FIFINE-ampligame-D6-stream-controller-black-right-side-view-2.png" width="125" alt="FIFINE AmpliGame D6 Pro"/><br/><sub>AmpliGame D6 Pro</sub></td>
 </tr>
 </table>
