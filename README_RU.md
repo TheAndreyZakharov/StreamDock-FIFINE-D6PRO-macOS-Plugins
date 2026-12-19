@@ -36,7 +36,7 @@
 
 ## Галерея иконок
 
-Ниже представлены все иконки 12 плагинов в семи палитрах, полный разноцветный набор обложек и образцы остальных наборов. PNG и анимированный GIF показаны в соседних ячейках. Для каждого цвета доступен полный набор отдельных обложек.
+Ниже представлены все иконки 12 плагинов в семи палитрах, образцы отдельных обложек во всех цветах. PNG и анимированный GIF показаны в соседних ячейках. Для каждого цвета доступен полный набор отдельных обложек.
 
 Чтобы применить обложку к штатному действию в FIFINE Control Deck, требуется нажать правой кнопкой на значок клавиши, выбрать **Upload Local File** и указать PNG или GIF.
 
@@ -122,71 +122,12 @@
 
 #### Отдельные обложки для клавиш
 
-##### Приложения
-
 | PNG | GIF | PNG | GIF |
 | :-: | :-: | :-: | :-: |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/assistant.png)<br>assistant | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/assistant.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/automation.png)<br>automation | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/automation.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/books.png)<br>books | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/books.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/browser.png)<br>browser | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/browser.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calculator.png)<br>calculator | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calculator.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.png)<br>calendar | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/camera.png)<br>camera | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/camera.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/chrome.png)<br>chrome | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/chrome.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/clock.png)<br>clock | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/clock.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/cloud.png)<br>cloud | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/cloud.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/code.png)<br>code | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/code.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/discord.png)<br>discord | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/discord.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/docker.png)<br>docker | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/docker.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/download.png)<br>download | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/download.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/files.png)<br>files | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/files.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/finder.png)<br>finder | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/finder.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/firefox.png)<br>firefox | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/firefox.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/focus.png)<br>focus | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/focus.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/game.png)<br>game | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/game.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/github.png)<br>github | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/github.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/lock.png)<br>lock | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/lock.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/mail.png)<br>mail | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/mail.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/maps.png)<br>maps | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/maps.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/messages.png)<br>messages | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/messages.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/music.png)<br>music | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/music.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/notes.png)<br>notes | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/notes.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/obs.png)<br>obs | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/obs.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/photos.png)<br>photos | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/photos.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/podcasts.png)<br>podcasts | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/podcasts.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/reminders.png)<br>reminders | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/reminders.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/safari.png)<br>safari | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/safari.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/search.png)<br>search | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/search.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/siri.png)<br>siri | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/siri.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/slack.png)<br>slack | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/slack.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/smart-home.png)<br>smart home | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/smart-home.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/spotify.png)<br>spotify | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/spotify.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/telegram.png)<br>telegram | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/telegram.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/terminal.png)<br>terminal | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/terminal.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/tools.png)<br>tools | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/tools.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/trash.png)<br>trash | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/trash.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/upload.png)<br>upload | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/upload.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/video.png)<br>video | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/video.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/vscode.png)<br>vscode | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/vscode.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/weather.png)<br>weather | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/weather.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/youtube.png)<br>youtube | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/youtube.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/zoom.png)<br>zoom | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/zoom.gif) |
+| ![Calendar](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.png)<br>Calendar | ![Calendar GIF](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.gif) | ![Audio folder](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.png)<br>Audio folder | ![Audio folder GIF](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.gif) |
+| ![Power ON](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.png)<br>Power ON | ![Power ON GIF](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.gif) | ![Next page](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.png)<br>Next page | ![Next page GIF](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.gif) |
 
-##### Устройства и статусы
-
-| PNG | GIF | PNG | GIF |
-| :-: | :-: | :-: | :-: |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bandwidth.png)<br>bandwidth | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bandwidth.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/battery.png)<br>battery | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/battery.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bluetooth.png)<br>bluetooth | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bluetooth.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/cpu.png)<br>cpu | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/cpu.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/headphones.png)<br>headphones | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/headphones.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/memory.png)<br>memory | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/memory.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/mic.png)<br>mic | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/mic.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/monitor.png)<br>monitor | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/monitor.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/network.png)<br>network | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/network.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-off.png)<br>power off | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-off.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.png)<br>power on | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/server.png)<br>server | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/server.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/settings.png)<br>settings | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/settings.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/speaker.png)<br>speaker | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/speaker.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/thermometer.png)<br>thermometer | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/thermometer.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.png)<br>vpn off | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.png)<br>vpn on | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/wifi.png)<br>wifi | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/wifi.gif) |
-
-##### Папки
-
-| PNG | GIF | PNG | GIF |
-| :-: | :-: | :-: | :-: |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-apps.png)<br>folder apps | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-apps.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.png)<br>folder audio | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-automation.png)<br>folder automation | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-automation.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-battery.png)<br>folder battery | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-battery.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-calendar.png)<br>folder calendar | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-calendar.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-dev.png)<br>folder dev | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-dev.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-games.png)<br>folder games | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-games.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-home.png)<br>folder home | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-home.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-media.png)<br>folder media | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-media.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-network.png)<br>folder network | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-network.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-security.png)<br>folder security | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-security.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-server.png)<br>folder server | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-server.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-study.png)<br>folder study | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-study.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-system.png)<br>folder system | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-system.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-work.png)<br>folder work | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-work.gif) |  |  |
-
-##### Навигация
-
-| PNG | GIF | PNG | GIF |
-| :-: | :-: | :-: | :-: |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back-compact.png)<br>back compact | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back-compact.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back.png)<br>back | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/down.png)<br>down | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/down.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/folder-open.png)<br>folder open | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/folder-open.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/home.png)<br>home | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/home.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/menu.png)<br>menu | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/menu.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.png)<br>page next | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-prev.png)<br>page prev | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-prev.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-grid.png)<br>scene grid | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-grid.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-next.png)<br>scene next | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-next.gif) |
-| ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-prev.png)<br>scene prev | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-prev.gif) | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/up.png)<br>up | ![](icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/up.gif) |
+[Полный набор обложек](icons/gallery/multicolor.md)
 
 #### Значок набора
 
@@ -778,84 +719,7 @@
 </tr>
 </table>
 
-### Графика из пакетов плагинов
-
-#### Weather
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/carousel.png)<br>Weather Carousel | ![](plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/current.png)<br>Current Weather | ![](plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/forecast.png)<br>Forecast | ![](plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/metric.png)<br>Weather Metric | ![](plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/overview.png)<br>Weather Overview |
-| ![](plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/plugin.png)<br>Weather |  |  |  |  |
-
-#### Battery Monitor
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/carousel.png)<br>Battery Carousel | ![](plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/device.png)<br>Battery Device | ![](plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/overview-start.png)<br>overview-start | ![](plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/overview.png)<br>Battery Overview | ![](plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/plugin.png)<br>Battery Monitor |
-
-#### System Monitor
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/carousel.png)<br>Metric Carousel | ![](plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/graph.png)<br>Metric Graph | ![](plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/metric.png)<br>System Metric | ![](plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/overview.png)<br>System Overview | ![](plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/plugin.png)<br>System Monitor |
-
-#### Activity Tracker
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/application.png)<br>Application Time | ![](plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/control.png)<br>Activity Control | ![](plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/goal.png)<br>Activity Goal | ![](plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/graph.png)<br>Activity Graph | ![](plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/plugin.png)<br>Activity Tracker |
-| ![](plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/time.png)<br>Activity Time |  |  |  |  |
-
-#### Calendar
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/next.png)<br>Next Event | ![](plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/overview.png)<br>Calendar Overview | ![](plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/plugin.png)<br>Calendar | ![](plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/reminders.png)<br>Reminders Due | ![](plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/today.png)<br>Calendar Today |
-| ![](plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/tomorrow.png)<br>Calendar Tomorrow |  |  |  |  |
-
-#### GitHub Contributions
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/count.png)<br>Contribution Count | ![](plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/graph.png)<br>Contribution Graph | ![](plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/mark-github-16.svg)<br>mark-github-16 | ![](plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/overview.png)<br>GitHub Overview | ![](plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/plugin.png)<br>GitHub Contributions |
-| ![](plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/streak.png)<br>Contribution Streak |  |  |  |  |
-
-#### Media Canvas
-
-|   |   |
-| :-: | :-: |
-| ![](plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/images/plugin.png)<br>Media Canvas | ![](plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/images/tile.png)<br>Canvas Tile |
-
-#### Image Key
-
-|   |   |
-| :-: | :-: |
-| ![](plugins/image_key/com.theandreyzakharov.fifine.imagekey.sdPlugin/images/image.png)<br>Image Key | ![](plugins/image_key/com.theandreyzakharov.fifine.imagekey.sdPlugin/images/plugin.png)<br>Image Key |
-
-#### Audio Switcher
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/cycle.png)<br>Cycle Outputs | ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/input.png)<br>Select Microphone | ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/lock.png)<br>Microphone Lock | ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/output.png)<br>Select Output | ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/plugin.png)<br>Audio Switcher |
-| ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/profile.png)<br>Audio Profile | ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/status.png)<br>Audio Status | ![](plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/toggle.png)<br>Headphones ↔ Speakers |  |  |
-
-#### AI Usage Monitor
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/countdown.png)<br>Codex Reset Countdown | ![](plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/dual.png)<br>Codex Dual Limits | ![](plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/overview.png)<br>Codex Usage Overview | ![](plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/plugin.png)<br>AI Usage Monitor | ![](plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/single.png)<br>Codex Single Limit |
-
-#### Spotify Now Playing
-
-|   |   |
-| :-: | :-: |
-| ![](plugins/spotify/com.theandreyzakharov.fifine.spotify.sdPlugin/images/plugin.png)<br>Spotify Now Playing | ![](plugins/spotify/com.theandreyzakharov.fifine.spotify.sdPlugin/images/track.png)<br>Now Playing |
-
-#### RGB Controller
-
-|   |   |   |   |   |
-| :-: | :-: | :-: | :-: | :-: |
-| ![](plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/brightness.png)<br>RGB Brightness | ![](plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/effect.png)<br>RGB Effect | ![](plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/plugin.png)<br>RGB Controller | ![](plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/preset.png)<br>RGB Color | ![](plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/toggle.png)<br>RGB Power |
+[Графика из пакетов плагинов](icons/gallery/bundled.md)
 
 ### Предпросмотр наборов
 
@@ -896,7 +760,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -905,7 +768,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/weather/current-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/weather/current-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/weather/current-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/weather/current-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -919,7 +781,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -928,7 +789,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/weather/metric-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/weather/metric-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/weather/metric-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/weather/metric-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -942,7 +802,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -951,7 +810,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/weather/forecast-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/weather/forecast-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/weather/forecast-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/weather/forecast-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -965,7 +823,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -974,7 +831,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/weather/overview-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/weather/overview-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/weather/overview-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/weather/overview-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -988,7 +844,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -997,7 +852,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/weather/carousel-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/weather/carousel-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/weather/carousel-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/weather/carousel-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1013,7 +867,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1022,7 +875,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/battery/device-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/battery/device-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/battery/device-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/battery/device-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1036,7 +888,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1045,7 +896,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/battery/carousel-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/battery/carousel-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/battery/carousel-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/battery/carousel-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1059,7 +909,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1068,7 +917,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/battery/overview-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/battery/overview-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/battery/overview-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/battery/overview-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1084,7 +932,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1093,7 +940,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/system/metric-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/system/metric-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/system/metric-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/system/metric-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1107,7 +953,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1116,7 +961,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/system/overview-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/system/overview-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/system/overview-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/system/overview-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1130,7 +974,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1139,7 +982,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/system/graph-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/system/graph-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/system/graph-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/system/graph-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1153,7 +995,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1162,7 +1003,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/system/carousel-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/system/carousel-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/system/carousel-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/system/carousel-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1178,7 +1018,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1187,7 +1026,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/activity/time-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/activity/time-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/activity/time-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/activity/time-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1201,7 +1039,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1210,7 +1047,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/activity/application-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/activity/application-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/activity/application-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/activity/application-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1224,7 +1060,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1233,7 +1068,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/activity/goal-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/activity/goal-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/activity/goal-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/activity/goal-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1247,7 +1081,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1256,7 +1089,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/activity/graph-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/activity/graph-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/activity/graph-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/activity/graph-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1270,7 +1102,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1279,7 +1110,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/activity/control-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/activity/control-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/activity/control-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/activity/control-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1295,7 +1125,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1304,7 +1133,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/calendar/today-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/calendar/today-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/calendar/today-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/calendar/today-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1318,7 +1146,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1327,7 +1154,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/calendar/tomorrow-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/calendar/tomorrow-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/calendar/tomorrow-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/calendar/tomorrow-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1341,7 +1167,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1350,7 +1175,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/calendar/next-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/calendar/next-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/calendar/next-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/calendar/next-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1364,7 +1188,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1373,7 +1196,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/calendar/reminders-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/calendar/reminders-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/calendar/reminders-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/calendar/reminders-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1387,7 +1209,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1396,7 +1217,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/calendar/overview-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/calendar/overview-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/calendar/overview-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/calendar/overview-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1412,7 +1232,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1421,7 +1240,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/github/count-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/github/count-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/github/count-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/github/count-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1435,7 +1253,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1444,7 +1261,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/github/graph-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/github/graph-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/github/graph-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/github/graph-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1458,7 +1274,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1467,7 +1282,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/github/streak-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/github/streak-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/github/streak-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/github/streak-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1481,7 +1295,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1490,7 +1303,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/github/overview-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/github/overview-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/github/overview-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/github/overview-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1506,7 +1318,6 @@
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1515,7 +1326,6 @@
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/media/tile-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/media/tile-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/media/tile-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/media/tile-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1542,7 +1352,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1551,7 +1360,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/selectInput-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/selectInput-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/selectInput-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/selectInput-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1565,7 +1373,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1574,7 +1381,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/selectOutput-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/selectOutput-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/selectOutput-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/selectOutput-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1588,7 +1394,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1597,7 +1402,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/cycleOutput-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/cycleOutput-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/cycleOutput-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/cycleOutput-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1611,7 +1415,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1620,7 +1423,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/toggleOutput-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/toggleOutput-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/toggleOutput-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/toggleOutput-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1634,7 +1436,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1643,7 +1444,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/profile-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/profile-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/profile-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/profile-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1657,7 +1457,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1666,7 +1465,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/lockInput-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/lockInput-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/lockInput-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/lockInput-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1680,7 +1478,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1689,7 +1486,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/audio/status-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/audio/status-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/audio/status-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/audio/status-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1705,7 +1501,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1714,7 +1509,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/ai_usage/dual-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/dual-full.png" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/dual-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/dual-no-title.png" alt="Без заголовка" width="82"/></td>
@@ -1728,7 +1522,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1737,7 +1530,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/ai_usage/single-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/single-full.png" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/single-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/single-no-title.png" alt="Без заголовка" width="82"/></td>
@@ -1751,7 +1543,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1760,7 +1551,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/ai_usage/countdown-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/countdown-full.png" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/countdown-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/countdown-no-title.png" alt="Без заголовка" width="82"/></td>
@@ -1774,7 +1564,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1783,7 +1572,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/ai_usage/overview-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/overview-full.png" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/overview-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/ai_usage/overview-no-title.png" alt="Без заголовка" width="82"/></td>
@@ -1799,7 +1587,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1808,7 +1595,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/spotify/track-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/spotify/track-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/spotify/track-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/spotify/track-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1824,7 +1610,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1833,7 +1618,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/rgb/toggle-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/rgb/toggle-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/rgb/toggle-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/rgb/toggle-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1847,7 +1631,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1856,7 +1639,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/rgb/preset-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/rgb/preset-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/rgb/preset-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/rgb/preset-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1870,7 +1652,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1879,7 +1660,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/rgb/effect-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/rgb/effect-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/rgb/effect-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/rgb/effect-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
@@ -1893,7 +1673,6 @@ Image Key выводит выбранный файл. Рядом показан�
 
 <table>
 <tr>
-<th><sub>Полный вид</sub></th>
 <th><sub>Всё включено</sub></th>
 <th><sub>Без анимации</sub></th>
 <th><sub>Без заголовка</sub></th>
@@ -1902,7 +1681,6 @@ Image Key выводит выбранный файл. Рядом показан�
 <th><sub>Без заголовка и декора</sub></th>
 </tr>
 <tr>
-<td><img src="forreadme/demos/rgb/brightness-full.png" alt="Полный вид" width="82"/></td>
 <td><img src="forreadme/demos/rgb/brightness-motion.gif" alt="Всё включено" width="82"/></td>
 <td><img src="forreadme/demos/rgb/brightness-motion-off.png" alt="Без анимации" width="82"/></td>
 <td><img src="forreadme/demos/rgb/brightness-no-title-motion.gif" alt="Без заголовка" width="82"/></td>
