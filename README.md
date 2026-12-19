@@ -44,9 +44,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/multicolor/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/multicolor/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -57,9 +56,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/multicolor/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/multicolor/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -68,9 +66,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/multicolor/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/multicolor/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -80,9 +77,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/multicolor/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/multicolor/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -93,9 +89,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/multicolor/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/multicolor/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -106,9 +101,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/multicolor/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/multicolor/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -118,27 +112,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/multicolor/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/multicolor/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/multicolor/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/multicolor/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/multicolor/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/multicolor/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -153,9 +144,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/multicolor/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/multicolor/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -165,18 +155,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/multicolor/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/multicolor/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/multicolor/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/multicolor/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -188,259 +176,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.multicolor.sdIconPack/icon.png" alt="Multicolor" width="100"/><br/><sub>Multicolor</sub></td>
 </tr>
@@ -450,9 +572,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/lilac/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/lilac/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -463,9 +584,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/lilac/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/lilac/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -474,9 +594,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/lilac/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/lilac/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -486,9 +605,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/lilac/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/lilac/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -499,9 +617,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/lilac/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/lilac/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -512,9 +629,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/lilac/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/lilac/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -524,27 +640,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/lilac/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/lilac/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/lilac/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/lilac/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/lilac/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/lilac/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -559,9 +672,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/lilac/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/lilac/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -571,18 +683,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/lilac/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/lilac/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/lilac/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/lilac/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -594,259 +704,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.lilac.sdIconPack/icon.png" alt="Lilac" width="100"/><br/><sub>Lilac</sub></td>
 </tr>
@@ -856,9 +1100,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/blue/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/blue/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -869,9 +1112,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/blue/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/blue/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -880,9 +1122,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/blue/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/blue/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -892,9 +1133,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/blue/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/blue/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -905,9 +1145,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/blue/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/blue/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -918,9 +1157,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/blue/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/blue/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -930,27 +1168,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/blue/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/blue/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/blue/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/blue/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/blue/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/blue/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -965,9 +1200,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/blue/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/blue/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -977,18 +1211,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/blue/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/blue/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/blue/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/blue/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -1000,259 +1232,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.blue.sdIconPack/icon.png" alt="Blue" width="100"/><br/><sub>Blue</sub></td>
 </tr>
@@ -1262,9 +1628,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/pink/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/pink/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -1275,9 +1640,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/pink/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/pink/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -1286,9 +1650,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/pink/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/pink/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -1298,9 +1661,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/pink/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/pink/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -1311,9 +1673,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/pink/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/pink/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -1324,9 +1685,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/pink/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/pink/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -1336,27 +1696,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/pink/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/pink/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/pink/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/pink/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/pink/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/pink/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -1371,9 +1728,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/pink/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/pink/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -1383,18 +1739,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/pink/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/pink/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/pink/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/pink/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -1406,259 +1760,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.pink.sdIconPack/icon.png" alt="Pink" width="100"/><br/><sub>Pink</sub></td>
 </tr>
@@ -1668,9 +2156,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/red/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/red/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -1681,9 +2168,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/red/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/red/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -1692,9 +2178,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/red/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/red/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -1704,9 +2189,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/red/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/red/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -1717,9 +2201,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/red/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/red/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -1730,9 +2213,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/red/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/red/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -1742,27 +2224,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/red/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/red/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/red/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/red/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/red/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/red/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -1777,9 +2256,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/red/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/red/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -1789,18 +2267,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/red/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/red/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/red/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/red/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -1812,259 +2288,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.red.sdIconPack/icon.png" alt="Red" width="100"/><br/><sub>Red</sub></td>
 </tr>
@@ -2074,9 +2684,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/green/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/green/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -2087,9 +2696,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/green/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/green/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -2098,9 +2706,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/green/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/green/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -2110,9 +2717,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/green/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/green/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -2123,9 +2729,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/green/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/green/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -2136,9 +2741,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/green/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/green/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -2148,27 +2752,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/green/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/green/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/green/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/green/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/green/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/green/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -2183,9 +2784,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/green/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/green/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -2195,18 +2795,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/green/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/green/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/green/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/green/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -2218,259 +2816,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.green.sdIconPack/icon.png" alt="Green" width="100"/><br/><sub>Green</sub></td>
 </tr>
@@ -2480,9 +3212,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Plugin icons
 
-##### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="icons/white/weather/plugin.png" alt="Weather" width="72"/><br/><sub>Weather</sub></td>
 <td><img src="icons/white/weather/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
@@ -2493,9 +3224,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Battery Monitor
-
 <table>
+<tr><th colspan="4">Battery Monitor</th></tr>
 <tr>
 <td><img src="icons/white/battery/plugin.png" alt="Battery Monitor" width="72"/><br/><sub>Battery Monitor</sub></td>
 <td><img src="icons/white/battery/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
@@ -2504,9 +3234,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="icons/white/system/plugin.png" alt="System Monitor" width="72"/><br/><sub>System Monitor</sub></td>
 <td><img src="icons/white/system/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
@@ -2516,9 +3245,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="icons/white/activity/plugin.png" alt="Activity Tracker" width="72"/><br/><sub>Activity Tracker</sub></td>
 <td><img src="icons/white/activity/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
@@ -2529,9 +3257,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="icons/white/calendar/plugin.png" alt="Calendar" width="72"/><br/><sub>Calendar</sub></td>
 <td><img src="icons/white/calendar/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
@@ -2542,9 +3269,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### GitHub Contributions
-
 <table>
+<tr><th colspan="5">GitHub Contributions</th></tr>
 <tr>
 <td><img src="icons/white/github/plugin.png" alt="GitHub Contributions" width="72"/><br/><sub>GitHub Contributions</sub></td>
 <td><img src="icons/white/github/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
@@ -2554,27 +3280,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="icons/white/media/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="icons/white/media/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-##### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="icons/white/image_key/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="icons/white/image_key/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-##### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="icons/white/audio/plugin.png" alt="Audio Switcher" width="72"/><br/><sub>Audio Switcher</sub></td>
 <td><img src="icons/white/audio/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
@@ -2589,9 +3312,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="icons/white/ai_usage/plugin.png" alt="AI Usage Monitor" width="72"/><br/><sub>AI Usage Monitor</sub></td>
 <td><img src="icons/white/ai_usage/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
@@ -2601,18 +3323,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-##### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="icons/white/spotify/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="icons/white/spotify/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-##### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="icons/white/rgb/plugin.png" alt="RGB Controller" width="72"/><br/><sub>RGB Controller</sub></td>
 <td><img src="icons/white/rgb/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
@@ -2624,259 +3344,393 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 #### Standalone key covers
 
-##### Applications
-
 <table>
+<tr><th colspan="8">Applications</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/><br/><sub>assistant · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/><br/><sub>assistant · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/><br/><sub>automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/><br/><sub>automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/><br/><sub>books · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/><br/><sub>books · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/><br/><sub>browser · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/><br/><sub>browser · GIF</sub></td>
+<th colspan="2"><sub>assistant</sub></th>
+<th colspan="2"><sub>automation</sub></th>
+<th colspan="2"><sub>books</sub></th>
+<th colspan="2"><sub>browser</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/><br/><sub>calculator · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/><br/><sub>calculator · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/><br/><sub>calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/><br/><sub>calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/><br/><sub>camera · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/><br/><sub>camera · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/><br/><sub>chrome · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/><br/><sub>chrome · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/assistant.png" alt="assistant · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/assistant.gif" alt="assistant · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/automation.png" alt="automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/automation.gif" alt="automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/books.png" alt="books · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/books.gif" alt="books · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/browser.png" alt="browser · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/browser.gif" alt="browser · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/><br/><sub>clock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/><br/><sub>clock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/><br/><sub>cloud · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/><br/><sub>cloud · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/><br/><sub>code · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/><br/><sub>code · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/><br/><sub>discord · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/><br/><sub>discord · GIF</sub></td>
+<th colspan="2"><sub>calculator</sub></th>
+<th colspan="2"><sub>calendar</sub></th>
+<th colspan="2"><sub>camera</sub></th>
+<th colspan="2"><sub>chrome</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/><br/><sub>docker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/><br/><sub>docker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/><br/><sub>download · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/><br/><sub>download · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/><br/><sub>files · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/><br/><sub>files · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/><br/><sub>finder · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/><br/><sub>finder · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calculator.png" alt="calculator · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calculator.gif" alt="calculator · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calendar.png" alt="calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/calendar.gif" alt="calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/camera.png" alt="camera · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/camera.gif" alt="camera · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/chrome.png" alt="chrome · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/chrome.gif" alt="chrome · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/><br/><sub>firefox · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/><br/><sub>firefox · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/><br/><sub>focus · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/><br/><sub>focus · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/><br/><sub>game · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/><br/><sub>game · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/><br/><sub>github · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/><br/><sub>github · GIF</sub></td>
+<th colspan="2"><sub>clock</sub></th>
+<th colspan="2"><sub>cloud</sub></th>
+<th colspan="2"><sub>code</sub></th>
+<th colspan="2"><sub>discord</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/><br/><sub>lock · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/><br/><sub>lock · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/><br/><sub>mail · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/><br/><sub>mail · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/><br/><sub>maps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/><br/><sub>maps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/><br/><sub>messages · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/><br/><sub>messages · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/clock.png" alt="clock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/clock.gif" alt="clock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/cloud.png" alt="cloud · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/cloud.gif" alt="cloud · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/code.png" alt="code · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/code.gif" alt="code · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/discord.png" alt="discord · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/discord.gif" alt="discord · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/><br/><sub>music · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/><br/><sub>music · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/><br/><sub>notes · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/><br/><sub>notes · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/><br/><sub>obs · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/><br/><sub>obs · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/><br/><sub>photos · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/><br/><sub>photos · GIF</sub></td>
+<th colspan="2"><sub>docker</sub></th>
+<th colspan="2"><sub>download</sub></th>
+<th colspan="2"><sub>files</sub></th>
+<th colspan="2"><sub>finder</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/><br/><sub>podcasts · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/><br/><sub>podcasts · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/><br/><sub>reminders · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/><br/><sub>reminders · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/><br/><sub>safari · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/><br/><sub>safari · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/><br/><sub>search · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/><br/><sub>search · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/docker.png" alt="docker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/docker.gif" alt="docker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/download.png" alt="download · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/download.gif" alt="download · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/files.png" alt="files · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/files.gif" alt="files · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/finder.png" alt="finder · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/finder.gif" alt="finder · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/><br/><sub>siri · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/><br/><sub>siri · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/><br/><sub>slack · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/><br/><sub>slack · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/><br/><sub>smart home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/><br/><sub>smart home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/><br/><sub>spotify · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/><br/><sub>spotify · GIF</sub></td>
+<th colspan="2"><sub>firefox</sub></th>
+<th colspan="2"><sub>focus</sub></th>
+<th colspan="2"><sub>game</sub></th>
+<th colspan="2"><sub>github</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/><br/><sub>telegram · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/><br/><sub>telegram · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/><br/><sub>terminal · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/><br/><sub>terminal · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/><br/><sub>tools · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/><br/><sub>tools · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/><br/><sub>trash · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/><br/><sub>trash · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/firefox.png" alt="firefox · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/firefox.gif" alt="firefox · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/focus.png" alt="focus · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/focus.gif" alt="focus · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/game.png" alt="game · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/game.gif" alt="game · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/github.png" alt="github · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/github.gif" alt="github · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/><br/><sub>upload · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/><br/><sub>upload · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/><br/><sub>video · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/><br/><sub>video · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/><br/><sub>vscode · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/><br/><sub>vscode · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/><br/><sub>weather · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/><br/><sub>weather · GIF</sub></td>
+<th colspan="2"><sub>lock</sub></th>
+<th colspan="2"><sub>mail</sub></th>
+<th colspan="2"><sub>maps</sub></th>
+<th colspan="2"><sub>messages</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/><br/><sub>youtube · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/><br/><sub>youtube · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/><br/><sub>zoom · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/><br/><sub>zoom · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/lock.png" alt="lock · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/lock.gif" alt="lock · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/mail.png" alt="mail · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/mail.gif" alt="mail · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/maps.png" alt="maps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/maps.gif" alt="maps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/messages.png" alt="messages · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/messages.gif" alt="messages · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>music</sub></th>
+<th colspan="2"><sub>notes</sub></th>
+<th colspan="2"><sub>obs</sub></th>
+<th colspan="2"><sub>photos</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/music.png" alt="music · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/music.gif" alt="music · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/notes.png" alt="notes · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/notes.gif" alt="notes · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/obs.png" alt="obs · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/obs.gif" alt="obs · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/photos.png" alt="photos · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/photos.gif" alt="photos · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>podcasts</sub></th>
+<th colspan="2"><sub>reminders</sub></th>
+<th colspan="2"><sub>safari</sub></th>
+<th colspan="2"><sub>search</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/podcasts.png" alt="podcasts · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/podcasts.gif" alt="podcasts · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/reminders.png" alt="reminders · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/reminders.gif" alt="reminders · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/safari.png" alt="safari · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/safari.gif" alt="safari · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/search.png" alt="search · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/search.gif" alt="search · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>siri</sub></th>
+<th colspan="2"><sub>slack</sub></th>
+<th colspan="2"><sub>smart home</sub></th>
+<th colspan="2"><sub>spotify</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/siri.png" alt="siri · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/siri.gif" alt="siri · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/slack.png" alt="slack · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/slack.gif" alt="slack · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/smart-home.png" alt="smart home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/smart-home.gif" alt="smart home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/spotify.png" alt="spotify · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/spotify.gif" alt="spotify · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>telegram</sub></th>
+<th colspan="2"><sub>terminal</sub></th>
+<th colspan="2"><sub>tools</sub></th>
+<th colspan="2"><sub>trash</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/telegram.png" alt="telegram · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/telegram.gif" alt="telegram · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/terminal.png" alt="terminal · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/terminal.gif" alt="terminal · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/tools.png" alt="tools · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/tools.gif" alt="tools · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/trash.png" alt="trash · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/trash.gif" alt="trash · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>upload</sub></th>
+<th colspan="2"><sub>video</sub></th>
+<th colspan="2"><sub>vscode</sub></th>
+<th colspan="2"><sub>weather</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/upload.png" alt="upload · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/upload.gif" alt="upload · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/video.png" alt="video · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/video.gif" alt="video · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/vscode.png" alt="vscode · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/vscode.gif" alt="vscode · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/weather.png" alt="weather · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/weather.gif" alt="weather · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>youtube</sub></th>
+<th colspan="2"><sub>zoom</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/youtube.png" alt="youtube · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/youtube.gif" alt="youtube · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/zoom.png" alt="zoom · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/apps/zoom.gif" alt="zoom · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Devices and status
-
 <table>
+<tr><th colspan="8">Devices and status</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/><br/><sub>bandwidth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/><br/><sub>bandwidth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/><br/><sub>battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/><br/><sub>battery · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/><br/><sub>bluetooth · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/><br/><sub>bluetooth · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/><br/><sub>cpu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/><br/><sub>cpu · GIF</sub></td>
+<th colspan="2"><sub>bandwidth</sub></th>
+<th colspan="2"><sub>battery</sub></th>
+<th colspan="2"><sub>bluetooth</sub></th>
+<th colspan="2"><sub>cpu</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/><br/><sub>headphones · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/><br/><sub>headphones · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/><br/><sub>memory · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/><br/><sub>memory · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/><br/><sub>mic · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/><br/><sub>mic · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/><br/><sub>monitor · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/><br/><sub>monitor · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bandwidth.png" alt="bandwidth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bandwidth.gif" alt="bandwidth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/battery.png" alt="battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/battery.gif" alt="battery · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bluetooth.png" alt="bluetooth · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/bluetooth.gif" alt="bluetooth · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/cpu.png" alt="cpu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/cpu.gif" alt="cpu · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/><br/><sub>network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/><br/><sub>network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/><br/><sub>power off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/><br/><sub>power off · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/><br/><sub>power on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/><br/><sub>power on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/><br/><sub>server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/><br/><sub>server · GIF</sub></td>
+<th colspan="2"><sub>headphones</sub></th>
+<th colspan="2"><sub>memory</sub></th>
+<th colspan="2"><sub>mic</sub></th>
+<th colspan="2"><sub>monitor</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/><br/><sub>settings · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/><br/><sub>settings · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/><br/><sub>speaker · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/><br/><sub>speaker · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/><br/><sub>thermometer · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/><br/><sub>thermometer · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/><br/><sub>vpn off · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/><br/><sub>vpn off · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/headphones.png" alt="headphones · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/headphones.gif" alt="headphones · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/memory.png" alt="memory · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/memory.gif" alt="memory · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/mic.png" alt="mic · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/mic.gif" alt="mic · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/monitor.png" alt="monitor · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/monitor.gif" alt="monitor · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/><br/><sub>vpn on · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/><br/><sub>vpn on · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/><br/><sub>wifi · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/><br/><sub>wifi · GIF</sub></td>
+<th colspan="2"><sub>network</sub></th>
+<th colspan="2"><sub>power off</sub></th>
+<th colspan="2"><sub>power on</sub></th>
+<th colspan="2"><sub>server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/network.png" alt="network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/network.gif" alt="network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-off.png" alt="power off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-off.gif" alt="power off · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-on.png" alt="power on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/power-on.gif" alt="power on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/server.png" alt="server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/server.gif" alt="server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>settings</sub></th>
+<th colspan="2"><sub>speaker</sub></th>
+<th colspan="2"><sub>thermometer</sub></th>
+<th colspan="2"><sub>vpn off</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/settings.png" alt="settings · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/settings.gif" alt="settings · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/speaker.png" alt="speaker · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/speaker.gif" alt="speaker · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/thermometer.png" alt="thermometer · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/thermometer.gif" alt="thermometer · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-off.png" alt="vpn off · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-off.gif" alt="vpn off · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>vpn on</sub></th>
+<th colspan="2"><sub>wifi</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-on.png" alt="vpn on · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/vpn-on.gif" alt="vpn on · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/wifi.png" alt="wifi · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/device/wifi.gif" alt="wifi · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Folders
-
 <table>
+<tr><th colspan="8">Folders</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/><br/><sub>folder apps · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/><br/><sub>folder apps · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/><br/><sub>folder audio · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/><br/><sub>folder audio · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/><br/><sub>folder automation · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/><br/><sub>folder automation · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/><br/><sub>folder battery · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/><br/><sub>folder battery · GIF</sub></td>
+<th colspan="2"><sub>folder apps</sub></th>
+<th colspan="2"><sub>folder audio</sub></th>
+<th colspan="2"><sub>folder automation</sub></th>
+<th colspan="2"><sub>folder battery</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/><br/><sub>folder calendar · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/><br/><sub>folder calendar · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/><br/><sub>folder dev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/><br/><sub>folder dev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/><br/><sub>folder games · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/><br/><sub>folder games · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/><br/><sub>folder home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/><br/><sub>folder home · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-apps.png" alt="folder apps · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-apps.gif" alt="folder apps · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-audio.png" alt="folder audio · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-audio.gif" alt="folder audio · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-automation.png" alt="folder automation · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-automation.gif" alt="folder automation · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-battery.png" alt="folder battery · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-battery.gif" alt="folder battery · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/><br/><sub>folder media · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/><br/><sub>folder media · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/><br/><sub>folder network · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/><br/><sub>folder network · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/><br/><sub>folder security · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/><br/><sub>folder security · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/><br/><sub>folder server · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/><br/><sub>folder server · GIF</sub></td>
+<th colspan="2"><sub>folder calendar</sub></th>
+<th colspan="2"><sub>folder dev</sub></th>
+<th colspan="2"><sub>folder games</sub></th>
+<th colspan="2"><sub>folder home</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/><br/><sub>folder study · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/><br/><sub>folder study · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/><br/><sub>folder system · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/><br/><sub>folder system · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/><br/><sub>folder work · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/><br/><sub>folder work · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-calendar.png" alt="folder calendar · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-calendar.gif" alt="folder calendar · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-dev.png" alt="folder dev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-dev.gif" alt="folder dev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-games.png" alt="folder games · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-games.gif" alt="folder games · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-home.png" alt="folder home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-home.gif" alt="folder home · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder media</sub></th>
+<th colspan="2"><sub>folder network</sub></th>
+<th colspan="2"><sub>folder security</sub></th>
+<th colspan="2"><sub>folder server</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-media.png" alt="folder media · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-media.gif" alt="folder media · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-network.png" alt="folder network · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-network.gif" alt="folder network · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-security.png" alt="folder security · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-security.gif" alt="folder security · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-server.png" alt="folder server · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-server.gif" alt="folder server · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>folder study</sub></th>
+<th colspan="2"><sub>folder system</sub></th>
+<th colspan="2"><sub>folder work</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-study.png" alt="folder study · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-study.gif" alt="folder study · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-system.png" alt="folder system · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-system.gif" alt="folder system · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-work.png" alt="folder work · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/folders/folder-work.gif" alt="folder work · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-##### Navigation
-
 <table>
+<tr><th colspan="8">Navigation</th></tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/><br/><sub>back compact · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/><br/><sub>back compact · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/><br/><sub>back · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/><br/><sub>back · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/><br/><sub>down · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/><br/><sub>down · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/><br/><sub>folder open · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/><br/><sub>folder open · GIF</sub></td>
+<th colspan="2"><sub>back compact</sub></th>
+<th colspan="2"><sub>back</sub></th>
+<th colspan="2"><sub>down</sub></th>
+<th colspan="2"><sub>folder open</sub></th>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/><br/><sub>home · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/><br/><sub>home · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/><br/><sub>menu · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/><br/><sub>menu · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/><br/><sub>page next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/><br/><sub>page next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/><br/><sub>page prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/><br/><sub>page prev · GIF</sub></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back-compact.png" alt="back compact · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back-compact.gif" alt="back compact · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back.png" alt="back · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/back.gif" alt="back · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/down.png" alt="down · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/down.gif" alt="down · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/folder-open.png" alt="folder open · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/folder-open.gif" alt="folder open · GIF" width="62"/></a></td>
 </tr>
 <tr>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/><br/><sub>scene grid · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/><br/><sub>scene grid · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/><br/><sub>scene next · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/><br/><sub>scene next · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/><br/><sub>scene prev · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/><br/><sub>scene prev · GIF</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/><br/><sub>up · PNG</sub></td>
-<td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/><br/><sub>up · GIF</sub></td>
+<th colspan="2"><sub>home</sub></th>
+<th colspan="2"><sub>menu</sub></th>
+<th colspan="2"><sub>page next</sub></th>
+<th colspan="2"><sub>page prev</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/home.png" alt="home · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/home.gif" alt="home · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/menu.png" alt="menu · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/menu.gif" alt="menu · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-next.png" alt="page next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-next.gif" alt="page next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-prev.png" alt="page prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/page-prev.gif" alt="page prev · GIF" width="62"/></a></td>
+</tr>
+<tr>
+<th colspan="2"><sub>scene grid</sub></th>
+<th colspan="2"><sub>scene next</sub></th>
+<th colspan="2"><sub>scene prev</sub></th>
+<th colspan="2"><sub>up</sub></th>
+</tr>
+<tr>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-grid.png" alt="scene grid · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-grid.gif" alt="scene grid · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-next.png" alt="scene next · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-next.gif" alt="scene next · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-prev.png" alt="scene prev · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/scene-prev.gif" alt="scene prev · GIF" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/up.png" alt="up · PNG" width="62"/></a></td>
+<td><a href="" aria-disabled="true" tabindex="-1"><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icons/navigation/up.gif" alt="up · GIF" width="62"/></a></td>
 </tr>
 </table>
 
-#### Pack icon
-
 <table>
+<tr><th colspan="1">Pack icon</th></tr>
 <tr>
 <td><img src="icons/key-art/packs/com.theandreyzakharov.fifine.keyart.white.sdIconPack/icon.png" alt="White" width="100"/><br/><sub>White</sub></td>
 </tr>
@@ -2884,9 +3738,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 
 ### Artwork bundled with the plugins
 
-#### Weather
-
 <table>
+<tr><th colspan="6">Weather</th></tr>
 <tr>
 <td><img src="plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/carousel.png" alt="Weather Carousel" width="72"/><br/><sub>Weather Carousel</sub></td>
 <td><img src="plugins/weather/com.theandreyzakharov.fifine.weather.sdPlugin/images/current.png" alt="Current Weather" width="72"/><br/><sub>Current Weather</sub></td>
@@ -2897,9 +3750,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### Battery Monitor
-
 <table>
+<tr><th colspan="5">Battery Monitor</th></tr>
 <tr>
 <td><img src="plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/carousel.png" alt="Battery Carousel" width="72"/><br/><sub>Battery Carousel</sub></td>
 <td><img src="plugins/battery/com.theandreyzakharov.fifine.battery.sdPlugin/images/device.png" alt="Battery Device" width="72"/><br/><sub>Battery Device</sub></td>
@@ -2909,9 +3761,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### System Monitor
-
 <table>
+<tr><th colspan="5">System Monitor</th></tr>
 <tr>
 <td><img src="plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/carousel.png" alt="Metric Carousel" width="72"/><br/><sub>Metric Carousel</sub></td>
 <td><img src="plugins/system/com.theandreyzakharov.fifine.system.sdPlugin/images/graph.png" alt="Metric Graph" width="72"/><br/><sub>Metric Graph</sub></td>
@@ -2921,9 +3772,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### Activity Tracker
-
 <table>
+<tr><th colspan="6">Activity Tracker</th></tr>
 <tr>
 <td><img src="plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/application.png" alt="Application Time" width="72"/><br/><sub>Application Time</sub></td>
 <td><img src="plugins/activity/com.theandreyzakharov.fifine.activity.sdPlugin/images/control.png" alt="Activity Control" width="72"/><br/><sub>Activity Control</sub></td>
@@ -2934,9 +3784,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### Calendar
-
 <table>
+<tr><th colspan="6">Calendar</th></tr>
 <tr>
 <td><img src="plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/next.png" alt="Next Event" width="72"/><br/><sub>Next Event</sub></td>
 <td><img src="plugins/calendar/com.theandreyzakharov.fifine.calendar.sdPlugin/images/overview.png" alt="Calendar Overview" width="72"/><br/><sub>Calendar Overview</sub></td>
@@ -2947,9 +3796,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### GitHub Contributions
-
 <table>
+<tr><th colspan="6">GitHub Contributions</th></tr>
 <tr>
 <td><img src="plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/count.png" alt="Contribution Count" width="72"/><br/><sub>Contribution Count</sub></td>
 <td><img src="plugins/github/com.theandreyzakharov.fifine.github.sdPlugin/images/graph.png" alt="Contribution Graph" width="72"/><br/><sub>Contribution Graph</sub></td>
@@ -2960,27 +3808,24 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### Media Canvas
-
 <table>
+<tr><th colspan="2">Media Canvas</th></tr>
 <tr>
 <td><img src="plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/images/plugin.png" alt="Media Canvas" width="72"/><br/><sub>Media Canvas</sub></td>
 <td><img src="plugins/media/com.theandreyzakharov.fifine.media.sdPlugin/images/tile.png" alt="Canvas Tile" width="72"/><br/><sub>Canvas Tile</sub></td>
 </tr>
 </table>
 
-#### Image Key
-
 <table>
+<tr><th colspan="2">Image Key</th></tr>
 <tr>
 <td><img src="plugins/image_key/com.theandreyzakharov.fifine.imagekey.sdPlugin/images/image.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 <td><img src="plugins/image_key/com.theandreyzakharov.fifine.imagekey.sdPlugin/images/plugin.png" alt="Image Key" width="72"/><br/><sub>Image Key</sub></td>
 </tr>
 </table>
 
-#### Audio Switcher
-
 <table>
+<tr><th colspan="7">Audio Switcher</th></tr>
 <tr>
 <td><img src="plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/cycle.png" alt="Cycle Outputs" width="72"/><br/><sub>Cycle Outputs</sub></td>
 <td><img src="plugins/audio/com.theandreyzakharov.fifine.audio.sdPlugin/images/input.png" alt="Select Microphone" width="72"/><br/><sub>Select Microphone</sub></td>
@@ -2995,9 +3840,8 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### AI Usage Monitor
-
 <table>
+<tr><th colspan="5">AI Usage Monitor</th></tr>
 <tr>
 <td><img src="plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/countdown.png" alt="Codex Reset Countdown" width="72"/><br/><sub>Codex Reset Countdown</sub></td>
 <td><img src="plugins/ai_usage/com.theandreyzakharov.fifine.aiusage.sdPlugin/images/dual.png" alt="Codex Dual Limits" width="72"/><br/><sub>Codex Dual Limits</sub></td>
@@ -3007,18 +3851,16 @@ To apply a cover to a built-in action in FIFINE Control Deck, right-click the ke
 </tr>
 </table>
 
-#### Spotify Now Playing
-
 <table>
+<tr><th colspan="2">Spotify Now Playing</th></tr>
 <tr>
 <td><img src="plugins/spotify/com.theandreyzakharov.fifine.spotify.sdPlugin/images/plugin.png" alt="Spotify Now Playing" width="72"/><br/><sub>Spotify Now Playing</sub></td>
 <td><img src="plugins/spotify/com.theandreyzakharov.fifine.spotify.sdPlugin/images/track.png" alt="Now Playing" width="72"/><br/><sub>Now Playing</sub></td>
 </tr>
 </table>
 
-#### RGB Controller
-
 <table>
+<tr><th colspan="5">RGB Controller</th></tr>
 <tr>
 <td><img src="plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/brightness.png" alt="RGB Brightness" width="72"/><br/><sub>RGB Brightness</sub></td>
 <td><img src="plugins/rgb/com.theandreyzakharov.fifine.rgb.sdPlugin/images/effect.png" alt="RGB Effect" width="72"/><br/><sub>RGB Effect</sub></td>
