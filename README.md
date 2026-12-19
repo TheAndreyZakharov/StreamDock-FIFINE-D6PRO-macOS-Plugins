@@ -2,7 +2,7 @@
 
 <img src="forreadme/fifine-logo.png" alt="FIFINE logo" width="300"/>
 
-# StreamDock-FIFINE-D6PRO-macOS-Plugins
+# StreamDock FIFINE D6PRO macOS Plugins
 
 **Plugins for FIFINE Control Deck on macOS**
 
@@ -85,10 +85,10 @@ The installer validates each bundle and keeps a dated backup when replacing an e
 | --- | --- |
 | **Weather** | A city or coordinates are selected per key. Weather data comes from Open-Meteo. |
 | **Calendar** | Calendar and Reminders access are granted separately in macOS. Source calendars and reminder lists can be selected per key. |
-| **GitHub Contributions** | Connect opens the secure token dialog. The token is stored in macOS Keychain. |
+| **GitHub Contributions** | Connect opens a secure field for a personal access token. A token without scopes is enough for public contributions; `read:user` is optional for private contribution counts. The token is stored in macOS Keychain. |
 | **AI Usage Monitor** | Codex limits are read through a local Codex App Server session. |
 | **Spotify Now Playing** | Spotify for macOS and the corresponding Automation permission are required for live track details. |
-| **RGB Controller** | The deck must be in PC control mode. The RGB plugin is experimental. |
+| **RGB Controller** | With RGB lighting on, double-press the physical RGB button to switch to plugin control. The RGB plugin is experimental. |
 
 ### Appearance and motion
 
@@ -168,22 +168,23 @@ The appearance tables compare title, decoration and motion. With decoration off,
 
 <p><strong>Weather Carousel: Carousel views</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/modes/weather/carousel-face-0-multicolor.png)<br>Current weather | ![](forreadme/modes/weather/carousel-face-0-multicolor.gif)<br>Current weather · GIF | ![](forreadme/modes/weather/carousel-face-1-multicolor.png)<br>Weather metric | ![](forreadme/modes/weather/carousel-face-1-multicolor.gif)<br>Weather metric · GIF | ![](forreadme/modes/weather/carousel-face-2-multicolor.png)<br>Forecast |
-| ![](forreadme/modes/weather/carousel-face-2-multicolor.gif)<br>Forecast · GIF | ![](forreadme/modes/weather/carousel-face-3-multicolor.png)<br>Weather overview | ![](forreadme/modes/weather/carousel-face-3-multicolor.gif)<br>Weather overview · GIF |  |  |
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
+| ![](forreadme/modes/weather/carousel-face-0-multicolor.png)<br>Current weather | ![](forreadme/modes/weather/carousel-face-0-multicolor.gif)<br>Current weather · GIF | ![](forreadme/modes/weather/carousel-face-1-multicolor.png)<br>Weather metric | ![](forreadme/modes/weather/carousel-face-1-multicolor.gif)<br>Weather metric · GIF |  |
+| ![](forreadme/modes/weather/carousel-face-2-multicolor.png)<br>Forecast | ![](forreadme/modes/weather/carousel-face-2-multicolor.gif)<br>Forecast · GIF | ![](forreadme/modes/weather/carousel-face-3-multicolor.png)<br>Weather overview | ![](forreadme/modes/weather/carousel-face-3-multicolor.gif)<br>Weather overview · GIF |  |
 
 <p><strong>Current Weather: Animated weather conditions</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/modes/weather/condition-0-1-multicolor.png)<br>Clear | ![](forreadme/modes/weather/condition-0-1-multicolor.gif)<br>Clear · GIF | ![](forreadme/modes/weather/condition-0-0-multicolor.png)<br>Clear night | ![](forreadme/modes/weather/condition-0-0-multicolor.gif)<br>Clear night · GIF | ![](forreadme/modes/weather/condition-2-1-multicolor.png)<br>Partly cloudy |
-| ![](forreadme/modes/weather/condition-2-1-multicolor.gif)<br>Partly cloudy · GIF | ![](forreadme/modes/weather/condition-3-1-multicolor.png)<br>Overcast | ![](forreadme/modes/weather/condition-3-1-multicolor.gif)<br>Overcast · GIF | ![](forreadme/modes/weather/condition-45-1-multicolor.png)<br>Fog | ![](forreadme/modes/weather/condition-45-1-multicolor.gif)<br>Fog · GIF |
-| ![](forreadme/modes/weather/condition-51-1-multicolor.png)<br>Drizzle | ![](forreadme/modes/weather/condition-51-1-multicolor.gif)<br>Drizzle · GIF | ![](forreadme/modes/weather/condition-61-1-multicolor.png)<br>Rain | ![](forreadme/modes/weather/condition-61-1-multicolor.gif)<br>Rain · GIF | ![](forreadme/modes/weather/condition-65-1-multicolor.png)<br>Heavy rain |
-| ![](forreadme/modes/weather/condition-65-1-multicolor.gif)<br>Heavy rain · GIF | ![](forreadme/modes/weather/condition-71-1-multicolor.png)<br>Snow | ![](forreadme/modes/weather/condition-71-1-multicolor.gif)<br>Snow · GIF | ![](forreadme/modes/weather/condition-95-1-multicolor.png)<br>Thunderstorm | ![](forreadme/modes/weather/condition-95-1-multicolor.gif)<br>Thunderstorm · GIF |
-| ![](forreadme/modes/weather/condition-2-0-multicolor.png)<br>Partly cloudy at night | ![](forreadme/modes/weather/condition-2-0-multicolor.gif)<br>Partly cloudy at night · GIF | ![](forreadme/modes/weather/condition-66-1-multicolor.png)<br>Freezing rain | ![](forreadme/modes/weather/condition-66-1-multicolor.gif)<br>Freezing rain · GIF | ![](forreadme/modes/weather/condition-75-1-multicolor.png)<br>Heavy snow |
-| ![](forreadme/modes/weather/condition-75-1-multicolor.gif)<br>Heavy snow · GIF | ![](forreadme/modes/weather/condition-96-1-multicolor.png)<br>Hail | ![](forreadme/modes/weather/condition-96-1-multicolor.gif)<br>Hail · GIF | ![](forreadme/modes/weather/condition-80-1-multicolor.png)<br>Showers | ![](forreadme/modes/weather/condition-80-1-multicolor.gif)<br>Showers · GIF |
-| ![](forreadme/modes/weather/condition--1-1-multicolor.png)<br>Unknown conditions | ![](forreadme/modes/weather/condition--1-1-multicolor.gif)<br>Unknown conditions · GIF |  |  |  |
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
+| ![](forreadme/modes/weather/condition-0-1-multicolor.png)<br>Clear | ![](forreadme/modes/weather/condition-0-1-multicolor.gif)<br>Clear · GIF | ![](forreadme/modes/weather/condition-0-0-multicolor.png)<br>Clear night | ![](forreadme/modes/weather/condition-0-0-multicolor.gif)<br>Clear night · GIF |  |
+| ![](forreadme/modes/weather/condition-2-1-multicolor.png)<br>Partly cloudy | ![](forreadme/modes/weather/condition-2-1-multicolor.gif)<br>Partly cloudy · GIF | ![](forreadme/modes/weather/condition-3-1-multicolor.png)<br>Overcast | ![](forreadme/modes/weather/condition-3-1-multicolor.gif)<br>Overcast · GIF |  |
+| ![](forreadme/modes/weather/condition-45-1-multicolor.png)<br>Fog | ![](forreadme/modes/weather/condition-45-1-multicolor.gif)<br>Fog · GIF | ![](forreadme/modes/weather/condition-51-1-multicolor.png)<br>Drizzle | ![](forreadme/modes/weather/condition-51-1-multicolor.gif)<br>Drizzle · GIF |  |
+| ![](forreadme/modes/weather/condition-61-1-multicolor.png)<br>Rain | ![](forreadme/modes/weather/condition-61-1-multicolor.gif)<br>Rain · GIF | ![](forreadme/modes/weather/condition-65-1-multicolor.png)<br>Heavy rain | ![](forreadme/modes/weather/condition-65-1-multicolor.gif)<br>Heavy rain · GIF |  |
+| ![](forreadme/modes/weather/condition-71-1-multicolor.png)<br>Snow | ![](forreadme/modes/weather/condition-71-1-multicolor.gif)<br>Snow · GIF | ![](forreadme/modes/weather/condition-95-1-multicolor.png)<br>Thunderstorm | ![](forreadme/modes/weather/condition-95-1-multicolor.gif)<br>Thunderstorm · GIF |  |
+| ![](forreadme/modes/weather/condition-2-0-multicolor.png)<br>Partly cloudy at night | ![](forreadme/modes/weather/condition-2-0-multicolor.gif)<br>Partly cloudy at night · GIF | ![](forreadme/modes/weather/condition-66-1-multicolor.png)<br>Freezing rain | ![](forreadme/modes/weather/condition-66-1-multicolor.gif)<br>Freezing rain · GIF |  |
+| ![](forreadme/modes/weather/condition-75-1-multicolor.png)<br>Heavy snow | ![](forreadme/modes/weather/condition-75-1-multicolor.gif)<br>Heavy snow · GIF | ![](forreadme/modes/weather/condition-96-1-multicolor.png)<br>Hail | ![](forreadme/modes/weather/condition-96-1-multicolor.gif)<br>Hail · GIF |  |
+| ![](forreadme/modes/weather/condition-80-1-multicolor.png)<br>Showers | ![](forreadme/modes/weather/condition-80-1-multicolor.gif)<br>Showers · GIF | ![](forreadme/modes/weather/condition--1-1-multicolor.png)<br>Unknown conditions | ![](forreadme/modes/weather/condition--1-1-multicolor.gif)<br>Unknown conditions · GIF |  |
 
 <p><strong>Current Weather: Built-in themes</strong></p>
 
@@ -1436,17 +1437,17 @@ The numbered guide shows the fifteen positions. Fit, Fill and Stretch are demons
 <table>
 <tr>
 <td><img src="forreadme/modes/media/photo-fit.png" width="350" alt="Photo · Fit · PNG"/><br/><sub>Photo · Fit · PNG</sub></td>
+</tr>
+<tr>
 <td><img src="forreadme/modes/media/gif-fit.png" width="350" alt="GIF · Fit · PNG"/><br/><sub>GIF · Fit · PNG</sub></td>
-</tr>
-<tr>
 <td><img src="forreadme/modes/media/gif-fit.gif" width="350" alt="GIF · Fit"/><br/><sub>GIF · Fit</sub></td>
+</tr>
+<tr>
 <td><img src="forreadme/modes/media/gif-fill.png" width="350" alt="GIF · Fill · PNG"/><br/><sub>GIF · Fill · PNG</sub></td>
-</tr>
-<tr>
 <td><img src="forreadme/modes/media/gif-fill.gif" width="350" alt="GIF · Fill"/><br/><sub>GIF · Fill</sub></td>
-<td><img src="forreadme/modes/media/video-fill.png" width="350" alt="Video · Fill · PNG"/><br/><sub>Video · Fill · PNG</sub></td>
 </tr>
 <tr>
+<td><img src="forreadme/modes/media/video-fill.png" width="350" alt="Video · Fill · PNG"/><br/><sub>Video · Fill · PNG</sub></td>
 <td><img src="forreadme/modes/media/video-fill.gif" width="350" alt="Video · Fill"/><br/><sub>Video · Fill</sub></td>
 </tr>
 </table>
@@ -1565,11 +1566,11 @@ Fit keeps the full image. Fill centres the crop and fills the square. In the dec
 
 <p><strong>Select Microphone: Icon motion settings</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
 | ![](forreadme/modes/audio/example-motion-off-multicolor.png)<br>Off | ![](forreadme/modes/audio/example-motion-slow-multicolor.png)<br>Slow | ![](forreadme/modes/audio/example-motion-slow-multicolor.gif)<br>Slow · GIF | ![](forreadme/modes/audio/example-motion-auto-multicolor.png)<br>Adaptive | ![](forreadme/modes/audio/example-motion-auto-multicolor.gif)<br>Adaptive · GIF |
-| ![](forreadme/modes/audio/example-motion-fluid-multicolor.png)<br>Smooth | ![](forreadme/modes/audio/example-motion-fluid-multicolor.gif)<br>Smooth · GIF | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.png)<br>Adaptive 30 Hz | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.gif)<br>Adaptive 30 Hz · GIF | ![](forreadme/modes/audio/example-motion-experimental60-multicolor.png)<br>Experimental 60 Hz |
-| ![](forreadme/modes/audio/example-motion-experimental60-multicolor.gif)<br>Experimental 60 Hz · GIF |  |  |  |  |
+| ![](forreadme/modes/audio/example-motion-fluid-multicolor.png)<br>Smooth | ![](forreadme/modes/audio/example-motion-fluid-multicolor.gif)<br>Smooth · GIF | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.png)<br>Adaptive 30 Hz | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.gif)<br>Adaptive 30 Hz · GIF |  |
+| ![](forreadme/modes/audio/example-motion-experimental60-multicolor.png)<br>Experimental 60 Hz | ![](forreadme/modes/audio/example-motion-experimental60-multicolor.gif)<br>Experimental 60 Hz · GIF |  |  |  |
 
 <p><strong>All seven key palettes</strong></p>
 
@@ -2128,11 +2129,11 @@ Fit keeps the full image. Fill centres the crop and fills the square. In the dec
 
 <p><strong>RGB Color: Color presets</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/modes/rgb/preset-white-multicolor.png)<br>White | ![](forreadme/modes/rgb/preset-white-multicolor.gif)<br>White · GIF | ![](forreadme/modes/rgb/preset-blue-multicolor.png)<br>Blue | ![](forreadme/modes/rgb/preset-blue-multicolor.gif)<br>Blue · GIF | ![](forreadme/modes/rgb/preset-lilac-multicolor.png)<br>Lilac |
-| ![](forreadme/modes/rgb/preset-lilac-multicolor.gif)<br>Lilac · GIF | ![](forreadme/modes/rgb/preset-pink-multicolor.png)<br>Pink | ![](forreadme/modes/rgb/preset-pink-multicolor.gif)<br>Pink · GIF | ![](forreadme/modes/rgb/preset-red-multicolor.png)<br>Red | ![](forreadme/modes/rgb/preset-red-multicolor.gif)<br>Red · GIF |
-| ![](forreadme/modes/rgb/preset-green-multicolor.png)<br>Green | ![](forreadme/modes/rgb/preset-green-multicolor.gif)<br>Green · GIF |  |  |  |
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
+| ![](forreadme/modes/rgb/preset-white-multicolor.png)<br>White | ![](forreadme/modes/rgb/preset-white-multicolor.gif)<br>White · GIF | ![](forreadme/modes/rgb/preset-blue-multicolor.png)<br>Blue | ![](forreadme/modes/rgb/preset-blue-multicolor.gif)<br>Blue · GIF |  |
+| ![](forreadme/modes/rgb/preset-lilac-multicolor.png)<br>Lilac | ![](forreadme/modes/rgb/preset-lilac-multicolor.gif)<br>Lilac · GIF | ![](forreadme/modes/rgb/preset-pink-multicolor.png)<br>Pink | ![](forreadme/modes/rgb/preset-pink-multicolor.gif)<br>Pink · GIF |  |
+| ![](forreadme/modes/rgb/preset-red-multicolor.png)<br>Red | ![](forreadme/modes/rgb/preset-red-multicolor.gif)<br>Red · GIF | ![](forreadme/modes/rgb/preset-green-multicolor.png)<br>Green | ![](forreadme/modes/rgb/preset-green-multicolor.gif)<br>Green · GIF |  |
 
 <p><strong>RGB Brightness: Brightness steps</strong></p>
 
@@ -2287,11 +2288,11 @@ Fit keeps the full image. Fill centres the crop and fills the square. In the dec
 
 The drawings use the RGB Controller’s effect generator. The key previews above show the LCD commands.
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
 | ![](forreadme/modes/rgb/ring-solid.png)<br>Solid · PNG | ![](forreadme/modes/rgb/ring-rainbow.png)<br>Rainbow · PNG | ![](forreadme/modes/rgb/ring-rainbow.gif)<br>Rainbow · GIF | ![](forreadme/modes/rgb/ring-breathe.png)<br>Breathe · PNG | ![](forreadme/modes/rgb/ring-breathe.gif)<br>Breathe · GIF |
-| ![](forreadme/modes/rgb/ring-meteor.png)<br>Meteor · PNG | ![](forreadme/modes/rgb/ring-meteor.gif)<br>Meteor · GIF | ![](forreadme/modes/rgb/ring-circle.png)<br>Circle · PNG | ![](forreadme/modes/rgb/ring-circle.gif)<br>Circle · GIF | ![](forreadme/modes/rgb/ring-wave.png)<br>Wave · PNG |
-| ![](forreadme/modes/rgb/ring-wave.gif)<br>Wave · GIF | ![](forreadme/modes/rgb/ring-pulse.png)<br>Pulse · PNG | ![](forreadme/modes/rgb/ring-pulse.gif)<br>Pulse · GIF | ![](forreadme/modes/rgb/ring-off.png)<br>Off · PNG |  |
+| ![](forreadme/modes/rgb/ring-meteor.png)<br>Meteor · PNG | ![](forreadme/modes/rgb/ring-meteor.gif)<br>Meteor · GIF | ![](forreadme/modes/rgb/ring-circle.png)<br>Circle · PNG | ![](forreadme/modes/rgb/ring-circle.gif)<br>Circle · GIF |  |
+| ![](forreadme/modes/rgb/ring-wave.png)<br>Wave · PNG | ![](forreadme/modes/rgb/ring-wave.gif)<br>Wave · GIF | ![](forreadme/modes/rgb/ring-pulse.png)<br>Pulse · PNG | ![](forreadme/modes/rgb/ring-pulse.gif)<br>Pulse · GIF | ![](forreadme/modes/rgb/ring-off.png)<br>Off · PNG |
 
 ## Complete image and animation gallery
 

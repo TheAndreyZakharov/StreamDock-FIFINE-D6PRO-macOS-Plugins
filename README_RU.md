@@ -2,7 +2,7 @@
 
 <img src="forreadme/fifine-logo.png" alt="Логотип FIFINE" width="300"/>
 
-# StreamDock-FIFINE-D6PRO-macOS-Plugins
+# StreamDock FIFINE D6PRO macOS Plugins
 
 **Плагины для FIFINE Control Deck на macOS**
 
@@ -85,10 +85,10 @@ bash scripts/install.sh calendar
 | --- | --- |
 | **Weather** | Для клавиши выбирается город или координаты. Данные о погоде поступают из Open-Meteo. |
 | **Calendar** | Доступ к календарю и напоминаниям выдаётся отдельно в macOS. Для каждой клавиши можно выбрать календари и списки. |
-| **GitHub Contributions** | Кнопка Connect открывает защищённое поле для токена. Токен хранится в связке ключей macOS. |
+| **GitHub Contributions** | Connect открывает защищённое поле для personal access token. Для публичных взносов достаточно токена без дополнительных прав; `read:user` нужен только для подсчёта приватных взносов. Токен хранится в связке ключей macOS. |
 | **AI Usage Monitor** | Лимиты Codex считываются через локальный сеанс Codex App Server. |
 | **Spotify Now Playing** | Для отображения текущего трека требуются Spotify для macOS и соответствующее разрешение автоматизации. |
-| **RGB Controller** | Контроллер переводится в режим управления с компьютера. RGB-плагин имеет экспериментальный статус. |
+| **RGB Controller** | При включённой подсветке дважды нажмите физическую кнопку RGB, чтобы переключить управление на плагины. RGB-плагин имеет экспериментальный статус. |
 
 ### Оформление и анимация
 
@@ -168,22 +168,23 @@ bash scripts/uninstall.sh calendar
 
 <p><strong>Weather Carousel: Виды карусели</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/modes/weather/carousel-face-0-multicolor.png)<br>Текущая погода | ![](forreadme/modes/weather/carousel-face-0-multicolor.gif)<br>Текущая погода · GIF | ![](forreadme/modes/weather/carousel-face-1-multicolor.png)<br>Показатель | ![](forreadme/modes/weather/carousel-face-1-multicolor.gif)<br>Показатель · GIF | ![](forreadme/modes/weather/carousel-face-2-multicolor.png)<br>Прогноз |
-| ![](forreadme/modes/weather/carousel-face-2-multicolor.gif)<br>Прогноз · GIF | ![](forreadme/modes/weather/carousel-face-3-multicolor.png)<br>Сводка | ![](forreadme/modes/weather/carousel-face-3-multicolor.gif)<br>Сводка · GIF |  |  |
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
+| ![](forreadme/modes/weather/carousel-face-0-multicolor.png)<br>Текущая погода | ![](forreadme/modes/weather/carousel-face-0-multicolor.gif)<br>Текущая погода · GIF | ![](forreadme/modes/weather/carousel-face-1-multicolor.png)<br>Показатель | ![](forreadme/modes/weather/carousel-face-1-multicolor.gif)<br>Показатель · GIF |  |
+| ![](forreadme/modes/weather/carousel-face-2-multicolor.png)<br>Прогноз | ![](forreadme/modes/weather/carousel-face-2-multicolor.gif)<br>Прогноз · GIF | ![](forreadme/modes/weather/carousel-face-3-multicolor.png)<br>Сводка | ![](forreadme/modes/weather/carousel-face-3-multicolor.gif)<br>Сводка · GIF |  |
 
 <p><strong>Current Weather: Анимации погодных условий</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/modes/weather/condition-0-1-multicolor.png)<br>Ясно | ![](forreadme/modes/weather/condition-0-1-multicolor.gif)<br>Ясно · GIF | ![](forreadme/modes/weather/condition-0-0-multicolor.png)<br>Ясная ночь | ![](forreadme/modes/weather/condition-0-0-multicolor.gif)<br>Ясная ночь · GIF | ![](forreadme/modes/weather/condition-2-1-multicolor.png)<br>Переменная облачность |
-| ![](forreadme/modes/weather/condition-2-1-multicolor.gif)<br>Переменная облачность · GIF | ![](forreadme/modes/weather/condition-3-1-multicolor.png)<br>Пасмурно | ![](forreadme/modes/weather/condition-3-1-multicolor.gif)<br>Пасмурно · GIF | ![](forreadme/modes/weather/condition-45-1-multicolor.png)<br>Туман | ![](forreadme/modes/weather/condition-45-1-multicolor.gif)<br>Туман · GIF |
-| ![](forreadme/modes/weather/condition-51-1-multicolor.png)<br>Морось | ![](forreadme/modes/weather/condition-51-1-multicolor.gif)<br>Морось · GIF | ![](forreadme/modes/weather/condition-61-1-multicolor.png)<br>Дождь | ![](forreadme/modes/weather/condition-61-1-multicolor.gif)<br>Дождь · GIF | ![](forreadme/modes/weather/condition-65-1-multicolor.png)<br>Сильный дождь |
-| ![](forreadme/modes/weather/condition-65-1-multicolor.gif)<br>Сильный дождь · GIF | ![](forreadme/modes/weather/condition-71-1-multicolor.png)<br>Снег | ![](forreadme/modes/weather/condition-71-1-multicolor.gif)<br>Снег · GIF | ![](forreadme/modes/weather/condition-95-1-multicolor.png)<br>Гроза | ![](forreadme/modes/weather/condition-95-1-multicolor.gif)<br>Гроза · GIF |
-| ![](forreadme/modes/weather/condition-2-0-multicolor.png)<br>Переменная облачность ночью | ![](forreadme/modes/weather/condition-2-0-multicolor.gif)<br>Переменная облачность ночью · GIF | ![](forreadme/modes/weather/condition-66-1-multicolor.png)<br>Ледяной дождь | ![](forreadme/modes/weather/condition-66-1-multicolor.gif)<br>Ледяной дождь · GIF | ![](forreadme/modes/weather/condition-75-1-multicolor.png)<br>Сильный снег |
-| ![](forreadme/modes/weather/condition-75-1-multicolor.gif)<br>Сильный снег · GIF | ![](forreadme/modes/weather/condition-96-1-multicolor.png)<br>Град | ![](forreadme/modes/weather/condition-96-1-multicolor.gif)<br>Град · GIF | ![](forreadme/modes/weather/condition-80-1-multicolor.png)<br>Ливень | ![](forreadme/modes/weather/condition-80-1-multicolor.gif)<br>Ливень · GIF |
-| ![](forreadme/modes/weather/condition--1-1-multicolor.png)<br>Неизвестные условия | ![](forreadme/modes/weather/condition--1-1-multicolor.gif)<br>Неизвестные условия · GIF |  |  |  |
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
+| ![](forreadme/modes/weather/condition-0-1-multicolor.png)<br>Ясно | ![](forreadme/modes/weather/condition-0-1-multicolor.gif)<br>Ясно · GIF | ![](forreadme/modes/weather/condition-0-0-multicolor.png)<br>Ясная ночь | ![](forreadme/modes/weather/condition-0-0-multicolor.gif)<br>Ясная ночь · GIF |  |
+| ![](forreadme/modes/weather/condition-2-1-multicolor.png)<br>Переменная облачность | ![](forreadme/modes/weather/condition-2-1-multicolor.gif)<br>Переменная облачность · GIF | ![](forreadme/modes/weather/condition-3-1-multicolor.png)<br>Пасмурно | ![](forreadme/modes/weather/condition-3-1-multicolor.gif)<br>Пасмурно · GIF |  |
+| ![](forreadme/modes/weather/condition-45-1-multicolor.png)<br>Туман | ![](forreadme/modes/weather/condition-45-1-multicolor.gif)<br>Туман · GIF | ![](forreadme/modes/weather/condition-51-1-multicolor.png)<br>Морось | ![](forreadme/modes/weather/condition-51-1-multicolor.gif)<br>Морось · GIF |  |
+| ![](forreadme/modes/weather/condition-61-1-multicolor.png)<br>Дождь | ![](forreadme/modes/weather/condition-61-1-multicolor.gif)<br>Дождь · GIF | ![](forreadme/modes/weather/condition-65-1-multicolor.png)<br>Сильный дождь | ![](forreadme/modes/weather/condition-65-1-multicolor.gif)<br>Сильный дождь · GIF |  |
+| ![](forreadme/modes/weather/condition-71-1-multicolor.png)<br>Снег | ![](forreadme/modes/weather/condition-71-1-multicolor.gif)<br>Снег · GIF | ![](forreadme/modes/weather/condition-95-1-multicolor.png)<br>Гроза | ![](forreadme/modes/weather/condition-95-1-multicolor.gif)<br>Гроза · GIF |  |
+| ![](forreadme/modes/weather/condition-2-0-multicolor.png)<br>Переменная облачность ночью | ![](forreadme/modes/weather/condition-2-0-multicolor.gif)<br>Переменная облачность ночью · GIF | ![](forreadme/modes/weather/condition-66-1-multicolor.png)<br>Ледяной дождь | ![](forreadme/modes/weather/condition-66-1-multicolor.gif)<br>Ледяной дождь · GIF |  |
+| ![](forreadme/modes/weather/condition-75-1-multicolor.png)<br>Сильный снег | ![](forreadme/modes/weather/condition-75-1-multicolor.gif)<br>Сильный снег · GIF | ![](forreadme/modes/weather/condition-96-1-multicolor.png)<br>Град | ![](forreadme/modes/weather/condition-96-1-multicolor.gif)<br>Град · GIF |  |
+| ![](forreadme/modes/weather/condition-80-1-multicolor.png)<br>Ливень | ![](forreadme/modes/weather/condition-80-1-multicolor.gif)<br>Ливень · GIF | ![](forreadme/modes/weather/condition--1-1-multicolor.png)<br>Неизвестные условия | ![](forreadme/modes/weather/condition--1-1-multicolor.gif)<br>Неизвестные условия · GIF |  |
 
 <p><strong>Current Weather: Встроенные темы</strong></p>
 
@@ -1436,17 +1437,17 @@ bash scripts/uninstall.sh calendar
 <table>
 <tr>
 <td><img src="forreadme/modes/media/photo-fit.png" width="350" alt="Фото · Fit · PNG"/><br/><sub>Фото · Fit · PNG</sub></td>
+</tr>
+<tr>
 <td><img src="forreadme/modes/media/gif-fit.png" width="350" alt="GIF · Fit · PNG"/><br/><sub>GIF · Fit · PNG</sub></td>
-</tr>
-<tr>
 <td><img src="forreadme/modes/media/gif-fit.gif" width="350" alt="GIF · Fit"/><br/><sub>GIF · Fit</sub></td>
+</tr>
+<tr>
 <td><img src="forreadme/modes/media/gif-fill.png" width="350" alt="GIF · Fill · PNG"/><br/><sub>GIF · Fill · PNG</sub></td>
-</tr>
-<tr>
 <td><img src="forreadme/modes/media/gif-fill.gif" width="350" alt="GIF · Fill"/><br/><sub>GIF · Fill</sub></td>
-<td><img src="forreadme/modes/media/video-fill.png" width="350" alt="Видео · Fill · PNG"/><br/><sub>Видео · Fill · PNG</sub></td>
 </tr>
 <tr>
+<td><img src="forreadme/modes/media/video-fill.png" width="350" alt="Видео · Fill · PNG"/><br/><sub>Видео · Fill · PNG</sub></td>
 <td><img src="forreadme/modes/media/video-fill.gif" width="350" alt="Видео · Fill"/><br/><sub>Видео · Fill</sub></td>
 </tr>
 </table>
@@ -1565,11 +1566,11 @@ Fit сохраняет изображение целиком. Fill заполн�
 
 <p><strong>Select Microphone: Режимы анимации</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
 | ![](forreadme/modes/audio/example-motion-off-multicolor.png)<br>Выключена | ![](forreadme/modes/audio/example-motion-slow-multicolor.png)<br>Медленная | ![](forreadme/modes/audio/example-motion-slow-multicolor.gif)<br>Медленная · GIF | ![](forreadme/modes/audio/example-motion-auto-multicolor.png)<br>Адаптивная | ![](forreadme/modes/audio/example-motion-auto-multicolor.gif)<br>Адаптивная · GIF |
-| ![](forreadme/modes/audio/example-motion-fluid-multicolor.png)<br>Плавная | ![](forreadme/modes/audio/example-motion-fluid-multicolor.gif)<br>Плавная · GIF | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.png)<br>Адаптивная 30 Гц | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.gif)<br>Адаптивная 30 Гц · GIF | ![](forreadme/modes/audio/example-motion-experimental60-multicolor.png)<br>Экспериментальная 60 Гц |
-| ![](forreadme/modes/audio/example-motion-experimental60-multicolor.gif)<br>Экспериментальная 60 Гц · GIF |  |  |  |  |
+| ![](forreadme/modes/audio/example-motion-fluid-multicolor.png)<br>Плавная | ![](forreadme/modes/audio/example-motion-fluid-multicolor.gif)<br>Плавная · GIF | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.png)<br>Адаптивная 30 Гц | ![](forreadme/modes/audio/example-motion-adaptive30-multicolor.gif)<br>Адаптивная 30 Гц · GIF |  |
+| ![](forreadme/modes/audio/example-motion-experimental60-multicolor.png)<br>Экспериментальная 60 Гц | ![](forreadme/modes/audio/example-motion-experimental60-multicolor.gif)<br>Экспериментальная 60 Гц · GIF |  |  |  |
 
 <p><strong>Все семь палитр клавиш</strong></p>
 
@@ -2128,11 +2129,11 @@ Fit сохраняет изображение целиком. Fill заполн�
 
 <p><strong>RGB Color: Цветовые пресеты</strong></p>
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
-| ![](forreadme/modes/rgb/preset-white-multicolor.png)<br>Белая | ![](forreadme/modes/rgb/preset-white-multicolor.gif)<br>Белая · GIF | ![](forreadme/modes/rgb/preset-blue-multicolor.png)<br>Синяя | ![](forreadme/modes/rgb/preset-blue-multicolor.gif)<br>Синяя · GIF | ![](forreadme/modes/rgb/preset-lilac-multicolor.png)<br>Сиреневая |
-| ![](forreadme/modes/rgb/preset-lilac-multicolor.gif)<br>Сиреневая · GIF | ![](forreadme/modes/rgb/preset-pink-multicolor.png)<br>Розовая | ![](forreadme/modes/rgb/preset-pink-multicolor.gif)<br>Розовая · GIF | ![](forreadme/modes/rgb/preset-red-multicolor.png)<br>Красная | ![](forreadme/modes/rgb/preset-red-multicolor.gif)<br>Красная · GIF |
-| ![](forreadme/modes/rgb/preset-green-multicolor.png)<br>Зелёная | ![](forreadme/modes/rgb/preset-green-multicolor.gif)<br>Зелёная · GIF |  |  |  |
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
+| ![](forreadme/modes/rgb/preset-white-multicolor.png)<br>Белая | ![](forreadme/modes/rgb/preset-white-multicolor.gif)<br>Белая · GIF | ![](forreadme/modes/rgb/preset-blue-multicolor.png)<br>Синяя | ![](forreadme/modes/rgb/preset-blue-multicolor.gif)<br>Синяя · GIF |  |
+| ![](forreadme/modes/rgb/preset-lilac-multicolor.png)<br>Сиреневая | ![](forreadme/modes/rgb/preset-lilac-multicolor.gif)<br>Сиреневая · GIF | ![](forreadme/modes/rgb/preset-pink-multicolor.png)<br>Розовая | ![](forreadme/modes/rgb/preset-pink-multicolor.gif)<br>Розовая · GIF |  |
+| ![](forreadme/modes/rgb/preset-red-multicolor.png)<br>Красная | ![](forreadme/modes/rgb/preset-red-multicolor.gif)<br>Красная · GIF | ![](forreadme/modes/rgb/preset-green-multicolor.png)<br>Зелёная | ![](forreadme/modes/rgb/preset-green-multicolor.gif)<br>Зелёная · GIF |  |
 
 <p><strong>RGB Brightness: Шаг яркости</strong></p>
 
@@ -2287,11 +2288,11 @@ Fit сохраняет изображение целиком. Fill заполн�
 
 Схемы используют генератор эффектов RGB Controller. Кадры выше показывают команды на LCD-клавишах.
 
-|   |   |   |   |   |
-|:-:|:-:|:-:|:-:|:-:|
+|  |  |  |  |  |
+| :---: | :---: | :---: | :---: | :---: |
 | ![](forreadme/modes/rgb/ring-solid.png)<br>Solid · PNG | ![](forreadme/modes/rgb/ring-rainbow.png)<br>Rainbow · PNG | ![](forreadme/modes/rgb/ring-rainbow.gif)<br>Rainbow · GIF | ![](forreadme/modes/rgb/ring-breathe.png)<br>Breathe · PNG | ![](forreadme/modes/rgb/ring-breathe.gif)<br>Breathe · GIF |
-| ![](forreadme/modes/rgb/ring-meteor.png)<br>Meteor · PNG | ![](forreadme/modes/rgb/ring-meteor.gif)<br>Meteor · GIF | ![](forreadme/modes/rgb/ring-circle.png)<br>Circle · PNG | ![](forreadme/modes/rgb/ring-circle.gif)<br>Circle · GIF | ![](forreadme/modes/rgb/ring-wave.png)<br>Wave · PNG |
-| ![](forreadme/modes/rgb/ring-wave.gif)<br>Wave · GIF | ![](forreadme/modes/rgb/ring-pulse.png)<br>Pulse · PNG | ![](forreadme/modes/rgb/ring-pulse.gif)<br>Pulse · GIF | ![](forreadme/modes/rgb/ring-off.png)<br>Off · PNG |  |
+| ![](forreadme/modes/rgb/ring-meteor.png)<br>Meteor · PNG | ![](forreadme/modes/rgb/ring-meteor.gif)<br>Meteor · GIF | ![](forreadme/modes/rgb/ring-circle.png)<br>Circle · PNG | ![](forreadme/modes/rgb/ring-circle.gif)<br>Circle · GIF |  |
+| ![](forreadme/modes/rgb/ring-wave.png)<br>Wave · PNG | ![](forreadme/modes/rgb/ring-wave.gif)<br>Wave · GIF | ![](forreadme/modes/rgb/ring-pulse.png)<br>Pulse · PNG | ![](forreadme/modes/rgb/ring-pulse.gif)<br>Pulse · GIF | ![](forreadme/modes/rgb/ring-off.png)<br>Off · PNG |
 
 ## Полная галерея изображений и анимаций
 
