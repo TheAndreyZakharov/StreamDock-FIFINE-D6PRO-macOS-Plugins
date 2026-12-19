@@ -125,17 +125,15 @@ To restore the default behaviour, run `defaults delete -app "fifine Control Deck
 
 ## Build, package and remove
 
-The commands below build and validate the full suite, create release archives and checksums, and remove one installed plugin.
+The first command builds and validates all plugins, creates the complete release bundle and verifies its checksums. The last command removes one installed plugin.
 
 ```bash
-bash scripts/build.sh all
-python3 scripts/validate.py all
-bash scripts/package.sh all
-(cd dist && shasum -a 256 -c SHA256SUMS.txt)
+bash scripts/prepare-release.sh
+(cd dist/release-ready && shasum -a 256 -c SHA256SUMS.txt)
 bash scripts/uninstall.sh calendar
 ```
 
-Archives are written to `dist/`. The uninstall command moves the selected bundle to the Trash and preserves saved data and credentials.
+The release-ready folder contains the full development suite, twelve individual plugin ZIPs, per-archive `.sha256` files and a `SHA256SUMS.txt` index. The folder is generated under `dist/`, which is excluded from Git. The uninstall command moves the selected bundle to the Trash and preserves saved data and credentials.
 
 
 ### Applying covers to built-in keys
